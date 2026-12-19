@@ -54,6 +54,9 @@ Visiting another role's route shows an **Access restricted** screen. In Phase 2 
 
 ## Phase 2 hand-off
 
+The Supabase database is built: schema, row-level security and form RPCs are in `supabase/`. See `supabase/README.md`.
+
+
 - Replace the bodies of the actions in `store/AppStore.tsx` with API calls (for example, Supabase inserts and updates). Load the collections from the server instead of `data/seed.ts`. Components do not need to change.
 - Replace `DEMO_NOW` in `lib/date.ts` with `new Date()`.
 - `VehicleArt` already accepts `src`, so uploaded vehicle photos render in place of the illustrations.

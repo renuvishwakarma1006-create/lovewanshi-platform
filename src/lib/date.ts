@@ -6,6 +6,8 @@
 function computeDemoNow() {
   const d = new Date();
   d.setHours(9, 30, 0, 0);
+  // scripts/generate-seed.ts anchors the database seed to today instead of the next Monday
+  if ((globalThis as { __LW_SEED_TODAY__?: boolean }).__LW_SEED_TODAY__) return d;
   const day = d.getDay(); // 0 Sun .. 6 Sat
   const add = day === 1 ? 0 : (8 - day) % 7;
   d.setDate(d.getDate() + add);

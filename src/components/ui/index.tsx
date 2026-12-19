@@ -1,0 +1,248 @@
+import { forwardRef, useEffect, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { createPortal } from 'react-dom';
+import { CheckCircle2, Info, Star, X, AlertCircle, Inbox } from 'lucide-react';
+import { cn, initials } from '@/lib/format';
+import { useStore } from '@/store/AppStore';
+
+// ---------- Button ----------
+type BtnVariant = 'gold' | 'navy' | 'outline' | 'ghost' | 'ghost-dark' | 'outline-dark' | 'danger';
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> { variant?: BtnVariant; size?: 'sm' | 'md' | 'lg'; icon?: ReactNode; iconRight?: ReactNode }
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ variant = 'navy', size = 'md', icon, iconRight, className, children, type = 'button', ...rest }, ref) {
+  return (
+    <button ref={ref} type={type} className={cn('btn', `btn-${size}`, `btn-${variant}`, className)} {...rest}>
+      {icon}
+      {children}
+      {iconRight}
+    </button>
+  );
+});
+
+// ---------- Badge ----------
+const TONES = {
+  gray: 'bg-slate-100 text-slate-700', navy: 'bg-navy-100 text-navy-700', gold: 'bg-gold-100 text-gold-800', green: 'bg-emerald-50 text-emerald-700',
+  red: 'bg-red-50 text-red-700', amber: 'bg-amber-50 text-amber-800', blue: 'bg-blue-50 text-blue-700', violet: 'bg-violet-50 text-violet-700', teal: 'bg-teal-50 text-teal-700',
+} as const;
+export type Tone = keyof typeof TONES;
+export function Badge({ tone = 'gray', children, dot, className }: { tone?: Tone; children: ReactNode; dot?: boolean; className?: string }) {
+  return (
+    <span className={cn('chip', TONES[tone], className)}>
+      {dot && <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />}
+      {children}
+    </span>
+  );
+}
+
+const STATUS_TONE: Record<string, Tone> = {
+  new: 'blue', contacted: 'violet', negotiation: 'gold', pending: 'amber', converted: 'green', lost: 'gray',
+  submitted: 'blue', 'under-review': 'violet', 'documents-required': 'amber', approved: 'green', rejected: 'red', completed: 'teal',
+  requested: 'blue', scheduled: 'violet', 'in-progress': 'gold', cancelled: 'gray', referred: 'violet', disbursed: 'green', closed: 'gray',
+  rescheduled: 'amber', overdue: 'red', active: 'green', 'on-leave': 'amber', inactive: 'gray', lead: 'blue', customer: 'teal',
+  available: 'green', reserved: 'amber', sold: 'gray', hidden: 'gray', high: 'red', medium: 'amber', low: 'gray',
+  verified: 'green', received: 'blue',
+};
+export function StatusBadge({ status, className }: { status: string; className?: string }) {
+  const label = status.replace(/-/g, ' ');
+  return <Badge tone={STATUS_TONE[status] ?? 'gray'} dot className={cn('capitalize', className)}>{label}</Badge>;
+}
+
+// ---------- Card ----------
+export function Card({ children, className, title, action, subtitle, bodyClass }: { children: ReactNode; className?: string; title?: ReactNode; subtitle?: ReactNode; action?: ReactNode; bodyClass?: string }) {
+  return (
+    <section className={cn('card', className)}>
+      {(title || action) && (
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#eef0f4] px-5 py-4">
+          <div className="min-w-0">
+            {title && <h3 className="font-display text-[15px] font-semibold text-ink">{title}</h3>}
+            {subtitle && <p className="mt-0.5 text-xs text-ink-faint">{subtitle}</p>}
+          </div>
+          {action}
+        </header>
+      )}
+      <div className={cn('p-5', bodyClass)}>{children}</div>
+    </section>
+  );
+}
+
+// ---------- Form fields ----------
+export function Field({ label, error, hint, children, className, required }: { label?: string; error?: string; hint?: string; children: ReactNode; className?: string; required?: boolean }) {
+  return (
+    <div className={className}>
+      {label && <label className="label">{label}{required && <span className="text-gold-600"> *</span>}</label>}
+      {children}
+      {error ? <p role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-600"><AlertCircle size={12} />{error}</p> : hint ? <p className="mt-1.5 text-xs text-ink-faint">{hint}</p> : null}
+    </div>
+  );
+}
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; leading?: ReactNode }>(function Input({ className, invalid, leading, ...rest }, ref) {
+  if (leading) return (
+    <div className="relative">
+      <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-ink-faint">{leading}</span>
+      <input ref={ref} className={cn('input pl-10', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...rest} />
+    </div>
+  );
+  return <input ref={ref} className={cn('input', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...rest} />;
+});
+export function Select({ className, invalid, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
+  return (
+    <select className={cn('input appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%237b8499%27 stroke-width=%272.5%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")] bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-9', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...rest}>
+      {children}
+    </select>
+  );
+}
+export function Textarea({ className, invalid, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }) {
+  return <textarea className={cn('input h-auto min-h-[96px] py-3 leading-relaxed', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...rest} />;
+}
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className={cn('relative h-6 w-11 shrink-0 rounded-full transition', checked ? 'bg-gold-400' : 'bg-slate-300')}>
+      <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all', checked ? 'left-[22px]' : 'left-0.5')} />
+    </button>
+  );
+}
+
+// ---------- Modal / Drawer ----------
+export function Modal({ open, onClose, title, children, footer, size = 'md', subtitle }: { open: boolean; onClose: () => void; title?: ReactNode; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode; size?: 'sm' | 'md' | 'lg' | 'xl' }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [open, onClose]);
+  if (!open) return null;
+  const w = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' }[size];
+  return createPortal(
+    <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-navy-950/55 backdrop-blur-[2px] animate-fadeUp" onClick={onClose} />
+      <div className={cn('relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-lift animate-fadeUp sm:rounded-2xl', w)}>
+        {title && (
+          <div className="flex items-start justify-between gap-4 border-b border-[#eef0f4] px-6 py-4">
+            <div>
+              <h2 className="font-display text-lg font-semibold">{title}</h2>
+              {subtitle && <p className="mt-0.5 text-sm text-ink-faint">{subtitle}</p>}
+            </div>
+            <button onClick={onClose} className="rounded-full p-1.5 text-ink-faint hover:bg-slate-100" aria-label="Close"><X size={18} /></button>
+          </div>
+        )}
+        <div className="scrollbar-thin overflow-y-auto px-6 py-5">{children}</div>
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-[#eef0f4] bg-[#fafbfc] px-6 py-3.5">{footer}</div>}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+// ---------- Tabs ----------
+export function Tabs<T extends string>({ tabs, value, onChange, className, dark }: { tabs: { id: T; label: ReactNode; count?: number }[]; value: T; onChange: (v: T) => void; className?: string; dark?: boolean }) {
+  return (
+    <div className={cn('scrollbar-thin flex gap-1 overflow-x-auto rounded-full p-1', dark ? 'bg-white/10' : 'bg-[#eef0f4]', className)} role="tablist">
+      {tabs.map((t) => (
+        <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
+          className={cn('flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition',
+            value === t.id ? (dark ? 'bg-gold-400 text-navy-900' : 'bg-white text-ink shadow-sm') : dark ? 'text-white/70 hover:text-white' : 'text-ink-soft hover:text-ink')}>
+          {t.label}
+          {t.count !== undefined && <span className={cn('rounded-full px-1.5 text-[10px] font-semibold', value === t.id ? 'bg-navy-900/10' : 'bg-black/5')}>{t.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ---------- Avatar ----------
+export function Avatar({ name, hue, size = 36, ring }: { name: string; hue?: number; size?: number; ring?: boolean }) {
+  const h = hue ?? [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+  return (
+    <span className={cn('inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white', ring && 'ring-2 ring-white')}
+      style={{ width: size, height: size, fontSize: size * 0.36, background: `linear-gradient(135deg, hsl(${h} 45% 42%), hsl(${(h + 30) % 360} 50% 28%))` }} aria-hidden>
+      {initials(name)}
+    </span>
+  );
+}
+
+// ---------- Stat card ----------
+export function StatCard({ label, value, icon, delta, hint, tone = 'navy', onClick }: { label: string; value: ReactNode; icon?: ReactNode; delta?: number; hint?: string; tone?: 'navy' | 'gold' | 'green' | 'red' | 'blue' | 'violet'; onClick?: () => void }) {
+  const iconTone = { navy: 'bg-navy-50 text-navy-700', gold: 'bg-gold-50 text-gold-700', green: 'bg-emerald-50 text-emerald-700', red: 'bg-red-50 text-red-600', blue: 'bg-blue-50 text-blue-700', violet: 'bg-violet-50 text-violet-700' }[tone];
+  const Comp = onClick ? 'button' : 'div';
+  return (
+    <Comp onClick={onClick} className={cn('card flex flex-col gap-3 p-4 text-left sm:p-5', onClick && 'transition hover:-translate-y-0.5 hover:shadow-lift')}>
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[13px] font-medium text-ink-soft">{label}</span>
+        {icon && <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl', iconTone)}>{icon}</span>}
+      </div>
+      <div className="flex items-end justify-between gap-2">
+        <span className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{value}</span>
+        {delta !== undefined && (
+          <span className={cn('mb-1 rounded-full px-2 py-0.5 text-[11px] font-semibold', delta >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600')}>
+            {delta >= 0 ? '▲' : '▼'} {Math.abs(delta)}%
+          </span>
+        )}
+      </div>
+      {hint && <span className="-mt-1 text-xs text-ink-faint">{hint}</span>}
+    </Comp>
+  );
+}
+
+// ---------- Misc ----------
+export function EmptyState({ title, text, action, icon }: { title: string; text?: string; action?: ReactNode; icon?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
+      <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-50 text-navy-500">{icon ?? <Inbox size={22} />}</span>
+      <p className="font-display font-semibold text-ink">{title}</p>
+      {text && <p className="max-w-sm text-sm text-ink-faint">{text}</p>}
+      {action && <div className="mt-2">{action}</div>}
+    </div>
+  );
+}
+export function Stars({ value, size = 14, onChange }: { value: number; size?: number; onChange?: (v: number) => void }) {
+  const [hover, setHover] = useState(0);
+  const v = hover || value;
+  return (
+    <div className="flex items-center gap-0.5" onMouseLeave={() => setHover(0)} role={onChange ? 'radiogroup' : 'img'} aria-label={`${value} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((i) => {
+        const s = <Star size={size} className={i <= v ? 'fill-gold-400 text-gold-400' : 'fill-slate-200 text-slate-200'} />;
+        return onChange ? (
+          <button key={i} type="button" role="radio" aria-checked={value === i} aria-label={`${i} star`} onMouseEnter={() => setHover(i)} onClick={() => onChange(i)} className="p-0.5 transition hover:scale-110">{s}</button>
+        ) : <span key={i}>{s}</span>;
+      })}
+    </div>
+  );
+}
+export function Progress({ value, tone = 'gold', className }: { value: number; tone?: 'gold' | 'navy' | 'green' | 'red'; className?: string }) {
+  const c = { gold: 'bg-gold-400', navy: 'bg-navy-700', green: 'bg-emerald-500', red: 'bg-red-500' }[tone];
+  return <div className={cn('h-2 overflow-hidden rounded-full bg-[#eef0f4]', className)}><div className={cn('h-full rounded-full transition-all duration-700', c)} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} /></div>;
+}
+export function SearchBox({ value, onChange, placeholder, className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
+  const id = useId();
+  return (
+    <div className={cn('relative', className)}>
+      <label htmlFor={id} className="sr-only">{placeholder}</label>
+      <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="input h-10 pl-10" />
+    </div>
+  );
+}
+
+export function Toaster() {
+  const { toasts, dismissToast } = useStore();
+  return createPortal(
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[100] flex flex-col items-center gap-2 px-4 sm:bottom-6 sm:right-6 sm:items-end" aria-live="polite">
+      {toasts.map((t) => (
+        <div key={t.id} className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-xl bg-navy-900 px-4 py-3 text-sm text-white shadow-lift animate-fadeUp">
+          {t.kind === 'success' ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-gold-400" /> : t.kind === 'error' ? <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" /> : <Info size={18} className="mt-0.5 shrink-0 text-blue-300" />}
+          <span className="flex-1">{t.text}</span>
+          <button onClick={() => dismissToast(t.id)} className="text-white/50 hover:text-white" aria-label="Dismiss"><X size={14} /></button>
+        </div>
+      ))}
+    </div>,
+    document.body,
+  );
+}
+
+export function DemoNote({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex items-start gap-2 rounded-xl border border-dashed border-gold-300 bg-gold-50/70 px-3.5 py-2.5 text-xs text-gold-900', className)}>
+      <Info size={14} className="mt-0.5 shrink-0" />
+      <span>{children}</span>
+    </div>
+  );
+}

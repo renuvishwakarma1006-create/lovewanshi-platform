@@ -12,12 +12,11 @@ import { FinanceDetailPage, FinanceTable } from '@/components/dashboard/modules/
 import { CustomersView, NotificationsView, ServiceTable } from '@/components/dashboard/modules/Ops';
 import { PerformancePanel } from '@/components/dashboard/modules/Performance';
 import { ProfilePage } from '@/pages/shared/Profile';
-import { DAILY_ACTIVITY } from '@/data/seed';
 import { fmtDate, fmtDateTime, fmtTime, isToday, monthLabel, now } from '@/lib/date';
 import { cn, inr, pct } from '@/lib/format';
 
 export function EmployeeOverview() {
-  const { actions } = useStore();
+  const { actions, state } = useStore();
   const scope = useScope();
   const nav = useNavigate();
   const e = scope.employee!;
@@ -25,7 +24,7 @@ export function EmployeeOverview() {
   const todayFU = scope.followUps.filter((f) => f.status !== 'completed' && isToday(f.dueAt)).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   const upcoming = scope.followUps.filter((f) => f.status !== 'completed' && new Date(f.dueAt) > now()).sort((a, b) => a.dueAt.localeCompare(b.dueAt)).slice(0, 5);
   const newEnq = scope.enquiries.filter((x) => x.status === 'new');
-  const today = DAILY_ACTIVITY.find((d) => d.employeeId === e.id && isToday(d.date));
+  const today = state.dailyActivity.find((d) => d.employeeId === e.id && isToday(d.date));
   const tasks = [
     ...todayFU.map((f) => ({ id: f.id, text: `Call ${f.customerName} at ${fmtTime(f.dueAt)}`, sub: f.nextAction, done: false, kind: 'call' as const, overdue: isOverdue(f) })),
     ...newEnq.slice(0, 3).map((x) => ({ id: x.id, text: `First contact: ${x.customerName}`, sub: `${x.id} · ${x.type}`, done: false, kind: 'enquiry' as const, overdue: false })),

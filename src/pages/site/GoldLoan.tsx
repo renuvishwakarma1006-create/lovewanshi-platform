@@ -3,11 +3,12 @@ import { PageHero } from '@/components/site/SiteLayout';
 import { GoldForm } from '@/components/shared/Forms';
 import { Card, DemoNote } from '@/components/ui';
 import { GoldArt } from './Home';
-import { BANKS } from '@/data/seed';
+import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
 
 export default function GoldLoan() {
   const { t } = useI18n();
+  const { state } = useStore();
   return (
     <>
       <PageHero eyebrow="Gold loan assistance" title={t('sec.gold')} sub={t('sec.gold.sub')} />
@@ -22,7 +23,7 @@ export default function GoldLoan() {
               })}
             </div>
             <Card title="Loan assistance partners">
-              <ul className="space-y-3">{BANKS.filter((b) => b.products.includes('Gold loan')).map((b) => <li key={b.id} className="flex items-center gap-3 text-sm"><span className="flex h-8 w-8 items-center justify-center rounded-lg text-[9px] font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>{b.name}<span className="ml-auto text-xs text-ink-faint">{b.branch}</span></li>)}</ul>
+              <ul className="space-y-3">{state.banks.filter((b) => b.products.includes('Gold loan')).map((b) => <li key={b.id} className="flex items-center gap-3 text-sm"><span className="flex h-8 w-8 items-center justify-center rounded-lg text-[9px] font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>{b.name}<span className="ml-auto text-xs text-ink-faint">{b.branch}</span></li>)}</ul>
             </Card>
             <DemoNote>Lovewanshi provides lead assistance only. Loans are evaluated, sanctioned and disbursed by the partner bank / NBFC as per their policy.</DemoNote>
           </div>

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
-import { BRANDS, CATEGORIES, LOCATIONS } from '@/data/catalog';
+import { CATEGORIES, LOCATIONS } from '@/data/catalog';
 import { VehicleCard } from '@/components/site/VehicleCard';
 import { PageHero } from '@/components/site/SiteLayout';
 import { EmptyState, Modal, SearchBox, Select } from '@/components/ui';
@@ -18,7 +18,7 @@ const PRICES = [
 
 export default function Inventory() {
   const { t, lang } = useI18n();
-  const { state } = useStore();
+  const { state, publicReady } = useStore();
   const [params, setParams] = useSearchParams();
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [mobileFilters, setMobileFilters] = useState(false);
@@ -30,6 +30,7 @@ export default function Inventory() {
   const price = params.get('price') ?? '';
   const location = params.get('location') ?? '';
   const sort = params.get('sort') ?? 'newest';
+  const brands = useMemo(() => Array.from(new Set(state.vehicles.map((v) => v.brand))).sort(), [state.vehicles]);
   const set = (k: string, v: string) => {
     const p = new URLSearchParams(params);
     if (v) p.set(k, v); else p.delete(k);
@@ -67,7 +68,7 @@ export default function Inventory() {
           ))}
         </div>
       </div>
-      <label><span className="label">{t('inv.brand')}</span><Select value={brand} onChange={(e) => set('brand', e.target.value)}><option value="">{t('common.all')}</option>{BRANDS.map((b) => <option key={b}>{b}</option>)}</Select></label>
+      <label><span className="label">{t('inv.brand')}</span><Select value={brand} onChange={(e) => set('brand', e.target.value)}><option value="">{t('common.all')}</option>{brands.map((b) => <option key={b}>{b}</option>)}</Select></label>
       <label><span className="label">{t('inv.priceRange')}</span><Select value={price} onChange={(e) => set('price', e.target.value)}>{PRICES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</Select></label>
       <label><span className="label">{t('common.location')}</span><Select value={location} onChange={(e) => set('location', e.target.value)}><option value="">{t('common.all')}</option>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></label>
       {active > 0 && <button onClick={() => setParams({}, { replace: true })} className="btn btn-md btn-outline"><X size={14} />{t('common.reset')}</button>}
@@ -103,7 +104,7 @@ export default function Inventory() {
               </div>
             </div>
             {results.length === 0 ? (
-              <div className="card"><EmptyState title={t('inv.empty')} text="Try removing a filter or searching for another brand." action={<button onClick={() => setParams({})} className="btn btn-md btn-navy">{t('common.reset')}</button>} /></div>
+              <div className="card">{!publicReady ? <EmptyState title="Loading vehicles…" /> : state.vehicles.length === 0 ? <EmptyState title="New stock is being added" text="Tell us what you need and we will call you when it arrives." /> : <EmptyState title={t('inv.empty')} text="Try removing a filter or searching for another brand." action={<button onClick={() => setParams({})} className="btn btn-md btn-navy">{t('common.reset')}</button>} />}</div>
             ) : (
               <div className={cn('grid gap-5', view === 'grid' ? 'sm:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1')}>
                 {results.map((v) => <VehicleCard key={v.id} v={v} layout={view} onFinance={setFinanceFor} />)}

@@ -18,7 +18,7 @@ export const dashboardPath = (role: string) => `/app/${role}`;
 
 export function Navbar() {
   const { t } = useI18n();
-  const { state, actions } = useStore();
+  const { state, actions, live } = useStore();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -37,7 +37,7 @@ export function Navbar() {
       <div className="bg-navy-900 text-[11.5px] text-white/75">
         <div className="container-x flex h-8 items-center justify-between gap-4">
           <span className="truncate">Bawdikheda, Madhya Pradesh · Mon–Sat 9:00 AM – 7:30 PM</span>
-          <span className="hidden items-center gap-1.5 rounded-full bg-gold-400/15 px-2 py-0.5 font-medium text-gold-300 sm:inline-flex">● {t('demo.badge')}</span>
+          {live ? null : <span className="hidden items-center gap-1.5 rounded-full bg-gold-400/15 px-2 py-0.5 font-medium text-gold-300 sm:inline-flex">● {t('demo.badge')}</span>}
         </div>
       </div>
       <div className="container-x flex h-[68px] items-center justify-between gap-4">

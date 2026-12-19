@@ -17,12 +17,13 @@ const VIEWS: { scene: Scene; flip?: boolean; zoom?: boolean; label: string }[] =
 
 export default function VehicleDetail() {
   const { id } = useParams();
-  const { state, actions, toast } = useStore();
+  const { state, actions, toast, publicReady } = useStore();
   const { t } = useI18n();
   const v = state.vehicles.find((x) => x.id === id);
   const [img, setImg] = useState(0);
   const [tab, setTab] = useState<'specs' | 'desc' | 'finance'>('specs');
   const [financeOpen, setFinanceOpen] = useState(false);
+  if (!v && !publicReady) return <div className="container-x py-24 text-center text-ink-faint">Loading vehicle…</div>;
   if (!v) return <div className="container-x py-24"><Card><EmptyState title="Vehicle not found" text="It may have been sold or removed." action={<Link to="/inventory" className="btn btn-md btn-navy">Back to inventory</Link>} /></Card></div>;
   const saved = state.saved.includes(v.id);
   const related = state.vehicles.filter((x) => x.category === v.category && x.id !== v.id).slice(0, 3);

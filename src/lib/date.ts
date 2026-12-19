@@ -14,7 +14,11 @@ function computeDemoNow() {
   return d;
 }
 export const DEMO_NOW = computeDemoNow();
-export const now = () => new Date(DEMO_NOW);
+let realClock = false;
+/** Live mode runs on the real clock; demo mode keeps the fixed demo clock. */
+export function enableRealClock() { realClock = true; }
+export const isRealClock = () => realClock;
+export const now = () => (realClock ? new Date() : new Date(DEMO_NOW));
 
 export function daysAgo(n: number, h = 10, m = 0) {
   const d = now();

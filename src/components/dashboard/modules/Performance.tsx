@@ -5,7 +5,7 @@ import { Card, DemoNote, Progress, Select, StatCard } from '@/components/ui';
 import { TableWrap } from './common';
 import { monthLabel, fmtDate } from '@/lib/date';
 import { pct } from '@/lib/format';
-import { DAILY_ACTIVITY } from '@/data/seed';
+import { useStore } from '@/store/AppStore';
 import { PhoneCall, PhoneIncoming, PhoneMissed, ClipboardList, CheckCircle2, Hourglass, CalendarCheck, FileText, Wrench, Target } from 'lucide-react';
 
 export const sumMetrics = (list: MonthlyMetrics[]): MonthlyMetrics => list.reduce((a, m) => ({
@@ -42,7 +42,8 @@ export function PerformancePanel({ employee }: { employee: Employee }) {
   const months = employee.metrics;
   const [mi, setMi] = useState(months.length - 1);
   const m = months[mi];
-  const rows = DAILY_FOR(employee.id);
+  const { state } = useStore();
+  const rows = state.dailyActivity.filter((d) => d.employeeId === employee.id).slice(0, 14);
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -81,4 +82,3 @@ export function PerformancePanel({ employee }: { employee: Employee }) {
   );
 }
 
-const DAILY_FOR = (id: string) => DAILY_ACTIVITY.filter((d) => d.employeeId === id);

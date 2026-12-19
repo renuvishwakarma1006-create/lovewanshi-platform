@@ -3,7 +3,7 @@ import { CheckCircle2, Circle, FileText } from 'lucide-react';
 import { PageHero } from '@/components/site/SiteLayout';
 import { FinanceForm } from '@/components/shared/Forms';
 import { Card, StatusBadge } from '@/components/ui';
-import { BANKS } from '@/data/seed';
+import { useStore } from '@/store/AppStore';
 import { inr, cn } from '@/lib/format';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { FinanceStatus } from '@/types';
@@ -68,6 +68,7 @@ function EmiCalculator() {
 
 export default function Finance() {
   const { t } = useI18n();
+  const { state } = useStore();
   return (
     <>
       <PageHero eyebrow="Vehicle finance" title={t('sec.finance')} sub={t('sec.finance.sub')} />
@@ -92,7 +93,7 @@ export default function Finance() {
           </Card>
         </div>
         <div className="container-x mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-          {BANKS.map((b) => (
+          {state.banks.map((b) => (
             <div key={b.id} className="card p-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>
               <p className="mt-3 text-sm font-semibold leading-tight">{b.name}</p>

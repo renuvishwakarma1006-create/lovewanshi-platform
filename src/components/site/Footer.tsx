@@ -7,7 +7,7 @@ import { CATEGORIES } from '@/data/catalog';
 
 export function Footer() {
   const { t, lang } = useI18n();
-  const { state } = useStore();
+  const { state, live } = useStore();
   return (
     <footer className="relative overflow-hidden bg-navy-950 text-white/70">
       <div className="container-x grid gap-10 pb-10 pt-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
@@ -55,7 +55,7 @@ export function Footer() {
         <p className="text-gradient-gold text-center font-display text-[15vw] font-bold leading-[.85] tracking-tight opacity-90 lg:text-[188px]">LOVEWANSHI</p>
       </div>
       <div className="container-x mt-6 flex flex-col items-center justify-between gap-3 border-t border-white/10 py-6 text-xs sm:flex-row">
-        <span>© {new Date().getFullYear()} Lovewanshi Enterprises and Auto Dealer · Phase 1 frontend demo — all records are fictional.</span>
+        <span>© {new Date().getFullYear()} Lovewanshi Enterprises and Auto Dealer · {live ? 'All rights reserved.' : 'Demo mode — all records are fictional.'}</span>
         <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-2 font-medium text-white">Back to top <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold-400 text-navy-900"><ArrowUp size={14} /></span></button>
       </div>
     </footer>

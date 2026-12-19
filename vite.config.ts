@@ -4,5 +4,6 @@ import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   plugins: [react()],
+  build: { chunkSizeWarningLimit: 700 },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 });

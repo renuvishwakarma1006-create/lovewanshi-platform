@@ -7,21 +7,26 @@ import { useScope } from '../useScope';
 import { Avatar, Button, Card, EmptyState, Field, SearchBox, Select, StatusBadge, Tabs, Textarea } from '@/components/ui';
 import { FilterBar, InfoRow, TableWrap } from './common';
 import { FinanceTracker } from '@/pages/site/Finance';
-import { BANKS } from '@/data/seed';
 import { fmtDate, fmtDateTime, relTime } from '@/lib/date';
 import { cn, inr, pct, title } from '@/lib/format';
 import { PageHeader } from '../DashboardLayout';
 
 export const FIN_STATUSES: FinanceStatus[] = ['submitted', 'under-review', 'documents-required', 'approved', 'rejected', 'completed'];
-export const bankOf = (id: string) => BANKS.find((b) => b.id === id)!;
+const UNKNOWN_BANK = { id: '', name: 'Bank', short: 'Bank', branch: '', contactPerson: '', phone: '', color: '#46526b', rate: '', products: [] as string[] };
+/** The bank record for an id, from the store (falls back to a neutral placeholder while loading). */
+export function useBankOf() {
+  const { state } = useStore();
+  return (id: string) => state.banks.find((b) => b.id === id) ?? UNKNOWN_BANK;
+}
 
 export function BankChip({ id }: { id: string }) {
-  const b = bankOf(id);
+  const b = useBankOf()(id);
   return <span className="inline-flex items-center gap-2 text-sm"><span className="flex h-6 w-6 items-center justify-center rounded-md text-[8px] font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>{b.short}</span>;
 }
 
 export function FinanceTable({ base, showBank = true, linkBase }: { base?: FinanceApplication[]; showBank?: boolean; linkBase: string }) {
   const scope = useScope();
+  const { state: { banks } } = useStore();
   const apps = base ?? scope.financeApps;
   const [status, setStatus] = useState<'all' | FinanceStatus>('all');
   const [bank, setBank] = useState('');
@@ -32,7 +37,7 @@ export function FinanceTable({ base, showBank = true, linkBase }: { base?: Finan
       <Tabs className="mb-4 w-full sm:w-fit" value={status} onChange={setStatus} tabs={[{ id: 'all', label: 'All', count: apps.length }, ...FIN_STATUSES.map((s) => ({ id: s, label: title(s), count: apps.filter((a) => a.status === s).length }))]} />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search customer, vehicle, ID…" className="sm:w-72" />
-        {showBank && <Select value={bank} onChange={(e) => setBank(e.target.value)} className="h-10 sm:w-56" aria-label="Bank"><option value="">All banks</option>{BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select>}
+        {showBank && <Select value={bank} onChange={(e) => setBank(e.target.value)} className="h-10 sm:w-56" aria-label="Bank"><option value="">All banks</option>{banks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select>}
         <span className="text-xs text-ink-faint sm:ml-auto">{list.length} applications · {inr(list.reduce((a, x) => a + x.loanAmount, 0), true)} requested</span>
       </FilterBar>
       {list.length === 0 ? <Card><EmptyState title="No applications" text="Nothing matches this filter." /></Card> : (
@@ -64,12 +69,14 @@ export function FinanceDetailPage({ backTo, canUpdate, canEditDocs = true }: { b
   const { id } = useParams();
   const { state, actions } = useStore();
   const scope = useScope();
+  const bankOf = useBankOf();
   const app = scope.financeApps.find((a) => a.id === id);
   const [nextSel, setNext] = useState<FinanceStatus | ''>('');
   const [statusNote, setStatusNote] = useState('');
   const [note, setNote] = useState('');
   if (!app) return <Card><EmptyState title="Application not available" text="It doesn’t exist or isn’t assigned to your account." action={<Link to={backTo} className="btn btn-md btn-navy">Back to applications</Link>} /></Card>;
   const bank = bankOf(app.bankId);
+
   const flow: FinanceStatus[] = ['submitted', 'under-review', 'documents-required', 'approved', 'completed'];
   const next: FinanceStatus = nextSel || flow[Math.min(flow.length - 1, Math.max(0, flow.indexOf(app.status)) + 1)];
   const emp = state.employees.find((e) => e.id === app.employeeId);

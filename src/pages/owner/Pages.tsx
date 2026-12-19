@@ -13,7 +13,6 @@ import { CustomersView, GoldTable, NotificationsView, ServiceTable } from '@/com
 import { FilterBar, TableWrap } from '@/components/dashboard/modules/common';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { VehicleArt } from '@/components/site/VehicleArt';
-import { BANKS } from '@/data/seed';
 import { CATEGORIES, LOCATIONS } from '@/data/catalog';
 import { CAT_LABEL, SOURCE_LABEL, countBy, downloadCsv, enquiriesByDay, enquiriesByMonth, enquiriesByWeek, inRange } from '@/lib/analytics';
 import { fmtDate, fmtDateTime, monthLabel, relTime } from '@/lib/date';
@@ -165,7 +164,7 @@ export function OwnerBanks() {
     <>
       <PageHeader title="Bank partners" sub="Master view of all bank partners and the leads shared with each" />
       <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {BANKS.map((b) => {
+        {state.banks.map((b) => {
           const mine = apps.filter((a) => a.bankId === b.id);
           const appr = mine.filter((a) => a.status === 'approved' || a.status === 'completed').length;
           const decided = mine.filter((a) => ['approved', 'completed', 'rejected'].includes(a.status)).length;
@@ -182,7 +181,7 @@ export function OwnerBanks() {
           );
         })}
       </div>
-      <Card title={bank ? `Leads shared with ${BANKS.find((b) => b.id === bank)?.name}` : 'All bank leads'} subtitle="Click a bank card to filter" bodyClass="pt-4">
+      <Card title={bank ? `Leads shared with ${state.banks.find((b) => b.id === bank)?.name}` : 'All bank leads'} subtitle="Click a bank card to filter" bodyClass="pt-4">
         <FinanceTable base={bank ? apps.filter((a) => a.bankId === bank) : apps} showBank={!bank} linkBase="/app/owner/finance" />
       </Card>
     </>
@@ -303,7 +302,7 @@ export function OwnerReports() {
         <Card title="Finance application statistics"><BarChart labels={FIN_STATUSES.map((s) => title(s).replace('Documents ', 'Docs '))} series={[{ name: 'Applications', values: FIN_STATUSES.map((s) => fin.filter((f) => f.status === s).length) }]} height={220} /></Card>
         <Card title="Bank partner performance" bodyClass="p-0">
           <table className="table-x"><thead><tr><th>Bank</th><th className="text-right">Leads</th><th className="text-right">Approved</th><th className="text-right">Rejected</th><th className="text-right">Value</th></tr></thead>
-            <tbody>{BANKS.map((b) => { const x = state.financeApps.filter((f) => f.bankId === b.id); return <tr key={b.id}><td className="font-medium">{b.short}</td><td className="text-right tabular-nums">{x.length}</td><td className="text-right tabular-nums">{x.filter((f) => ['approved', 'completed'].includes(f.status)).length}</td><td className="text-right tabular-nums">{x.filter((f) => f.status === 'rejected').length}</td><td className="text-right tabular-nums">{inr(x.reduce((s, f) => s + f.loanAmount, 0), true)}</td></tr>; })}</tbody>
+            <tbody>{state.banks.map((b) => { const x = state.financeApps.filter((f) => f.bankId === b.id); return <tr key={b.id}><td className="font-medium">{b.short}</td><td className="text-right tabular-nums">{x.length}</td><td className="text-right tabular-nums">{x.filter((f) => ['approved', 'completed'].includes(f.status)).length}</td><td className="text-right tabular-nums">{x.filter((f) => f.status === 'rejected').length}</td><td className="text-right tabular-nums">{inr(x.reduce((s, f) => s + f.loanAmount, 0), true)}</td></tr>; })}</tbody>
           </table>
         </Card>
       </div>

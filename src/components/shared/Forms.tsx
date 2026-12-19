@@ -1,12 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react';
 import { Button, Field, Input, Select, Stars, Textarea } from '@/components/ui';
 import { useForm, required, mobile, positive } from './useForm';
 import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CATEGORIES, LOCATIONS, vehicleName } from '@/data/catalog';
-import { BANKS } from '@/data/seed';
 import type { Review, Vehicle, VehicleCategory } from '@/types';
 import { inr } from '@/lib/format';
 import { daysAhead, toInputDate } from '@/lib/date';
@@ -18,8 +17,25 @@ function useDefaults() {
   return { name: c?.name ?? s?.name ?? '', phone: (c?.phone ?? s?.phone ?? '').replace(/\D/g, '').slice(-10), location: c?.location ?? 'Bawdikheda', loggedIn: s?.role === 'customer' };
 }
 
+/** Shared submit state for forms whose action may hit the server (live mode). */
+function useSubmit() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true); setError('');
+    try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : 'Could not submit. Please try again.'); } finally { setBusy(false); }
+  };
+  return { busy, error, run };
+}
+function SubmitError({ text }: { text: string }) {
+  if (!text) return null;
+  return <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700"><AlertCircle size={16} className="mt-0.5 shrink-0" />{text}</p>;
+}
+const spin = (busy: boolean, icon: React.ReactNode) => (busy ? <Loader2 size={16} className="animate-spin" /> : icon);
+
 export function SuccessPanel({ title, id, text, children }: { title: string; id: string; text: string; children?: ReactNode }) {
   const d = useDefaults();
+  const { live } = useStore();
   return (
     <div className="flex flex-col items-center py-6 text-center animate-fadeUp">
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 size={30} /></span>
@@ -30,7 +46,7 @@ export function SuccessPanel({ title, id, text, children }: { title: string; id:
         {d.loggedIn ? <Link to="/app/customer" className="btn btn-md btn-navy">Track in my dashboard</Link> : <Link to="/signup" className="btn btn-md btn-navy">Create account to track</Link>}
         {children}
       </div>
-      <p className="mt-4 text-[11px] text-ink-faint">Demo mode — no SMS or bank request is actually sent.</p>
+      {!live && <p className="mt-4 text-[11px] text-ink-faint">Demo mode — no SMS or bank request is actually sent.</p>}
     </div>
   );
 }
@@ -45,13 +61,16 @@ export function EnquiryForm({ vehicle, compact, onDone }: { vehicle?: Vehicle; c
     { name: d.name, phone: d.phone, location: d.location, type: 'purchase', message: vehicle ? `I am interested in the ${vehicleName(vehicle)}. Please share the best price.` : '' },
     { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), message: required(t('form.required')) },
   );
+  const sub = useSubmit();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.validate()) return;
-    const id = actions.addEnquiry({ customerName: f.values.name, phone: f.values.phone, location: f.values.location, type: f.values.type as 'purchase', message: f.values.message, vehicleId: vehicle?.id, category: vehicle?.category, budget: vehicle?.price });
-    setDone(id);
-    onDone?.(id);
-    inviteReview({ topic: 'purchase', reason: 'Thanks for your enquiry! How was your experience browsing our vehicles?' });
+    void sub.run(async () => {
+      const id = await actions.addEnquiry({ customerName: f.values.name, phone: f.values.phone, location: f.values.location, type: f.values.type as 'purchase', message: f.values.message, vehicleId: vehicle?.id, category: vehicle?.category, budget: vehicle?.price });
+      setDone(id);
+      onDone?.(id);
+      inviteReview({ topic: 'purchase', reason: 'Thanks for your enquiry! How was your experience browsing our vehicles?' });
+    });
   };
   if (done) return <SuccessPanel title="Enquiry sent successfully" id={done} text="Our sales executive will call you within 30 minutes during business hours." />;
   return (
@@ -65,7 +84,8 @@ export function EnquiryForm({ vehicle, compact, onDone }: { vehicle?: Vehicle; c
         <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
       </div>
       <Field label={t('common.message')} error={f.errors.message} required><Textarea value={f.values.message} onChange={f.set('message')} invalid={!!f.errors.message} rows={3} /></Field>
-      <Button type="submit" variant="gold" size="lg" icon={<Send size={16} />}>{t('common.enquire')}</Button>
+      <SubmitError text={sub.error} />
+      <Button type="submit" variant="gold" size="lg" disabled={sub.busy} icon={spin(sub.busy, <Send size={16} />)}>{t('common.enquire')}</Button>
     </form>
   );
 }
@@ -88,18 +108,23 @@ export function FinanceForm({ vehicle, onDone }: { vehicle?: Vehicle; onDone?: (
     },
   );
   const models = state.vehicles.filter((v) => v.category === f.values.category);
+  const banks = state.banks.filter((b) => b.products.some((p) => p !== 'Gold loan'));
+  const bankId = banks.some((b) => b.id === f.values.bank) ? f.values.bank : banks[0]?.id ?? '';
+  const sub = useSubmit();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.validate()) return;
-    const id = actions.addFinanceApp({
-      customerName: f.values.name, phone: f.values.phone, location: f.values.location, vehicleCategory: f.values.category as VehicleCategory, vehicleName: f.values.model,
-      vehiclePrice: Number(f.values.price), loanAmount: Number(f.values.loan), bankId: f.values.bank, employment: f.values.employment, info: f.values.info,
+    void sub.run(async () => {
+      const id = await actions.addFinanceApp({
+        customerName: f.values.name, phone: f.values.phone, location: f.values.location, vehicleCategory: f.values.category as VehicleCategory, vehicleName: f.values.model,
+        vehiclePrice: Number(f.values.price), loanAmount: Number(f.values.loan), bankId, employment: f.values.employment, info: f.values.info,
+      });
+      setDone(id);
+      onDone?.();
+      inviteReview({ topic: 'finance', reason: 'Your finance application is submitted. Tell us how easy the process was.' });
     });
-    setDone(id);
-    onDone?.();
-    inviteReview({ topic: 'finance', reason: 'Your finance application is submitted. Tell us how easy the process was.' });
   };
-  if (done) return <SuccessPanel title="Finance application submitted" id={done} text={`Your application has been shared with ${BANKS.find((b) => b.id === f.values.bank)?.name}. Track every step — review, documents, approval — from your dashboard.`} />;
+  if (done) return <SuccessPanel title="Finance application submitted" id={done} text={`Your application has been shared with ${state.banks.find((b) => b.id === bankId)?.name ?? 'our partner bank'}. Track every step — review, documents, approval — from your dashboard.`} />;
   const ltv = Number(f.values.price) ? Math.round((Number(f.values.loan) / Number(f.values.price)) * 100) : 0;
   return (
     <form onSubmit={submit} className="grid gap-4" noValidate>
@@ -116,12 +141,13 @@ export function FinanceForm({ vehicle, onDone }: { vehicle?: Vehicle; onDone?: (
         </Field>
         <Field label="Vehicle price (₹)" error={f.errors.price} required><Input value={f.values.price} onChange={f.set('price')} invalid={!!f.errors.price} inputMode="numeric" placeholder="e.g. 735000" /></Field>
         <Field label="Required loan amount (₹)" error={f.errors.loan} required hint={ltv ? `${ltv}% of vehicle value · approx. EMI ${inr(Math.round(Number(f.values.loan) * 0.0207))}/mo for 5 yrs` : undefined}><Input value={f.values.loan} onChange={f.set('loan')} invalid={!!f.errors.loan} inputMode="numeric" /></Field>
-        <Field label="Preferred bank"><Select value={f.values.bank} onChange={f.set('bank')}>{BANKS.filter((b) => b.id !== 'b6').map((b) => <option key={b.id} value={b.id}>{b.name} · {b.rate}</option>)}</Select></Field>
+        <Field label="Preferred bank" hint={banks.length ? undefined : 'Bank partners are being added — please call us.'}><Select value={bankId} onChange={f.set('bank')} disabled={!banks.length}>{banks.map((b) => <option key={b.id} value={b.id}>{b.name} · {b.rate}</option>)}</Select></Field>
         <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
       </div>
       <Field label="Employment / business details" error={f.errors.employment} required><Input value={f.values.employment} onChange={f.set('employment')} invalid={!!f.errors.employment} placeholder="e.g. Farmer — 10 acres, or Transport business" /></Field>
       <Field label="Additional information"><Textarea value={f.values.info} onChange={f.set('info')} rows={2} placeholder="Existing loans, preferred tenure, down payment…" /></Field>
-      <Button type="submit" variant="gold" size="lg" icon={<Send size={16} />}>{t('common.applyNow')}</Button>
+      <SubmitError text={sub.error} />
+      <Button type="submit" variant="gold" size="lg" disabled={sub.busy || !bankId} icon={spin(sub.busy, <Send size={16} />)}>{t('common.applyNow')}</Button>
     </form>
   );
 }
@@ -136,12 +162,15 @@ export function ServiceForm({ onDone }: { onDone?: () => void }) {
     { name: d.name, phone: d.phone, type: 'tractor', brand: '', model: '', requirement: 'Periodic service', date: toInputDate(daysAhead(2)), location: d.location, notes: '' },
     { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), brand: required(t('form.required')), model: required(t('form.required')), date: (v) => (!v ? 'Choose a date' : v < toInputDate(daysAhead(0)) ? 'Date cannot be in the past' : undefined) },
   );
+  const sub = useSubmit();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.validate()) return;
-    const id = actions.addServiceRequest({ customerName: f.values.name, phone: f.values.phone, vehicleType: f.values.type as VehicleCategory, brand: f.values.brand, model: f.values.model, requirement: f.values.requirement, preferredDate: f.values.date, location: f.values.location, notes: f.values.notes });
-    setDone(id);
-    onDone?.();
+    void sub.run(async () => {
+      const id = await actions.addServiceRequest({ customerName: f.values.name, phone: f.values.phone, vehicleType: f.values.type as VehicleCategory, brand: f.values.brand, model: f.values.model, requirement: f.values.requirement, preferredDate: f.values.date, location: f.values.location, notes: f.values.notes });
+      setDone(id);
+      onDone?.();
+    });
   };
   if (done) return <SuccessPanel title="Service appointment requested" id={done} text={`We will confirm your slot for ${new Date(f.values.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} by phone.`} />;
   return (
@@ -157,14 +186,15 @@ export function ServiceForm({ onDone }: { onDone?: () => void }) {
         <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
       </div>
       <Field label="Additional notes"><Textarea value={f.values.notes} onChange={f.set('notes')} rows={2} placeholder="Describe the issue, or request village pickup…" /></Field>
-      <Button type="submit" variant="gold" size="lg" icon={<Send size={16} />}>{t('common.bookService')}</Button>
+      <SubmitError text={sub.error} />
+      <Button type="submit" variant="gold" size="lg" disabled={sub.busy} icon={spin(sub.busy, <Send size={16} />)}>{t('common.bookService')}</Button>
     </form>
   );
 }
 
 // ---------------- Gold loan ----------------
 export function GoldForm({ onDone }: { onDone?: () => void }) {
-  const { actions } = useStore();
+  const { actions, state } = useStore();
   const { t } = useI18n();
   const d = useDefaults();
   const [done, setDone] = useState<string | null>(null);
@@ -173,12 +203,17 @@ export function GoldForm({ onDone }: { onDone?: () => void }) {
     { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), grams: positive('Enter approximate grams'), loan: positive() },
   );
   const est = Number(f.values.grams) > 0 ? Math.round(Number(f.values.grams) * 5400) : 0;
+  const goldBanks = state.banks.filter((b) => b.products.includes('Gold loan'));
+  const bankId = goldBanks.some((b) => b.id === f.values.bank) ? f.values.bank : goldBanks[0]?.id ?? '';
+  const sub = useSubmit();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.validate()) return;
-    const id = actions.addGoldLead({ name: f.values.name, phone: f.values.phone, goldGrams: Number(f.values.grams), loanAmount: Number(f.values.loan), bankId: f.values.bank, location: f.values.location });
-    setDone(id);
-    onDone?.();
+    void sub.run(async () => {
+      const id = await actions.addGoldLead({ name: f.values.name, phone: f.values.phone, goldGrams: Number(f.values.grams), loanAmount: Number(f.values.loan), bankId, location: f.values.location });
+      setDone(id);
+      onDone?.();
+    });
   };
   if (done) return <SuccessPanel title="Gold loan enquiry received" id={done} text="Our finance desk will call you to schedule a valuation with the selected partner." />;
   return (
@@ -188,10 +223,11 @@ export function GoldForm({ onDone }: { onDone?: () => void }) {
         <Field label={t('common.mobile')} error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} inputMode="numeric" maxLength={10} leading={<span className="text-xs font-semibold">+91</span>} /></Field>
         <Field label="Approximate gold quantity (grams)" error={f.errors.grams} required hint={est ? `Indicative eligibility up to ${inr(est)} (demo rate ₹5,400/g, 75% LTV)` : undefined}><Input value={f.values.grams} onChange={f.set('grams')} invalid={!!f.errors.grams} inputMode="decimal" placeholder="e.g. 40" /></Field>
         <Field label="Required loan amount (₹)" error={f.errors.loan} required><Input value={f.values.loan} onChange={f.set('loan')} invalid={!!f.errors.loan} inputMode="numeric" placeholder="e.g. 150000" /></Field>
-        <Field label="Preferred bank / NBFC"><Select value={f.values.bank} onChange={f.set('bank')}>{BANKS.filter((b) => b.products.includes('Gold loan')).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
+        <Field label="Preferred bank / NBFC"><Select value={bankId} onChange={f.set('bank')} disabled={!goldBanks.length}>{goldBanks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
         <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
       </div>
-      <Button type="submit" variant="gold" size="lg" icon={<Send size={16} />}>{t('common.submit')}</Button>
+      <SubmitError text={sub.error} />
+      <Button type="submit" variant="gold" size="lg" disabled={sub.busy || !bankId} icon={spin(sub.busy, <Send size={16} />)}>{t('common.submit')}</Button>
     </form>
   );
 }
@@ -203,15 +239,18 @@ export function ReviewForm({ topic = 'general', onDone }: { topic?: Review['topi
   const [rating, setRating] = useState(0);
   const [ratingErr, setRatingErr] = useState('');
   const [done, setDone] = useState(false);
+  const sub = useSubmit();
   const f = useForm({ name: d.name, location: d.location, topic, text: '' } as Record<string, string>, { name: required(), text: (v) => (v.trim().length < 15 ? 'Please write at least 15 characters' : undefined) });
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const ok = f.validate();
     if (!rating) setRatingErr('Please select a rating');
     if (!ok || !rating) return;
-    actions.addReview({ name: f.values.name, location: f.values.location, rating, text: f.values.text, topic: f.values.topic as Review['topic'], customerId: state.session?.role === 'customer' ? state.session.userId : undefined });
-    setDone(true);
-    onDone?.();
+    void sub.run(async () => {
+      await actions.addReview({ name: f.values.name, location: f.values.location, rating, text: f.values.text, topic: f.values.topic as Review['topic'], customerId: state.session?.role === 'customer' ? state.session.userId : undefined });
+      setDone(true);
+      onDone?.();
+    });
   };
   if (done) return (
     <div className="flex flex-col items-center py-6 text-center animate-fadeUp">
@@ -229,7 +268,8 @@ export function ReviewForm({ topic = 'general', onDone }: { topic?: Review['topi
       </div>
       <Field label="Feedback about"><Select value={f.values.topic} onChange={f.set('topic')}><option value="purchase">Vehicle purchase</option><option value="service">Service centre</option><option value="finance">Finance assistance</option><option value="gold">Gold loan assistance</option><option value="general">General experience</option></Select></Field>
       <Field label="Your review" error={f.errors.text} required><Textarea value={f.values.text} onChange={f.set('text')} invalid={!!f.errors.text} rows={4} placeholder="Tell others about your experience…" /></Field>
-      <Button type="submit" variant="gold" size="lg">Submit review</Button>
+      <SubmitError text={sub.error} />
+      <Button type="submit" variant="gold" size="lg" disabled={sub.busy} icon={sub.busy ? <Loader2 size={16} className="animate-spin" /> : undefined}>Submit review</Button>
     </form>
   );
 }

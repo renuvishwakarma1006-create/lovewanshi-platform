@@ -262,5 +262,5 @@ export interface Session {
   name: string;
   phone?: string;
   email?: string;
-  method: 'otp' | 'google' | 'demo';
+  method: 'otp' | 'google' | 'demo' | 'email';
 }

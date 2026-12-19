@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useStore } from '@/store/AppStore';
-import { BANKS } from '@/data/seed';
 import { now } from '@/lib/date';
 
 /**
@@ -23,7 +22,7 @@ export function useScope() {
     const overdue = followUps.filter((f) => f.status !== 'completed' && new Date(f.dueAt) < now());
     return {
       role, uid, session: s, teamIds, enquiries, followUps, customers, financeApps, serviceRequests, notifications, overdue,
-      employee: state.employees.find((e) => e.id === uid), manager: state.managers.find((m) => m.id === uid), bank: BANKS.find((b) => b.id === uid),
+      employee: state.employees.find((e) => e.id === uid), manager: state.managers.find((m) => m.id === uid), bank: state.banks.find((b) => b.id === uid),
       customer: state.customers.find((c) => c.id === uid),
     };
   }, [state, s]);

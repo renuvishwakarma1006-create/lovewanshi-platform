@@ -2,18 +2,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Car, CheckCircle2, ClipboardList, FileText, Hourglass, Inbox, UserCog, Users, Wrench, Briefcase } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Avatar, Card, StatCard, StatusBadge } from '@/components/ui';
+import { Avatar, Card, EmptyState, StatCard, StatusBadge } from '@/components/ui';
 import { BarChart, DonutChart, HBarChart, LineChart, SERIES } from '@/components/charts';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { TodayCallout, isOverdue } from '@/components/dashboard/modules/FollowUps';
-import { MONTHLY_BUSINESS } from '@/data/seed';
 import { CAT_LABEL, SOURCE_LABEL, countBy, enquiriesByMonth } from '@/lib/analytics';
 import { fmtTime, monthLabel, now, relTime, fmtDate } from '@/lib/date';
 import { inr, pct } from '@/lib/format';
 import type { LeadSource, VehicleCategory } from '@/types';
 
 export default function OwnerOverview() {
-  const { state } = useStore();
+  const { state, live } = useStore();
   const nav = useNavigate();
   const E = state.enquiries;
   const byMonth = enquiriesByMonth(E);
@@ -22,18 +21,20 @@ export default function OwnerOverview() {
   const cats = countBy(E.filter((e) => e.category !== 'other'), (e) => e.category as VehicleCategory);
   const activeEmps = state.employees.filter((e) => e.status === 'active');
   const team = teamSeries(state.employees);
-  const lastMonth = team[team.length - 1];
+  const lastMonth = team[team.length - 1] ?? { month: byMonth[byMonth.length - 1].month };
   const topEmps = [...state.employees].sort((a, b) => b.metrics[b.metrics.length - 1].enquiriesConverted - a.metrics[a.metrics.length - 1].enquiriesConverted).slice(0, 8);
   const upcoming = state.followUps.filter((f) => f.status !== 'completed').sort((a, b) => a.dueAt.localeCompare(b.dueAt)).slice(0, 6);
-  const rev = MONTHLY_BUSINESS;
-  const revDelta = Math.round(((rev[5].revenue - rev[4].revenue) / rev[4].revenue) * 100);
+  const rev = state.business;
+  const revLast = rev[rev.length - 1];
+  const revPrev = rev[rev.length - 2];
+  const revDelta = revLast && revPrev && revPrev.revenue ? Math.round(((revLast.revenue - revPrev.revenue) / revPrev.revenue) * 100) : 0;
   return (
     <>
       <PageHeader title="Good morning 👋" sub={`Business overview for ${now().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} — all branches`}
         actions={<><Link to="/app/owner/reports" className="btn btn-md btn-outline">Full reports</Link><Link to="/app/owner/enquiries" className="btn btn-md btn-navy">View enquiries</Link></>} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="Total enquiries" value={E.length} icon={<ClipboardList size={17} />} delta={pct(cur.total - prev.total, prev.total)} hint="all time, demo data" onClick={() => nav('/app/owner/enquiries')} />
+        <StatCard label="Total enquiries" value={E.length} icon={<ClipboardList size={17} />} delta={pct(cur.total - prev.total, prev.total)} hint={live ? "all time" : "all time, demo data"} onClick={() => nav('/app/owner/enquiries')} />
         <StatCard label="New enquiries" value={E.filter((e) => e.status === 'new').length} icon={<Inbox size={17} />} tone="blue" hint="awaiting first contact" onClick={() => nav('/app/owner/enquiries')} />
         <StatCard label="Pending enquiries" value={E.filter((e) => ['pending', 'negotiation', 'contacted'].includes(e.status)).length} icon={<Hourglass size={17} />} tone="red" hint="contacted · negotiation · pending" />
         <StatCard label="Converted" value={E.filter((e) => e.status === 'converted').length} icon={<CheckCircle2 size={17} />} tone="green" hint={`${pct(E.filter((e) => e.status === 'converted').length, E.length)}% conversion rate`} />
@@ -45,11 +46,12 @@ export default function OwnerOverview() {
         <StatCard label="Service requests" value={state.serviceRequests.length} icon={<Wrench size={17} />} tone="violet" hint={`${state.serviceRequests.filter((s) => s.status === 'requested' || s.status === 'scheduled').length} open`} onClick={() => nav('/app/owner/service')} />
       </div>
 
-      <div className="mt-5"><TodayCallout followUps={state.followUps.filter((f) => f.employeeId === 'e1')} onOpen={() => nav('/app/owner/follow-ups')} /></div>
+      <div className="mt-5"><TodayCallout followUps={live ? state.followUps : state.followUps.filter((f) => f.employeeId === 'e1')} onOpen={() => nav('/app/owner/follow-ups')} /></div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        <Card className="xl:col-span-2" title="Monthly business performance" subtitle="Sales value (₹) — demo figures" action={<div className="text-right"><p className="font-display text-xl font-semibold">{inr(rev[5].revenue, true)}</p><p className="text-xs text-emerald-700">▲ {revDelta}% vs last month · {rev[5].unitsSold} units</p></div>}>
-          <BarChart labels={rev.map((r) => monthLabel(r.month))} series={[{ name: 'Sales value', values: rev.map((r) => r.revenue) }]} format={(v) => inr(v, true)} height={250} />
+        <Card className="xl:col-span-2" title="Monthly business performance" subtitle={live ? 'Sales value (₹) from monthly figures' : 'Sales value (₹) — demo figures'} action={revLast && <div className="text-right"><p className="font-display text-xl font-semibold">{inr(revLast.revenue, true)}</p><p className={`text-xs ${revDelta >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{revDelta >= 0 ? '▲' : '▼'} {Math.abs(revDelta)}% vs last month · {revLast.unitsSold} units</p></div>}>
+          {rev.length ? <BarChart labels={rev.map((r) => monthLabel(r.month))} series={[{ name: 'Sales value', values: rev.map((r) => r.revenue) }]} format={(v) => inr(v, true)} height={250} />
+            : <EmptyState title="No sales figures yet" text="Monthly sales totals will appear here once they are recorded in the business_monthly table." />}
         </Card>
         <Card title="Lead sources" subtitle="Where enquiries come from">
           <DonutChart data={(Object.keys(sources) as LeadSource[]).sort((a, b) => sources[b] - sources[a]).map((k) => ({ name: SOURCE_LABEL[k], value: sources[k] }))} center={<><span className="font-display text-2xl font-semibold">{E.length}</span><span className="text-[11px] text-ink-faint">enquiries</span></>} />

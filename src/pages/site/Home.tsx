@@ -4,7 +4,6 @@ import { ArrowRight, ArrowUpRight, BadgeCheck, Banknote, ChevronDown, ChevronLef
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
 import { CATEGORIES, LOCATIONS } from '@/data/catalog';
-import { BANKS } from '@/data/seed';
 import { HeroScene, VehicleArt } from '@/components/site/VehicleArt';
 import { VehicleCard } from '@/components/site/VehicleCard';
 import { SectionHeader } from '@/components/site/SectionHeader';
@@ -81,12 +80,12 @@ const FAQS = [
 
 export default function Home() {
   const { t, lang } = useI18n();
-  const { state } = useStore();
+  const { state, publicReady } = useStore();
   const [financeFor, setFinanceFor] = useState<Vehicle | null>(null);
   const [nuTab, setNuTab] = useState<'new' | 'used'>('new');
   const [faq, setFaq] = useState(0);
   const [ti, setTi] = useState(0);
-  const featured = state.vehicles.filter((v) => v.featured).slice(0, 6);
+  const featured = (state.vehicles.some((v) => v.featured) ? state.vehicles.filter((v) => v.featured) : state.vehicles).filter((v) => v.status !== 'sold').slice(0, 6);
   const nu = state.vehicles.filter((v) => v.condition === nuTab).slice(0, 4);
   const approved = state.reviews.filter((r) => r.status === 'approved');
   const testimonials = approved.filter((r) => r.rating >= 4).slice(0, 5);
@@ -117,15 +116,17 @@ export default function Home() {
           <div className="relative mt-8 sm:mt-10">
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-navy-900 sm:aspect-[21/9]">
               <div className="absolute inset-0"><HeroScene /></div>
-              <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-navy-900 backdrop-blur sm:left-6 sm:top-6">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />{state.vehicles.filter((v) => v.status === 'available').length} vehicles in stock today
-              </div>
+              {state.vehicles.some((v) => v.status === 'available') && (
+                <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-navy-900 backdrop-blur sm:left-6 sm:top-6">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />{state.vehicles.filter((v) => v.status === 'available').length} vehicles in stock today
+                </div>
+              )}
             </div>
             <HeroSearch />
           </div>
 
           <div className="mt-10 grid grid-cols-2 divide-[#e4e7ee] sm:mt-32 md:grid-cols-4 md:divide-x">
-            {[['3,200+', t('stats.sold')], ['9,500+', t('stats.customers')], [String(BANKS.length) + '+', t('stats.banks')], ['18+', t('stats.years')]].map(([n, l]) => (
+            {[['3,200+', t('stats.sold')], ['9,500+', t('stats.customers')], [String(Math.max(state.banks.length, 1)) + '+', t('stats.banks')], ['18+', t('stats.years')]].map(([n, l]) => (
               <div key={l} className="py-4 text-center">
                 <p className="font-display text-4xl font-semibold tracking-tight text-navy-900 sm:text-5xl">{n}</p>
                 <p className="mt-1 text-sm text-ink-soft">{l}</p>
@@ -164,9 +165,11 @@ export default function Home() {
       <section className="bg-white py-16 md:py-24">
         <div className="container-x">
           <SectionHeader eyebrow="Featured" title={t('sec.featured')} sub={t('sec.featured.sub')} action={<Link to="/inventory" className="btn btn-md btn-outline">{t('sec.viewAll')} <ArrowRight size={15} /></Link>} />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((v) => <VehicleCard key={v.id} v={v} onFinance={setFinanceFor} />)}
-          </div>
+          {featured.length ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((v) => <VehicleCard key={v.id} v={v} onFinance={setFinanceFor} />)}
+            </div>
+          ) : <NoStock loading={!publicReady} />}
         </div>
       </section>
 
@@ -175,7 +178,7 @@ export default function Home() {
         <p className="mb-5 text-center text-xs font-semibold uppercase tracking-[.2em] text-ink-faint">{t('sec.banks')}</p>
         <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
           <div className="flex w-max animate-marquee gap-14">
-            {[...BANKS, ...BANKS, ...BANKS, ...BANKS].map((b, i) => (
+            {[...state.banks, ...state.banks, ...state.banks, ...state.banks].map((b, i) => (
               <span key={i} className="flex items-center gap-2.5 text-lg font-semibold text-slate-400 grayscale transition hover:text-slate-700 hover:grayscale-0">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg text-[10px] font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 3)}</span>{b.name}
               </span>
@@ -188,9 +191,11 @@ export default function Home() {
       <section className="bg-surface-muted py-16 md:py-24">
         <div className="container-x">
           <SectionHeader eyebrow="Inventory" title={t('sec.newUsed')} action={<Tabs value={nuTab} onChange={setNuTab} tabs={[{ id: 'new', label: t('sec.new'), count: state.vehicles.filter((v) => v.condition === 'new').length }, { id: 'used', label: t('sec.used'), count: state.vehicles.filter((v) => v.condition === 'used').length }]} />} />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {nu.map((v) => <VehicleCard key={v.id} v={v} />)}
-          </div>
+          {nu.length ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {nu.map((v) => <VehicleCard key={v.id} v={v} />)}
+            </div>
+          ) : <NoStock loading={!publicReady} />}
           <div className="mt-8 text-center"><Link to={`/inventory?condition=${nuTab}`} className="btn btn-md btn-navy">{nuTab === 'new' ? t('sec.new') : t('sec.used')} — {t('sec.viewAll')} <ArrowRight size={15} /></Link></div>
         </div>
       </section>
@@ -269,7 +274,7 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap gap-3"><Link to="/finance" className="btn btn-lg btn-gold">{t('common.applyNow')}</Link><Link to="/finance#emi" className="btn btn-lg btn-outline">EMI calculator</Link></div>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {BANKS.map((b) => (
+            {state.banks.map((b) => (
               <div key={b.id} className="card flex flex-col items-start gap-3 p-4">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl text-xs font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>
                 <div><p className="text-sm font-semibold leading-tight">{b.name}</p><p className="mt-1 text-xs text-ink-faint">{b.rate}</p></div>
@@ -304,7 +309,7 @@ export default function Home() {
       {/* REVIEWS GRID */}
       <section className="bg-surface-muted py-16 md:py-24">
         <div className="container-x">
-          <SectionHeader eyebrow="Reviews" title={t('sec.reviews')} sub={`${avg.toFixed(1)} out of 5 from ${approved.length} reviews`} action={<Link to="/reviews" className="btn btn-md btn-navy">Read all & write a review</Link>} />
+          <SectionHeader eyebrow="Reviews" title={t('sec.reviews')} sub={approved.length ? `${avg.toFixed(1)} out of 5 from ${approved.length} reviews` : 'Be the first to share your experience.'} action={<Link to="/reviews" className="btn btn-md btn-navy">Read all & write a review</Link>} />
           <div className="grid gap-4 md:grid-cols-3">
             {approved.slice(0, 6).map((r) => (
               <article key={r.id} className="card flex flex-col p-5">
@@ -382,6 +387,16 @@ export default function Home() {
         {financeFor && <FinanceForm vehicle={financeFor} />}
       </Modal>
     </>
+  );
+}
+
+function NoStock({ loading }: { loading: boolean }) {
+  return (
+    <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <p className="font-display text-lg font-semibold">{loading ? 'Loading vehicles…' : 'New stock is being added'}</p>
+      {!loading && <p className="max-w-md text-sm text-ink-soft">Tell us what you are looking for and we will call you as soon as a matching vehicle arrives.</p>}
+      {!loading && <Link to="/contact" className="btn btn-md btn-navy mt-1">Send an enquiry</Link>}
+    </div>
   );
 }
 

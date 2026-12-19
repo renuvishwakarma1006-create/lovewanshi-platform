@@ -22,7 +22,7 @@ export function ManagerOverview() {
   const team = state.employees.filter((e) => e.managerId === m.id);
   const E = scope.enquiries;
   const ts = teamSeries(team);
-  const cur = ts[ts.length - 1];
+  const cur = ts[ts.length - 1] ?? { totalCalls: 0 };
   const todays = scope.followUps.filter((f) => f.status !== 'completed' && isToday(f.dueAt)).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
   const stale = E.filter((e) => ['contacted', 'pending', 'negotiation'].includes(e.status) && Date.now() - new Date(e.createdAt).getTime() > 5 * 864e5);
   return (

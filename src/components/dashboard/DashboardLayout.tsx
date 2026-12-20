@@ -211,7 +211,7 @@ export function PageHeader({ title, sub, actions, children }: { title: ReactNode
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{title}</h1>
+        <h1 className="font-editorial text-[34px] leading-[1.05] text-ink sm:text-[42px]">{title}</h1>
         {sub && <p className="mt-1 text-sm text-ink-soft">{sub}</p>}
         {children}
       </div>

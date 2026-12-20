@@ -4,27 +4,30 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Monochrome "noir" scale (kept under the name navy so every component follows the new theme)
         navy: {
-          50: '#f2f5fb', 100: '#e3e9f5', 200: '#c3cfe6', 300: '#93a7cc', 400: '#5f78a8',
-          500: '#3c5587', 600: '#2a3f6b', 700: '#1d2e53', 800: '#14223f', 900: '#0d1730', 950: '#080f22',
+          50: '#f5f5f4', 100: '#e8e8e6', 200: '#d2d2cf', 300: '#a9a9a5', 400: '#7d7d79',
+          500: '#5b5b58', 600: '#40403e', 700: '#2b2b2a', 800: '#1b1b1b', 900: '#0f0f0f', 950: '#080808',
         },
+        // Champagne accent (kept under the name gold)
         gold: {
-          50: '#fdf8eb', 100: '#faeecb', 200: '#f4dc93', 300: '#edc65a', 400: '#e5b134',
-          500: '#d4961c', 600: '#b07514', 700: '#8c5714', 800: '#734617', 900: '#623b18',
+          50: '#f8f7f3', 100: '#efece4', 200: '#e2ddd0', 300: '#d2cab6', 400: '#c2b79c', 500: '#a8997a',
+          600: '#7a6e52', 700: '#655b43', 800: '#4c4433', 900: '#363026',
         },
-        surface: { DEFAULT: '#ffffff', muted: '#f5f6f8', sunken: '#eceef2' },
-        ink: { DEFAULT: '#0d1730', soft: '#46526b', faint: '#7b8499' },
+        surface: { DEFAULT: '#ffffff', muted: '#f4f3f0', sunken: '#eae9e5' },
+        ink: { DEFAULT: '#0f0f0f', soft: '#4a4a47', faint: '#85857f' },
       },
       fontFamily: {
         sans: ['"Inter"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', '"Noto Sans Devanagari"', 'sans-serif'],
-        display: ['"Space Grotesk"', '"Inter"', 'system-ui', '"Noto Sans Devanagari"', 'sans-serif'],
+        display: ['"Archivo"', '"Inter"', 'system-ui', '"Noto Sans Devanagari"', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', '"Noto Serif Devanagari"', 'serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(13,23,48,.04), 0 4px 16px -4px rgba(13,23,48,.08)',
-        lift: '0 2px 4px rgba(13,23,48,.05), 0 18px 40px -12px rgba(13,23,48,.22)',
-        gold: '0 8px 24px -8px rgba(212,150,28,.55)',
+        card: '0 1px 0 rgba(0,0,0,.02)',
+        lift: '0 18px 40px -18px rgba(0,0,0,.28)',
+        gold: 'none',
       },
-      borderRadius: { xl: '0.875rem', '2xl': '1.125rem' },
+      borderRadius: { lg: '3px', xl: '4px', '2xl': '4px', '3xl': '6px' },
       keyframes: {
         blurIn: { '0%': { opacity: 0, filter: 'blur(12px)', transform: 'translateY(12px)' }, '100%': { opacity: 1, filter: 'blur(0)', transform: 'none' } },
         fadeUp: { '0%': { opacity: 0, transform: 'translateY(10px)' }, '100%': { opacity: 1, transform: 'none' } },

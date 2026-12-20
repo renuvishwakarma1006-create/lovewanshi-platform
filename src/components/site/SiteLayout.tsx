@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppButton } from './WhatsAppButton';
+import { HairGrid } from './Editorial';
 
 export function ScrollToTop() {
   const { pathname } = useLocation();
@@ -23,13 +24,12 @@ export function SiteLayout() {
 
 export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <section className="relative overflow-hidden bg-navy-900 text-white">
-      <div className="absolute inset-0 opacity-[.07]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)', backgroundSize: '22px 22px' }} />
-      <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-gold-400/10 blur-3xl" />
-      <div className="container-x relative py-14 md:py-20">
-        <p className="eyebrow text-gold-300"><span className="h-px w-6 bg-current" />{eyebrow}</p>
-        <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.08] sm:text-5xl">{title}</h1>
-        {sub && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/70">{sub}</p>}
+    <section className="relative overflow-hidden border-b border-white/10 bg-navy-900 text-white">
+      <HairGrid cols={4} dark />
+      <div className="container-x relative pb-14 pt-16 md:pb-20 md:pt-24">
+        <p className="text-[10.5px] font-semibold uppercase tracking-[.26em] text-white/45">{eyebrow}</p>
+        <h1 className="mt-5 max-w-4xl font-editorial text-[44px] leading-[1.02] sm:text-[64px]">{title}</h1>
+        {sub && <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-white/60">{sub}</p>}
         {children}
       </div>
     </section>

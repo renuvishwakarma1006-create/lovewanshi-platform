@@ -92,7 +92,7 @@ function DemoLogin() {
   };
   return (
     <AuthLayout>
-      <h1 className="text-3xl font-semibold">{t('auth.welcome')}</h1>
+      <h1 className="font-editorial text-[40px] leading-none">{t('auth.welcome')}</h1>
       <p className="mt-2 text-sm text-ink-soft">Log in with your mobile number to manage enquiries, finance and service.</p>
       <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
         <Field label={t('common.mobile')} error={err}>
@@ -131,12 +131,12 @@ function DemoSignup() {
   };
   return (
     <AuthLayout>
-      <h1 className="text-3xl font-semibold">{t('auth.create')}</h1>
+      <h1 className="font-editorial text-[40px] leading-none">{t('auth.create')}</h1>
       <p className="mt-2 text-sm text-ink-soft">It takes less than a minute. We’ll verify your number with an OTP.</p>
       <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
         <Field label={t('common.name')} error={errs.name}><Input value={name} onChange={(e) => setName(e.target.value)} invalid={!!errs.name} placeholder="e.g. Ramesh Patel" autoComplete="name" /></Field>
         <Field label={t('common.mobile')} error={errs.phone}><Input value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} invalid={!!errs.phone} inputMode="numeric" maxLength={10} placeholder="98XXX XXXXX" leading={<span className="text-xs font-semibold">+91</span>} /></Field>
-        <label className="flex items-start gap-2.5 text-sm text-ink-soft"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0d1730]" />I agree to be contacted by Lovewanshi about my enquiries via call, SMS or WhatsApp.</label>
+        <label className="flex items-start gap-2.5 text-sm text-ink-soft"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0f0f0f]" />I agree to be contacted by Lovewanshi about my enquiries via call, SMS or WhatsApp.</label>
         {errs.agree && <p className="text-xs text-red-600">{errs.agree}</p>}
         <Button type="submit" size="lg" className="w-full" icon={<Phone size={16} />}>{t('auth.sendOtp')}</Button>
       </form>
@@ -178,7 +178,7 @@ function DemoVerifyOtp() {
   return (
     <AuthLayout>
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-600"><KeyRound size={22} /></span>
-      <h1 className="mt-5 text-3xl font-semibold">Verify your number</h1>
+      <h1 className="mt-5 font-editorial text-[40px] leading-none">Verify your number</h1>
       <p className="mt-2 text-sm text-ink-soft">{t('auth.otpSent')} <b className="text-ink">{fmtPhone(st.phone ?? '')}</b> · <Link to={st.mode === 'signup' ? '/signup' : '/login'} className="font-medium text-navy-700 underline">Change</Link></p>
       <DemoNote className="mt-5">Demo mode: no SMS is sent. Use OTP <b className="font-mono">123456</b>.</DemoNote>
       <form onSubmit={verify} className="mt-6" noValidate>
@@ -212,7 +212,7 @@ function DemoRecover() {
   };
   return (
     <AuthLayout>
-      <h1 className="text-3xl font-semibold">Recover access</h1>
+      <h1 className="font-editorial text-[40px] leading-none">Recover access</h1>
       <p className="mt-2 text-sm text-ink-soft">Lost access to your number or Google account? Enter your registered mobile number or email and we’ll help you sign in again.</p>
       {sent ? (
         <div className="mt-8 space-y-4">
@@ -313,7 +313,7 @@ function LiveLogin() {
   };
   return (
     <AuthLayout>
-      <h1 className="text-3xl font-semibold">{t('auth.welcome')}</h1>
+      <h1 className="font-editorial text-[40px] leading-none">{t('auth.welcome')}</h1>
       <p className="mt-2 text-sm text-ink-soft">Sign in to track enquiries, finance and service — or to open your staff dashboard.</p>
       <Tabs className="mt-7 w-full" value={tab} onChange={(v) => { setTab(v); setErr(''); }} tabs={[{ id: 'email', label: 'Email' }, { id: 'mobile', label: 'Mobile OTP' }]} />
       {tab === 'email' ? (
@@ -369,14 +369,14 @@ function LiveSignup() {
   if (sent) return (
     <AuthLayout>
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-600"><Mail size={22} /></span>
-      <h1 className="mt-5 text-3xl font-semibold">Check your email</h1>
+      <h1 className="mt-5 font-editorial text-[40px] leading-none">Check your email</h1>
       <p className="mt-2 text-sm text-ink-soft">We sent a confirmation link to <b className="text-ink">{email}</b>. Open it to activate your account, then sign in.</p>
       <Link to="/login" className="btn btn-lg btn-navy mt-8 w-full">Back to sign in</Link>
     </AuthLayout>
   );
   return (
     <AuthLayout>
-      <h1 className="text-3xl font-semibold">{t('auth.create')}</h1>
+      <h1 className="font-editorial text-[40px] leading-none">{t('auth.create')}</h1>
       <p className="mt-2 text-sm text-ink-soft">Track your enquiries, finance applications and service bookings in one place.</p>
       <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
         <Field label={t('common.name')} error={errs.name}><Input value={name} onChange={(e) => setName(e.target.value)} invalid={!!errs.name} autoComplete="name" placeholder="e.g. Ramesh Patel" /></Field>
@@ -414,7 +414,7 @@ function LiveVerifyOtp() {
   return (
     <AuthLayout>
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-600"><KeyRound size={22} /></span>
-      <h1 className="mt-5 text-3xl font-semibold">Verify your number</h1>
+      <h1 className="mt-5 font-editorial text-[40px] leading-none">Verify your number</h1>
       <p className="mt-2 text-sm text-ink-soft">{t('auth.otpSent')} <b className="text-ink">{fmtPhone(phone ?? '')}</b> · <Link to="/login" className="font-medium text-navy-700 underline">Change</Link></p>
       <form onSubmit={verify} className="mt-6 space-y-4" noValidate>
         <Field label="6-digit code" error={err}><Input value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr(''); }} inputMode="numeric" autoComplete="one-time-code" className="text-center font-display text-2xl tracking-[.5em]" autoFocus /></Field>
@@ -440,7 +440,7 @@ function LiveRecover() {
   };
   return (
     <AuthLayout>
-      <h1 className="text-3xl font-semibold">Reset your password</h1>
+      <h1 className="font-editorial text-[40px] leading-none">Reset your password</h1>
       <p className="mt-2 text-sm text-ink-soft">Enter your email and we’ll send you a link to choose a new password.</p>
       {sent ? (
         <div className="mt-8 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">If an account exists for <b>{email}</b>, a reset link is on its way. Check your inbox and spam folder.</div>
@@ -474,7 +474,7 @@ export function ResetPassword() {
   };
   return (
     <AuthLayout>
-      <h1 className="text-3xl font-semibold">Choose a new password</h1>
+      <h1 className="font-editorial text-[40px] leading-none">Choose a new password</h1>
       <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
         <Field label="New password" error={err} hint="At least 8 characters"><Input type="password" value={password} onChange={(e) => { setPassword(e.target.value); setErr(''); }} autoComplete="new-password" autoFocus /></Field>
         <Button type="submit" size="lg" className="w-full" disabled={busy}>Save password</Button>

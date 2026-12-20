@@ -10,7 +10,7 @@ const GidCtx = createContext('va');
 import type { VehicleCategory } from '@/types';
 import { cn } from '@/lib/format';
 
-export type Scene = 'studio' | 'dusk' | 'day' | 'field';
+export type Scene = 'studio' | 'dusk' | 'day' | 'field' | 'white';
 
 function shade(hex: string, amt: number) {
   const n = parseInt(hex.slice(1), 16);
@@ -125,7 +125,7 @@ function Matador({ c }: { c: string }) {
       <path d="M38,98 L380,98" stroke={shade(c, 0.4)} strokeWidth={2} opacity={0.6} />
       {[0, 1, 2, 3, 4].map((i) => <Glass key={i} d={`M${58 + i * 62},108 h50 v42 h-50 Z`} />)}
       <Glass d="M376,108 L392,108 L422,168 L376,168 Z" />
-      <path d="M38,176 L454,182" stroke="#e5b134" strokeWidth={5} />
+      <path d="M38,176 L454,182" stroke="#c2b79c" strokeWidth={5} />
       <path d="M370,104 L370,236" stroke={dk} strokeWidth={2} />
       <rect x={350} y={190} width={14} height={4} rx={2} fill={dk} />
       <path d="M38,214 L454,214 L454,238 L38,238 Z" fill="#23262d" />
@@ -175,13 +175,13 @@ function Harvester({ c }: { c: string }) {
       <path d="M86,110 L92,66 L256,66 L262,110 Z" fill={lt} />
       <path d="M92,74 L256,74" stroke={dk} strokeWidth={2} opacity={0.5} />
       <path d="M56,232 L56,122 Q56,110 70,110 L340,110 L352,232 Z" fill={c} />
-      <path d="M58,150 L344,150" stroke="#e5b134" strokeWidth={5} />
+      <path d="M58,150 L344,150" stroke="#c2b79c" strokeWidth={5} />
       <rect x={80} y={170} width={120} height={34} rx={4} fill={dk} opacity={0.5} />
       {[0, 1, 2, 3, 4, 5].map((i) => <line key={i} x1={88 + i * 18} x2={88 + i * 18} y1={174} y2={200} stroke={shade(c, -0.55)} strokeWidth={3} />)}
       <rect x={282} y={46} width={84} height={10} rx={3} fill={dk} />
       <Glass d="M290,56 L360,56 L368,112 L290,112 Z" />
       <path d="M338,210 L474,210 L480,258 L332,258 Z" fill={dk} />
-      <path d="M340,214 L472,214" stroke="#e5b134" strokeWidth={4} />
+      <path d="M340,214 L472,214" stroke="#c2b79c" strokeWidth={4} />
       {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <path key={i} d={`M${346 + i * 15},258 l6,-12 l6,12`} fill="#c9ced6" />)}
       <circle cx={420} cy={196} r={28} fill="none" stroke="#2a2d33" strokeWidth={4} />
       {[0, 45, 90, 135].map((a) => <line key={a} x1={420 - Math.cos((a * Math.PI) / 180) * 28} y1={196 - Math.sin((a * Math.PI) / 180) * 28} x2={420 + Math.cos((a * Math.PI) / 180) * 28} y2={196 + Math.sin((a * Math.PI) / 180) * 28} stroke="#2a2d33" strokeWidth={3} />)}
@@ -195,29 +195,34 @@ function Harvester({ c }: { c: string }) {
 const SHAPES: Record<VehicleCategory, (p: { c: string }) => ReactNode> = { tractor: Tractor, car: Car, pickup: Pickup, matador: Matador, jcb: Jcb, harvester: Harvester };
 
 function Backdrop({ scene, id }: { scene: Scene; id: string }) {
+  if (scene === 'white') return (
+    <g>
+      <rect width={480} height={300} fill="#ffffff" />
+    </g>
+  );
   if (scene === 'day') return (
     <g>
       <rect width={480} height={300} fill={`url(#sky-${id})`} />
-      <path d="M0,206 Q80,186 160,198 T320,192 T480,200 L480,300 L0,300 Z" fill="#cfd9c2" opacity={0.7} />
-      <path d="M0,222 L480,222 L480,300 L0,300 Z" fill="#ece7da" />
-      {[236, 252, 272].map((y) => <line key={y} x1={0} x2={480} y1={y} y2={y} stroke="#e0d9c6" strokeWidth={1.5} />)}
+      <path d="M0,206 Q80,186 160,198 T320,192 T480,200 L480,300 L0,300 Z" fill="#c9c8c3" opacity={0.7} />
+      <path d="M0,222 L480,222 L480,300 L0,300 Z" fill="#e4e3df" />
+      {[236, 252, 272].map((y) => <line key={y} x1={0} x2={480} y1={y} y2={y} stroke="#d8d7d2" strokeWidth={1.5} />)}
     </g>
   );
   if (scene === 'field') return (
     <g>
       <rect width={480} height={300} fill={`url(#sky-${id})`} />
-      <circle cx={380} cy={168} r={46} fill="#f4dc93" opacity={0.55} />
-      <path d="M0,200 Q120,180 240,196 T480,190 L480,300 L0,300 Z" fill="#3c5587" opacity={0.45} />
-      <path d="M0,220 L480,220 L480,300 L0,300 Z" fill="#b8913e" />
-      {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${-40 + i * 60},300 L${200 + i * 10},220`} stroke="#a37c2f" strokeWidth={2} opacity={0.6} />)}
+      <circle cx={380} cy={168} r={46} fill="#efece4" opacity={0.5} />
+      <path d="M0,200 Q120,180 240,196 T480,190 L480,300 L0,300 Z" fill="#2b2b2a" opacity={0.55} />
+      <path d="M0,220 L480,220 L480,300 L0,300 Z" fill="#7a7466" />
+      {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${-40 + i * 60},300 L${200 + i * 10},220`} stroke="#6a6458" strokeWidth={2} opacity={0.6} />)}
     </g>
   );
   if (scene === 'dusk') return (
     <g>
       <rect width={480} height={300} fill={`url(#sky-${id})`} />
-      <circle cx={392} cy={192} r={30} fill="#f4dc93" opacity={0.55} /><circle cx={392} cy={192} r={70} fill="#e5b134" opacity={0.12} />
-      <path d="M0,204 Q60,188 130,198 T260,190 T400,198 T480,192 L480,300 L0,300 Z" fill="#1d2e53" />
-      <path d="M0,224 L480,224 L480,300 L0,300 Z" fill="#14223f" />
+      <circle cx={392} cy={192} r={30} fill="#efece4" opacity={0.55} /><circle cx={392} cy={192} r={70} fill="#c2b79c" opacity={0.12} />
+      <path d="M0,204 Q60,188 130,198 T260,190 T400,198 T480,192 L480,300 L0,300 Z" fill="#1b1b1b" />
+      <path d="M0,224 L480,224 L480,300 L0,300 Z" fill="#111111" />
     </g>
   );
   return (
@@ -225,16 +230,18 @@ function Backdrop({ scene, id }: { scene: Scene; id: string }) {
       <rect width={480} height={300} fill={`url(#sky-${id})`} />
       <ellipse cx={240} cy={120} rx={260} ry={150} fill={`url(#spot-${id})`} />
       <path d="M0,226 L480,226 L480,300 L0,300 Z" fill={`url(#floor-${id})`} />
-      <line x1={0} x2={480} y1={226} y2={226} stroke="#e5b134" strokeOpacity={0.25} />
+      <line x1={0} x2={480} y1={226} y2={226} stroke="#ffffff" strokeOpacity={0.08} />
     </g>
   );
 }
 
+// Noir palette: black studio, graphite dusk, warm-grey daylight, white showroom
 const SKY: Record<Scene, [string, string, string]> = {
-  studio: ['#0d1730', '#14223f', '#1d2e53'],
-  dusk: ['#0d1730', '#3c5587', '#e5b134'],
-  day: ['#c9dcf0', '#e6eef7', '#f6f3ea'],
-  field: ['#5f78a8', '#c3cfe6', '#faeecb'],
+  studio: ['#060606', '#111111', '#1c1c1c'],
+  dusk: ['#070707', '#2a2a29', '#8f8775'],
+  day: ['#d9d9d6', '#ecebe8', '#f4f3f0'],
+  field: ['#3a3a38', '#8c8a84', '#d8d2c2'],
+  white: ['#ffffff', '#ffffff', '#f6f6f4'],
 };
 
 export function VehicleArt({ category, color = '#c8262c', scene = 'studio', flip, zoom, className, label, src, bare, box }: { category: VehicleCategory; color?: string; scene?: Scene; flip?: boolean; zoom?: boolean; className?: string; label?: string; src?: string; bare?: boolean; box?: { x: number; y: number; w: number; h: number } }) {
@@ -253,19 +260,19 @@ export function VehicleArt({ category, color = '#c8262c', scene = 'studio', flip
           <stop offset="0" stopColor={s0} /><stop offset=".62" stopColor={s1} /><stop offset="1" stopColor={s2} />
         </linearGradient>
         <linearGradient id={`floor-${id}`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#1d2e53" /><stop offset="1" stopColor="#080f22" />
+          <stop offset="0" stopColor="#1a1a1a" /><stop offset="1" stopColor="#050505" />
         </linearGradient>
         <linearGradient id={`glass-${id}`} x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#5f78a8" /><stop offset=".45" stopColor="#1d2e53" /><stop offset=".5" stopColor="#3c5587" /><stop offset="1" stopColor="#0d1730" />
+          <stop offset="0" stopColor="#8b8f96" /><stop offset=".45" stopColor="#24272c" /><stop offset=".5" stopColor="#4a4e55" /><stop offset="1" stopColor="#101114" />
         </linearGradient>
         <radialGradient id={`rimShade-${id}`} cx=".35" cy=".35" r=".8">
           <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#000" stopOpacity=".25" />
         </radialGradient>
         <radialGradient id={`spot-${id}`}>
-          <stop offset="0" stopColor="#5f78a8" stopOpacity=".55" /><stop offset="1" stopColor="#5f78a8" stopOpacity="0" />
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".14" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={`shadow-${id}`}>
-          <stop offset="0" stopColor="#000" stopOpacity=".45" /><stop offset="1" stopColor="#000" stopOpacity="0" />
+          <stop offset="0" stopColor="#000" stopOpacity={scene === 'white' || scene === 'day' ? 0.28 : 0.5} /><stop offset="1" stopColor="#000" stopOpacity="0" />
         </radialGradient>
       </defs>
       {!bare && <Backdrop scene={scene} id={id} />}
@@ -284,21 +291,40 @@ export function HeroScene() {
   return (
     <svg viewBox="0 0 1400 600" preserveAspectRatio="xMidYMax slice" className="h-full w-full" role="img" aria-label="Tractor, harvester and SUV at dusk on a Madhya Pradesh farm">
       <defs>
-        <linearGradient id="hs-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#080f22" /><stop offset=".45" stopColor="#1d2e53" /><stop offset=".72" stopColor="#5f6f8f" /><stop offset=".86" stopColor="#d9a441" /></linearGradient>
-        <linearGradient id="hs-ground" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#14223f" /><stop offset="1" stopColor="#080f22" /></linearGradient>
-        <radialGradient id="hs-sun"><stop offset="0" stopColor="#faeecb" stopOpacity=".95" /><stop offset=".25" stopColor="#edc65a" stopOpacity=".6" /><stop offset="1" stopColor="#e5b134" stopOpacity="0" /></radialGradient>
+        <linearGradient id="hs-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#050505" /><stop offset=".5" stopColor="#1a1a1a" /><stop offset=".74" stopColor="#4a4844" /><stop offset=".86" stopColor="#a49c88" /></linearGradient>
+        <linearGradient id="hs-ground" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#141414" /><stop offset="1" stopColor="#050505" /></linearGradient>
+        <radialGradient id="hs-sun"><stop offset="0" stopColor="#f8f7f3" stopOpacity=".9" /><stop offset=".25" stopColor="#d2cab6" stopOpacity=".45" /><stop offset="1" stopColor="#c2b79c" stopOpacity="0" /></radialGradient>
       </defs>
       <rect width="1400" height="600" fill="url(#hs-sky)" />
       {Array.from({ length: 40 }, (_, i) => <circle key={i} cx={(i * 337) % 1400} cy={(i * 71) % 220} r={i % 5 === 0 ? 1.6 : 1} fill="#fff" opacity={0.35} />)}
       <circle cx="1060" cy="440" r="230" fill="url(#hs-sun)" />
-      <circle cx="1060" cy="440" r="46" fill="#faeecb" opacity=".9" />
-      <path d="M0,430 Q140,380 300,410 T620,400 T940,420 T1220,396 T1400,410 L1400,480 L0,480 Z" fill="#1d2e53" />
-      <path d="M0,450 Q200,420 420,445 T860,440 T1400,446 L1400,480 L0,480 Z" fill="#14223f" />
+      <circle cx="1060" cy="440" r="46" fill="#f8f7f3" opacity=".85" />
+      <path d="M0,430 Q140,380 300,410 T620,400 T940,420 T1220,396 T1400,410 L1400,480 L0,480 Z" fill="#232322" />
+      <path d="M0,450 Q200,420 420,445 T860,440 T1400,446 L1400,480 L0,480 Z" fill="#151515" />
       <rect y="474" width="1400" height="126" fill="url(#hs-ground)" />
-      {Array.from({ length: 16 }, (_, i) => <path key={i} d={`M${-300 + i * 120},600 L${560 + i * 18},476`} stroke="#e5b134" strokeOpacity=".07" strokeWidth="2" />)}
-      <g opacity=".92"><VehicleArt bare category="harvester" color="#c62a2a" box={{ x: 10, y: 262, w: 420, h: 262 }} /></g>
-      <VehicleArt bare category="car" color="#e8e8e4" flip box={{ x: 960, y: 262, w: 420, h: 262 }} />
+      {Array.from({ length: 16 }, (_, i) => <path key={i} d={`M${-300 + i * 120},600 L${560 + i * 18},476`} stroke="#ffffff" strokeOpacity=".05" strokeWidth="2" />)}
+      <g opacity=".95"><VehicleArt bare category="car" color="#9a9ca0" box={{ x: 20, y: 262, w: 420, h: 262 }} /></g>
+      <VehicleArt bare category="car" color="#2c3e66" flip box={{ x: 960, y: 262, w: 420, h: 262 }} />
       <VehicleArt bare category="tractor" color="#c8262c" box={{ x: 390, y: 158, w: 610, h: 381 }} />
+    </svg>
+  );
+}
+
+/** Wide road scene: one vehicle in motion with speed lines (used as a full-bleed editorial image). */
+export function RoadScene({ category = 'car', color = '#f2f2f0' }: { category?: VehicleCategory; color?: string }) {
+  return (
+    <svg viewBox="0 0 1400 540" preserveAspectRatio="xMidYMid slice" className="h-full w-full" role="img" aria-label="Vehicle on the highway">
+      <defs>
+        <linearGradient id="rs-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1a1a1a" /><stop offset=".6" stopColor="#2f2e2c" /><stop offset="1" stopColor="#4a4844" /></linearGradient>
+        <linearGradient id="rs-road" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#2a2a29" /><stop offset="1" stopColor="#0e0e0e" /></linearGradient>
+      </defs>
+      <rect width="1400" height="540" fill="url(#rs-sky)" />
+      <rect y="0" width="1400" height="120" fill="#141414" />
+      {Array.from({ length: 9 }, (_, i) => <rect key={i} x={i * 170 - 40} y="120" width="14" height="230" fill="#111" opacity=".7" />)}
+      <rect y="350" width="1400" height="190" fill="url(#rs-road)" />
+      {Array.from({ length: 7 }, (_, i) => <rect key={i} x={i * 230 - 60} y="470" width="120" height="6" fill="#d8d7d2" opacity=".55" />)}
+      {Array.from({ length: 14 }, (_, i) => <rect key={i} x={(i * 113) % 1300} y={360 + (i % 5) * 14} width={120 + (i % 3) * 60} height="2" fill="#fff" opacity=".08" />)}
+      <VehicleArt bare category={category} color={color} box={{ x: 400, y: 150, w: 620, h: 388 }} />
     </svg>
   );
 }

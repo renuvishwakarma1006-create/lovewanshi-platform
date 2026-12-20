@@ -53,7 +53,7 @@ function EmiCalculator() {
         {[['Loan amount', amount, setAmount, 100000, 4000000, 10000, inr(amount)], ['Interest rate (p.a.)', rate, setRate, 7, 16, 0.25, `${rate}%`], ['Tenure', months, setMonths, 12, 84, 6, `${months} months`]].map(([l, v, setter, min, max, step, label]) => (
           <label key={l as string} className="block">
             <span className="flex justify-between text-sm"><span className="text-ink-soft">{l as string}</span><b>{label as string}</b></span>
-            <input type="range" className="mt-2 w-full accent-[#d4961c]" value={v as number} min={min as number} max={max as number} step={step as number} onChange={(e) => (setter as (n: number) => void)(Number(e.target.value))} />
+            <input type="range" className="mt-2 w-full accent-[#0f0f0f]" value={v as number} min={min as number} max={max as number} step={step as number} onChange={(e) => (setter as (n: number) => void)(Number(e.target.value))} />
           </label>
         ))}
         <div className="grid grid-cols-3 gap-2 rounded-xl bg-navy-900 p-4 text-white">

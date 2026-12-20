@@ -1,6 +1,15 @@
 export type Lang = 'en' | 'hi';
 
 const en = {
+  'hero.find1': 'Find Your Next Drive.', 'hero.find2': 'Finance Your Next Move.',
+  'hero.lead': 'Premium vehicles, reliable machinery and easy finance solutions under one roof.',
+  'hero.explore': 'Explore Vehicles', 'hero.getFinance': 'Get Finance',
+  'sec.premium': 'Our premium collection', 'sec.viewAllVehicles': 'View All Vehicles', 'common.enquireNow': 'Enquire Now',
+  'trust.verified': 'Verified Vehicles', 'trust.verifiedSub': 'Quality Assured', 'trust.finance': 'Finance Assistance', 'trust.financeSub': 'Easy & Flexible Plans',
+  'trust.service': 'Service Support', 'trust.serviceSub': 'Keep Moving Always',
+  'sec.walk': 'Walk around the yard', 'sec.showroom3d': 'Our Showroom in 3D', 'sec.beyond': 'Beyond the sale', 'sec.fsg': 'Finance, Service & Gold Loans',
+  'sec.trusted': 'Your Trusted Auto Partner', 'sec.trustedSub': 'From personal cars to powerful machinery, we are here to support your journey.', 'common.knowMore': 'Know More',
+  'sec.whatSay': 'What Our Customers Say', 'sec.visit': 'Come to the Showroom', 'footer.tagline': 'Drive Better. Live Stronger.',
   // nav
   'nav.home': 'Home', 'nav.inventory': 'Vehicles', 'nav.finance': 'Finance', 'nav.service': 'Service Centre', 'nav.gold': 'Gold Loan',
   'nav.reviews': 'Reviews', 'nav.contact': 'Contact', 'nav.login': 'Login / Sign up', 'nav.dashboard': 'My Dashboard', 'nav.logout': 'Logout',
@@ -64,6 +73,15 @@ const en = {
 export type DictKey = keyof typeof en;
 
 const hi: Partial<Record<DictKey, string>> = {
+  'hero.find1': 'अपनी अगली सवारी चुनें।', 'hero.find2': 'अपने अगले कदम को फाइनेंस करें।',
+  'hero.lead': 'प्रीमियम वाहन, भरोसेमंद मशीनरी और आसान फाइनेंस — सब एक ही छत के नीचे।',
+  'hero.explore': 'वाहन देखें', 'hero.getFinance': 'फाइनेंस लें',
+  'sec.premium': 'हमारा प्रीमियम संग्रह', 'sec.viewAllVehicles': 'सभी वाहन देखें', 'common.enquireNow': 'अभी पूछताछ करें',
+  'trust.verified': 'जाँचे-परखे वाहन', 'trust.verifiedSub': 'गुणवत्ता की गारंटी', 'trust.finance': 'फाइनेंस सहायता', 'trust.financeSub': 'आसान और लचीले प्लान',
+  'trust.service': 'सर्विस सपोर्ट', 'trust.serviceSub': 'हमेशा चलते रहें',
+  'sec.walk': 'यार्ड की सैर करें', 'sec.showroom3d': '3D में हमारा शोरूम', 'sec.beyond': 'बिक्री के बाद भी', 'sec.fsg': 'फाइनेंस, सर्विस और गोल्ड लोन',
+  'sec.trusted': 'आपका भरोसेमंद ऑटो पार्टनर', 'sec.trustedSub': 'निजी कार से लेकर दमदार मशीनरी तक — हम आपकी हर यात्रा में साथ हैं।', 'common.knowMore': 'और जानें',
+  'sec.whatSay': 'हमारे ग्राहक क्या कहते हैं', 'sec.visit': 'शोरूम पर आइए', 'footer.tagline': 'बेहतर चलाइए। मज़बूत जीइए।',
   'nav.home': 'होम', 'nav.inventory': 'वाहन', 'nav.finance': 'फाइनेंस', 'nav.service': 'सर्विस सेंटर', 'nav.gold': 'गोल्ड लोन',
   'nav.reviews': 'समीक्षाएँ', 'nav.contact': 'संपर्क', 'nav.login': 'लॉगिन / साइन अप', 'nav.dashboard': 'मेरा डैशबोर्ड', 'nav.logout': 'लॉग आउट',
   'demo.badge': 'फ्रंटएंड डेमो · नमूना डेटा',

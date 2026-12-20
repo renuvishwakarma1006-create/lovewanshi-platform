@@ -4,41 +4,49 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Monochrome "noir" scale (kept under the name navy so every component follows the new theme)
+        // Brand palette (client spec). "navy" = Deep Emerald scale, "gold" = Champagne/Warm Gold scale.
         navy: {
-          50: '#f5f5f4', 100: '#e8e8e6', 200: '#d2d2cf', 300: '#a9a9a5', 400: '#7d7d79',
-          500: '#5b5b58', 600: '#40403e', 700: '#2b2b2a', 800: '#1b1b1b', 900: '#0f0f0f', 950: '#080808',
+          50: '#eef6f2', 100: '#d5e9df', 200: '#aed3c1', 300: '#7db79c', 400: '#4c9677',
+          500: '#2a7d5e', 600: '#176B50', 700: '#0f5442', 800: '#0b4639', 900: '#073B32', 950: '#04261f',
         },
-        // Champagne accent (kept under the name gold)
         gold: {
-          50: '#f8f7f3', 100: '#efece4', 200: '#e2ddd0', 300: '#d2cab6', 400: '#c2b79c', 500: '#a8997a',
-          600: '#7a6e52', 700: '#655b43', 800: '#4c4433', 900: '#363026',
+          50: '#fbf8f0', 100: '#f5eedb', 200: '#ebdfbe', 300: '#D6C49A', 400: '#cdb274',
+          500: '#C5A052', 600: '#a88538', 700: '#86692b', 800: '#654f22', 900: '#47381a',
         },
-        surface: { DEFAULT: '#ffffff', muted: '#f4f3f0', sunken: '#eae9e5' },
-        ink: { DEFAULT: '#0f0f0f', soft: '#4a4a47', faint: '#85857f' },
+        brand: { DEFAULT: '#073B32', forest: '#176B50', gold: '#C5A052', champagne: '#D6C49A', ivory: '#FAF8F2', cream: '#F2EBDD' },
+        surface: { DEFAULT: '#ffffff', muted: '#FAF8F2', sunken: '#F2EBDD', cream: '#F2EBDD' },
+        line: '#E5DDCE',
+        ink: { DEFAULT: '#202522', soft: '#4a524d', faint: '#747B76' },
       },
       fontFamily: {
         sans: ['"Inter"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', '"Noto Sans Devanagari"', 'sans-serif'],
-        display: ['"Archivo"', '"Inter"', 'system-ui', '"Noto Sans Devanagari"', 'sans-serif'],
-        serif: ['"Instrument Serif"', 'Georgia', '"Noto Serif Devanagari"', 'serif'],
+        display: ['"Playfair Display"', 'Georgia', '"Noto Serif Devanagari"', 'serif'],
+        serif: ['"Playfair Display"', 'Georgia', '"Noto Serif Devanagari"', 'serif'],
       },
       boxShadow: {
-        card: '0 1px 0 rgba(0,0,0,.02)',
-        lift: '0 18px 40px -18px rgba(0,0,0,.28)',
-        gold: 'none',
+        card: '0 1px 2px rgba(7,59,50,.04), 0 8px 24px -12px rgba(7,59,50,.14)',
+        lift: '0 2px 6px rgba(7,59,50,.06), 0 28px 60px -24px rgba(7,59,50,.35)',
+        gold: '0 10px 24px -10px rgba(197,160,82,.65)',
       },
-      borderRadius: { lg: '3px', xl: '4px', '2xl': '4px', '3xl': '6px' },
+      borderRadius: { xl: '0.875rem', '2xl': '1.125rem', '3xl': '1.5rem' },
       keyframes: {
         blurIn: { '0%': { opacity: 0, filter: 'blur(12px)', transform: 'translateY(12px)' }, '100%': { opacity: 1, filter: 'blur(0)', transform: 'none' } },
         fadeUp: { '0%': { opacity: 0, transform: 'translateY(10px)' }, '100%': { opacity: 1, transform: 'none' } },
         marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
         slideIn: { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'none' } },
+        float: { '0%,100%': { transform: 'translate3d(0,0,0)' }, '50%': { transform: 'translate3d(0,-10px,0)' } },
+        shine: { '0%': { transform: 'translateX(-120%) skewX(-20deg)' }, '100%': { transform: 'translateX(220%) skewX(-20deg)' } },
+        spin3d: { '0%': { transform: 'rotateY(0deg)' }, '100%': { transform: 'rotateY(360deg)' } },
+        driveIn: { '0%': { transform: 'translate3d(-60%,0,0)', opacity: 0 }, '100%': { transform: 'none', opacity: 1 } },
       },
       animation: {
         blurIn: 'blurIn .9s cubic-bezier(.2,.7,.2,1) both',
         fadeUp: 'fadeUp .45s ease-out both',
         marquee: 'marquee 38s linear infinite',
         slideIn: 'slideIn .25s ease-out both',
+        float: 'float 6s ease-in-out infinite',
+        shine: 'shine 2.8s ease-in-out infinite',
+        driveIn: 'driveIn 1.6s cubic-bezier(.2,.7,.2,1) both',
       },
     },
   },

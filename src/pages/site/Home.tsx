@@ -1,382 +1,329 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, MapPin, Phone, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, BadgeCheck, ChevronDown, Clock, Handshake, MapPin, Navigation, Phone, Quote, ShieldCheck, Wrench } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
-import { CATEGORIES, LOCATIONS } from '@/data/catalog';
-import { HeroScene, RoadScene, VehicleArt } from '@/components/site/VehicleArt';
-import { ArrowButton, HairGrid, Label, SerifHeading, WideTitle } from '@/components/site/Editorial';
+import { CATEGORIES } from '@/data/catalog';
+import { VehicleArt } from '@/components/site/VehicleArt';
+import { FieldScene, ShowroomHero } from '@/components/site/Scenes';
+import { Reveal, Tilt } from '@/components/site/Motion';
+import { Showroom3D } from '@/components/site/Showroom3D';
 import { Avatar, Modal, Stars } from '@/components/ui';
-import { FinanceForm } from '@/components/shared/Forms';
+import { EnquiryForm, FinanceForm } from '@/components/shared/Forms';
 import { cn, inr } from '@/lib/format';
 import type { Vehicle, VehicleCategory } from '@/types';
 
-const BUDGETS = [
-  { id: '', en: 'Any budget' }, { id: '0-500000', en: 'Under ₹5 Lakh' }, { id: '500000-1000000', en: '₹5 – 10 Lakh' },
-  { id: '1000000-2000000', en: '₹10 – 20 Lakh' }, { id: '2000000-99999999', en: 'Above ₹20 Lakh' },
-];
-
-function BlurWords({ text, delay = 0 }: { text: string; delay?: number }) {
-  return <>{text.split(' ').map((w, i) => <span key={i} className="inline-block animate-blurIn" style={{ animationDelay: `${delay + i * 0.08}s` }}>{w}&nbsp;</span>)}</>;
-}
-
-/** Minimal search bar under the hero: three hairline fields and a search button. */
-function HeroSearch() {
-  const { t } = useI18n();
-  const nav = useNavigate();
-  const [cat, setCat] = useState('');
-  const [budget, setBudget] = useState('');
-  const [loc, setLoc] = useState('');
-  const go = () => {
-    const p = new URLSearchParams();
-    if (cat) p.set('category', cat);
-    if (budget) p.set('price', budget);
-    if (loc) p.set('location', loc);
-    nav(`/inventory?${p.toString()}`);
-  };
-  const field = 'h-12 w-full appearance-none bg-transparent pr-6 text-[13px] text-white focus:outline-none [&>option]:text-ink';
-  return (
-    <div className="grid border border-white/15 sm:grid-cols-[1fr_1fr_1fr_auto]">
-      {[
-        [t('search.category'), <select key="c" value={cat} onChange={(e) => setCat(e.target.value)} className={field} aria-label={t('search.category')}><option value="">{t('search.all')}</option>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.en}</option>)}</select>],
-        [t('search.budget'), <select key="b" value={budget} onChange={(e) => setBudget(e.target.value)} className={field} aria-label={t('search.budget')}>{BUDGETS.map((b) => <option key={b.id} value={b.id}>{b.en}</option>)}</select>],
-        [t('search.location'), <select key="l" value={loc} onChange={(e) => setLoc(e.target.value)} className={field} aria-label={t('search.location')}><option value="">{t('search.any')}</option>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</select>],
-      ].map(([label, el], i) => (
-        <label key={i} className="relative block border-b border-white/15 px-5 pt-3 sm:border-b-0 sm:border-r">
-          <span className="block text-[9.5px] font-semibold uppercase tracking-[.2em] text-white/45">{label}</span>
-          {el}
-          <ChevronDown size={14} className="pointer-events-none absolute bottom-4 right-5 text-white/40" />
-        </label>
-      ))}
-      <button onClick={go} className="flex h-16 items-center justify-center gap-2 bg-white px-8 text-[11.5px] font-semibold uppercase tracking-[.14em] text-ink transition hover:bg-gold-200 sm:h-auto"><Search size={15} />{t('search.go')}</button>
-    </div>
-  );
-}
-
-const BRAND_STYLE: Record<string, string> = {
-  'Mahindra': 'font-wide text-[17px] tracking-[.08em]', 'Swaraj': 'font-editorial text-[30px] italic', 'John Deere': 'font-wide text-[14px] tracking-[.2em]',
-  'Tata': 'font-wide text-[22px] tracking-[.35em]', 'Maruti Suzuki': 'text-[15px] font-semibold uppercase tracking-[.3em]', 'JCB': 'font-wide text-[26px] tracking-[.02em]',
-  'Hyundai': 'font-editorial text-[30px]', 'Toyota': 'text-[16px] font-bold uppercase tracking-[.42em]', 'Preet': 'font-editorial text-[30px] italic',
-  'Kubota': 'font-wide text-[16px] tracking-[.24em]', 'New Holland': 'text-[15px] font-medium uppercase tracking-[.32em]',
+const CAT_COPY: Record<VehicleCategory, [string, string]> = {
+  car: ['Cars', 'Drive in Style'], tractor: ['Tractors', 'Power for Progress'], pickup: ['Pickups', 'Work Harder'],
+  jcb: ['JCB & Machinery', 'Build a Stronger Tomorrow'], harvester: ['Harvesters', 'Harvest More, Faster'], matador: ['Matador', 'Carry Every Journey'],
 };
+const CAT_ORDER: VehicleCategory[] = ['car', 'tractor', 'pickup', 'jcb', 'harvester', 'matador'];
+const CAT_COLOR: Record<VehicleCategory, string> = { car: '#f2f2f0', tractor: '#c8262c', pickup: '#f0f0ee', jcb: '#f2b31b', harvester: '#c62a2a', matador: '#f3f3f1' };
 
 const FAQS = [
   ['Do you sell both new and used vehicles?', 'Yes. We are a multi-brand dealer for new tractors, cars, pickups, JCB and harvesters, and every pre-owned vehicle goes through a 120-point inspection with document verification.'],
   ['How quickly can I get vehicle finance?', 'Most applications get an in-principle decision from our partner banks within 24–72 hours once documents are complete. Our team collects documents at your village if required.'],
   ['Can I exchange my old tractor or car?', 'Yes. Our evaluators give a transparent valuation on the spot, adjusted directly against your new purchase.'],
   ['Do you service vehicles not bought from you?', 'Yes. The Lovewanshi Service Centre services all major tractor, car and commercial vehicle brands, with village pickup available.'],
-  ['How does gold loan assistance work?', 'We connect you with trusted banks and NBFCs for gold loans, help with paperwork and schedule valuation. The loan is sanctioned and disbursed by the partner institution.'],
 ];
+
+function SectionTitle({ eyebrow, title, action, light }: { eyebrow: string; title: string; action?: React.ReactNode; light?: boolean }) {
+  return (
+    <div className="relative mb-10 flex flex-col items-center text-center">
+      <p className={cn('flex items-center gap-3 text-[13px] font-bold uppercase tracking-[.2em]', light ? 'text-gold-300' : 'text-gold-600')}><span className="gold-rule" />{eyebrow}<span className="gold-rule r" /></p>
+      <h2 className={cn('mt-2 font-wide text-[32px] leading-tight sm:text-[42px]', light ? 'text-white' : 'text-navy-900')}>{title}</h2>
+      {action && <div className="mt-5 lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2">{action}</div>}
+    </div>
+  );
+}
+
+function useInView<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    if (!ref.current || !('IntersectionObserver' in window)) { setInView(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); io.disconnect(); } }, { threshold: 0.3 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return [ref, inView] as const;
+}
 
 export default function Home() {
   const { t, lang } = useI18n();
   const { state, publicReady } = useStore();
   const [financeFor, setFinanceFor] = useState<Vehicle | null>(null);
-  const [slide, setSlide] = useState(0);
+  const [enquireFor, setEnquireFor] = useState<Vehicle | null>(null);
   const [faq, setFaq] = useState(0);
+  const [bannerRef, bannerIn] = useInView<HTMLDivElement>();
   const available = state.vehicles.filter((v) => v.status !== 'sold');
-  const showroom = (available.some((v) => v.featured) ? available.filter((v) => v.featured) : available).slice(0, 8);
-  const cur = showroom[slide % Math.max(1, showroom.length)];
+  const featured = useMemo(() => {
+    // one of each main type first, like the reference (SUV, MPV, tractor, JCB), then any other featured
+    const pick: Vehicle[] = [];
+    (['car', 'car', 'tractor', 'jcb'] as VehicleCategory[]).forEach((c) => {
+      const v = available.find((x) => x.category === c && !pick.includes(x));
+      if (v) pick.push(v);
+    });
+    return pick.length >= 4 ? pick : available.slice(0, 4);
+  }, [available]);
+  const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c.id, available.filter((v) => v.category === c.id).length])) as Record<VehicleCategory, number>, [available]);
   const approved = state.reviews.filter((r) => r.status === 'approved');
   const avg = approved.length ? approved.reduce((a, r) => a + r.rating, 0) / approved.length : 0;
-  const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c.id, available.filter((v) => v.category === c.id).length])) as Record<VehicleCategory, number>, [available]);
-  const brands = useMemo(() => {
-    const m = new Map<string, number>();
-    available.forEach((v) => m.set(v.brand, (m.get(v.brand) ?? 0) + 1));
-    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
-  }, [available]);
 
   return (
     <>
-      {/* ============ HERO (dark, full-bleed image, extended caps headline) ============ */}
-      <section className="bg-navy-900 pb-16 pt-6 text-white sm:pb-24">
-        <div className="container-x">
-          <div className="relative">
-            <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[21/9]">
-              <HeroScene />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-transparent to-navy-900/40" />
+      {/* ================= HERO ================= */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-brand-ivory via-[#f7f2e6] to-brand-cream">
+        <div className="container-x relative grid items-center gap-10 pb-24 pt-10 lg:grid-cols-[1.08fr_1fr] lg:pb-28 lg:pt-14">
+          <div className="relative z-10">
+            <p className="eyebrow animate-fadeUp"><span className="h-px w-8 bg-current" />{t('hero.eyebrow')}</p>
+            <h1 className="mt-4 font-wide text-[38px] leading-[1.08] sm:text-[52px] lg:text-[46px] xl:whitespace-nowrap xl:text-[52px]">
+              <span className="block text-navy-900 animate-blurIn">{t('hero.find1')}</span>
+              <span className="text-gradient-gold block animate-blurIn [animation-delay:.25s]">{t('hero.find2')}</span>
+            </h1>
+            <p className="mt-6 max-w-md text-[18px] leading-relaxed text-ink animate-fadeUp [animation-delay:.45s]">{t('hero.lead')}</p>
+            <div className="mt-8 flex flex-wrap gap-3 animate-fadeUp [animation-delay:.6s]">
+              <Link to="/inventory" className="btn btn-lg btn-navy group">{t('hero.explore')} <ArrowRight size={17} className="transition group-hover:translate-x-1" /></Link>
+              <Link to="/finance" className="btn btn-lg btn-outline">{t('hero.getFinance')}</Link>
             </div>
-            <div className="relative -mt-10 flex flex-col items-center px-5 text-center sm:-mt-16">
-              <p className="mb-4 text-[10.5px] font-semibold uppercase tracking-[.28em] text-white/55 animate-fadeUp">{t('hero.eyebrow')}</p>
-              <h1 className="font-wide text-[34px] leading-[.98] sm:text-[56px] lg:text-[76px]">
-                <BlurWords text={`${t('hero.title1')} ${t('hero.title2')}`} />
-              </h1>
-              <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-white/65 animate-fadeUp [animation-delay:.5s]">A curated yard of new and certified tractors, cars, pickups, JCBs and harvesters — with bank finance, service and gold-loan assistance under one roof.</p>
-              <div className="mt-7 flex flex-wrap justify-center gap-3 animate-fadeUp [animation-delay:.7s]">
-                <ArrowButton to="/inventory" dark>{t('hero.cta')}</ArrowButton>
-                <Link to="/finance" className="btn btn-md text-white/80 underline decoration-white/30 underline-offset-[6px] hover:text-white">{t('hero.cta2')}</Link>
-              </div>
+            <div className="mt-10 flex flex-wrap gap-6 animate-fadeUp [animation-delay:.75s]">
+              {[['3,200+', t('stats.sold')], ['18 yrs', t('stats.years')], [`${Math.max(state.banks.length, 1)}`, t('stats.banks')]].map(([n, l]) => (
+                <div key={l}><p className="font-wide text-[26px] text-navy-900">{n}</p><p className="text-[12.5px] text-ink-faint">{l}</p></div>
+              ))}
             </div>
           </div>
-          <div className="mt-14"><HeroSearch /></div>
-          <div className="mt-px grid grid-cols-2 border border-t-0 border-white/15 md:grid-cols-4">
-            {[['3,200+', t('stats.sold')], ['9,500+', t('stats.customers')], [`${Math.max(state.banks.length, 1)}`, t('stats.banks')], ['18', t('stats.years')]].map(([n, l], i) => (
-              <div key={l} className={cn('px-5 py-6', i % 2 === 0 && 'border-r border-white/15', i < 2 && 'border-b border-white/15 md:border-b-0', i === 1 && 'md:border-r', i === 2 && 'md:border-r')}>
-                <p className="font-editorial text-[44px] leading-none text-white">{n}</p>
-                <p className="mt-2 text-[10.5px] font-semibold uppercase tracking-[.18em] text-white/45">{l}</p>
-              </div>
-            ))}
+
+          <div className="stage relative">
+            <div className="relative aspect-[760/520] overflow-hidden rounded-[28px] shadow-lift ring-1 ring-black/5 lg:-mr-24 xl:-mr-40">
+              <ShowroomHero />
+            </div>
+            {/* floating 3D glass chips */}
+            <div className="absolute -left-3 top-6 hidden animate-float rounded-2xl border border-white/60 bg-white/80 px-4 py-3 shadow-lift backdrop-blur sm:block [animation-delay:-1s]">
+              <p className="flex items-center gap-1.5 text-[13px] font-bold text-navy-900"><BadgeCheck size={16} className="text-navy-600" />120-point inspection</p>
+              <p className="text-[11.5px] text-ink-faint">on every used vehicle</p>
+            </div>
+            <div className="absolute -bottom-5 right-4 hidden animate-float rounded-2xl bg-navy-900 px-4 py-3 text-white shadow-lift sm:block lg:right-0 [animation-delay:-3s]">
+              <p className="text-[11.5px] text-white/70">Finance decision in</p>
+              <p className="font-wide text-[20px] text-gold-300">24–72 hours</p>
+            </div>
+          </div>
+        </div>
+        {/* bottom-left emerald + gold swoosh */}
+        <svg className="pointer-events-none absolute bottom-0 left-0 h-24 w-[70%] sm:h-28" viewBox="0 0 700 110" preserveAspectRatio="none" aria-hidden>
+          <path d="M0 40 C180 70 330 104 700 110 L0 110 Z" fill="#073B32" />
+          <path d="M0 28 C200 62 360 100 700 110" fill="none" stroke="#C5A052" strokeWidth="5" />
+          <path d="M0 16 C220 54 380 96 700 110" fill="none" stroke="#D6C49A" strokeWidth="2" opacity=".7" />
+        </svg>
+      </section>
+
+      {/* ================= CATEGORY CARDS ================= */}
+      <section className="relative -mt-4 bg-brand-ivory pb-16 pt-10">
+        <div className="container-x">
+          <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 xl:grid-cols-6">
+            {CAT_ORDER.map((id, i) => {
+              const c = CATEGORIES.find((x) => x.id === id)!;
+              return (
+                <Reveal key={id} delay={i * 70}>
+                  <Tilt className="h-full rounded-2xl">
+                    <Link to={`/inventory?category=${id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-shadow hover:shadow-lift">
+                      <div className="aspect-[4/3] overflow-hidden"><VehicleArt category={id} color={CAT_COLOR[id]} scene="day" className="transition duration-700 group-hover:scale-110" label={c.en} /></div>
+                      <div className="z-pop-1 flex flex-1 items-center justify-between gap-2 bg-gradient-to-b from-white to-brand-ivory px-4 py-3.5">
+                        <div className="min-w-0">
+                          <p className="text-[15px] font-bold leading-tight text-ink">{lang === 'hi' ? c.hi : CAT_COPY[id][0]}</p>
+                          <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">{CAT_COPY[id][1]}</p>
+                          <p className="mt-0.5 text-[11px] font-semibold text-gold-600">{counts[id]} in stock</p>
+                        </div>
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-300 text-navy-900 transition group-hover:translate-x-0.5 group-hover:bg-gold-400"><ArrowRight size={15} /></span>
+                      </div>
+                    </Link>
+                  </Tilt>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ============ BRANDS (black hairline grid) ============ */}
-      <section className="bg-navy-900 pb-24 text-white">
+      {/* ================= FEATURED VEHICLES ================= */}
+      <section className="bg-brand-ivory pb-16 pt-6">
         <div className="container-x">
-          <div className="grid grid-cols-2 border-l border-t border-white/10 lg:grid-cols-3">
-            <div className="col-span-2 flex min-h-[260px] flex-col justify-between border-b border-r border-white/10 p-6 sm:col-span-1 sm:row-span-2 sm:min-h-[400px] sm:p-8">
-              <WideTitle dark>World-class<br />automotive<br />brands</WideTitle>
-              <div>
-                <p className="max-w-xs text-[13px] leading-relaxed text-white/55">Authorised and multi-brand stock from the names farmers, transporters and families trust — new and certified pre-owned.</p>
-                <Link to="/inventory" className="mt-5 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.16em] text-white">All brands <ArrowRight size={13} /></Link>
-              </div>
+          <Reveal><SectionTitle eyebrow={t('sec.premium')} title={t('sec.featured')} action={<Link to="/inventory" className="btn btn-md btn-navy">{t('sec.viewAllVehicles')} <ArrowRight size={15} /></Link>} /></Reveal>
+          {featured.length ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {featured.map((v, i) => (
+                <Reveal key={v.id} delay={i * 90}>
+                  <Tilt className="h-full rounded-2xl" max={6}>
+                    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+                      <Link to={`/vehicle/${v.id}`} className="group relative block aspect-[16/11] overflow-hidden">
+                        <VehicleArt category={v.category} color={v.color} scene="white" className="transition duration-700 group-hover:scale-105" label={`${v.brand} ${v.model}`} />
+                        <span className={cn('absolute left-3 top-3 rounded-full px-3 py-1 text-[11.5px] font-bold', v.condition === 'new' ? 'bg-navy-900 text-white' : 'bg-gold-500 text-white')}>{v.condition === 'new' ? t('common.new') : t('common.used')}</span>
+                      </Link>
+                      <div className="z-pop-1 flex flex-1 flex-col px-4 pb-4 pt-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h3 className="truncate text-[17px] font-bold text-ink"><Link to={`/vehicle/${v.id}`} className="hover:text-navy-600">{v.brand} {v.model}</Link></h3>
+                            <p className="text-[13px] text-ink-soft">{CAT_COPY[v.category][0].replace(/s$/, '')} · {v.power} · {v.year}</p>
+                          </div>
+                          <p className="shrink-0 text-[14px] font-bold text-gold-600">{inr(v.price, true)}</p>
+                        </div>
+                        <button onClick={() => setEnquireFor(v)} className="btn btn-md btn-navy mt-4 w-full">{t('common.enquireNow')} <ArrowRight size={15} /></button>
+                      </div>
+                    </article>
+                  </Tilt>
+                </Reveal>
+              ))}
             </div>
-            {(brands.length ? brands : [['Mahindra', 0], ['Swaraj', 0], ['John Deere', 0], ['Tata', 0], ['JCB', 0], ['Maruti Suzuki', 0]] as [string, number][]).map(([b, n]) => (
-              <Link key={b} to={`/inventory?brand=${encodeURIComponent(b)}`} className="group relative flex min-h-[132px] items-center justify-center border-b border-r border-white/10 p-6 transition hover:bg-white/[.03] sm:min-h-[200px]">
-                <span className={cn('text-center text-white/70 transition group-hover:text-white max-sm:!text-[13px]', BRAND_STYLE[b] ?? 'font-wide text-[16px] tracking-[.14em]')}>{b}</span>
-                {n > 0 && <span className="absolute bottom-4 right-5 text-[10px] font-semibold uppercase tracking-[.16em] text-white/30 opacity-0 transition group-hover:opacity-100">{n} in stock →</span>}
-              </Link>
-            ))}
-            <div className="min-h-[132px] border-b border-r border-white/10 sm:min-h-[200px] lg:hidden" aria-hidden />
-          </div>
-        </div>
-      </section>
+          ) : <p className="rounded-2xl border border-line bg-white py-14 text-center text-ink-soft">{publicReady ? 'New stock is being added — call us for the latest availability.' : 'Loading vehicles…'}</p>}
 
-      {/* ============ WELCOME STATEMENT (white) ============ */}
-      <section className="bg-white py-20 sm:py-28">
-        <div className="container-x">
-          <Label>Welcome to Lovewanshi</Label>
-          <p className="mt-8 max-w-5xl text-[26px] font-medium leading-[1.22] tracking-tight text-ink sm:text-[38px] [text-indent:18%]">
-            We believe the vehicle that carries your harvest, your family and your business deserves an equally honest experience. Every vehicle in our yard is inspected, documented and priced to earn your trust.
-          </p>
-          <p className="ml-auto mt-10 max-w-sm text-[13px] leading-relaxed text-ink-soft">Serving Bawdikheda and the surrounding districts of Madhya Pradesh since 2008 — sales, finance, service and gold-loan assistance from one family-run team.</p>
-        </div>
-      </section>
-      <section className="bg-white">
-        <div className="aspect-[16/9] sm:aspect-[21/8]"><RoadScene category="car" color="#f2f2f0" /></div>
-      </section>
-
-      {/* ============ SHOWROOM CAROUSEL (white, product on white) ============ */}
-      <section className="bg-white py-20 sm:py-28">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <WideTitle>Available in<br />our showroom</WideTitle>
-            <ArrowButton to="/inventory">{t('hero.cta')}</ArrowButton>
-          </div>
-          {cur ? (
-            <div className="mx-auto mt-10 max-w-4xl text-center">
-              <Link to={`/vehicle/${cur.id}`} className="block aspect-[16/9] animate-fadeUp" key={cur.id} aria-label={`${cur.brand} ${cur.model}`}>
-                <VehicleArt category={cur.category} color={cur.color} scene="white" label={`${cur.brand} ${cur.model}`} />
-              </Link>
-              <div className="mt-2 flex items-center justify-center gap-4">
-                <button onClick={() => setSlide((s) => (s - 1 + showroom.length) % showroom.length)} className="p-2 text-ink-soft hover:text-ink" aria-label="Previous vehicle"><ChevronLeft size={18} /></button>
-                <div className="relative h-px w-40 bg-black/15"><span className="absolute inset-y-[-1px] left-0 bg-ink transition-all duration-500" style={{ width: `${((slide % showroom.length) + 1) / showroom.length * 100}%` }} /></div>
-                <button onClick={() => setSlide((s) => (s + 1) % showroom.length)} className="p-2 text-ink-soft hover:text-ink" aria-label="Next vehicle"><ChevronRight size={18} /></button>
-              </div>
-              <h3 className="mt-8 font-wide text-[20px] sm:text-[24px]">{cur.brand} {cur.model}</h3>
-              <p className="mx-auto mt-3 max-w-xl text-[13px] leading-relaxed text-ink-soft">{cur.description}</p>
-              <div className="mx-auto mt-7 grid max-w-2xl grid-cols-2 border-y border-black/10 text-left sm:grid-cols-4">
-                {[['Year', String(cur.year)], ['Power', cur.power], [cur.condition === 'new' ? 'Condition' : 'Usage', cur.condition === 'new' ? 'New' : cur.usage], ['Price', inr(cur.price)]].map(([k, v], i) => (
-                  <div key={k} className={cn('px-4 py-4', i % 2 === 0 && 'border-r border-black/10', i === 1 && 'sm:border-r', i < 2 && 'border-b border-black/10 sm:border-b-0')}>
-                    <p className="text-[9.5px] font-semibold uppercase tracking-[.2em] text-ink-faint">{k}</p>
-                    <p className="mt-1 text-[14px] font-semibold">{v}</p>
+          {/* trust strip */}
+          <Reveal className="mt-12">
+            <div className="grid gap-6 rounded-3xl border border-line bg-brand-cream px-6 py-7 sm:grid-cols-3 sm:gap-0 sm:px-10">
+              {[[ShieldCheck, t('trust.verified'), t('trust.verifiedSub')], [Handshake, t('trust.finance'), t('trust.financeSub')], [Wrench, t('trust.service'), t('trust.serviceSub')]].map(([I, h, d], i) => {
+                const Icon = I as typeof ShieldCheck;
+                return (
+                  <div key={h as string} className={cn('group flex items-center justify-center gap-4', i > 0 && 'sm:border-l sm:border-gold-300')}>
+                    <span className="stage"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-navy-700 shadow-card transition duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]"><Icon size={28} /></span></span>
+                    <div><p className="font-wide text-[19px] text-navy-900">{h as string}</p><p className="text-[13.5px] text-ink-soft">{d as string}</p></div>
                   </div>
-                ))}
-              </div>
-              <div className="mt-7 flex flex-wrap justify-center gap-3">
-                <Link to={`/vehicle/${cur.id}`} className="btn btn-md btn-navy">{t('common.viewDetails')}<ChevronRight size={14} /></Link>
-                {cur.financeAvailable && <button onClick={() => setFinanceFor(cur)} className="btn btn-md btn-outline">{t('common.financeEnquiry')}</button>}
-              </div>
+                );
+              })}
             </div>
-          ) : (
-            <div className="mt-10 border border-black/10 px-6 py-16 text-center">
-              <p className="font-editorial text-[30px]">{publicReady ? <>New stock <em>is on its way.</em></> : 'Loading vehicles…'}</p>
-              {publicReady && <Link to="/contact" className="btn btn-md btn-outline mt-6">Tell us what you need</Link>}
-            </div>
-          )}
+          </Reveal>
         </div>
       </section>
 
-      {/* ============ QUOTE IN PARENTHESES (dark, hairline grid) ============ */}
-      <section className="relative overflow-hidden bg-navy-900 py-24 text-white sm:py-32">
-        <HairGrid cols={4} dark />
-        <div className="container-x relative">
-          <div className="relative mx-auto flex max-w-5xl items-center justify-center px-10 sm:px-24">
-            <span className="absolute left-0 top-1/2 -translate-y-1/2 font-editorial text-[150px] leading-none text-white/90 sm:text-[260px]" aria-hidden>(</span>
-            <blockquote className="text-center font-editorial text-[24px] leading-[1.25] sm:text-[34px]">
-              One family, one yard. Every vehicle is inspected, every document checked, and every customer <em>treated like family.</em>
-            </blockquote>
-            <span className="absolute right-0 top-1/2 -translate-y-1/2 font-editorial text-[150px] leading-none text-white/90 sm:text-[260px]" aria-hidden>)</span>
-          </div>
-          <p className="mt-10 text-center text-[10px] font-semibold uppercase tracking-[.24em] text-white/40">Since 2008 · Bawdikheda, M.P.</p>
-          <div className="mt-16 flex flex-wrap items-center justify-center gap-x-12 gap-y-5 border-t border-white/10 pt-10 text-white/45">
-            {state.banks.map((b, i) => (
-              <span key={b.id} className={cn('text-[15px]', i % 3 === 0 ? 'font-wide tracking-[.12em]' : i % 3 === 1 ? 'font-editorial text-[22px] italic' : 'font-semibold uppercase tracking-[.3em] text-[13px]')}>{b.short === 'MMFSL' ? 'Mahindra Finance' : b.name.replace(' Finance', '')}</span>
-            ))}
-          </div>
+      {/* ================= 3D SHOWROOM ================= */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-brand-ivory to-brand-cream py-16">
+        <div className="container-x">
+          <Reveal><SectionTitle eyebrow={t('sec.walk')} title={t('sec.showroom3d')} /></Reveal>
+          <Reveal delay={120}><Showroom3D vehicles={available.filter((v) => v.featured).length >= 6 ? available.filter((v) => v.featured) : available} /></Reveal>
         </div>
       </section>
 
-      {/* ============ CATEGORIES (light editorial panels) ============ */}
-      <section className="relative bg-surface-muted py-20 sm:py-28">
-        <HairGrid cols={4} />
-        <div className="container-x relative">
-          <div className="grid gap-8 border-b border-black/10 pb-10 md:grid-cols-[1fr_1fr]">
-            <SerifHeading a="Six categories," b="one trusted yard." />
-            <p className="max-w-sm self-end text-[13px] leading-relaxed text-ink-soft md:ml-auto">{t('sec.categories.sub')} Every listing shows the real price, the real condition and the finance you can expect.</p>
-          </div>
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3">
-            {CATEGORIES.map((c, i) => (
-              <Link key={c.id} to={`/inventory?category=${c.id}`} className="group block">
-                <div className="aspect-[4/3] overflow-hidden bg-navy-900">
-                  <VehicleArt category={c.id} scene={(['studio', 'dusk', 'studio', 'dusk', 'field', 'studio'] as const)[i]} color={['#c8262c', '#2c3e66', '#f0f0ee', '#e8e8e4', '#f2b31b', '#c62a2a'][i]} className="transition duration-700 group-hover:scale-[1.04]" label={c.en} />
-                </div>
-                <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-black/10 pt-3">
-                  <h3 className="min-w-0 truncate font-wide text-[13px] sm:text-[15px]">{lang === 'hi' ? c.hi : c.en.split(' /')[0]}</h3>
-                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[.16em] text-ink-faint">{counts[c.id]} in stock</span>
-                </div>
-                <p className="mt-1.5 hidden text-[12.5px] text-ink-soft sm:block">{c.blurb}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ NUMBERS (white, hairline columns) ============ */}
-      <section className="relative bg-white py-20 sm:py-28">
-        <HairGrid cols={4} />
-        <div className="container-x relative">
-          <div className="grid gap-8 md:grid-cols-[1fr_1fr]">
-            <SerifHeading a="Eighteen years," b="one promise." />
-            <p className="max-w-sm self-end text-[13px] leading-relaxed text-ink-soft md:ml-auto">We sell what we would buy ourselves — and we stay with you after the sale, through finance, service and the next upgrade.</p>
-          </div>
-          <div className="mt-16 grid grid-cols-2 lg:grid-cols-4">
-            {[['Founded', '2008', 'A small yard on Main Road, Bawdikheda.'], ['Delivered', '3,200+', 'Tractors, cars and commercial vehicles.'], ['Bank partners', String(Math.max(state.banks.length, 1)), 'Loans compared for every buyer.'], ['Rating', approved.length ? avg.toFixed(1) : '—', approved.length ? `From ${approved.length} published reviews.` : 'Reviews appear as customers post them.']].map(([k, n, d]) => (
-              <div key={k} className="px-1 py-6 sm:px-5">
-                <Label>{k}</Label>
-                <p className="mt-3 font-editorial text-[52px] leading-none sm:text-[64px]">{n}</p>
-                <p className="mt-3 max-w-[220px] text-[12.5px] text-ink-soft">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ HOW BUYING WORKS (dark timeline) ============ */}
-      <section className="relative bg-navy-900 py-20 text-white sm:py-28">
-        <HairGrid cols={4} dark />
-        <div className="container-x relative">
-          <SerifHeading dark a="How buying works," b="step by step." />
-          <div className="mt-14 grid gap-10 lg:grid-cols-[1fr_1.15fr]">
-            <div className="aspect-[4/5] overflow-hidden grayscale"><VehicleArt category="tractor" color="#c8262c" scene="dusk" flip label="Tractor at dusk" /></div>
-            <ol>
-              {[['01', 'Choose your vehicle', 'Browse the yard online or visit Bawdikheda. Test drives on request, exchange valuation on the spot.'],
-                ['02', 'Finance in a day', 'We send your application to the partner bank that suits you and track it until approval.'],
-                ['03', 'Paperwork handled', 'Aadhaar, PAN, land records, RTO and insurance — collected at your village if needed.'],
-                ['04', 'Delivered and serviced', 'Handover with training, free first services at the Lovewanshi Service Centre.'],
-                ['05', 'Here for the next one', 'Service reminders, gold-loan assistance and a fair exchange when it is time to upgrade.']].map(([n, h, d]) => (
-                <li key={n} className="grid grid-cols-[56px_1fr] gap-4 border-t border-white/10 py-6 last:border-b">
-                  <span className="text-[10.5px] font-semibold tracking-[.2em] text-white/40">{n}</span>
-                  <div><p className="text-[15px] font-semibold text-white">{h}</p><p className="mt-1.5 text-[13px] leading-relaxed text-white/55">{d}</p></div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      {/* ============ SERVICES (three panels) ============ */}
-      <section className="relative bg-surface-muted py-20 sm:py-28">
-        <HairGrid cols={4} />
-        <div className="container-x relative">
-          <div className="grid gap-8 border-b border-black/10 pb-10 md:grid-cols-[1fr_1fr]">
-            <SerifHeading a="Finance, service," b="and gold loans." />
-            <p className="max-w-sm self-end text-[13px] leading-relaxed text-ink-soft md:ml-auto">Everything after the purchase, handled by the same team that sold you the vehicle.</p>
-          </div>
-          <div className="mt-10 grid gap-x-4 gap-y-10 md:grid-cols-3">
+      {/* ================= SERVICES ================= */}
+      <section className="bg-brand-ivory py-16">
+        <div className="container-x">
+          <Reveal><SectionTitle eyebrow={t('sec.beyond')} title={t('sec.fsg')} /></Reveal>
+          <div className="grid gap-5 md:grid-cols-3">
             {[
-              { to: '/finance', label: t('sec.finance'), sub: t('sec.finance.sub'), art: <VehicleArt category="pickup" color="#f0f0ee" scene="day" /> },
-              { to: '/service', label: t('sec.service'), sub: t('sec.service.sub'), art: <VehicleArt category="tractor" color="#1f5fb5" scene="studio" flip /> },
-              { to: '/gold-loan', label: t('sec.gold'), sub: t('sec.gold.sub'), art: <GoldArt /> },
-            ].map((c) => (
-              <Link key={c.to} to={c.to} className="group block">
-                <div className="aspect-[4/3] overflow-hidden"><div className="h-full w-full transition duration-700 group-hover:scale-[1.04]">{c.art}</div></div>
-                <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-3">
-                  <h3 className="font-wide text-[13px]">{c.label}</h3>
-                  <ArrowUpRight size={16} className="text-ink-faint transition group-hover:rotate-45 group-hover:text-ink" />
-                </div>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">{c.sub}</p>
-              </Link>
+              { to: '/finance', title: t('sec.finance'), sub: t('sec.finance.sub'), cta: t('common.applyNow'), art: <VehicleArt category="pickup" color="#f0f0ee" scene="field" /> },
+              { to: '/service', title: t('sec.service'), sub: t('sec.service.sub'), cta: t('common.bookService'), art: <VehicleArt category="tractor" color="#1f5fb5" scene="studio" flip /> },
+              { to: '/gold-loan', title: t('sec.gold'), sub: t('sec.gold.sub'), cta: t('common.learnMore'), art: <GoldArt /> },
+            ].map((c, i) => (
+              <Reveal key={c.to} delay={i * 90}>
+                <Tilt className="h-full rounded-3xl" max={5}>
+                  <Link to={c.to} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+                    <div className="relative aspect-[16/10] overflow-hidden"><div className="h-full w-full transition duration-700 group-hover:scale-105">{c.art}</div>
+                      <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-0 group-hover:animate-shine group-hover:opacity-100" /></div>
+                    <div className="z-pop-1 flex flex-1 flex-col p-6">
+                      <h3 className="font-wide text-[21px] text-navy-900">{c.title}</h3>
+                      <p className="mt-2 flex-1 text-[14px] leading-relaxed text-ink-soft">{c.sub}</p>
+                      <span className="mt-4 inline-flex items-center gap-2 text-[14px] font-bold text-gold-600">{c.cta}<ArrowRight size={15} className="transition group-hover:translate-x-1" /></span>
+                    </div>
+                  </Link>
+                </Tilt>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ============ REVIEWS (white, four columns) ============ */}
-      <section className="relative bg-white py-20 sm:py-28">
-        <div className="container-x relative">
-          <div className="grid gap-8 border-b border-black/10 pb-10 md:grid-cols-[1fr_1fr]">
-            <SerifHeading a="What our customers" b="say about us." />
-            <div className="self-end md:ml-auto md:text-right">
-              {approved.length > 0 && <div className="flex items-center gap-3 md:justify-end"><Stars value={Math.round(avg)} /><span className="text-[13px] text-ink-soft">{avg.toFixed(1)} from {approved.length} reviews</span></div>}
-              <ArrowButton to="/reviews" className="mt-4">Read all · write a review</ArrowButton>
-            </div>
+      {/* ================= TRUSTED PARTNER BANNER ================= */}
+      <section className="bg-brand-ivory">
+        <div ref={bannerRef} className="relative grid overflow-hidden bg-navy-900 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="relative z-10 px-6 py-14 sm:px-10 lg:py-20 lg:pl-[max(2rem,calc((100vw-1240px)/2+2rem))]">
+            <h2 className="font-wide text-[34px] leading-tight text-white sm:text-[44px]">{t('sec.trusted')}</h2>
+            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-white/80">{t('sec.trustedSub')}</p>
+            <Link to="/reviews" className="btn btn-lg btn-gold mt-8">{t('common.knowMore')} <ArrowRight size={17} /></Link>
           </div>
+          <div className="relative min-h-[260px] lg:min-h-[380px]">
+            <div className="absolute inset-0"><FieldScene play={bannerIn} /></div>
+            <svg className="absolute inset-y-0 left-0 hidden h-full w-28 lg:block" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden>
+              <path d="M0 0 L70 0 L0 400 Z" fill="#073B32" />
+              <path d="M70 0 L84 0 L14 400 L0 400 Z" fill="#C5A052" />
+            </svg>
+          </div>
+        </div>
+        <div className="h-1.5 bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500" />
+      </section>
+
+      {/* ================= BANK PARTNERS ================= */}
+      <section className="border-b border-line bg-white py-9">
+        <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[.2em] text-gold-600">{t('sec.banks')}</p>
+        <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+          <div className="flex w-max animate-marquee gap-12">
+            {[...state.banks, ...state.banks, ...state.banks, ...state.banks].map((b, i) => (
+              <span key={i} className="flex items-center gap-3 text-[17px] font-semibold text-ink-soft">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl text-[10px] font-bold text-white shadow-card" style={{ background: b.color }}>{b.short.slice(0, 3)}</span>{b.name}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= TESTIMONIALS ================= */}
+      <section className="bg-brand-ivory py-16">
+        <div className="container-x">
+          <Reveal><SectionTitle eyebrow={t('sec.reviews')} title={t('sec.whatSay')} action={<Link to="/reviews" className="btn btn-md btn-outline">Read all &amp; write a review</Link>} /></Reveal>
           {approved.length ? (
-            <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {approved.slice(0, 4).map((r) => (
-                <figure key={r.id} className="flex flex-col">
-                  <Stars value={r.rating} size={13} />
-                  <blockquote className="mt-4 flex-1 font-editorial text-[20px] leading-[1.3]">“{r.text}”</blockquote>
-                  <figcaption className="mt-5 flex items-center gap-3 border-t border-black/10 pt-4"><Avatar name={r.name} size={30} /><div><p className="text-[13px] font-semibold">{r.name}</p><p className="text-[11px] uppercase tracking-[.14em] text-ink-faint">{r.location}</p></div></figcaption>
-                </figure>
+            <div className="grid gap-5 md:grid-cols-3">
+              {approved.slice(0, 3).map((r, i) => (
+                <Reveal key={r.id} delay={i * 90}>
+                  <Tilt className="h-full rounded-3xl" max={5}>
+                    <figure className="relative flex h-full flex-col rounded-3xl border border-line bg-white p-6 shadow-card">
+                      <Quote size={34} className="text-gold-300" />
+                      <blockquote className="z-pop-1 mt-3 flex-1 text-[15px] leading-relaxed text-ink">“{r.text}”</blockquote>
+                      <figcaption className="mt-5 flex items-center gap-3 border-t border-line pt-4">
+                        <Avatar name={r.name} size={40} />
+                        <div className="flex-1"><p className="text-[14px] font-bold">{r.name}</p><p className="text-[12px] text-ink-faint">{r.location}</p></div>
+                        <Stars value={r.rating} size={13} />
+                      </figcaption>
+                    </figure>
+                  </Tilt>
+                </Reveal>
               ))}
             </div>
-          ) : <p className="mt-10 font-editorial text-[24px] text-ink-soft">Be the first to <em>share your experience.</em></p>}
+          ) : <p className="text-center text-ink-soft">Be the first to share your experience.</p>}
+          {approved.length > 0 && <p className="mt-6 text-center text-[14px] text-ink-soft"><b className="text-navy-900">{avg.toFixed(1)} / 5</b> from {approved.length} verified reviews</p>}
         </div>
       </section>
 
-      {/* ============ FAQ + CONTACT (light) ============ */}
-      <section className="bg-surface-muted py-20 sm:py-28">
-        <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <SerifHeading a="Questions," b="answered." />
-            <div className="mt-10 space-y-4 text-[13px] text-ink-soft">
-              <p className="flex gap-3"><MapPin size={16} className="mt-0.5 shrink-0 text-ink" />{state.settings.address}</p>
-              <p className="flex gap-3"><Phone size={16} className="mt-0.5 shrink-0 text-ink" />{state.settings.phone}</p>
+      {/* ================= FAQ + CONTACT ================= */}
+      <section className="bg-white py-16">
+        <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+          <Reveal>
+            <p className="eyebrow"><span className="h-px w-8 bg-current" />Visit us</p>
+            <h2 className="mt-3 font-wide text-[34px] text-navy-900">{t('sec.visit')}</h2>
+            <div className="mt-6 space-y-4">
+              {[[MapPin, state.settings.address], [Phone, state.settings.phone], [Clock, 'Mon – Sat 9:00 AM – 7:30 PM · Sun 10:00 AM – 2:00 PM']].map(([I, d], i) => {
+                const Icon = I as typeof MapPin;
+                return <p key={i} className="flex items-start gap-3 text-[15px] text-ink"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-gold-300"><Icon size={17} /></span><span className="pt-2">{d as string}</span></p>;
+              })}
             </div>
-          </div>
-          <div className="border-t border-black/10">
-            {FAQS.map(([q, a], i) => (
-              <div key={q} className="border-b border-black/10">
-                <button onClick={() => setFaq(faq === i ? -1 : i)} className="flex w-full items-center justify-between gap-6 py-5 text-left" aria-expanded={faq === i}>
-                  <span className="flex gap-5"><span className="pt-0.5 text-[10.5px] font-semibold tracking-[.2em] text-ink-faint">0{i + 1}</span><span className="text-[15px] font-medium">{q}</span></span>
-                  <span className={cn('text-xl font-light leading-none transition', faq === i && 'rotate-45')}>+</span>
-                </button>
-                {faq === i && <p className="pb-6 pl-11 pr-8 text-[13.5px] leading-relaxed text-ink-soft animate-fadeUp">{a}</p>}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ CTA (dark image) ============ */}
-      <section className="relative overflow-hidden bg-navy-900 text-white">
-        <div className="absolute inset-0 opacity-50 grayscale"><VehicleArt category="harvester" color="#c62a2a" scene="dusk" /></div>
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/70 to-navy-950/20" />
-        <HairGrid cols={4} dark />
-        <div className="container-x relative flex min-h-[520px] flex-col justify-between py-16 sm:min-h-[620px] sm:py-20">
-          <SerifHeading dark a="Visit the showroom," b="by appointment." className="sm:text-[72px]" />
-          <div className="max-w-sm sm:ml-auto">
-            <p className="text-[13px] leading-relaxed text-white/65">Main Road, Bawdikheda. Monday to Saturday, 9:00 to 19:30. Tell us when you are coming and we will keep the vehicle ready.</p>
-            <div className="mt-5 flex gap-3">
-              <Link to="/contact" className="btn btn-md btn-outline-dark">Book a visit</Link>
-              <a href={`https://wa.me/${state.settings.whatsapp}`} target="_blank" rel="noreferrer" className="btn btn-md btn-ghost-dark">{t('common.whatsapp')}</a>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href={`tel:${state.settings.phone.replace(/\s/g, '')}`} className="btn btn-md btn-navy"><Phone size={15} />{t('common.call')}</a>
+              <a href="https://maps.google.com/?q=Bawdikheda,Madhya+Pradesh" target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><Navigation size={15} />Get directions</a>
             </div>
-          </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="divide-y divide-line rounded-3xl border border-line bg-brand-ivory">
+              {FAQS.map(([q, a], i) => (
+                <div key={q}>
+                  <button onClick={() => setFaq(faq === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[15.5px] font-semibold text-ink" aria-expanded={faq === i}>
+                    {q}<ChevronDown size={18} className={cn('shrink-0 text-gold-600 transition', faq === i && 'rotate-180')} />
+                  </button>
+                  {faq === i && <p className="px-6 pb-5 text-[14px] leading-relaxed text-ink-soft animate-fadeUp">{a}</p>}
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
+      <Modal open={!!enquireFor} onClose={() => setEnquireFor(null)} title="Enquire about this vehicle" subtitle={enquireFor ? `${enquireFor.brand} ${enquireFor.model} · ${inr(enquireFor.price)}` : ''} size="lg"
+        footer={enquireFor?.financeAvailable ? <button className="btn btn-md btn-outline" onClick={() => { setFinanceFor(enquireFor); setEnquireFor(null); }}>Apply for finance instead</button> : undefined}>
+        {enquireFor && <EnquiryForm vehicle={enquireFor} />}
+      </Modal>
       <Modal open={!!financeFor} onClose={() => setFinanceFor(null)} title={t('form.finance.title')} subtitle={financeFor ? `${financeFor.brand} ${financeFor.model}` : ''} size="lg">
         {financeFor && <FinanceForm vehicle={financeFor} />}
       </Modal>
@@ -386,20 +333,20 @@ export default function Home() {
 
 export function GoldArt() {
   return (
-    <svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice" className="h-full w-full" role="img" aria-label="Gold coins and bars illustration">
+    <svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" className="h-full w-full" role="img" aria-label="Gold coins and bars illustration">
       <defs>
-        <linearGradient id="gbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#141414" /><stop offset="1" stopColor="#050505" /></linearGradient>
-        <linearGradient id="gc" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#f3ead2" /><stop offset=".5" stopColor="#c9a866" /><stop offset="1" stopColor="#6e5428" /></linearGradient>
-        <radialGradient id="gglow"><stop offset="0" stopColor="#c2b79c" stopOpacity=".3" /><stop offset="1" stopColor="#c2b79c" stopOpacity="0" /></radialGradient>
+        <linearGradient id="gbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#0b4639" /><stop offset="1" stopColor="#04261f" /></linearGradient>
+        <linearGradient id="gc" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#f5eedb" /><stop offset=".5" stopColor="#C5A052" /><stop offset="1" stopColor="#86692b" /></linearGradient>
+        <radialGradient id="gglow"><stop offset="0" stopColor="#D6C49A" stopOpacity=".45" /><stop offset="1" stopColor="#D6C49A" stopOpacity="0" /></radialGradient>
       </defs>
-      <rect width="480" height="360" fill="url(#gbg)" />
-      <circle cx="240" cy="210" r="170" fill="url(#gglow)" />
-      {[[150, 250], [190, 236], [230, 222], [170, 210], [210, 196]].map(([x, y], i) => (
-        <g key={i}><ellipse cx={x} cy={y + 8} rx="46" ry="14" fill="#4a3a1e" /><ellipse cx={x} cy={y} rx="46" ry="14" fill="url(#gc)" /><ellipse cx={x} cy={y} rx="32" ry="9" fill="none" stroke="#8f7238" strokeWidth="2" /></g>
+      <rect width="480" height="300" fill="url(#gbg)" />
+      <circle cx="240" cy="180" r="160" fill="url(#gglow)" />
+      {[[150, 215], [190, 201], [230, 187], [170, 175], [210, 161]].map(([x, y], i) => (
+        <g key={i}><ellipse cx={x} cy={y + 8} rx="46" ry="14" fill="#654f22" /><ellipse cx={x} cy={y} rx="46" ry="14" fill="url(#gc)" /><ellipse cx={x} cy={y} rx="32" ry="9" fill="none" stroke="#a88538" strokeWidth="2" /></g>
       ))}
-      <rect x="276" y="200" width="120" height="52" fill="url(#gc)" />
-      <rect x="290" y="166" width="96" height="40" fill="url(#gc)" />
-      <text x="338" y="191" textAnchor="middle" fontSize="12" fontWeight="700" fill="#5a4520">999.9</text>
+      <rect x="276" y="168" width="120" height="52" rx="6" fill="url(#gc)" />
+      <rect x="290" y="134" width="96" height="40" rx="6" fill="url(#gc)" />
+      <text x="338" y="159" textAnchor="middle" fontSize="12" fontWeight="700" fill="#654f22">999.9</text>
     </svg>
   );
 }

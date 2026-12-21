@@ -32,7 +32,7 @@ export function VehicleCard({ v, onFinance, layout = 'grid' }: { v: Vehicle; onF
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[.14em] text-gold-600">{v.brand}</p>
+            <p className="font-caps text-[10.5px] text-gold-700">{v.brand}</p>
             <h3 className="mt-0.5 truncate font-display text-lg font-semibold text-ink"><Link to={`/vehicle/${v.id}`} className="hover:text-navy-600">{v.model}</Link></h3>
           </div>
           <Link to={`/vehicle/${v.id}`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4e7ee] text-navy-900 transition group-hover:border-navy-900 group-hover:bg-navy-900 group-hover:text-white" aria-label={t('common.viewDetails')}><ArrowUpRight size={16} /></Link>

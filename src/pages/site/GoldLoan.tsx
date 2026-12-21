@@ -17,8 +17,8 @@ export default function GoldLoan() {
             <figure className="relative overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#fdf7e8,#f4e2b6_55%,#e3bf75)] shadow-lift">
               <img src="/images/promo-gold.webp" alt="Gold bangles on a velvet cushion" className="absolute inset-y-0 right-0 h-full w-[58%] object-cover" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 35%)', maskImage: 'linear-gradient(90deg, transparent, #000 35%)' }} />
               <figcaption className="relative flex aspect-[16/9] max-w-[55%] flex-col justify-center p-6">
-                <p className="font-display text-[26px] font-extrabold leading-tight text-[#b7832a]">Gold Loan</p>
-                <p className="font-display text-[18px] font-bold leading-snug text-ink">Turn your gold into opportunity</p>
+                <p className="font-elegant text-[28px] leading-tight text-[#b7832a]">Gold Loan</p>
+                <p className="font-soft-serif text-[20px] leading-snug text-ink">Turn your gold into opportunity</p>
                 <p className="mt-2 text-[13.5px] text-ink-soft">Instant loans against your gold ornaments.</p>
               </figcaption>
             </figure>

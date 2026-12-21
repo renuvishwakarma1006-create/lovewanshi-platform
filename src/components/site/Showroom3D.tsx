@@ -61,7 +61,7 @@ export function Showroom3D({ vehicles }: { vehicles: Vehicle[] }) {
                 tabIndex={i === front ? 0 : -1} aria-hidden={i !== front}>
                 <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={v.category} color={v.color} scene="day" label={`${v.brand} ${v.model}`} /></div>
                 <div className="px-1 pb-1 pt-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-600">{v.brand}</p>
+                  <p className="font-caps text-[10px] text-gold-700">{v.brand}</p>
                   <p className="truncate font-wide text-[17px] text-navy-900">{v.model}</p>
                   <p className="mt-0.5 text-[13px] font-semibold text-ink-soft">{inr(v.price)} · {v.condition === 'new' ? 'New' : `Used ${v.year}`}</p>
                 </div>

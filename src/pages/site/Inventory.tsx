@@ -29,7 +29,7 @@ function Section({ title, icon, count, children, open: initial = true }: { title
   return (
     <div className="border-t border-line pt-4 first:border-t-0 first:pt-0">
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-2 text-left" aria-expanded={open}>
-        <span className="flex items-center gap-2 font-display text-[14px] font-semibold text-ink"><span className="text-navy-600">{icon}</span>{title}
+        <span className="font-elegant flex items-center gap-2 text-[16px] text-ink"><span className="text-navy-600">{icon}</span>{title}
           {!!count && <span className="rounded-full bg-gold-300 px-1.5 text-[10.5px] font-bold text-navy-900">{count}</span>}</span>
         <ChevronDown size={16} className={cn('text-ink-faint transition', open && 'rotate-180')} />
       </button>
@@ -286,7 +286,7 @@ export default function Inventory() {
           <aside className="hidden lg:block">
             <div className="scrollbar-thin sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-[22px] border border-line bg-white p-5 shadow-card">
               <div className="mb-4 flex items-center justify-between">
-                <p className="flex items-center gap-2 font-display text-[16px] font-bold"><SlidersHorizontal size={16} />{t('inv.filters')}</p>
+                <p className="font-elegant flex items-center gap-2 text-[20px]"><SlidersHorizontal size={16} />{t('inv.filters')}</p>
                 {chips.length > 0 && <button onClick={clearAll} className="text-[12.5px] font-semibold text-gold-700 hover:underline">{t('common.reset')}</button>}
               </div>
               {filters}

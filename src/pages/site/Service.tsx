@@ -19,7 +19,7 @@ export default function Service() {
             <figure className="relative overflow-hidden rounded-[22px] shadow-lift">
               <img src="/images/showroom.webp" alt="Lovewanshi showroom and service centre with an SUV, a utility vehicle and a JCB" className="aspect-[16/10] w-full object-cover" />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/85 to-transparent p-5 pt-14 text-white">
-                <p className="font-display text-[19px] font-bold">Expert care, under one roof</p>
+                <p className="font-elegant text-[22px]">Expert care, under one roof</p>
                 <p className="text-[13px] text-white/80">Tractors · cars · pickups · JCB · harvesters</p>
               </figcaption>
             </figure>

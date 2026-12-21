@@ -46,7 +46,7 @@
   .input { @apply h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink placeholder:text-ink-faint transition focus:border-gold-500 focus:outline-none focus:ring-4 focus:ring-gold-100; }
   .input-error { @apply border-red-400 focus:border-red-400 focus:ring-red-100; }
   .label { @apply mb-1.5 block text-[13px] font-medium text-ink-soft; }
-  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.2em] text-gold-600; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-[11.5px] uppercase text-gold-700; font-family: 'Marcellus', 'Cinzel', Georgia, serif; font-weight: 400; letter-spacing: .3em; }
   /* Display type: bold geometric sans (Poppins), as in the brand template */
   .font-wide { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
   .font-editorial { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 600; letter-spacing: -0.015em; }
@@ -125,3 +125,21 @@
 /* Devanagari must not be letter-spaced or uppercased: it breaks conjunct shapes. */
 html[lang='hi'] [class*='tracking-']:not(.font-brand):not(.keep-tracking), html[lang='hi'] .eyebrow { letter-spacing: 0 !important; }
 html[lang='hi'] .uppercase { text-transform: none; }
+
+/* ---------- One heading pattern everywhere (reference: Calune) ----------
+   Every h1–h4 (site, dashboards, forms, modals, cards) uses the display serif.
+   Gloock has a single weight, so weight classes are neutralised to avoid faux bold.
+   Lead-in words keep their own Cormorant italic span (see MixTitle). */
+h1, h2, h3, h4, .font-wide, .font-editorial {
+  font-family: 'Gloock', 'Playfair Display', Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.005em;
+  font-synthesis: none;
+}
+h1 .font-soft-serif, h2 .font-soft-serif, h3 .font-soft-serif { font-family: 'Cormorant Garamond', Georgia, serif !important; }
+html[lang='hi'] h1, html[lang='hi'] h2, html[lang='hi'] h3, html[lang='hi'] h4, html[lang='hi'] .font-wide, html[lang='hi'] .font-editorial {
+  font-family: 'Noto Serif Devanagari', 'Gloock', serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0;
+}
+html[lang='hi'] h1 .font-soft-serif, html[lang='hi'] h2 .font-soft-serif, html[lang='hi'] h3 .font-soft-serif { font-family: 'Noto Serif Devanagari', serif !important; font-weight: 300 !important; }

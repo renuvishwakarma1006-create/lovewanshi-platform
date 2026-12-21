@@ -52,7 +52,7 @@ export function Card({ children, className, title, action, subtitle, bodyClass }
       {(title || action) && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line/70 px-5 py-4">
           <div className="min-w-0">
-            {title && <h3 className="font-display text-[16px] font-semibold tracking-tight text-ink">{title}</h3>}
+            {title && <h3 className="flex items-center gap-2 text-[17px] text-ink"><span className="h-3.5 w-[3px] rounded-full bg-gold-500" aria-hidden />{title}</h3>}
             {subtitle && <p className="mt-0.5 text-[12.5px] font-light text-ink-soft">{subtitle}</p>}
           </div>
           {action}
@@ -166,7 +166,7 @@ export function StatCard({ label, value, icon, delta, hint, tone = 'navy', onCli
   return (
     <Comp onClick={onClick} className={cn('card flex flex-col gap-3 p-4 text-left sm:p-5', onClick && 'transition hover:-translate-y-0.5 hover:shadow-lift')}>
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[11.5px] font-semibold uppercase tracking-[.08em] text-ink-faint">{label}</span>
+        <span className="font-caps text-[10.5px] !tracking-[.16em] text-ink-soft">{label}</span>
         {icon && <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl', iconTone)}>{icon}</span>}
       </div>
       <div className="flex items-end justify-between gap-2">

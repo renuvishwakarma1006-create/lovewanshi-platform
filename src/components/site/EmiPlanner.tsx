@@ -207,7 +207,7 @@ export function EmiPlanner() {
       {/* header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-gradient-to-r from-brand-ivory via-white to-brand-ivory px-6 py-5">
         <div>
-          <p className="flex items-center gap-2 font-display text-[13.5px] font-semibold text-gold-700"><Sparkles size={15} />Smart loan planner</p>
+          <p className="font-caps flex items-center gap-2 text-[11.5px] text-gold-700"><Sparkles size={14} />Smart loan planner</p>
           <h2 className="font-display text-[26px] font-extrabold text-ink">EMI calculator</h2>
         </div>
         <p className="max-w-sm text-[12.5px] text-ink-faint">Indicative figures at a fixed rate. The bank decides final terms after checking your documents.</p>

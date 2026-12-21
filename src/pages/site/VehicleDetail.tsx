@@ -99,7 +99,7 @@ export default function VehicleDetail() {
             <div className="card p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[.16em] text-gold-600">{v.brand}</p>
+                  <p className="font-caps text-[11.5px] text-gold-700">{v.brand}</p>
                   <h1 className="mt-1 font-display text-2xl font-semibold leading-tight">{v.model}</h1>
                   <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-faint"><MapPin size={14} />{v.location}, Madhya Pradesh</p>
                 </div>

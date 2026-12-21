@@ -221,7 +221,7 @@ function RangeCarousel() {
                     <Link to={r.to} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line/70 bg-white shadow-card transition-shadow hover:shadow-lift">
                       <div className="overflow-hidden bg-gradient-to-b from-[#eef3f8] to-white"><img src={`/images/cat-${r.img}.webp`} alt={title} loading="lazy" className="aspect-[149/104] w-full object-cover transition duration-700 group-hover:scale-110" /></div>
                       <div className="z-pop-1 px-2 pb-3 pt-1.5 text-center">
-                        <p className="font-display text-[15px] font-bold text-ink">{title}</p>
+                        <p className="font-elegant text-[17px] text-ink">{title}</p>
                         <p className="text-[11.5px] text-ink-soft">{sub}</p>
                       </div>
                     </Link>
@@ -255,7 +255,7 @@ function TrustStrip() {
         {items.map(([icon, h, d], i) => (
           <div key={h} className={cn('group flex items-center justify-center gap-3.5', i > 0 && 'lg:border-l lg:border-[#cfc6b4]', i === 4 && 'col-span-2 sm:col-span-1')}>
             <span className="stage"><span className="flex transition duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(360deg)]">{icon}</span></span>
-            <div><p className="font-display text-[15.5px] font-semibold text-ink">{t(h)}</p><p className="text-[13px] text-ink-soft">{t(d)}</p></div>
+            <div><p className="font-elegant text-[17px] text-ink">{t(h)}</p><p className="text-[13px] text-ink-soft">{t(d)}</p></div>
           </div>
         ))}
       </div>

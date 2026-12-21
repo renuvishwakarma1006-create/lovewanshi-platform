@@ -86,7 +86,8 @@ export default function VehicleDetail() {
                     {[['Down payment (20%)', inr(Math.round(v.price * 0.2))], ['Loan amount (80%)', inr(Math.round(v.price * 0.8))], ['EMI · 60 months', `${inr(emi)}/mo*`]].map(([l, val]) => (
                       <div key={l} className="rounded-xl border border-[#eef0f4] p-4"><p className="text-xs text-ink-faint">{l}</p><p className="mt-1 font-display text-lg font-semibold">{val}</p></div>
                     ))}
-                    <p className="text-xs text-ink-faint sm:col-span-3">*Indicative EMI at ~9.5% p.a. Final rate and eligibility are decided by the lending bank.</p>
+                    <p className="text-xs text-ink-faint sm:col-span-2">*Indicative EMI at ~9.5% p.a. Final rate and eligibility are decided by the lending bank.</p>
+                    <Link to={`/finance?vehicle=${v.id}#emi`} className="btn btn-sm btn-navy justify-self-start sm:justify-self-end">Plan my EMI</Link>
                     <button onClick={() => setFinanceOpen(true)} className="btn btn-md btn-gold w-fit sm:col-span-3"><Banknote size={16} />Apply for finance on this vehicle</button>
                   </div>
                 )}

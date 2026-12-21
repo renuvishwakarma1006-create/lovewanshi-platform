@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { CheckCircle2, Circle, FileText } from 'lucide-react';
 import { PageHero } from '@/components/site/SiteLayout';
+import { EmiPlanner } from '@/components/site/EmiPlanner';
 import { FinanceForm } from '@/components/shared/Forms';
 import { Card, StatusBadge } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
-import { inr, cn } from '@/lib/format';
+import { cn } from '@/lib/format';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { FinanceStatus } from '@/types';
 
@@ -40,32 +40,6 @@ export function FinanceTracker({ status, compact }: { status: FinanceStatus; com
   );
 }
 
-function EmiCalculator() {
-  const [amount, setAmount] = useState(600000);
-  const [rate, setRate] = useState(9.5);
-  const [months, setMonths] = useState(60);
-  const r = rate / 1200;
-  const emi = Math.round((amount * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1));
-  const total = emi * months;
-  return (
-    <Card title="EMI calculator" subtitle="Indicative only — bank decides final terms" className="scroll-mt-28" >
-      <div id="emi" className="grid gap-5">
-        {[['Loan amount', amount, setAmount, 100000, 4000000, 10000, inr(amount)], ['Interest rate (p.a.)', rate, setRate, 7, 16, 0.25, `${rate}%`], ['Tenure', months, setMonths, 12, 84, 6, `${months} months`]].map(([l, v, setter, min, max, step, label]) => (
-          <label key={l as string} className="block">
-            <span className="flex justify-between text-sm"><span className="text-ink-soft">{l as string}</span><b>{label as string}</b></span>
-            <input type="range" className="mt-2 w-full accent-[#0f0f0f]" value={v as number} min={min as number} max={max as number} step={step as number} onChange={(e) => (setter as (n: number) => void)(Number(e.target.value))} />
-          </label>
-        ))}
-        <div className="grid grid-cols-3 gap-2 rounded-xl bg-navy-900 p-4 text-white">
-          <div><p className="text-[11px] text-white/60">Monthly EMI</p><p className="font-display text-xl font-semibold text-gold-400">{inr(emi)}</p></div>
-          <div><p className="text-[11px] text-white/60">Total interest</p><p className="font-display text-base font-semibold">{inr(total - amount, true)}</p></div>
-          <div><p className="text-[11px] text-white/60">Total payable</p><p className="font-display text-base font-semibold">{inr(total, true)}</p></div>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
 export default function Finance() {
   const { t } = useI18n();
   const { state } = useStore();
@@ -73,7 +47,8 @@ export default function Finance() {
     <>
       <PageHero eyebrow="Vehicle finance" title={t('sec.finance')} sub={t('sec.finance.sub')} />
       <section className="bg-surface-muted py-12">
-        <div className="container-x grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <div className="container-x mb-8"><EmiPlanner /></div>
+        <div id="apply" className="container-x grid scroll-mt-28 gap-8 lg:grid-cols-[1.4fr_1fr]">
           <Card title={t('form.finance.title')} subtitle="Takes about 2 minutes · no impact on your credit score">
             <FinanceForm />
           </Card>
@@ -86,7 +61,6 @@ export default function Finance() {
                 <p className="mt-2 text-[13.5px] text-white/85">Offers from {state.banks.length || 'multiple'} partner banks &amp; NBFCs.</p>
               </figcaption>
             </figure>
-            <EmiCalculator />
             <Card title="Documents usually required">
               <ul className="space-y-2.5 text-sm">
                 {['Aadhaar card & PAN card', 'Bank statement — last 6 months', 'Land records (Khasra / B1) for farmers', 'Income proof / ITR for salaried & business', '2 passport-size photographs', 'Vehicle quotation (we provide)'].map((d) => <li key={d} className="flex items-start gap-2.5"><FileText size={15} className="mt-0.5 shrink-0 text-gold-600" />{d}</li>)}

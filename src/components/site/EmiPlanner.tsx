@@ -266,7 +266,7 @@ export function EmiPlanner() {
         <div className="space-y-5 bg-brand-ivory/60 p-6">
           <div className="relative overflow-hidden rounded-[20px] bg-[radial-gradient(circle_at_85%_0%,rgba(46,150,104,.55),transparent_55%),linear-gradient(135deg,#052f27,#0a4537_60%,#073B32)] p-5 text-white shadow-lift">
             <p className="text-[12.5px] text-white/70">Your {fLabel.label.toLowerCase()} instalment</p>
-            <p className="mt-1 flex items-baseline gap-2"><span className="text-gradient-amber font-display text-[40px] font-extrabold leading-none tabular-nums">{inr(Math.round(shown))}</span><span className="text-[13px] text-white/70">{unit}</span></p>
+            <p className="mt-1 flex items-baseline gap-2"><span className="text-gradient-amber figure text-[44px] leading-none"><span className="rupee">₹</span>{inr(Math.round(shown)).slice(1)}</span><span className="text-[13px] text-white/70">{unit}</span></p>
             <p className="mt-2 text-[12.5px] text-white/75">{n} instalments · loan {inr(loan)}{freq !== 1 && <> · about {inr(Math.round(monthlyEq))} a month</>}</p>
             {picked && <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12px]"><BadgeCheck size={13} className="text-gold-300" />{picked.brand} {picked.model}</p>}
           </div>

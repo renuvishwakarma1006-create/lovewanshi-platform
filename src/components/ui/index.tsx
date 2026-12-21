@@ -170,7 +170,7 @@ export function StatCard({ label, value, icon, delta, hint, tone = 'navy', onCli
         {icon && <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl', iconTone)}>{icon}</span>}
       </div>
       <div className="flex items-end justify-between gap-2">
-        <span className="font-display text-[28px] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[32px]">{value}</span>
+        <span className="figure text-[30px] leading-none text-ink sm:text-[34px]">{typeof value === 'string' && value.startsWith('₹') ? <><span className="rupee">₹</span>{value.slice(1)}</> : value}</span>
         {delta !== undefined && (
           <span className={cn('mb-1 rounded-full px-2 py-0.5 text-[11px] font-semibold', delta >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600')}>
             {delta >= 0 ? '▲' : '▼'} {Math.abs(delta)}%

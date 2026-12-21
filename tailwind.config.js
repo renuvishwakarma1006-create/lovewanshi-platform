@@ -20,9 +20,10 @@ export default {
         ink: { DEFAULT: '#202522', soft: '#4a524d', faint: '#747B76' },
       },
       fontFamily: {
-        sans: ['"Inter"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', '"Noto Sans Devanagari"', 'sans-serif'],
-        display: ['"Poppins"', '"Inter"', 'system-ui', '"Noto Sans Devanagari"', 'sans-serif'],
-        serif: ['"Playfair Display"', 'Georgia', '"Noto Serif Devanagari"', 'serif'],
+        // Every word uses the Calune-style flared serif: Marcellus for text, Gloock for display (see index.css).
+        sans: ['"LW Digits"', '"Marcellus"', '"Noto Serif Devanagari"', 'Georgia', 'serif'],
+        display: ['"LW Digits"', '"Marcellus"', '"Noto Serif Devanagari"', 'Georgia', 'serif'],
+        serif: ['"Gloock"', '"Noto Serif Devanagari"', 'Georgia', 'serif'],
       },
       boxShadow: {
         card: '0 1px 2px rgba(7,59,50,.04), 0 8px 24px -12px rgba(7,59,50,.14)',

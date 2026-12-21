@@ -36,7 +36,7 @@ function ShowroomBuilding() {
       <path d="M330 70 L620 46 L620 176 L330 190 Z" fill="url(#sb-fascia)" />
       <path d="M330 70 L620 46 L620 54 L330 78 Z" fill="#C5A052" />
       <g transform="rotate(-4.7 475 118)">
-        <text x="475" y="122" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontWeight="700" fontSize="40" fill="#FAF8F2" letterSpacing="2">LOVEWANSHI</text>
+        <text x="475" y="122" textAnchor="middle" fontFamily="'Gloock', Georgia, serif" fontWeight="400" fontSize="40" fill="#FAF8F2" letterSpacing="2">LOVEWANSHI</text>
         <text x="475" y="148" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="600" fontSize="12" fill="#D6C49A" letterSpacing="3">ENTERPRISES AND AUTO DEALER</text>
       </g>
       <rect x="150" y="360" width="590" height="8" fill="#cfc8b8" />

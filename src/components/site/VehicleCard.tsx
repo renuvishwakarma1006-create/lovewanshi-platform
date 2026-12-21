@@ -46,7 +46,7 @@ export function VehicleCard({ v, onFinance, layout = 'grid' }: { v: Vehicle; onF
         </ul>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#eef0f4] pt-4 [margin-top:max(1rem,auto)]">
           <div>
-            <p className="font-display text-xl font-semibold text-ink">{inr(v.price)}</p>
+            <p className="figure text-[22px] text-ink"><span className="rupee">₹</span>{inr(v.price).slice(1)}</p>
             {v.financeAvailable && <p className="text-[11px] text-emerald-700">EMI from {inr(Math.round((v.price * 0.8 * 0.0207) / 100) * 100)}/mo*</p>}
           </div>
           <div className="flex gap-2">

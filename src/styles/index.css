@@ -1,3 +1,6 @@
+/* Marcellus draws 0 and 1 like the letters O and I; take only the digits from Noto Serif (self-hosted, OFL). */
+@font-face { font-family: 'LW Digits'; src: url('/fonts/noto-serif-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0030-0039; }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -16,12 +19,14 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-  body { @apply bg-surface-muted text-ink font-sans antialiased; font-feature-settings: 'cv11', 'ss01'; }
-  html[lang='hi'] body { font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif; }
+  body { @apply bg-surface-muted text-ink font-sans antialiased; font-size: 15.5px; letter-spacing: .01em; }
+  html[lang='hi'] body { font-family: 'Noto Serif Devanagari', 'Marcellus', Georgia, serif; letter-spacing: 0; }
+  /* form controls, buttons and SVG text use the same serif */
+  input, select, textarea, button, svg text { font-family: inherit; }
   h1, h2, h3, h4 { @apply font-display tracking-tight; }
   h1 { font-weight: 800; } h2 { font-weight: 700; } h3, h4 { font-weight: 600; }
   p { text-wrap: pretty; } h1, h2, h3 { text-wrap: balance; }
-  html[lang='hi'] h1, html[lang='hi'] h2, html[lang='hi'] h3 { font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif; }
+  html[lang='hi'] h1, html[lang='hi'] h2, html[lang='hi'] h3 { font-family: 'Noto Serif Devanagari', serif; }
   ::selection { background: #ebdfbe; color: #073B32; }
   :focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
   /* grid items may shrink below their content width (prevents mobile overflow) */
@@ -46,15 +51,15 @@
   .input { @apply h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink placeholder:text-ink-faint transition focus:border-gold-500 focus:outline-none focus:ring-4 focus:ring-gold-100; }
   .input-error { @apply border-red-400 focus:border-red-400 focus:ring-red-100; }
   .label { @apply mb-1.5 block text-[13px] font-medium text-ink-soft; }
-  .eyebrow { @apply inline-flex items-center gap-2 text-[11.5px] uppercase text-gold-700; font-family: 'Marcellus', 'Cinzel', Georgia, serif; font-weight: 400; letter-spacing: .3em; }
-  /* Display type: bold geometric sans (Poppins), as in the brand template */
-  .font-wide { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
-  .font-editorial { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 600; letter-spacing: -0.015em; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-[11.5px] uppercase text-gold-700; font-family: 'Marcellus', 'Noto Serif Devanagari', Georgia, serif; font-weight: 400; letter-spacing: .3em; }
+  /* Display type (Calune-style serif) */
+  .font-wide { font-family: 'Gloock', 'Noto Serif Devanagari', Georgia, serif; font-weight: 400; }
+  .font-editorial { font-family: 'Gloock', 'Noto Serif Devanagari', Georgia, serif; font-weight: 400; }
   .font-brand { font-family: 'Cinzel', 'Times New Roman', serif; }
   /* Elegant display serif pairing (reference: Calune) */
-  .font-hero, .font-elegant { font-family: 'Gloock', 'Playfair Display', Georgia, serif; font-weight: 400; font-style: normal; letter-spacing: -0.005em; }
+  .font-hero, .font-elegant { font-family: 'Gloock', 'Noto Serif Devanagari', Georgia, serif; font-weight: 400; font-style: normal; letter-spacing: -0.005em; }
   .font-soft-serif { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; letter-spacing: 0; font-size: 1.12em; }
-  .font-caps { font-family: 'Marcellus', 'Cinzel', Georgia, serif; text-transform: uppercase; letter-spacing: .32em; font-weight: 400; }
+  .font-caps { font-family: 'Marcellus', 'Noto Serif Devanagari', Georgia, serif; text-transform: uppercase; letter-spacing: .32em; font-weight: 400; }
   html[lang='hi'] .font-hero, html[lang='hi'] .font-elegant { font-family: 'Noto Serif Devanagari', serif; font-weight: 700; letter-spacing: 0; }
   html[lang='hi'] .font-soft-serif { font-family: 'Noto Serif Devanagari', serif; font-style: normal; font-weight: 300; font-size: 1em; }
   html[lang='hi'] .font-caps { font-family: 'Noto Serif Devanagari', serif; letter-spacing: 0; font-size: 1.2em; font-weight: 600; }
@@ -62,7 +67,7 @@
   .btn-amber { @apply text-navy-950 shadow-gold; background: linear-gradient(180deg, #F3CB62, #DBA73C); }
   .btn-amber:hover { filter: brightness(1.05); }
   .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
-  html[lang='hi'] .font-wide, html[lang='hi'] .font-editorial { font-family: 'Noto Sans Devanagari', sans-serif; letter-spacing: 0; }
+  html[lang='hi'] .font-wide, html[lang='hi'] .font-editorial { font-family: 'Noto Serif Devanagari', serif; letter-spacing: 0; }
 
   /* ---------- 3D & motion helpers ---------- */
   .stage { perspective: 1200px; }
@@ -131,7 +136,7 @@ html[lang='hi'] .uppercase { text-transform: none; }
    Gloock has a single weight, so weight classes are neutralised to avoid faux bold.
    Lead-in words keep their own Cormorant italic span (see MixTitle). */
 h1, h2, h3, h4, .font-wide, .font-editorial {
-  font-family: 'Gloock', 'Playfair Display', Georgia, serif !important;
+  font-family: 'Gloock', 'Noto Serif Devanagari', Georgia, serif !important;
   font-weight: 400 !important;
   letter-spacing: -0.005em;
   font-synthesis: none;
@@ -143,3 +148,9 @@ html[lang='hi'] h1, html[lang='hi'] h2, html[lang='hi'] h3, html[lang='hi'] h4, 
   letter-spacing: 0;
 }
 html[lang='hi'] h1 .font-soft-serif, html[lang='hi'] h2 .font-soft-serif, html[lang='hi'] h3 .font-soft-serif { font-family: 'Noto Serif Devanagari', serif !important; font-weight: 300 !important; }
+
+/* Figures (prices, totals, stat values) use the display serif. */
+.figure { font-family: 'Gloock', 'Noto Serif Devanagari', Georgia, serif !important; font-weight: 400 !important; font-variant-numeric: lining-nums; }
+/* Marcellus has one weight; keep bold text crisp rather than smeared. */
+body { font-synthesis-weight: auto; }
+.figure .rupee { font-family: 'Marcellus', 'Noto Serif Devanagari', serif !important; margin-right: .04em; }

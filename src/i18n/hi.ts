@@ -50,7 +50,7 @@ export const HI: Record<string, string> = {
   'Read all & write a review': 'सभी पढ़ें और समीक्षा लिखें', 'Be the first to share your experience.': 'अपना अनुभव साझा करने वाले पहले व्यक्ति बनें।', 'verified reviews': 'सत्यापित समीक्षाएँ', 'Visit us': 'हमसे मिलें',
   'Mon – Sat 9:00 AM – 7:30 PM · Sun 10:00 AM – 2:00 PM': 'सोम – शनि सुबह 9:00 – शाम 7:30 · रवि सुबह 10:00 – दोपहर 2:00', 'Enquire about this vehicle': 'इस वाहन के बारे में पूछताछ करें', 'Apply for finance instead': 'इसके बजाय फाइनेंस के लिए आवेदन करें',
   'A short tour of our Bawdikheda showroom': 'हमारे बावड़ीखेड़ा शोरूम की एक छोटी झलक', 'Get directions': 'रास्ता देखें', 'Pause': 'रोकें', 'Play': 'चलाएँ', 'Slides': 'स्लाइड', 'Highlights': 'मुख्य झलकियाँ',
-  'Drag to rotate': 'घुमाने के लिए खींचें', 'Previous vehicle': 'पिछला वाहन', 'Next vehicle': 'अगला वाहन', 'Showroom vehicles in 3D': 'शोरूम के वाहन 3D में', '3D carousel': '3D कैरोसेल',
+  'Drag to rotate': 'घुमाने के लिए खींचें', 'Swipe to rotate · tap a car to open': 'घुमाने के लिए स्वाइप करें · खोलने के लिए वाहन पर टैप करें', 'Drag to rotate · click a car to open': 'घुमाने के लिए खींचें · खोलने के लिए वाहन पर क्लिक करें', 'Previous vehicle': 'पिछला वाहन', 'Next vehicle': 'अगला वाहन', 'Showroom vehicles in 3D': 'शोरूम के वाहन 3D में', '3D carousel': '3D कैरोसेल',
   'Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB': 'ट्रैक्टर, कार, एसयूवी, यूटिलिटी वाहन और जेसीबी के साथ लववंशी शोरूम', 'Your journey, our priority — open road through green fields': 'आपका सफर, हमारी प्राथमिकता — हरे खेतों के बीच खुली सड़क',
   'Finance approved clipboard with car keys': 'कार की चाबी के साथ फाइनेंस मंज़ूरी', 'Gold bangles on a velvet cushion': 'मखमली गद्दी पर सोने के कंगन', 'Lovewanshi showroom in Bawdikheda': 'बावड़ीखेड़ा में लववंशी शोरूम',
 
@@ -324,6 +324,7 @@ export const HI_PATTERNS: [RegExp, string | ((m: RegExpMatchArray) => string)][]
   [/^· Est\. (.+)$/, '· अनुमान $1'], [/^(.+) · (₹[\d,]+) requested$/, '$1 · $2 माँगा'],
   [/^(.+) status$/, (m) => { const k = HI[m[1]]; return k ? `${k} की स्थिति` : m[0]; }],
   [/^Call (.+) today at (.+)\.$/, (m) => `${m[1]} को आज ${ampm(m[2])} बजे कॉल करें।`],
+  [/^Show (.+)$/, '$1 दिखाएँ'], [/^(.+) — open details$/, '$1 — विवरण खोलें'],
   [/^Welcome, (.+)$/, 'स्वागत है, $1'], [/^Namaste, (.+)$/, 'नमस्ते, $1'],
   [/^Call (.+) at (\d{1,2}:\d{2} [AP]M)$/, (m) => `${m[1]} को ${ampm(m[2])} कॉल करें`], [/^Callback today at (.+)$/, (m) => `आज ${ampm(m[1])} वापस कॉल`],
   [/^Reminder set: (.+)$/, (m) => `रिमाइंडर लगा: ${ampm(dateWords(m[1]))}`],

@@ -245,7 +245,7 @@ export function EmiPlanner() {
 
           <div>
             <Range label="Tenure" icon={<CalendarRange size={14} />} value={months} min={12} max={84} step={6} onChange={setMonths} display={`${months} months · ${(months / 12).toFixed(months % 12 ? 1 : 0)} yr`} />
-            <div className="mt-2 grid grid-cols-7 gap-1">{TENURES.map((m) => <button key={m} type="button" onClick={() => setMonths(m)} className={cn('rounded-lg py-1.5 text-[12px] font-semibold transition', months === m ? 'bg-navy-900 text-white' : 'bg-brand-ivory text-ink-soft hover:bg-gold-100')}>{m / 12}y</button>)}</div>
+            <div className="mt-2 grid grid-cols-7 gap-1">{TENURES.map((m) => <button key={m} type="button" onClick={() => setMonths(m)} className={cn('rounded-lg py-1.5 text-[12px] font-semibold transition', months === m ? 'bg-navy-900 text-white' : 'bg-brand-ivory text-ink-soft hover:bg-gold-100')}>{`${m / 12}y`}</button>)}</div>
           </div>
 
           <div>

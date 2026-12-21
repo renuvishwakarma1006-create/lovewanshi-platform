@@ -80,7 +80,7 @@ export function LineChart({ labels, series, height = 240, area = true, format = 
             return (
               <g key={k}>
                 <line x1={pad.l} x2={w - pad.r} y1={y(v)} y2={y(v)} stroke="#eef0f4" />
-                <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-faint text-[10px]">{format(v)}</text>
+                <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-faint text-[10px]" data-no-translate>{format(v)}</text>
               </g>
             );
           })}
@@ -144,7 +144,7 @@ export function BarChart({ labels, series, height = 240, stacked = false, format
             return (
               <g key={k}>
                 <line x1={pad.l} x2={w - pad.r} y1={y(v)} y2={y(v)} stroke="#eef0f4" />
-                <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-faint text-[10px]">{format(v)}</text>
+                <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-faint text-[10px]" data-no-translate>{format(v)}</text>
               </g>
             );
           })}

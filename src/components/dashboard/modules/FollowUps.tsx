@@ -24,7 +24,7 @@ export function TodayCallout({ followUps, onOpen }: { followUps: FollowUp[]; onO
           <span className="flex h-12 w-12 shrink-0 animate-pulse items-center justify-center rounded-2xl bg-gold-400 text-navy-900"><PhoneCall size={22} /></span>
           <div>
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-gold-300">Next callback · {isOverdue(next) ? 'overdue' : relTime(next.dueAt)}</p>
-            <p className="mt-1 font-display text-xl font-semibold sm:text-2xl">Call {next.customerName} today at {fmtTime(next.dueAt)}.</p>
+            <p className="mt-1 font-display text-xl font-semibold sm:text-2xl">{`Call ${next.customerName} today at ${fmtTime(next.dueAt)}.`}</p>
             <p className="mt-1 text-sm text-white/65">{next.requirement}{next.quotedPrice ? ` · last quoted ${inr(next.quotedPrice)}` : ''} · {next.nextAction}</p>
           </div>
         </div>
@@ -33,7 +33,7 @@ export function TodayCallout({ followUps, onOpen }: { followUps: FollowUp[]; onO
           {onOpen && <button onClick={() => onOpen(next)} className="btn btn-md btn-outline-dark">View history</button>}
         </div>
       </div>
-      {today.length > 1 && <p className="relative mt-4 border-t border-white/10 pt-3 text-xs text-white/60">+{today.length - 1} more callback{today.length > 2 ? 's' : ''} today: {today.slice(1).map((f) => `${f.customerName} (${fmtTime(f.dueAt)})`).join(', ')}</p>}
+      {today.length > 1 && <p className="relative mt-4 border-t border-white/10 pt-3 text-xs text-white/60">{`+${today.length - 1} more callback${today.length > 2 ? 's' : ''} today:`} {today.slice(1).map((f) => `${f.customerName} (${fmtTime(f.dueAt)})`).join(', ')}</p>}
     </div>
   );
 }

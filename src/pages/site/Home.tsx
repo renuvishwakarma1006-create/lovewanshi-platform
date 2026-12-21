@@ -49,8 +49,9 @@ function SectionTitle({ eyebrow, title, action }: { eyebrow: string; title: stri
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="flex items-center gap-2.5 font-display text-[12.5px] font-semibold uppercase tracking-[.2em] text-gold-700"><span className="h-px w-8 bg-gold-500" />{eyebrow}</p>
-        <h2 className="mt-2 font-display text-[32px] leading-[1.1] tracking-tight sm:text-[44px]"><MixTitle swash>{title}</MixTitle></h2>
+        <p className="font-caps flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />{eyebrow}</p>
+        <h2 className="mt-3 text-[34px] leading-[1.08] sm:text-[48px]"><MixTitle>{title}</MixTitle></h2>
+        <span className="mt-4 block h-px w-28 bg-gradient-to-r from-gold-500 to-transparent" aria-hidden />
       </div>
       {action}
     </div>
@@ -142,14 +143,14 @@ function Hero({ onWatch }: { onWatch: () => void }) {
 
       <div className="relative mx-auto w-full px-4 pb-8 pt-[112px] sm:px-6 lg:px-10 hd:flex hd:flex-1 hd:flex-col hd:justify-between hd:px-[3.4vw] hd:pb-[1.7vw] hd:pt-[calc(76px+1.6vw)]">
         <div className="max-w-[600px] hd:max-w-[38vw]">
-          <p className="inline-flex items-center gap-2.5 rounded-full bg-white/55 py-1 pl-1 pr-4 font-display text-[14.5px] font-semibold text-ink shadow-[0_6px_20px_-12px_rgba(0,0,0,.4)] backdrop-blur animate-fadeUp">
+          <p className="font-caps inline-flex items-center gap-2.5 rounded-full bg-white/55 py-1 pl-1 pr-4 text-[11.5px] text-ink shadow-[0_6px_20px_-12px_rgba(0,0,0,.4)] backdrop-blur animate-fadeUp">
             <span className="flex h-8 w-11 items-center justify-center rounded-full bg-[linear-gradient(180deg,#F3CB62,#DBA73C)] text-ink"><Crown size={16} fill="currentColor" /></span>{t('hero.badge')}
           </p>
-          <h1 className="mt-4 font-hero text-[40px] leading-[1.04] sm:text-[54px] hd:mt-[.9vw] hd:text-[clamp(50px,3.85vw,72px)]" aria-live="polite">
+          <h1 className="mt-4 font-hero text-[40px] leading-[1.06] sm:text-[54px] hd:mt-[.9vw] hd:text-[clamp(46px,3.6vw,68px)]" aria-live="polite">
             <span key={slide} className="block text-navy-900 animate-blurIn">{t(SLIDES[slide].key)}</span>
             {lang === 'hi'
-              ? <span className="block" data-no-translate><span className="text-gradient-amber">लववंशी</span> <span className="font-light text-navy-900">के साथ</span></span>
-              : <span className="block"><span className="font-light text-navy-900">With</span> <span className="text-gradient-amber">Lovewanshi</span></span>}
+              ? <span className="block" data-no-translate><span className="text-gradient-amber">लववंशी</span> <span className="font-soft-serif text-navy-900">के साथ</span></span>
+              : <span className="block"><span className="font-soft-serif text-navy-900">With</span> <span className="text-gradient-amber">Lovewanshi</span></span>}
           </h1>
           <p className="mt-4 text-[16px] font-normal text-ink-soft sm:text-[18.5px] hd:mt-[.9vw] hd:text-[clamp(13.5px,1.04vw,20px)]">{t('hero.services')}</p>
           <div className="mt-7 flex flex-wrap gap-3 hd:mt-[1.4vw]">
@@ -203,8 +204,9 @@ function RangeCarousel() {
     <section className="py-10">
       <div className="mx-auto grid w-full max-w-[1480px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-[230px_1fr] lg:px-10">
         <Reveal>
-          <p className="flex items-center gap-2.5 font-display text-[17px] font-light text-ink-soft"><span className="h-[18px] w-[3px] rounded-full bg-gold-500" />{t('range.eyebrow')}</p>
-          <h2 className="font-display text-[44px] font-black leading-[1.02] tracking-tight text-navy-900">{t('range.title')}</h2>
+          <p className="font-soft-serif text-[19px] text-navy-900/85">{t('range.eyebrow')}</p>
+          <h2 className="font-elegant text-[50px] leading-[1] text-navy-900">{t('range.title')}</h2>
+          <span className="mt-3 block h-px w-24 bg-gradient-to-r from-gold-500 to-transparent" aria-hidden />
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{t('range.sub')}</p>
           <Link to="/inventory" className="btn btn-md mt-5 bg-navy-900 pr-2 font-display text-white hover:bg-navy-800">{t('sec.viewAllVehicles')} <CircleArrowRight size={20} /></Link>
         </Reveal>
@@ -272,8 +274,8 @@ function PromoCards() {
             <div className="relative flex h-full min-h-[230px] overflow-hidden rounded-[22px] bg-[radial-gradient(circle_at_75%_20%,rgba(46,150,104,.55),transparent_55%),linear-gradient(135deg,#052f27,#0a4537_60%,#073B32)] p-7 text-white shadow-lift">
               <img src="/images/promo-finance.webp" alt="Finance approved clipboard with car keys" loading="lazy" className="absolute inset-y-0 right-0 h-full w-[44%] object-cover max-sm:w-[34%] max-sm:opacity-60" style={fade} />
               <div className="z-pop-1 relative max-w-[58%]">
-                <p className="text-gradient-amber font-display text-[28px] font-extrabold leading-tight sm:text-[30px]">{t('pr.fin')}</p>
-                <h3 className="font-display text-[21px] font-light leading-tight sm:text-[24px]">{t('pr.finH')}</h3>
+                <p className="text-gradient-amber font-elegant text-[30px] leading-tight sm:text-[34px]">{t('pr.fin')}</p>
+                <h3 className="font-soft-serif text-[22px] leading-tight sm:text-[24px]">{t('pr.finH')}</h3>
                 <p className="mt-3 text-[14.5px] leading-relaxed text-white/90">{t('pr.finP')}</p>
                 <Link to="/finance" className="btn btn-md btn-amber mt-5 font-display">{t('pr.finCta')} <ArrowRight size={16} /></Link>
               </div>
@@ -285,8 +287,8 @@ function PromoCards() {
             <div className="relative flex h-full min-h-[230px] overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#fdf7e8,#f4e2b6_55%,#e3bf75)] p-7 shadow-lift">
               <img src="/images/promo-gold.webp" alt="Gold bangles on a velvet cushion" loading="lazy" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover max-sm:w-[34%] max-sm:opacity-70" style={fade} />
               <div className="z-pop-1 relative max-w-[56%]">
-                <p className="font-display text-[28px] font-extrabold leading-tight text-[#b7832a] sm:text-[30px]">{t('pr.gold')}</p>
-                <h3 className="font-display text-[19px] font-light leading-tight text-ink sm:text-[21px]">{t('pr.goldH')}</h3>
+                <p className="font-elegant text-[30px] leading-tight text-[#b7832a] sm:text-[34px]">{t('pr.gold')}</p>
+                <h3 className="font-soft-serif text-[20px] leading-tight text-ink sm:text-[22px]">{t('pr.goldH')}</h3>
                 <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">{t('pr.goldP')}</p>
                 <Link to="/gold-loan" className="btn btn-md mt-5 border-[1.5px] border-[#c99a3c] bg-white/60 font-display text-ink hover:bg-white">{t('pr.goldCta')} <ArrowRight size={16} /></Link>
               </div>
@@ -298,7 +300,7 @@ function PromoCards() {
             <div className="relative flex h-full min-h-[230px] overflow-hidden rounded-[22px] border border-line/70 bg-white p-7 shadow-lift">
               <img src="/images/promo-journey.webp" alt="Your journey, our priority — open road through green fields" loading="lazy" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover object-[35%_center] max-sm:w-[30%] max-sm:opacity-60" style={fade} />
               <div className="z-pop-1 relative max-w-[62%]">
-                <h3 className="font-display text-[24px] text-ink"><MixTitle heavy="font-extrabold text-ink" light="font-light text-ink-soft">{t('pr.why')}</MixTitle></h3>
+                <h3 className="font-display text-[24px] text-ink"><MixTitle>{t('pr.why')}</MixTitle></h3>
                 <ul className="mt-3 space-y-2.5">
                   {(['pr.w1', 'pr.w2', 'pr.w3', 'pr.w4'] as DictKey[]).map((k) => (
                     <li key={k} className="flex items-center gap-2.5 text-[15px] text-ink"><CircleCheck size={21} className="shrink-0 text-white" fill="#176B50" strokeWidth={2.4} />{t(k)}</li>

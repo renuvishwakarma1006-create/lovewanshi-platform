@@ -51,8 +51,13 @@
   .font-wide { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
   .font-editorial { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 600; letter-spacing: -0.015em; }
   .font-brand { font-family: 'Cinzel', 'Times New Roman', serif; }
-  .font-hero { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 900; font-style: italic; letter-spacing: -0.03em; }
-  html[lang='hi'] .font-hero { font-family: 'Noto Sans Devanagari', sans-serif; font-style: normal; font-weight: 800; letter-spacing: 0; }
+  /* Elegant display serif pairing (reference: Calune) */
+  .font-hero, .font-elegant { font-family: 'Gloock', 'Playfair Display', Georgia, serif; font-weight: 400; font-style: normal; letter-spacing: -0.005em; }
+  .font-soft-serif { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; letter-spacing: 0; font-size: 1.12em; }
+  .font-caps { font-family: 'Marcellus', 'Cinzel', Georgia, serif; text-transform: uppercase; letter-spacing: .32em; font-weight: 400; }
+  html[lang='hi'] .font-hero, html[lang='hi'] .font-elegant { font-family: 'Noto Serif Devanagari', serif; font-weight: 700; letter-spacing: 0; }
+  html[lang='hi'] .font-soft-serif { font-family: 'Noto Serif Devanagari', serif; font-style: normal; font-weight: 300; font-size: 1em; }
+  html[lang='hi'] .font-caps { font-family: 'Noto Serif Devanagari', serif; letter-spacing: 0; font-size: 1.2em; font-weight: 600; }
   html[lang='hi'] .italic { font-style: normal; }
   .btn-amber { @apply text-navy-950 shadow-gold; background: linear-gradient(180deg, #F3CB62, #DBA73C); }
   .btn-amber:hover { filter: brightness(1.05); }

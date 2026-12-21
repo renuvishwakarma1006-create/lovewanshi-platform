@@ -10,7 +10,7 @@ import { cn } from '@/lib/format';
  * Strings are translated here (and the result marked no-translate) because
  * splitting them would stop the page translator from matching the phrase.
  */
-export function MixTitle({ children, swash, className, light = 'font-light text-navy-900', heavy = 'font-extrabold text-navy-900' }: {
+export function MixTitle({ children, swash, className, light = 'font-soft-serif text-navy-900/85', heavy = 'font-elegant text-navy-900' }: {
   children: ReactNode; swash?: boolean; className?: string; light?: string; heavy?: string;
 }) {
   const { lang } = useI18n();
@@ -24,8 +24,8 @@ export function MixTitle({ children, swash, className, light = 'font-light text-
       <span className={cn('relative inline-block', heavy)}>
         {last}
         {swash && (
-          <svg viewBox="0 0 120 12" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-1.5 left-0 h-[9px] w-full" aria-hidden>
-            <path d="M2 8 C30 3 70 2 118 5 C90 6 50 8 6 11 Z" fill="#C5A052" opacity=".85" />
+          <svg viewBox="0 0 120 6" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-1 left-0 h-[5px] w-full" aria-hidden>
+            <path d="M0 3.5 Q60 1 120 3.5 Q60 5 0 3.5 Z" fill="#C5A052" />
           </svg>
         )}
       </span>

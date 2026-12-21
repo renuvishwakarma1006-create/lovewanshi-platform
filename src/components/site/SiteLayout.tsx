@@ -33,8 +33,9 @@ export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; t
         style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 38%)', maskImage: 'linear-gradient(90deg, transparent, #000 38%)' }} />
       <div className="absolute inset-0 bg-gradient-to-r from-white/40 via-white/10 to-transparent md:via-transparent" />
       <div className="container-x relative pb-14 pt-10 md:pb-16 md:pt-14">
-        <p className="inline-flex items-center gap-2.5 font-display text-[12.5px] font-semibold uppercase tracking-[.2em] text-gold-700"><span className="h-px w-8 bg-gold-500" />{eyebrow}</p>
-        <h1 className="mt-3 max-w-2xl font-display text-[38px] leading-[1.04] tracking-tight sm:text-[54px]"><MixTitle swash light="font-light italic text-navy-900/80" heavy="font-black italic text-navy-900">{title}</MixTitle></h1>
+        <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />{eyebrow}</p>
+        <h1 className="mt-3 max-w-2xl text-[40px] leading-[1.04] sm:text-[58px]"><MixTitle>{title}</MixTitle></h1>
+        <span className="mt-4 block h-px w-32 bg-gradient-to-r from-gold-500 to-transparent" aria-hidden />
         {sub && <p className="mt-4 max-w-xl text-[16px] font-normal leading-relaxed text-ink-soft">{sub}</p>}
         {children}
       </div>

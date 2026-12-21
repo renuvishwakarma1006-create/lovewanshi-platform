@@ -248,6 +248,12 @@ export const HI: Record<string, string> = {
   'Called twice for a service appointment but no callback.': 'सर्विस अपॉइंटमेंट के लिए दो बार कॉल किया पर वापस कॉल नहीं आई।', 'Can I get finance on Kisan Credit Card?': 'क्या किसान क्रेडिट कार्ड पर फाइनेंस मिल सकता है?', 'Farmer — 12 acres (wheat, soybean)': 'किसान — 12 एकड़ (गेहूँ, सोयाबीन)',
   'added vehicle': 'ने वाहन जोड़ा',   'Bawdikheda': 'बावड़ीखेड़ा', 'Betul': 'बैतूल', 'Multai': 'मुलताई', 'Amla': 'आमला', 'Chhindwara': 'छिंदवाड़ा', 'Harda': 'हरदा', 'Itarsi': 'इटारसी', 'Narmadapuram': 'नर्मदापुरम', 'Sarni': 'सारनी', 'Pandhurna': 'पांढुर्णा',
   'State Bank of India': 'भारतीय स्टेट बैंक', 'Punjab National Bank': 'पंजाब नेशनल बैंक', 'Bank of Baroda': 'बैंक ऑफ़ बड़ौदा', '% p.a.': '% सालाना', '98XXX XXXXX or you@example.com': '98XXX XXXXX या you@example.com',
+  'Lovewanshi Enterprises': 'लववंशी एंटरप्राइजेज', 'Auto Finance': 'ऑटो फाइनेंस', 'Drive your dreams with': 'अपने सपनों की सवारी करें', 'easy finance': 'आसान फाइनेंस के साथ',
+  'Get the best financing options for your new or used vehicle — tractors, cars, pickups, JCB and harvesters — with minimal hassle.': 'अपने नए या पुराने वाहन — ट्रैक्टर, कार, पिकअप, जेसीबी और हार्वेस्टर — के लिए बिना झंझट सबसे अच्छे फाइनेंस विकल्प पाएँ।',
+  'Apply for Finance': 'फाइनेंस के लिए आवेदन', 'Calculate EMI': 'ईएमआई निकालें', 'Attractive interest rates': 'आकर्षक ब्याज दरें', 'Starting rates from partner banks': 'पार्टनर बैंकों की शुरुआती दरें', 'Fast approval': 'तेज़ मंज़ूरी',
+  'Decisions in 24–72 hours': '24–72 घंटे में फ़ैसला', 'Multiple bank partners': 'कई बैंक पार्टनर', 'We compare offers for you': 'हम आपके लिए ऑफ़र की तुलना करते हैं', 'Flexible tenure': 'लचीली अवधि', 'Monthly, quarterly or crop cycle': 'मासिक, तिमाही या फ़सल चक्र',
+  'Rates from': 'दरें शुरू', 'p.a.': 'सालाना', 'Our bank partners': 'हमारे बैंक पार्टनर', 'Our bank': 'हमारे बैंक', 'partners': 'पार्टनर', 'Your trusted partner': 'आपका भरोसेमंद साथी', 'for vehicle finance': 'वाहन फाइनेंस के लिए', 'Your trusted partner for vehicle finance': 'वाहन फाइनेंस के लिए आपका भरोसेमंद साथी',
+  'Lovewanshi showroom with a tractor, JCB, SUVs and a sedan': 'ट्रैक्टर, जेसीबी, एसयूवी और सेडान के साथ लववंशी शोरूम',
   'Topic': 'विषय', 'Response': 'जवाब', 'Approve': 'मंज़ूर करें', 'Reject': 'अस्वीकार करें', 'Hide': 'छिपाएँ', 'Publish': 'प्रकाशित करें', 'Respond': 'जवाब दें', 'Stock value': 'स्टॉक मूल्य', 'Listed': 'सूचीबद्ध', 'Lead': 'लीड', 'Leads': 'लीड', 'Value': 'मूल्य', 'Rate': 'दर',
 };
 
@@ -325,6 +331,7 @@ export const HI_PATTERNS: [RegExp, string | ((m: RegExpMatchArray) => string)][]
   [/^(.+) status$/, (m) => { const k = HI[m[1]]; return k ? `${k} की स्थिति` : m[0]; }],
   [/^Call (.+) today at (.+)\.$/, (m) => `${m[1]} को आज ${ampm(m[2])} बजे कॉल करें।`],
   [/^Show (.+)$/, '$1 दिखाएँ'], [/^(.+) — open details$/, '$1 — विवरण खोलें'],
+  [/^EMI from (.+)\/month\*$/, 'ईएमआई $1/माह* से'], [/^· (.+%)$/, '· $1'],
   [/^Welcome, (.+)$/, 'स्वागत है, $1'], [/^Namaste, (.+)$/, 'नमस्ते, $1'],
   [/^Call (.+) at (\d{1,2}:\d{2} [AP]M)$/, (m) => `${m[1]} को ${ampm(m[2])} कॉल करें`], [/^Callback today at (.+)$/, (m) => `आज ${ampm(m[1])} वापस कॉल`],
   [/^Reminder set: (.+)$/, (m) => `रिमाइंडर लगा: ${ampm(dateWords(m[1]))}`],

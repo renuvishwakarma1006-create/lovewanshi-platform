@@ -1,5 +1,5 @@
 import { CheckCircle2, Circle, FileText } from 'lucide-react';
-import { PageHero } from '@/components/site/SiteLayout';
+import { FinanceHero } from '@/components/site/FinanceHero';
 import { EmiPlanner } from '@/components/site/EmiPlanner';
 import { FinanceForm } from '@/components/shared/Forms';
 import { Card, StatusBadge } from '@/components/ui';
@@ -45,7 +45,7 @@ export default function Finance() {
   const { state } = useStore();
   return (
     <>
-      <PageHero eyebrow="Vehicle finance" title={t('sec.finance')} sub={t('sec.finance.sub')} />
+      <FinanceHero />
       <section className="bg-surface-muted py-12">
         <div className="container-x mb-8"><EmiPlanner /></div>
         <div id="apply" className="container-x grid scroll-mt-28 gap-8 lg:grid-cols-[1.4fr_1fr]">
@@ -53,14 +53,6 @@ export default function Finance() {
             <FinanceForm />
           </Card>
           <div className="space-y-6">
-            <figure className="relative overflow-hidden rounded-[22px] bg-[radial-gradient(circle_at_75%_20%,rgba(46,150,104,.55),transparent_55%),linear-gradient(135deg,#052f27,#0a4537_60%,#073B32)] text-white shadow-lift">
-              <img src="/images/promo-finance.webp" alt="Finance approved clipboard with car keys" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 35%)', maskImage: 'linear-gradient(90deg, transparent, #000 35%)' }} />
-              <figcaption className="relative max-w-[60%] p-6">
-                <p className="text-gradient-amber font-elegant text-[28px] leading-tight">Easy Finance</p>
-                <p className="font-soft-serif text-[20px]">Drive today, pay later</p>
-                <p className="mt-2 text-[13.5px] text-white/85">Offers from {state.banks.length || 'multiple'} partner banks &amp; NBFCs.</p>
-              </figcaption>
-            </figure>
             <Card title="Documents usually required">
               <ul className="space-y-2.5 text-sm">
                 {['Aadhaar card & PAN card', 'Bank statement — last 6 months', 'Land records (Khasra / B1) for farmers', 'Income proof / ITR for salaried & business', '2 passport-size photographs', 'Vehicle quotation (we provide)'].map((d) => <li key={d} className="flex items-start gap-2.5"><FileText size={15} className="mt-0.5 shrink-0 text-gold-600" />{d}</li>)}

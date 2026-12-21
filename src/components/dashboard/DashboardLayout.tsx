@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { MixTitle } from '@/components/ui/MixTitle';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, ChevronDown, ExternalLink, Loader2, LogOut, Menu, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
 import { switchMode } from '@/lib/mode';
@@ -211,8 +212,8 @@ export function PageHeader({ title, sub, actions, children }: { title: ReactNode
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="font-editorial text-[34px] leading-[1.05] text-ink sm:text-[42px]">{title}</h1>
-        {sub && <p className="mt-1 text-sm text-ink-soft">{sub}</p>}
+        <h1 className="font-display text-[30px] leading-[1.08] tracking-tight sm:text-[38px]"><MixTitle>{title}</MixTitle></h1>
+        {sub && <p className="mt-1.5 text-[14px] font-normal text-ink-soft">{sub}</p>}
         {children}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

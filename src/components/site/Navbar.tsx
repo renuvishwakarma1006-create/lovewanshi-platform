@@ -79,7 +79,7 @@ export function Navbar() {
             {menus.map((m) => (
               <div key={m.label} className="relative" onMouseEnter={() => m.items && setDrop(m.label)} onMouseLeave={() => setDrop(null)}>
                 <NavLink to={m.to} end={m.to === '/'}
-                  className={cn('flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2.5 font-display text-[14px] 2xl:px-[15px] 2xl:text-[14.5px] font-semibold transition', isActive(m) ? 'bg-navy-900 text-white shadow-[0_10px_22px_-10px_rgba(7,59,50,.8)]' : 'text-ink hover:text-navy-600')}
+                  className={cn('flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2.5 font-display text-[14px] 2xl:px-[15px] 2xl:text-[14.5px] transition', isActive(m) ? 'bg-navy-900 font-semibold text-white shadow-[0_10px_22px_-10px_rgba(7,59,50,.8)]' : 'font-medium text-ink hover:text-navy-600')}
                   aria-haspopup={m.items ? 'menu' : undefined} aria-expanded={m.items ? drop === m.label : undefined}>
                   {m.label}{m.items && <ChevronDown size={15} className={cn('transition', drop === m.label && 'rotate-180')} />}
                 </NavLink>

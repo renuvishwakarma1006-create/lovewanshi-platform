@@ -50,10 +50,10 @@ export function Card({ children, className, title, action, subtitle, bodyClass }
   return (
     <section className={cn('card', className)}>
       {(title || action) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#eef0f4] px-5 py-4">
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line/70 px-5 py-4">
           <div className="min-w-0">
-            {title && <h3 className="font-display text-[15px] font-semibold text-ink">{title}</h3>}
-            {subtitle && <p className="mt-0.5 text-xs text-ink-faint">{subtitle}</p>}
+            {title && <h3 className="font-display text-[16px] font-semibold tracking-tight text-ink">{title}</h3>}
+            {subtitle && <p className="mt-0.5 text-[12.5px] font-light text-ink-soft">{subtitle}</p>}
           </div>
           {action}
         </header>
@@ -166,11 +166,11 @@ export function StatCard({ label, value, icon, delta, hint, tone = 'navy', onCli
   return (
     <Comp onClick={onClick} className={cn('card flex flex-col gap-3 p-4 text-left sm:p-5', onClick && 'transition hover:-translate-y-0.5 hover:shadow-lift')}>
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[13px] font-medium text-ink-soft">{label}</span>
+        <span className="text-[11.5px] font-semibold uppercase tracking-[.08em] text-ink-faint">{label}</span>
         {icon && <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl', iconTone)}>{icon}</span>}
       </div>
       <div className="flex items-end justify-between gap-2">
-        <span className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">{value}</span>
+        <span className="font-display text-[28px] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[32px]">{value}</span>
         {delta !== undefined && (
           <span className={cn('mb-1 rounded-full px-2 py-0.5 text-[11px] font-semibold', delta >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600')}>
             {delta >= 0 ? '▲' : '▼'} {Math.abs(delta)}%

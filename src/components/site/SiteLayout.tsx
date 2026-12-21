@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppButton } from './WhatsAppButton';
+import { MixTitle } from '@/components/ui/MixTitle';
 
 export function ScrollToTop() {
   const { pathname } = useLocation();
@@ -32,9 +33,9 @@ export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; t
         style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 38%)', maskImage: 'linear-gradient(90deg, transparent, #000 38%)' }} />
       <div className="absolute inset-0 bg-gradient-to-r from-white/40 via-white/10 to-transparent md:via-transparent" />
       <div className="container-x relative pb-14 pt-10 md:pb-16 md:pt-14">
-        <p className="inline-flex items-center gap-2.5 font-display text-[14.5px] font-semibold text-navy-900"><span className="h-[18px] w-[3px] rounded-full bg-gold-500" />{eyebrow}</p>
-        <h1 className="mt-3 max-w-2xl font-hero text-[36px] leading-[1.06] text-navy-900 sm:text-[50px]">{title}</h1>
-        {sub && <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-ink">{sub}</p>}
+        <p className="inline-flex items-center gap-2.5 font-display text-[12.5px] font-semibold uppercase tracking-[.2em] text-gold-700"><span className="h-px w-8 bg-gold-500" />{eyebrow}</p>
+        <h1 className="mt-3 max-w-2xl font-display text-[38px] leading-[1.04] tracking-tight sm:text-[54px]"><MixTitle swash light="font-light italic text-navy-900/80" heavy="font-black italic text-navy-900">{title}</MixTitle></h1>
+        {sub && <p className="mt-4 max-w-xl text-[16px] font-normal leading-relaxed text-ink-soft">{sub}</p>}
         {children}
       </div>
     </section>

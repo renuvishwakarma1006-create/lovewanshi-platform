@@ -7,6 +7,7 @@ import { VehicleArt } from '@/components/site/VehicleArt';
 import { Reveal, Tilt } from '@/components/site/Motion';
 import { Showroom3D } from '@/components/site/Showroom3D';
 import { Avatar, Modal, Stars } from '@/components/ui';
+import { MixTitle } from '@/components/ui/MixTitle';
 import { EnquiryForm, FinanceForm } from '@/components/shared/Forms';
 import { cn, inr } from '@/lib/format';
 import type { DictKey } from '@/i18n/dict';
@@ -48,8 +49,8 @@ function SectionTitle({ eyebrow, title, action }: { eyebrow: string; title: stri
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="flex items-center gap-2.5 font-display text-[15px] font-semibold text-navy-900"><span className="h-[18px] w-[3px] rounded-full bg-gold-500" />{eyebrow}</p>
-        <h2 className="mt-1 font-display text-[32px] font-extrabold leading-tight tracking-tight text-ink sm:text-[40px]">{title}</h2>
+        <p className="flex items-center gap-2.5 font-display text-[12.5px] font-semibold uppercase tracking-[.2em] text-gold-700"><span className="h-px w-8 bg-gold-500" />{eyebrow}</p>
+        <h2 className="mt-2 font-display text-[32px] leading-[1.1] tracking-tight sm:text-[44px]"><MixTitle swash>{title}</MixTitle></h2>
       </div>
       {action}
     </div>
@@ -147,10 +148,10 @@ function Hero({ onWatch }: { onWatch: () => void }) {
           <h1 className="mt-4 font-hero text-[40px] leading-[1.04] sm:text-[54px] hd:mt-[.9vw] hd:text-[clamp(50px,3.85vw,72px)]" aria-live="polite">
             <span key={slide} className="block text-navy-900 animate-blurIn">{t(SLIDES[slide].key)}</span>
             {lang === 'hi'
-              ? <span className="text-gradient-amber block">{t('hero.with')}</span>
-              : <span className="block text-navy-900">With <span className="text-gradient-amber">Lovewanshi</span></span>}
+              ? <span className="block" data-no-translate><span className="text-gradient-amber">लववंशी</span> <span className="font-light text-navy-900">के साथ</span></span>
+              : <span className="block"><span className="font-light text-navy-900">With</span> <span className="text-gradient-amber">Lovewanshi</span></span>}
           </h1>
-          <p className="mt-4 text-[16px] font-medium text-ink sm:text-[18.5px] hd:mt-[.9vw] hd:text-[clamp(13.5px,1.04vw,20px)]">{t('hero.services')}</p>
+          <p className="mt-4 text-[16px] font-normal text-ink-soft sm:text-[18.5px] hd:mt-[.9vw] hd:text-[clamp(13.5px,1.04vw,20px)]">{t('hero.services')}</p>
           <div className="mt-7 flex flex-wrap gap-3 hd:mt-[1.4vw]">
             <Link to="/inventory" className="btn group h-[52px] hd:h-[clamp(44px,3.3vw,56px)] bg-navy-900 px-7 font-display text-[15px] text-white shadow-[0_14px_28px_-14px_rgba(7,59,50,.9)] hover:bg-navy-800">{t('hero.explore')} <ArrowRight size={18} className="transition group-hover:translate-x-1" /></Link>
             <button onClick={onWatch} className="btn h-[52px] hd:h-[clamp(44px,3.3vw,56px)] border-[1.5px] border-navy-900 bg-white/70 px-6 font-display text-[15px] text-navy-900 backdrop-blur hover:bg-white">
@@ -202,8 +203,8 @@ function RangeCarousel() {
     <section className="py-10">
       <div className="mx-auto grid w-full max-w-[1480px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-[230px_1fr] lg:px-10">
         <Reveal>
-          <p className="flex items-center gap-2.5 font-display text-[16px] font-semibold text-navy-900"><span className="h-[18px] w-[3px] rounded-full bg-gold-500" />{t('range.eyebrow')}</p>
-          <h2 className="font-display text-[40px] font-extrabold leading-tight tracking-tight text-ink">{t('range.title')}</h2>
+          <p className="flex items-center gap-2.5 font-display text-[17px] font-light text-ink-soft"><span className="h-[18px] w-[3px] rounded-full bg-gold-500" />{t('range.eyebrow')}</p>
+          <h2 className="font-display text-[44px] font-black leading-[1.02] tracking-tight text-navy-900">{t('range.title')}</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{t('range.sub')}</p>
           <Link to="/inventory" className="btn btn-md mt-5 bg-navy-900 pr-2 font-display text-white hover:bg-navy-800">{t('sec.viewAllVehicles')} <CircleArrowRight size={20} /></Link>
         </Reveal>
@@ -272,7 +273,7 @@ function PromoCards() {
               <img src="/images/promo-finance.webp" alt="Finance approved clipboard with car keys" loading="lazy" className="absolute inset-y-0 right-0 h-full w-[44%] object-cover max-sm:w-[34%] max-sm:opacity-60" style={fade} />
               <div className="z-pop-1 relative max-w-[58%]">
                 <p className="text-gradient-amber font-display text-[28px] font-extrabold leading-tight sm:text-[30px]">{t('pr.fin')}</p>
-                <h3 className="font-display text-[21px] font-bold leading-tight sm:text-[24px]">{t('pr.finH')}</h3>
+                <h3 className="font-display text-[21px] font-light leading-tight sm:text-[24px]">{t('pr.finH')}</h3>
                 <p className="mt-3 text-[14.5px] leading-relaxed text-white/90">{t('pr.finP')}</p>
                 <Link to="/finance" className="btn btn-md btn-amber mt-5 font-display">{t('pr.finCta')} <ArrowRight size={16} /></Link>
               </div>
@@ -285,7 +286,7 @@ function PromoCards() {
               <img src="/images/promo-gold.webp" alt="Gold bangles on a velvet cushion" loading="lazy" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover max-sm:w-[34%] max-sm:opacity-70" style={fade} />
               <div className="z-pop-1 relative max-w-[56%]">
                 <p className="font-display text-[28px] font-extrabold leading-tight text-[#b7832a] sm:text-[30px]">{t('pr.gold')}</p>
-                <h3 className="font-display text-[19px] font-bold leading-tight text-ink sm:text-[21px]">{t('pr.goldH')}</h3>
+                <h3 className="font-display text-[19px] font-light leading-tight text-ink sm:text-[21px]">{t('pr.goldH')}</h3>
                 <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">{t('pr.goldP')}</p>
                 <Link to="/gold-loan" className="btn btn-md mt-5 border-[1.5px] border-[#c99a3c] bg-white/60 font-display text-ink hover:bg-white">{t('pr.goldCta')} <ArrowRight size={16} /></Link>
               </div>
@@ -297,7 +298,7 @@ function PromoCards() {
             <div className="relative flex h-full min-h-[230px] overflow-hidden rounded-[22px] border border-line/70 bg-white p-7 shadow-lift">
               <img src="/images/promo-journey.webp" alt="Your journey, our priority — open road through green fields" loading="lazy" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover object-[35%_center] max-sm:w-[30%] max-sm:opacity-60" style={fade} />
               <div className="z-pop-1 relative max-w-[62%]">
-                <h3 className="font-display text-[24px] font-extrabold text-ink">{t('pr.why')}</h3>
+                <h3 className="font-display text-[24px] text-ink"><MixTitle heavy="font-extrabold text-ink" light="font-light text-ink-soft">{t('pr.why')}</MixTitle></h3>
                 <ul className="mt-3 space-y-2.5">
                   {(['pr.w1', 'pr.w2', 'pr.w3', 'pr.w4'] as DictKey[]).map((k) => (
                     <li key={k} className="flex items-center gap-2.5 text-[15px] text-ink"><CircleCheck size={21} className="shrink-0 text-white" fill="#176B50" strokeWidth={2.4} />{t(k)}</li>

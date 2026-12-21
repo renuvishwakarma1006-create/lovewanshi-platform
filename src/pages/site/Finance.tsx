@@ -78,6 +78,14 @@ export default function Finance() {
             <FinanceForm />
           </Card>
           <div className="space-y-6">
+            <figure className="relative overflow-hidden rounded-[22px] bg-[radial-gradient(circle_at_75%_20%,rgba(46,150,104,.55),transparent_55%),linear-gradient(135deg,#052f27,#0a4537_60%,#073B32)] text-white shadow-lift">
+              <img src="/images/promo-finance.webp" alt="Finance approved clipboard with car keys" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 35%)', maskImage: 'linear-gradient(90deg, transparent, #000 35%)' }} />
+              <figcaption className="relative max-w-[60%] p-6">
+                <p className="text-gradient-amber font-display text-[26px] font-extrabold leading-tight">Easy Finance</p>
+                <p className="font-display text-[19px] font-bold">Drive today, pay later</p>
+                <p className="mt-2 text-[13.5px] text-white/85">Offers from {state.banks.length || 'multiple'} partner banks &amp; NBFCs.</p>
+              </figcaption>
+            </figure>
             <EmiCalculator />
             <Card title="Documents usually required">
               <ul className="space-y-2.5 text-sm">

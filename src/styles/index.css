@@ -32,7 +32,8 @@
   .btn-sm { @apply h-8 px-3.5 text-xs; }
   .btn-md { @apply h-10 px-5 text-sm; }
   .btn-lg { @apply h-12 px-7 text-[15px]; }
-  .btn-gold { @apply bg-gold-300 text-navy-900 shadow-gold hover:bg-gold-400; }
+  .btn-gold { @apply text-navy-950 shadow-gold; background: linear-gradient(180deg, #F3CB62, #DBA73C); }
+  .btn-gold:hover { filter: brightness(1.05); }
   .btn-navy { @apply bg-navy-900 text-white shadow-[0_10px_24px_-12px_rgba(7,59,50,.7)] hover:bg-navy-800; }
   .btn-outline { @apply border-[1.5px] border-gold-500 bg-transparent text-navy-900 hover:bg-gold-50; }
   .btn-ghost { @apply text-navy-700 hover:bg-navy-50; }

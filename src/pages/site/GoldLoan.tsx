@@ -2,7 +2,6 @@ import { BadgeIndianRupee, Clock, Lock, Percent } from 'lucide-react';
 import { PageHero } from '@/components/site/SiteLayout';
 import { GoldForm } from '@/components/shared/Forms';
 import { Card, DemoNote } from '@/components/ui';
-import { GoldArt } from './Home';
 import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
 
@@ -15,7 +14,14 @@ export default function GoldLoan() {
       <section className="bg-surface-muted py-12">
         <div className="container-x grid gap-8 lg:grid-cols-[1fr_1.3fr]">
           <div className="space-y-6">
-            <div className="overflow-hidden rounded-2xl"><div className="aspect-[16/10]"><GoldArt /></div></div>
+            <figure className="relative overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#fdf7e8,#f4e2b6_55%,#e3bf75)] shadow-lift">
+              <img src="/images/promo-gold.webp" alt="Gold bangles on a velvet cushion" className="absolute inset-y-0 right-0 h-full w-[58%] object-cover" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 35%)', maskImage: 'linear-gradient(90deg, transparent, #000 35%)' }} />
+              <figcaption className="relative flex aspect-[16/9] max-w-[55%] flex-col justify-center p-6">
+                <p className="font-display text-[26px] font-extrabold leading-tight text-[#b7832a]">Gold Loan</p>
+                <p className="font-display text-[18px] font-bold leading-snug text-ink">Turn your gold into opportunity</p>
+                <p className="mt-2 text-[13.5px] text-ink-soft">Instant loans against your gold ornaments.</p>
+              </figcaption>
+            </figure>
             <div className="grid grid-cols-2 gap-3">
               {[[Clock, 'Disbursal in hours', 'Fast valuation with partner branch'], [Percent, 'Competitive rates', 'Compare banks & NBFCs'], [Lock, 'Safe custody', 'Gold stored in insured vaults'], [BadgeIndianRupee, 'Flexible repayment', 'Bullet or monthly interest']].map(([I, h, d]) => {
                 const Icon = I as typeof Clock;

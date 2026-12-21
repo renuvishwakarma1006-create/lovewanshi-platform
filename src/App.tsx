@@ -62,9 +62,10 @@ const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loadin
 
 function NotFound() {
   return (
-    <div className="container-x flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
-      <p className="font-display text-7xl font-bold text-gold-400">404</p>
-      <h1 className="mt-3 text-2xl font-semibold">This road doesn’t lead anywhere</h1>
+    <div className="container-x flex min-h-[60vh] flex-col items-center justify-center py-16 text-center">
+      <img src="/images/promo-journey.webp" alt="" aria-hidden className="mb-2 h-40 w-auto rounded-[22px] object-cover shadow-card" />
+      <p className="text-gradient-amber font-hero text-7xl">404</p>
+      <h1 className="mt-3 font-display text-2xl font-bold">This road doesn’t lead anywhere</h1>
       <p className="mt-2 text-ink-soft">The page you’re looking for has moved or doesn’t exist.</p>
       <Link to="/" className="btn btn-md btn-navy mt-6">Back to home</Link>
     </div>

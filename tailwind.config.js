@@ -3,6 +3,7 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      screens: { hd: '1360px' },
       colors: {
         // Brand palette (client spec). "navy" = Deep Emerald scale, "gold" = Champagne/Warm Gold scale.
         navy: {
@@ -20,7 +21,7 @@ export default {
       },
       fontFamily: {
         sans: ['"Inter"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', '"Noto Sans Devanagari"', 'sans-serif'],
-        display: ['"Playfair Display"', 'Georgia', '"Noto Serif Devanagari"', 'serif'],
+        display: ['"Poppins"', '"Inter"', 'system-ui', '"Noto Sans Devanagari"', 'sans-serif'],
         serif: ['"Playfair Display"', 'Georgia', '"Noto Serif Devanagari"', 'serif'],
       },
       boxShadow: {
@@ -37,6 +38,8 @@ export default {
         float: { '0%,100%': { transform: 'translate3d(0,0,0)' }, '50%': { transform: 'translate3d(0,-10px,0)' } },
         shine: { '0%': { transform: 'translateX(-120%) skewX(-20deg)' }, '100%': { transform: 'translateX(220%) skewX(-20deg)' } },
         spin3d: { '0%': { transform: 'rotateY(0deg)' }, '100%': { transform: 'rotateY(360deg)' } },
+        kenburns: { '0%': { transform: 'scale(1.0)' }, '100%': { transform: 'scale(1.06)' } },
+        progress: { '0%': { transform: 'scaleX(0)' }, '100%': { transform: 'scaleX(1)' } },
         driveIn: { '0%': { transform: 'translate3d(-60%,0,0)', opacity: 0 }, '100%': { transform: 'none', opacity: 1 } },
       },
       animation: {

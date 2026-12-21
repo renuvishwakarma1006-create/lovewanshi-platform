@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleArrowRight, CircleCheck, Clock, Crown, Handshake, Headset, MapPin, Navigation, Pause, Phone, Play, Quote, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleArrowRight, CircleCheck, Clock, Crown, Handshake, Headset, MapPin, Navigation, Phone, Quote, ShieldCheck, Wrench } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
 import { VehicleArt } from '@/components/site/VehicleArt';
@@ -71,57 +71,9 @@ function GoldBars({ size = 44 }: { size?: number }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Watch-video: a short showroom film made from the banner photo      */
-/* ------------------------------------------------------------------ */
-const SHOTS = [
-  { pos: '58% 72%', size: 'auto 125%', en: 'Welcome to Lovewanshi Enterprises & Auto Dealer', hi: 'लववंशी एंटरप्राइजेज और ऑटो डीलर में आपका स्वागत है' },
-  { pos: '40% 78%', size: 'auto 190%', en: 'Tractors for every farm', hi: 'हर खेत के लिए ट्रैक्टर' },
-  { pos: '55% 80%', size: 'auto 175%', en: 'Hatchbacks, sedans & SUVs', hi: 'हैचबैक, सेडान और एसयूवी' },
-  { pos: '76% 78%', size: 'auto 180%', en: 'Rugged 4-wheelers & pickups', hi: 'मज़बूत फोर-व्हीलर और पिकअप' },
-  { pos: '99% 78%', size: 'auto 175%', en: 'JCB & construction machinery', hi: 'जेसीबी और निर्माण मशीनरी' },
-  { pos: '80% 20%', size: 'auto 160%', en: 'Visit our showroom in Bawdikheda, M.P.', hi: 'बावड़ीखेड़ा (म.प्र.) में हमारे शोरूम पर आइए' },
-];
-const SHOT_MS = 3600;
-
-function ShowroomFilm() {
-  const { lang } = useI18n();
-  const [i, setI] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  useEffect(() => {
-    if (!playing) return;
-    const id = window.setTimeout(() => setI((x) => (x + 1) % SHOTS.length), SHOT_MS);
-    return () => window.clearTimeout(id);
-  }, [i, playing]);
-  const shot = SHOTS[i];
-  return (
-    <div className="overflow-hidden rounded-2xl bg-navy-950">
-      <div className="relative aspect-video">
-        <div className="absolute inset-0 transition-[background-position,background-size] duration-[2600ms] ease-in-out"
-          style={{ backgroundImage: `url(${BANNER})`, backgroundRepeat: 'no-repeat', backgroundPosition: shot.pos, backgroundSize: shot.size }} role="img" aria-label="Lovewanshi showroom with tractor, cars, SUV, utility vehicle and JCB" />
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
-        <p key={i} className="absolute bottom-10 left-6 right-6 animate-fadeUp font-display text-[20px] font-bold text-white sm:text-[26px]">{lang === 'hi' ? shot.hi : shot.en}</p>
-        <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 px-4 pb-3">
-          <button onClick={() => setPlaying((p) => !p)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur hover:bg-white/30" aria-label={playing ? 'Pause' : 'Play'}>
-            {playing ? <Pause size={14} /> : <Play size={14} />}
-          </button>
-          <div className="flex flex-1 gap-1.5">
-            {SHOTS.map((_, k) => (
-              <button key={k} onClick={() => setI(k)} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30" aria-label={`Scene ${k + 1}`}>
-                <span className={cn('block h-full origin-left rounded-full bg-gold-300', k < i ? 'scale-x-100' : k > i ? 'scale-x-0' : playing ? '' : 'scale-x-50')}
-                  style={k === i && playing ? { animation: `progress ${SHOT_MS}ms linear both` } : undefined} />
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /*  Hero                                                               */
 /* ------------------------------------------------------------------ */
-function Hero({ onWatch }: { onWatch: () => void }) {
+function Hero() {
   const { t, lang } = useI18n();
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -155,9 +107,6 @@ function Hero({ onWatch }: { onWatch: () => void }) {
           <p className="mt-4 text-[16px] font-normal text-ink-soft sm:text-[18.5px] hd:mt-[.9vw] hd:text-[clamp(13.5px,1.04vw,20px)]">{t('hero.services')}</p>
           <div className="mt-7 flex flex-wrap gap-3 hd:mt-[1.4vw]">
             <Link to="/inventory" className="btn group h-[52px] hd:h-[clamp(44px,3.3vw,56px)] bg-navy-900 px-7 font-display text-[15px] text-white shadow-[0_14px_28px_-14px_rgba(7,59,50,.9)] hover:bg-navy-800">{t('hero.explore')} <ArrowRight size={18} className="transition group-hover:translate-x-1" /></Link>
-            <button onClick={onWatch} className="btn h-[52px] hd:h-[clamp(44px,3.3vw,56px)] border-[1.5px] border-navy-900 bg-white/70 px-6 font-display text-[15px] text-navy-900 backdrop-blur hover:bg-white">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-navy-900 text-white"><Play size={11} fill="currentColor" /></span>{t('hero.watch')}
-            </button>
           </div>
         </div>
 
@@ -331,7 +280,6 @@ export default function Home() {
   const { state, publicReady } = useStore();
   const [financeFor, setFinanceFor] = useState<Vehicle | null>(null);
   const [enquireFor, setEnquireFor] = useState<Vehicle | null>(null);
-  const [watch, setWatch] = useState(false);
   const [faq, setFaq] = useState(0);
   const available = useMemo(() => state.vehicles.filter((v) => v.status !== 'sold'), [state.vehicles]);
   const featured = useFeatured(available);
@@ -340,7 +288,7 @@ export default function Home() {
 
   return (
     <>
-      <Hero onWatch={() => setWatch(true)} />
+      <Hero />
       <RangeCarousel />
       <TrustStrip />
       <PromoCards />
@@ -462,9 +410,6 @@ export default function Home() {
       <Modal open={!!enquireFor} onClose={() => setEnquireFor(null)} title="Enquire about this vehicle" subtitle={enquireFor ? `${enquireFor.brand} ${enquireFor.model} · ${inr(enquireFor.price)}` : ''} size="lg"
         footer={enquireFor?.financeAvailable ? <button className="btn btn-md btn-outline" onClick={() => { setFinanceFor(enquireFor); setEnquireFor(null); }}>Apply for finance instead</button> : undefined}>
         {enquireFor && <EnquiryForm vehicle={enquireFor} />}
-      </Modal>
-      <Modal open={watch} onClose={() => setWatch(false)} title={t('hero.watch')} subtitle="A short tour of our Bawdikheda showroom" size="lg">
-        {watch && <ShowroomFilm />}
       </Modal>
       <Modal open={!!financeFor} onClose={() => setFinanceFor(null)} title={t('form.finance.title')} subtitle={financeFor ? `${financeFor.brand} ${financeFor.model}` : ''} size="lg">
         {financeFor && <FinanceForm vehicle={financeFor} />}

@@ -2,7 +2,7 @@ export type Lang = 'en' | 'hi';
 
 const en = {
   'hero.badge': 'Your Trusted Auto Partner', 'hero.with': 'With Lovewanshi', 'hero.s1': 'Drive Your Dreams', 'hero.s2': 'Power Your Fields', 'hero.s3': 'Finance Made Easy', 'hero.s4': 'Built For Hard Work',
-  'hero.services': 'New & Used Vehicles | Service Centre | Finance & Gold Loan', 'hero.watch': 'Watch Video', 'hero.trustedBy': 'Trusted by 10,000+ Happy Customers',
+  'hero.services': 'New & Used Vehicles | Service Centre | Finance & Gold Loan', 'hero.trustedBy': 'Trusted by 10,000+ Happy Customers',
   'range.eyebrow': 'Our Wide Range Of', 'range.title': 'Vehicles', 'range.sub': 'From new to used, we have everything you need!',
   'tr.dealer': 'Trusted Dealer', 'tr.dealerSub': '100% Genuine', 'tr.service': 'Service Centre', 'tr.serviceSub': 'Expert Care', 'tr.finance': 'Easy Finance', 'tr.financeSub': 'Multiple Banks',
   'tr.gold': 'Gold Loan', 'tr.goldSub': 'Quick Approval', 'tr.support': 'Customer Support', 'tr.supportSub': 'Always With You',
@@ -82,7 +82,7 @@ export type DictKey = keyof typeof en;
 
 const hi: Partial<Record<DictKey, string>> = {
   'hero.badge': 'आपका भरोसेमंद ऑटो पार्टनर', 'hero.with': 'लववंशी के साथ', 'hero.s1': 'अपने सपनों की सवारी', 'hero.s2': 'खेतों को दें ताकत', 'hero.s3': 'आसान फाइनेंस', 'hero.s4': 'मेहनत के लिए बने',
-  'hero.services': 'नए और पुराने वाहन | सर्विस सेंटर | फाइनेंस और गोल्ड लोन', 'hero.watch': 'वीडियो देखें', 'hero.trustedBy': '10,000+ खुश ग्राहकों का भरोसा',
+  'hero.services': 'नए और पुराने वाहन | सर्विस सेंटर | फाइनेंस और गोल्ड लोन', 'hero.trustedBy': '10,000+ खुश ग्राहकों का भरोसा',
   'range.eyebrow': 'हमारी विस्तृत रेंज', 'range.title': 'वाहन', 'range.sub': 'नए से लेकर पुराने तक, आपकी हर ज़रूरत के लिए!',
   'tr.dealer': 'भरोसेमंद डीलर', 'tr.dealerSub': '100% असली', 'tr.service': 'सर्विस सेंटर', 'tr.serviceSub': 'विशेषज्ञ देखभाल', 'tr.finance': 'आसान फाइनेंस', 'tr.financeSub': 'कई बैंक',
   'tr.gold': 'गोल्ड लोन', 'tr.goldSub': 'जल्दी मंज़ूरी', 'tr.support': 'ग्राहक सहायता', 'tr.supportSub': 'हमेशा आपके साथ',

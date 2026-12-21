@@ -28,7 +28,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
         <div className="flex flex-1 items-center justify-center px-5 pb-12 sm:px-10">
           <div className="w-full max-w-[420px] animate-fadeUp">
-            <div className="mb-8 lg:hidden"><Logo /></div>
+            <div className="mb-8 flex justify-center lg:hidden"><Logo stacked /></div>
             {children}
           </div>
         </div>

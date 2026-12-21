@@ -88,7 +88,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
   const who = scope.session;
   return (
     <div className="flex h-full flex-col bg-navy-900 text-white">
-      <div className="flex h-[68px] items-center px-5"><Logo dark to="/" /></div>
+      <div className="flex h-[68px] items-center px-5"><Logo dark small to="/" /></div>
       <div className="mx-4 mb-3 flex items-center gap-3 rounded-xl bg-white/[.06] p-3">
         <Avatar name={who?.name ?? 'User'} size={36} />
         <div className="min-w-0">

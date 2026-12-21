@@ -50,6 +50,7 @@
   /* Display type: bold geometric sans (Poppins), as in the brand template */
   .font-wide { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
   .font-editorial { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 600; letter-spacing: -0.015em; }
+  .font-brand { font-family: 'Cinzel', 'Times New Roman', serif; }
   .font-hero { font-family: 'Poppins', 'Inter', sans-serif; font-weight: 900; font-style: italic; letter-spacing: -0.03em; }
   html[lang='hi'] .font-hero { font-family: 'Noto Sans Devanagari', sans-serif; font-style: normal; font-weight: 800; letter-spacing: 0; }
   html[lang='hi'] .italic { font-style: normal; }
@@ -117,5 +118,5 @@
 .range-dual input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(214,196,154,.6); }
 
 /* Devanagari must not be letter-spaced or uppercased: it breaks conjunct shapes. */
-html[lang='hi'] [class*='tracking-'], html[lang='hi'] .eyebrow { letter-spacing: 0 !important; }
+html[lang='hi'] [class*='tracking-']:not(.font-brand):not(.keep-tracking), html[lang='hi'] .eyebrow { letter-spacing: 0 !important; }
 html[lang='hi'] .uppercase { text-transform: none; }

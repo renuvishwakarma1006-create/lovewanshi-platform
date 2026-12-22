@@ -3,12 +3,13 @@ import { ArrowUp, Mail, MapPin, Phone } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
 import { Logo } from './Logo';
+import { SOCIAL_LINKS } from '@/lib/social';
 
 const SOCIAL = [
-  { label: 'Facebook', d: 'M14 8.5V7c0-.8.5-1 1-1h1.5V3H14c-2.5 0-3.5 1.8-3.5 3.8v1.7H8.5V12h2V21H14v-9h2.3l.4-3.5H14z' },
-  { label: 'YouTube', d: 'M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z' },
-  { label: 'Instagram', d: 'M12 7.4A4.6 4.6 0 1 0 16.6 12 4.6 4.6 0 0 0 12 7.4zm0 7.6a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm5.9-7.8a1.1 1.1 0 1 1-1.1-1.1 1.1 1.1 0 0 1 1.1 1.1zM12 3.6c2.7 0 3 0 4.1.1 2.8.1 4.1 1.4 4.2 4.2.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.8-1.4 4.1-4.2 4.2-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.8-.1-4.1-1.4-4.2-4.2C3.6 15 3.6 14.7 3.6 12s0-3 .1-4.1C3.8 5.1 5.1 3.8 7.9 3.7 9 3.6 9.3 3.6 12 3.6z' },
-  { label: 'LinkedIn', d: 'M6.5 8.5H3.6V20h2.9V8.5zM5 3.8a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM20.4 13.4c0-3.1-1.7-4.6-3.9-4.6a3.4 3.4 0 0 0-3 1.6V8.5h-2.8V20h2.9v-5.7c0-1.5.3-3 2.2-3s1.8 1.7 1.8 3.1V20h2.9l-.1-6.6z' },
+  { label: 'Facebook', href: SOCIAL_LINKS.facebook, d: 'M14 8.5V7c0-.8.5-1 1-1h1.5V3H14c-2.5 0-3.5 1.8-3.5 3.8v1.7H8.5V12h2V21H14v-9h2.3l.4-3.5H14z' },
+  { label: 'YouTube', href: SOCIAL_LINKS.youtube, d: 'M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z' },
+  { label: 'Instagram', href: SOCIAL_LINKS.instagram, d: 'M12 7.4A4.6 4.6 0 1 0 16.6 12 4.6 4.6 0 0 0 12 7.4zm0 7.6a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm5.9-7.8a1.1 1.1 0 1 1-1.1-1.1 1.1 1.1 0 0 1 1.1 1.1zM12 3.6c2.7 0 3 0 4.1.1 2.8.1 4.1 1.4 4.2 4.2.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.8-1.4 4.1-4.2 4.2-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.8-.1-4.1-1.4-4.2-4.2C3.6 15 3.6 14.7 3.6 12s0-3 .1-4.1C3.8 5.1 5.1 3.8 7.9 3.7 9 3.6 9.3 3.6 12 3.6z' },
+  { label: 'LinkedIn', href: SOCIAL_LINKS.linkedin, d: 'M6.5 8.5H3.6V20h2.9V8.5zM5 3.8a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM20.4 13.4c0-3.1-1.7-4.6-3.9-4.6a3.4 3.4 0 0 0-3 1.6V8.5h-2.8V20h2.9v-5.7c0-1.5.3-3 2.2-3s1.8 1.7 1.8 3.1V20h2.9l-.1-6.6z' },
 ];
 
 /** Emerald footer from the reference: logo, links, social icons, then copyright and tagline. */
@@ -28,8 +29,9 @@ export function Footer() {
         </nav>
         <div className="flex justify-center gap-3">
           {SOCIAL.map((s) => (
-            <a key={s.label} href="#" onClick={(e) => e.preventDefault()} aria-label={`${s.label} (coming soon)`}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-navy-900 transition hover:-translate-y-0.5 hover:bg-gold-300">
+            <a key={s.label} href={s.href || '#'} {...(s.href ? { target: '_blank', rel: 'noopener noreferrer', title: s.label === 'Instagram' ? `Instagram ${SOCIAL_LINKS.instagramHandle}` : s.label } : { onClick: (e: React.MouseEvent) => e.preventDefault() })}
+              aria-label={s.href ? `${s.label} — Lovewanshi Enterprises` : `${s.label} (coming soon)`}
+              className={s.href ? 'flex h-10 w-10 items-center justify-center rounded-full bg-white text-navy-900 transition hover:-translate-y-0.5 hover:bg-gold-300' : 'flex h-10 w-10 cursor-default items-center justify-center rounded-full bg-white/25 text-navy-900/70'}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={s.d} /></svg>
             </a>
           ))}

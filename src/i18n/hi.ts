@@ -254,6 +254,7 @@ export const HI: Record<string, string> = {
   'Decisions in 24–72 hours': '24–72 घंटे में फ़ैसला', 'Multiple bank partners': 'कई बैंक पार्टनर', 'We compare offers for you': 'हम आपके लिए ऑफ़र की तुलना करते हैं', 'Flexible tenure': 'लचीली अवधि', 'Monthly, quarterly or crop cycle': 'मासिक, तिमाही या फ़सल चक्र',
   'Rates from': 'दरें शुरू', 'p.a.': 'सालाना', 'Our bank partners': 'हमारे बैंक पार्टनर', 'Our bank': 'हमारे बैंक', 'partners': 'पार्टनर', 'Your trusted partner': 'आपका भरोसेमंद साथी', 'for vehicle finance': 'वाहन फाइनेंस के लिए', 'Your trusted partner for vehicle finance': 'वाहन फाइनेंस के लिए आपका भरोसेमंद साथी',
   'Lovewanshi showroom with a tractor, JCB, SUVs and a sedan': 'ट्रैक्टर, जेसीबी, एसयूवी और सेडान के साथ लववंशी शोरूम',
+  'Follow us →': 'फ़ॉलो करें →', 'Instagram — Lovewanshi Enterprises': 'इंस्टाग्राम — लववंशी एंटरप्राइजेज',
   'Topic': 'विषय', 'Response': 'जवाब', 'Approve': 'मंज़ूर करें', 'Reject': 'अस्वीकार करें', 'Hide': 'छिपाएँ', 'Publish': 'प्रकाशित करें', 'Respond': 'जवाब दें', 'Stock value': 'स्टॉक मूल्य', 'Listed': 'सूचीबद्ध', 'Lead': 'लीड', 'Leads': 'लीड', 'Value': 'मूल्य', 'Rate': 'दर',
 };
 

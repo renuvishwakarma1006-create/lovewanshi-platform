@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleArrowRight, CircleCheck, Clock, Crown, Handshake, Headset, MapPin, Navigation, Phone, Quote, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleArrowRight, Clock, Crown, Handshake, Headset, MapPin, Navigation, Phone, Quote, ShieldCheck, Wrench } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
 import { VehicleArt } from '@/components/site/VehicleArt';
 import { Reveal, Tilt } from '@/components/site/Motion';
 import { Showroom3D } from '@/components/site/Showroom3D';
+import { ApplyBanners } from '@/components/site/ApplyBanners';
 import { Avatar, Modal, Stars } from '@/components/ui';
 import { MixTitle } from '@/components/ui/MixTitle';
 import { EnquiryForm, FinanceForm } from '@/components/shared/Forms';
@@ -212,58 +213,6 @@ function TrustStrip() {
   );
 }
 
-function PromoCards() {
-  const { t } = useI18n();
-  const fade = { WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 32%)', maskImage: 'linear-gradient(90deg, transparent 0%, #000 32%)' };
-  return (
-    <section className="py-8">
-      <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-4 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.22fr_1fr_1.15fr] lg:px-10">
-        <Reveal>
-          <Tilt className="h-full rounded-[22px]" max={4}>
-            <div className="relative flex h-full min-h-[230px] overflow-hidden rounded-[22px] bg-[radial-gradient(circle_at_75%_20%,rgba(46,150,104,.55),transparent_55%),linear-gradient(135deg,#052f27,#0a4537_60%,#073B32)] p-7 text-white shadow-lift">
-              <img src="/images/promo-finance.webp" alt="Finance approved clipboard with car keys" loading="lazy" className="absolute inset-y-0 right-0 h-full w-[44%] object-cover max-sm:w-[34%] max-sm:opacity-60" style={fade} />
-              <div className="z-pop-1 relative max-w-[58%]">
-                <p className="text-gradient-amber font-elegant text-[30px] leading-tight sm:text-[34px]">{t('pr.fin')}</p>
-                <h3 className="font-soft-serif text-[22px] leading-tight sm:text-[24px]">{t('pr.finH')}</h3>
-                <p className="mt-3 text-[14.5px] leading-relaxed text-white/90">{t('pr.finP')}</p>
-                <Link to="/finance" className="btn btn-md btn-amber mt-5 font-display">{t('pr.finCta')} <ArrowRight size={16} /></Link>
-              </div>
-            </div>
-          </Tilt>
-        </Reveal>
-        <Reveal delay={90}>
-          <Tilt className="h-full rounded-[22px]" max={4}>
-            <div className="relative flex h-full min-h-[230px] overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#fdf7e8,#f4e2b6_55%,#e3bf75)] p-7 shadow-lift">
-              <img src="/images/promo-gold.webp" alt="Gold bangles on a velvet cushion" loading="lazy" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover max-sm:w-[34%] max-sm:opacity-70" style={fade} />
-              <div className="z-pop-1 relative max-w-[56%]">
-                <p className="font-elegant text-[30px] leading-tight text-[#b7832a] sm:text-[34px]">{t('pr.gold')}</p>
-                <h3 className="font-soft-serif text-[20px] leading-tight text-ink sm:text-[22px]">{t('pr.goldH')}</h3>
-                <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">{t('pr.goldP')}</p>
-                <Link to="/gold-loan" className="btn btn-md mt-5 border-[1.5px] border-[#c99a3c] bg-white/60 font-display text-ink hover:bg-white">{t('pr.goldCta')} <ArrowRight size={16} /></Link>
-              </div>
-            </div>
-          </Tilt>
-        </Reveal>
-        <Reveal delay={180} className="md:col-span-2 lg:col-span-1">
-          <Tilt className="h-full rounded-[22px]" max={4}>
-            <div className="relative flex h-full min-h-[230px] overflow-hidden rounded-[22px] border border-line/70 bg-white p-7 shadow-lift">
-              <img src="/images/promo-journey.webp" alt="Your journey, our priority — open road through green fields" loading="lazy" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover object-[35%_center] max-sm:w-[30%] max-sm:opacity-60" style={fade} />
-              <div className="z-pop-1 relative max-w-[62%]">
-                <h3 className="font-display text-[24px] text-ink"><MixTitle>{t('pr.why')}</MixTitle></h3>
-                <ul className="mt-3 space-y-2.5">
-                  {(['pr.w1', 'pr.w2', 'pr.w3', 'pr.w4'] as DictKey[]).map((k) => (
-                    <li key={k} className="flex items-center gap-2.5 text-[15px] text-ink"><CircleCheck size={21} className="shrink-0 text-white" fill="#176B50" strokeWidth={2.4} />{t(k)}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </Tilt>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
 function useFeatured(available: Vehicle[]) {
   return useMemo(() => {
     const pick: Vehicle[] = [];
@@ -291,7 +240,7 @@ export default function Home() {
       <Hero />
       <RangeCarousel />
       <TrustStrip />
-      <PromoCards />
+      <ApplyBanners />
 
       {/* ================= FEATURED VEHICLES ================= */}
       <section className="pb-16 pt-10">

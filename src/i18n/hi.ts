@@ -263,6 +263,7 @@ export const HI: Record<string, string> = {
   'Your Trust, Our Priority': 'आपका भरोसा, हमारी प्राथमिकता', 'Get the financial freedom you deserve with our gold loan service.': 'हमारी गोल्ड लोन सेवा के साथ वह आर्थिक आज़ादी पाएँ जिसके आप हक़दार हैं।', 'Apply today —': 'आज ही आवेदन करें —', 'meet your financial needs!': 'अपनी आर्थिक ज़रूरतें पूरी करें!',
   'Gold necklace, earrings, bangles and a ring on an emerald display': 'हरे डिस्प्ले पर सोने का हार, झुमके, कंगन और अंगूठी', 'Gold Loan ': 'गोल्ड लोन',
   'Sign in to track your enquiries, finance applications and service bookings.': 'अपनी पूछताछ, फाइनेंस आवेदन और सर्विस बुकिंग ट्रैक करने के लिए लॉगिन करें।',
+  'Your trust, our priority': 'आपका भरोसा, हमारी प्राथमिकता', 'Multiple partner banks': 'कई पार्टनर बैंक',
   'Topic': 'विषय', 'Response': 'जवाब', 'Approve': 'मंज़ूर करें', 'Reject': 'अस्वीकार करें', 'Hide': 'छिपाएँ', 'Publish': 'प्रकाशित करें', 'Respond': 'जवाब दें', 'Stock value': 'स्टॉक मूल्य', 'Listed': 'सूचीबद्ध', 'Lead': 'लीड', 'Leads': 'लीड', 'Value': 'मूल्य', 'Rate': 'दर',
 };
 
@@ -341,6 +342,7 @@ export const HI_PATTERNS: [RegExp, string | ((m: RegExpMatchArray) => string)][]
   [/^Call (.+) today at (.+)\.$/, (m) => `${m[1]} को आज ${ampm(m[2])} बजे कॉल करें।`],
   [/^Show (.+)$/, '$1 दिखाएँ'], [/^(.+) — open details$/, '$1 — विवरण खोलें'],
   [/^EMI from (.+)\/month\*$/, 'ईएमआई $1/माह* से'], [/^· (.+%)$/, '· $1'],
+  [/^(\d+) partner banks$/, '$1 पार्टनर बैंक'],
   [/^Welcome, (.+)$/, 'स्वागत है, $1'], [/^Namaste, (.+)$/, 'नमस्ते, $1'],
   [/^Call (.+) at (\d{1,2}:\d{2} [AP]M)$/, (m) => `${m[1]} को ${ampm(m[2])} कॉल करें`], [/^Callback today at (.+)$/, (m) => `आज ${ampm(m[1])} वापस कॉल`],
   [/^Reminder set: (.+)$/, (m) => `रिमाइंडर लगा: ${ampm(dateWords(m[1]))}`],

@@ -6,8 +6,17 @@ import { WhatsAppButton } from './WhatsAppButton';
 import { MixTitle } from '@/components/ui/MixTitle';
 
 export function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) { window.scrollTo(0, 0); return; }
+    // links such as /finance#apply: wait for the lazy page, then scroll to the target
+    let tries = 0;
+    const id = window.setInterval(() => {
+      const el = document.getElementById(hash.slice(1));
+      if (el || ++tries > 30) { window.clearInterval(id); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [pathname, hash]);
   return null;
 }
 

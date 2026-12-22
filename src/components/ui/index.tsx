@@ -149,8 +149,9 @@ export function Tabs<T extends string>({ tabs, value, onChange, className, dark 
 }
 
 // ---------- Avatar ----------
-export function Avatar({ name, hue, size = 36, ring }: { name: string; hue?: number; size?: number; ring?: boolean }) {
+export function Avatar({ name, hue, size = 36, ring, src }: { name: string; hue?: number; size?: number; ring?: boolean; src?: string | null }) {
   const h = hue ?? [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+  if (src) return <img src={src} alt="" aria-hidden width={size} height={size} referrerPolicy="no-referrer" className={cn('shrink-0 rounded-full object-cover', ring && 'ring-2 ring-white')} style={{ width: size, height: size }} />;
   return (
     <span className={cn('inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white', ring && 'ring-2 ring-white')}
       style={{ width: size, height: size, fontSize: size * 0.36, background: `linear-gradient(135deg, hsl(${h} 45% 42%), hsl(${(h + 30) % 360} 50% 28%))` }} aria-hidden>

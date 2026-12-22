@@ -15,22 +15,46 @@ npm run dev        # http://localhost:5173
 npm run build      # type-check + production build into dist/
 ```
 
-### Live mode
+### Live mode — sign-in and accounts
 
-- Customers sign up with email and password. A confirmation email is sent. Mobile OTP and Google sign-in work once those providers are switched on in Supabase (see below).
-- Every new account starts as a **customer**. To make the first owner, sign up on the site, then run this in the Supabase SQL editor:
-  ```sql
-  update public.profiles set role = 'owner' where email = 'you@example.com';
-  ```
-  Then sign out and back in. Staff and bank accounts are linked the same way; `supabase/README.md` has the steps.
-- Website forms (enquiry, finance, service, gold loan, review) call database functions. These create the customer, assign an employee and notify the team.
+Customers (and staff) sign in on one page, `/login`. The box accepts a **mobile number or an email** and works out which it is:
+
+- **Mobile number** (+91 by default, other country codes selectable) → 6-digit SMS code. New numbers get an account automatically; the person then adds their name on `/welcome`.
+- **Email** → password, or **"Email me a one-time code instead"**. Forgot password sends a reset link to `/reset-password`.
+- **Continue with Google** → Supabase OAuth, back through `/auth/callback`, then to the page the visitor originally asked for.
+- **Keep me signed in** keeps the session in `localStorage`; unticked, it lasts only for the browser tab.
+
+Registration (`/signup`) offers mobile + OTP, email + password (with confirmation email), email + code, or Google. Full name is required; date of birth and a profile photo are optional. An existing email or number is never registered twice: the person is told to log in (or is signed in to the existing account after OTP).
+
+**My profile** (`/app/<role>/profile`) lets a signed-in person edit their name, date of birth and photo, add or change a verified email or mobile (by link or code), set or change a password, connect or disconnect Google, and log out of all devices.
+
+How it is stored (migrations `…0005_customer_accounts.sql`, `…0006_customer_record_on_signup.sql`):
+
+- A `profiles` row is created by a database trigger **only after Supabase Auth has authenticated the person**. New accounts are always role `customer`.
+- `phone_verified` / `email_verified` mirror Supabase Auth. A customer CRM record is linked or created only from a **verified** Indian mobile number, so nobody can attach themselves to someone else's records by typing their number.
+- Verified email and phone can only change through Supabase verification; roles and account links only by the owner.
+- Profile photos go to the public `avatars` storage bucket, in a folder named after the user's id (2 MB, JPG/PNG/WebP).
+
+To make the first owner, sign up on the site, then run this in the Supabase SQL editor:
+```sql
+update public.profiles set role = 'owner' where email = 'you@example.com';
+```
+Then sign out and back in. Staff and bank accounts are linked the same way; `supabase/README.md` has the steps.
+
+Website forms (enquiry, finance, service, gold loan, review) call database functions. These create the customer, assign an employee and notify the team.
 
 ### Supabase settings to finish in the dashboard
 
-- **Authentication → URL Configuration**: set **Site URL** to the Vercel address (for example `https://lovewanshi-platform.vercel.app`). Add it under **Redirect URLs** as well, so confirmation and password-reset links open the live site.
-- **Authentication → Providers → Phone**: connect an SMS provider (Twilio, MessageBird, Vonage or Textlocal) to turn on mobile OTP login.
-- **Authentication → Providers → Google**: add a Google OAuth client to turn on "Continue with Google".
-- The vehicle listings and bank partners in the database are **starter samples**. Edit or remove them in Owner → Vehicles. Bank contact details are blank, and the contact phone and email in Owner → Settings are placeholders.
+The code is complete; these switches live in the Supabase dashboard (project `hmvigwwbphxphrhbyjxn`). Until a provider is on, its button shows a friendly "not available yet" message instead of failing.
+
+1. **Authentication → URL Configuration** — **Site URL**: the live address (e.g. `https://lovewanshi-platform.vercel.app`). **Redirect URLs**: add `https://<your-site>/auth/callback`, `https://<your-site>/reset-password` and, for local testing, `http://localhost:5173/**`.
+2. **Authentication → Emails → SMTP** — connect your own email sender (e.g. Resend, Brevo, Zoho, Amazon SES). Supabase's built-in sender only delivers to project team members and a few emails per hour, so real customers won't receive codes without this.
+3. **Authentication → Emails → Templates** — for email codes, put `{{ .Token }}` in the **Magic Link** and **Confirm signup** templates (e.g. "Your Lovewanshi code is {{ .Token }}"). Keep `{{ .ConfirmationURL }}` in Confirm signup so the link also works.
+4. **Authentication → Providers → Email** — keep "Confirm email" on; set **Email OTP expiration** to `600` seconds and OTP length to 6 (the site shows a 10-minute timer).
+5. **Authentication → Providers → Phone** — enable, pick an SMS provider (MSG91, Twilio, Vonage or Textlocal) and paste its keys. Indian numbers need DLT registration with your provider. Set OTP expiry to `600` and length 6.
+6. **Authentication → Providers → Google** — create an OAuth client (type *Web application*) in Google Cloud Console with the authorised redirect URI `https://hmvigwwbphxphrhbyjxn.supabase.co/auth/v1/callback`, then paste the Client ID and Secret here. Google also asks for Privacy Policy and Terms pages on the site.
+7. **Authentication → Sign In / Providers → "Allow manual linking"** — turn on so customers can connect Google from My profile.
+8. **Authentication → Policies / Passwords** — minimum length 8 (the site already enforces it); turn on leaked-password protection if your plan has it.
 
 ### Demo mode
 
@@ -80,7 +104,7 @@ Visiting another role's route shows an **Access restricted** screen. In live mod
 - **Done:** the Supabase database, with schema, row-level security and form RPCs (see `supabase/README.md`), and live mode connecting the website and dashboards to it.
 - **To do:**
   - vehicle photo upload: `VehicleArt` already accepts `src`, so photos will replace the illustrations
-  - the SMS provider and Google OAuth (Supabase dashboard settings)
+  - switch on SMS, Google, custom SMTP and email-code templates in the Supabase dashboard (see the list above)
   - the WhatsApp Cloud API
   - call tracking: employee call counts are read from `employee_daily_activity` and `employee_monthly_metrics`, which nothing fills yet
 

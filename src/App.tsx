@@ -21,6 +21,8 @@ const Signup = lazy(() => auth().then((m) => ({ default: m.Signup })));
 const VerifyOtp = lazy(() => auth().then((m) => ({ default: m.VerifyOtp })));
 const Recover = lazy(() => auth().then((m) => ({ default: m.Recover })));
 const ResetPassword = lazy(() => auth().then((m) => ({ default: m.ResetPassword })));
+const AuthCallback = lazy(() => auth().then((m) => ({ default: m.AuthCallback })));
+const CompleteProfile = lazy(() => auth().then((m) => ({ default: m.CompleteProfile })));
 
 // Helper to lazy-load a named export
 function lz<T extends Record<string, unknown>>(loader: () => Promise<T>, name: keyof T) {
@@ -93,6 +95,8 @@ export default function App() {
         <Route path="verify" element={<S><VerifyOtp /></S>} />
         <Route path="recover" element={<S><Recover /></S>} />
         <Route path="reset-password" element={<S><ResetPassword /></S>} />
+        <Route path="auth/callback" element={<S><AuthCallback /></S>} />
+        <Route path="welcome" element={<S><CompleteProfile /></S>} />
 
         <Route path="app/owner" element={<DashboardLayout role="owner" />}>
           <Route index element={<S><Owner.Overview /></S>} />

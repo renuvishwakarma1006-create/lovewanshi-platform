@@ -263,4 +263,10 @@ export interface Session {
   phone?: string;
   email?: string;
   method: 'otp' | 'google' | 'demo' | 'email';
+  /** Live accounts only */
+  avatarUrl?: string;
+  dateOfBirth?: string;
+  phoneVerified?: boolean;
+  emailVerified?: boolean;
+  authUserId?: string;
 }

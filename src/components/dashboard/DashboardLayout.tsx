@@ -162,7 +162,7 @@ export function DashboardLayout({ role }: { role: Role }) {
               <NotificationBell role={role} />
               <div className="relative">
                 <button onClick={() => setUserMenu((u) => !u)} className="flex items-center gap-1.5 rounded-full p-1 hover:bg-[#f1f3f6]" aria-expanded={userMenu} aria-label="Account menu">
-                  <Avatar name={state.session.name} size={32} /><ChevronDown size={14} className="hidden text-ink-faint sm:block" />
+                  <Avatar name={state.session.name} size={32} src={state.session.avatarUrl} /><ChevronDown size={14} className="hidden text-ink-faint sm:block" />
                 </button>
                 {userMenu && (
                   <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-[#e4e7ee] bg-white py-1 shadow-lift animate-fadeUp">

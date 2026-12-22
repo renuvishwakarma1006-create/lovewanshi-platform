@@ -5,8 +5,15 @@ import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { Avatar, Badge, Button, Card, Field, Input } from '@/components/ui';
 import { InfoRow } from '@/components/dashboard/modules/common';
+import { LiveAccount } from './LiveAccount';
 
 export function ProfilePage({ extra, details }: { extra?: ReactNode; details?: [string, ReactNode][] }) {
+  const { live } = useStore();
+  if (live) return <LiveAccount extra={extra} details={details} />;
+  return <DemoProfile extra={extra} details={details} />;
+}
+
+function DemoProfile({ extra, details }: { extra?: ReactNode; details?: [string, ReactNode][] }) {
   const { state, actions } = useStore();
   const nav = useNavigate();
   const s = state.session!;

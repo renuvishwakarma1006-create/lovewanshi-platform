@@ -104,7 +104,7 @@ export function Navbar() {
             {s ? (
               <div className="relative">
                 <button onClick={() => setUserMenu((u) => !u)} className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 text-[13px] font-semibold" aria-expanded={userMenu}>
-                  <Avatar name={s.name} size={30} /><span className="hidden max-w-[110px] truncate md:inline">{s.name.split(' ')[0]}</span>
+                  <Avatar name={s.name} size={30} src={s.avatarUrl} /><span className="hidden max-w-[110px] truncate md:inline">{s.name.split(' ')[0]}</span>
                 </button>
                 {userMenu && (
                   <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-line bg-white py-1 shadow-lift animate-fadeUp">

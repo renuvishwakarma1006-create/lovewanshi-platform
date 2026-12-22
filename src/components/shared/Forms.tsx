@@ -1,13 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Gem, IndianRupee, Loader2, Lock, Phone, Send, User } from 'lucide-react';
 import { Button, Field, Input, Select, Stars, Textarea } from '@/components/ui';
 import { useForm, required, mobile, positive } from './useForm';
 import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CATEGORIES, LOCATIONS, vehicleName } from '@/data/catalog';
 import type { Review, Vehicle, VehicleCategory } from '@/types';
-import { inr } from '@/lib/format';
+import { cn, inr } from '@/lib/format';
 import { daysAhead, toInputDate } from '@/lib/date';
 
 function useDefaults() {
@@ -193,7 +193,7 @@ export function ServiceForm({ onDone }: { onDone?: () => void }) {
 }
 
 // ---------------- Gold loan ----------------
-export function GoldForm({ onDone }: { onDone?: () => void }) {
+export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean }) {
   const { actions, state } = useStore();
   const { t } = useI18n();
   const d = useDefaults();
@@ -218,16 +218,25 @@ export function GoldForm({ onDone }: { onDone?: () => void }) {
   if (done) return <SuccessPanel title="Gold loan enquiry received" id={done} text="Our finance desk will call you to schedule a valuation with the selected partner." />;
   return (
     <form onSubmit={submit} className="grid gap-4" noValidate>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('common.name')} error={f.errors.name} required><Input value={f.values.name} onChange={f.set('name')} invalid={!!f.errors.name} /></Field>
-        <Field label={t('common.mobile')} error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} inputMode="numeric" maxLength={10} leading={<span className="text-xs font-semibold">+91</span>} /></Field>
-        <Field label="Approximate gold quantity (grams)" error={f.errors.grams} required hint={est ? `Indicative eligibility up to ${inr(est)} (demo rate ₹5,400/g, 75% LTV)` : undefined}><Input value={f.values.grams} onChange={f.set('grams')} invalid={!!f.errors.grams} inputMode="decimal" placeholder="e.g. 40" /></Field>
-        <Field label="Required loan amount (₹)" error={f.errors.loan} required><Input value={f.values.loan} onChange={f.set('loan')} invalid={!!f.errors.loan} inputMode="numeric" placeholder="e.g. 150000" /></Field>
-        <Field label="Preferred bank / NBFC"><Select value={bankId} onChange={f.set('bank')} disabled={!goldBanks.length}>{goldBanks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
-        <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+      <div className={cn('grid gap-4', hero ? 'grid-cols-1 gap-3' : 'sm:grid-cols-2')}>
+        <Field label={t('common.name')} error={f.errors.name} required><Input value={f.values.name} onChange={f.set('name')} invalid={!!f.errors.name} placeholder={hero ? 'Full name' : undefined} leading={hero ? <User size={16} className="text-navy-700" /> : undefined} /></Field>
+        <Field label={t('common.mobile')} error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} inputMode="numeric" maxLength={10} leading={hero ? <span className="flex items-center gap-1.5 text-xs font-semibold"><Phone size={15} className="text-navy-700" />+91</span> : <span className="text-xs font-semibold">+91</span>} /></Field>
+        <Field label="Approximate gold quantity (grams)" error={f.errors.grams} required hint={est ? `Indicative eligibility up to ${inr(est)} (demo rate ₹5,400/g, 75% LTV)` : undefined}><Input value={f.values.grams} onChange={f.set('grams')} invalid={!!f.errors.grams} inputMode="decimal" placeholder="e.g. 40" leading={hero ? <Gem size={16} className="text-gold-600" /> : undefined} /></Field>
+        <Field label="Required loan amount (₹)" error={f.errors.loan} required><Input value={f.values.loan} onChange={f.set('loan')} invalid={!!f.errors.loan} inputMode="numeric" placeholder="e.g. 150000" leading={hero ? <IndianRupee size={16} className="text-navy-700" /> : undefined} /></Field>
+        <div className={cn('grid gap-3', hero ? 'grid-cols-2' : 'contents')}>
+          <Field label="Preferred bank / NBFC"><Select value={bankId} onChange={f.set('bank')} disabled={!goldBanks.length}>{goldBanks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
+          <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+        </div>
       </div>
       <SubmitError text={sub.error} />
-      <Button type="submit" variant="gold" size="lg" disabled={sub.busy || !bankId} icon={spin(sub.busy, <Send size={16} />)}>{t('common.submit')}</Button>
+      {hero ? (
+        <>
+          <Button type="submit" variant="navy" size="lg" disabled={sub.busy || !bankId} icon={spin(sub.busy, <Send size={16} />)}>Submit Application</Button>
+          <p className="-mt-1 flex items-center justify-center gap-1.5 text-[12px] text-ink-soft"><Lock size={12} />Your information is safe with us</p>
+        </>
+      ) : (
+        <Button type="submit" variant="gold" size="lg" disabled={sub.busy || !bankId} icon={spin(sub.busy, <Send size={16} />)}>{t('common.submit')}</Button>
+      )}
     </form>
   );
 }

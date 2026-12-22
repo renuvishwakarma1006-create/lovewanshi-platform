@@ -255,6 +255,13 @@ export const HI: Record<string, string> = {
   'Rates from': 'दरें शुरू', 'p.a.': 'सालाना', 'Our bank partners': 'हमारे बैंक पार्टनर', 'Our bank': 'हमारे बैंक', 'partners': 'पार्टनर', 'Your trusted partner': 'आपका भरोसेमंद साथी', 'for vehicle finance': 'वाहन फाइनेंस के लिए', 'Your trusted partner for vehicle finance': 'वाहन फाइनेंस के लिए आपका भरोसेमंद साथी',
   'Lovewanshi showroom with a tractor, JCB, SUVs and a sedan': 'ट्रैक्टर, जेसीबी, एसयूवी और सेडान के साथ लववंशी शोरूम',
   'Follow us →': 'फ़ॉलो करें →', 'Instagram — Lovewanshi Enterprises': 'इंस्टाग्राम — लववंशी एंटरप्राइजेज',
+  'Unlock Your Financial Dreams': 'अपने आर्थिक सपनों को साकार करें', 'Gold Loan Application': 'गोल्ड लोन आवेदन', 'Turn your gold into instant financial support': 'अपने सोने को तुरंत आर्थिक सहायता में बदलें',
+  'Quick Approval': 'जल्दी मंज़ूरी', 'Secure & Trusted': 'सुरक्षित और भरोसेमंद', 'Attractive Interest Rates': 'आकर्षक ब्याज दरें', 'Easy Process': 'आसान प्रक्रिया', 'Apply for Gold Loan': 'गोल्ड लोन के लिए आवेदन करें',
+  'Complete the form and get instant assistance!': 'फ़ॉर्म भरें और तुरंत सहायता पाएँ!', 'Submit Application': 'आवेदन जमा करें', 'Your information is safe with us': 'आपकी जानकारी हमारे पास सुरक्षित है', 'Why Choose Our Gold Loan?': 'हमारा गोल्ड लोन क्यों चुनें?',
+  'Get the best value for your gold': 'अपने सोने की सबसे अच्छी कीमत पाएँ', 'Fair valuation at partner branches': 'पार्टनर शाखाओं में उचित मूल्यांकन', 'Fast processing & disbursal': 'तेज़ प्रक्रिया और भुगतान', 'Funds in hours, not days': 'दिनों में नहीं, घंटों में पैसा',
+  '100% secure & transparent': '100% सुरक्षित और पारदर्शी', 'Gold kept in insured vaults': 'सोना बीमित तिजोरी में', 'Friendly support at every step': 'हर क़दम पर मददगार सहायता', 'We guide you from start to finish': 'शुरू से अंत तक हम आपका मार्गदर्शन करते हैं',
+  'Your Trust, Our Priority': 'आपका भरोसा, हमारी प्राथमिकता', 'Get the financial freedom you deserve with our gold loan service.': 'हमारी गोल्ड लोन सेवा के साथ वह आर्थिक आज़ादी पाएँ जिसके आप हक़दार हैं।', 'Apply today —': 'आज ही आवेदन करें —', 'meet your financial needs!': 'अपनी आर्थिक ज़रूरतें पूरी करें!',
+  'Gold necklace, earrings, bangles and a ring on an emerald display': 'हरे डिस्प्ले पर सोने का हार, झुमके, कंगन और अंगूठी', 'Gold Loan ': 'गोल्ड लोन',
   'Topic': 'विषय', 'Response': 'जवाब', 'Approve': 'मंज़ूर करें', 'Reject': 'अस्वीकार करें', 'Hide': 'छिपाएँ', 'Publish': 'प्रकाशित करें', 'Respond': 'जवाब दें', 'Stock value': 'स्टॉक मूल्य', 'Listed': 'सूचीबद्ध', 'Lead': 'लीड', 'Leads': 'लीड', 'Value': 'मूल्य', 'Rate': 'दर',
 };
 

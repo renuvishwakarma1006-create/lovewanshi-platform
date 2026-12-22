@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BadgeCheck } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
+import { isLive } from '@/lib/mode';
 import { LanguageSwitch } from '@/components/site/LanguageSwitch';
 
 export function AuthLayout({ children }: { children: ReactNode }) {
@@ -18,7 +19,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               {['Track finance applications step by step', 'Save vehicles and get price-drop alerts', 'Book service and view history', 'Talk to your dedicated sales executive'].map((x) => <li key={x} className="flex items-center gap-2.5"><BadgeCheck size={17} className="text-gold-400" />{x}</li>)}
             </ul>
           </div>
-          <p className="text-xs text-white/50">Phase 1 frontend demo · simulated authentication · no real SMS or Google sign-in.</p>
+          {isLive ? <span /> : <p className="text-xs text-white/50">Phase 1 frontend demo · simulated authentication · no real SMS or Google sign-in.</p>}
         </div>
       </aside>
       <main className="flex flex-col">

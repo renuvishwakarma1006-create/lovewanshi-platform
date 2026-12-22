@@ -262,6 +262,7 @@ export const HI: Record<string, string> = {
   '100% secure & transparent': '100% सुरक्षित और पारदर्शी', 'Gold kept in insured vaults': 'सोना बीमित तिजोरी में', 'Friendly support at every step': 'हर क़दम पर मददगार सहायता', 'We guide you from start to finish': 'शुरू से अंत तक हम आपका मार्गदर्शन करते हैं',
   'Your Trust, Our Priority': 'आपका भरोसा, हमारी प्राथमिकता', 'Get the financial freedom you deserve with our gold loan service.': 'हमारी गोल्ड लोन सेवा के साथ वह आर्थिक आज़ादी पाएँ जिसके आप हक़दार हैं।', 'Apply today —': 'आज ही आवेदन करें —', 'meet your financial needs!': 'अपनी आर्थिक ज़रूरतें पूरी करें!',
   'Gold necklace, earrings, bangles and a ring on an emerald display': 'हरे डिस्प्ले पर सोने का हार, झुमके, कंगन और अंगूठी', 'Gold Loan ': 'गोल्ड लोन',
+  'Sign in to track your enquiries, finance applications and service bookings.': 'अपनी पूछताछ, फाइनेंस आवेदन और सर्विस बुकिंग ट्रैक करने के लिए लॉगिन करें।',
   'Topic': 'विषय', 'Response': 'जवाब', 'Approve': 'मंज़ूर करें', 'Reject': 'अस्वीकार करें', 'Hide': 'छिपाएँ', 'Publish': 'प्रकाशित करें', 'Respond': 'जवाब दें', 'Stock value': 'स्टॉक मूल्य', 'Listed': 'सूचीबद्ध', 'Lead': 'लीड', 'Leads': 'लीड', 'Value': 'मूल्य', 'Rate': 'दर',
 };
 

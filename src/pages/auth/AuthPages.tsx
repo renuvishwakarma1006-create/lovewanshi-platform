@@ -274,15 +274,6 @@ function LiveGoogle() {
   );
 }
 
-function DemoLink() {
-  return (
-    <div className="mt-8 rounded-2xl border border-dashed border-gold-300 bg-gold-50/60 p-4 text-sm">
-      <p className="font-semibold text-ink">Just looking around?</p>
-      <p className="mt-1 text-xs text-ink-soft">Open the demo with sample data and try every dashboard — owner, manager, employee, bank and customer.</p>
-      <button onClick={() => switchMode('demo', '/login')} className="btn btn-sm btn-navy mt-3">Explore the demo</button>
-    </div>
-  );
-}
 
 function LiveLogin() {
   const { t } = useI18n();
@@ -314,7 +305,7 @@ function LiveLogin() {
   return (
     <AuthLayout>
       <h1 className="font-editorial text-[40px] leading-none">{t('auth.welcome')}</h1>
-      <p className="mt-2 text-sm text-ink-soft">Sign in to track enquiries, finance and service — or to open your staff dashboard.</p>
+      <p className="mt-2 text-sm text-ink-soft">Sign in to track your enquiries, finance applications and service bookings.</p>
       <Tabs className="mt-7 w-full" value={tab} onChange={(v) => { setTab(v); setErr(''); }} tabs={[{ id: 'email', label: 'Email' }, { id: 'mobile', label: 'Mobile OTP' }]} />
       {tab === 'email' ? (
         <form onSubmit={submitEmail} className="mt-5 space-y-4" noValidate>
@@ -336,7 +327,6 @@ function LiveLogin() {
         <Link to="/recover" className="font-medium text-ink-soft hover:text-ink">Forgot password?</Link>
         <span className="text-ink-soft">{t('auth.noAccount')} <Link to="/signup" className="font-semibold text-navy-900 hover:underline">Sign up</Link></span>
       </div>
-      <DemoLink />
     </AuthLayout>
   );
 }

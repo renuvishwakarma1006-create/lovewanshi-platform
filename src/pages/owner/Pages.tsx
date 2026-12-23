@@ -12,6 +12,7 @@ import { FinanceDetailPage, FinanceTable, FIN_STATUSES } from '@/components/dash
 import { CustomersView, GoldTable, NotificationsView, ServiceTable } from '@/components/dashboard/modules/Ops';
 import { FilterBar, TableWrap } from '@/components/dashboard/modules/common';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
+import { WhatsAppSettings } from '@/components/dashboard/modules/WhatsAppSettings';
 import { VehicleArt } from '@/components/site/VehicleArt';
 import { CATEGORIES, LOCATIONS } from '@/data/catalog';
 import { CAT_LABEL, SOURCE_LABEL, countBy, downloadCsv, enquiriesByDay, enquiriesByMonth, enquiriesByWeek, inRange } from '@/lib/analytics';
@@ -338,7 +339,7 @@ export function OwnerActivity() {
 
 // ---------------- Settings ----------------
 export function OwnerSettings() {
-  const { state, actions, resetDemo } = useStore();
+  const { state, actions, resetDemo, live } = useStore();
   const [f, setF] = useState(state.settings);
   return (
     <>
@@ -363,16 +364,22 @@ export function OwnerSettings() {
               </div>
             ))}
           </Card>
-          <Card title="Integrations" subtitle="Planned for Phase 2">
+          <Card title="Integrations">
             <ul className="space-y-2.5">
-              {['Supabase database & auth', 'SMS OTP provider', 'Google sign-in (OAuth)', 'WhatsApp Cloud API', 'Bank partner APIs', 'Call tracking'].map((x) => <li key={x} className="flex items-center justify-between text-sm"><span className="flex items-center gap-2"><Plug size={14} className="text-ink-faint" />{x}</span><Badge tone="gray">Not connected</Badge></li>)}
+              {([['Supabase database & auth', live ? 'on' : 'off'], ['WhatsApp Cloud API', live ? 'below' : 'off'], ['SMS OTP provider', 'dash'], ['Google sign-in (OAuth)', 'dash'], ['Bank partner APIs', 'off'], ['Call tracking', 'off']] as const).map(([x, st]) => (
+                <li key={x} className="flex items-center justify-between text-sm"><span className="flex items-center gap-2"><Plug size={14} className="text-ink-faint" />{x}</span>
+                  {st === 'on' ? <Badge tone="green">Connected</Badge> : st === 'below' ? <Badge tone="gold">Set up below</Badge> : st === 'dash' && live ? <Badge tone="gray">Supabase dashboard</Badge> : <Badge tone="gray">Not connected</Badge>}
+                </li>))}
             </ul>
           </Card>
-          <Card title="Demo data">
+          {!live && <Card title="Demo data">
             <p className="mb-3 text-sm text-ink-soft">All changes are stored in this browser only. Reset to restore the original sample dataset.</p>
             <Button variant="outline" icon={<RotateCcw size={15} />} onClick={resetDemo}>Reset demo data</Button>
-          </Card>
+          </Card>}
         </div>
+      </div>
+      <div id="whatsapp" className="mt-5 scroll-mt-24">
+        {live ? <WhatsAppSettings /> : <Card title="WhatsApp Cloud API" subtitle="Live site only"><p className="text-sm text-ink-soft">On the live site the owner connects the WhatsApp Business number here (phone number ID + access token), sends a test message and switches automatic customer updates on.</p></Card>}
       </div>
     </>
   );

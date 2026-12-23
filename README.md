@@ -56,6 +56,23 @@ The code is complete; these switches live in the Supabase dashboard (project `hm
 7. **Authentication → Sign In / Providers → "Allow manual linking"** — turn on so customers can connect Google from My profile.
 8. **Authentication → Policies / Passwords** — minimum length 8 (the site already enforces it); turn on leaked-password protection if your plan has it.
 
+### WhatsApp Cloud API
+
+Owner → **Settings → WhatsApp Cloud API** (live site only) connects the business WhatsApp number. No code change or redeploy is needed.
+
+1. In **Meta for Developers** create an app (type *Business*) and add **WhatsApp**. On **WhatsApp → API Setup** copy the **Phone number ID** (and the Business Account ID).
+2. In **Meta Business Settings → System users**, create a system user, give it the app and the WhatsApp account, and **generate a permanent token** with `whatsapp_business_messaging` and `whatsapp_business_management`. (The temporary token on API Setup expires after 24 hours.)
+3. In the website: paste the Phone number ID, paste the token, press **Save token**, then **Test connection**. Send a test message to your own number (the `hello_world` template works straight away).
+4. In **WhatsApp Manager → Message templates**, create and get approved the templates named in Settings → *Message templates* (suggested wording is shown beside each), or type the names of your own approved templates. Then switch **WhatsApp messaging** on and choose which automatic messages to send.
+5. Optional, for delivered/read ticks and customer replies: in **Meta → WhatsApp → Configuration**, paste the **Callback URL** and **Verify token** shown in Settings, press *Verify and save*, subscribe to **messages**, and save the **app secret** (App settings → Basic) in Settings so webhook calls are signature-checked.
+
+How it works:
+
+- The token and app secret are stored **encrypted in Supabase Vault**. Only the owner can save or remove them, and they are never sent back to any browser (Settings shows only the last 4 characters).
+- New enquiries, finance applications (and every finance status change), service bookings and gold loan leads trigger the `whatsapp` Edge Function (`supabase/functions/whatsapp`). It messages the customer and, if set, sends a new-lead alert to the owner number. A WhatsApp failure never blocks the form.
+- Each record is messaged at most once per event. Every message, its delivery status and any error are listed under *Recent WhatsApp messages*.
+- Template parameters: enquiry and gold `{{1}}` name, `{{2}}` reference; finance `{{1}}` name, `{{2}}` reference, `{{3}}` status; service `{{1}}` name, `{{2}}` reference, `{{3}}` preferred date; owner alert `{{1}}` lead type, `{{2}}` customer name, `{{3}}` phone, `{{4}}` reference.
+
 ### Demo mode
 
 Use **Staff & partner demo access** on the demo login page, or log in with any mobile number; the OTP is `123456`. Inside a dashboard, the **Demo: view as** switcher changes the role, and the account menu has **Reset demo data**. The demo clock is fixed to the upcoming Monday at 9:30 AM, so the scripted follow-up *"Call Ram Sharma today at 11:00 AM."* always appears on that day.
@@ -105,7 +122,6 @@ Visiting another role's route shows an **Access restricted** screen. In live mod
 - **To do:**
   - vehicle photo upload: `VehicleArt` already accepts `src`, so photos will replace the illustrations
   - switch on SMS, Google, custom SMTP and email-code templates in the Supabase dashboard (see the list above)
-  - the WhatsApp Cloud API
   - call tracking: employee call counts are read from `employee_daily_activity` and `employee_monthly_metrics`, which nothing fills yet
 
 ## Design reference

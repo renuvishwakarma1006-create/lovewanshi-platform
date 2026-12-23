@@ -115,7 +115,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
 
   const run = async (key: string, fn: () => Promise<unknown>, okMsg?: string) => {
     setBusy(key);
-    try { await fn(); if (okMsg) toast(okMsg); await bundle.reload(); } catch (e) { toast(errMessage(e), 'error'); } finally { setBusy(''); }
+    try { await fn(); if (okMsg) toast(okMsg); await bundle.reload(); return true; } catch (e) { toast(errMessage(e), 'error'); return false; } finally { setBusy(''); }
   };
   const setStatus = (s: BookingStatus) => {
     if (s === 'cancelled') { setCancel({ open: true, reason: '' }); return; }
@@ -150,7 +150,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
       booking_id: b.id, kind: item.kind, description: item.description.trim(), quantity: qty, unit_price: price, gst_rate: gst,
       part_id: item.kind === 'part' && item.ref ? item.ref : null, service_id: (item.kind === 'labour' || item.kind === 'inspection') && item.ref ? item.ref : null,
       package_id: item.kind === 'package' && item.ref ? item.ref : null, created_by: actor,
-    }), 'Added to job card').then(() => setItem({ kind: item.kind, ref: '', description: '', quantity: '1', unit_price: '', gst_rate: '' }));
+    }), 'Added to job card').then((ok) => ok && setItem({ kind: item.kind, ref: '', description: '', quantity: '1', unit_price: '', gst_rate: '' }));
   };
 
   return (
@@ -263,7 +263,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
                   <Button variant="gold" disabled={busy === 'report'} onClick={() => {
                     if (report.findings.trim().length < 2) { toast('Write the findings first', 'error'); return; }
                     void run('report', () => addReport({ booking_id: b.id, findings: report.findings.trim(), recommendations: report.recommendations.trim() || undefined, odometer: report.odometer.trim() || undefined, visible_to_customer: report.visible, inspector_name: actor }), 'Inspection report added')
-                      .then(() => setReport({ findings: '', recommendations: '', odometer: '', visible: true }));
+                      .then((ok) => ok && setReport({ findings: '', recommendations: '', odometer: '', visible: true }));
                   }}>Add report</Button>
                 </div>
               </div>
@@ -300,7 +300,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
               <Textarea rows={2} placeholder="Add a note…" value={note.text} onChange={(e) => setNote({ ...note, text: e.target.value })} />
               <div className="flex items-center justify-between gap-2">
                 <label className="flex items-center gap-2 text-[13px]"><Toggle checked={note.visible} onChange={(v) => setNote({ ...note, visible: v })} label="Visible to customer" />Customer can see</label>
-                <Button size="sm" disabled={!note.text.trim() || busy === 'note'} onClick={() => void run('note', () => addNote(b.id, note.text.trim(), note.visible, actor), 'Note added').then(() => setNote({ text: '', visible: false }))}>Add note</Button>
+                <Button size="sm" disabled={!note.text.trim() || busy === 'note'} onClick={() => void run('note', () => addNote(b.id, note.text.trim(), note.visible, actor), 'Note added').then((ok) => ok && setNote({ text: '', visible: false }))}>Add note</Button>
               </div>
             </div>
             <ol className="space-y-3 border-l border-line pl-5">
@@ -326,7 +326,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
       <Modal open={quote.open} onClose={() => setQuote({ ...quote, open: false })} title={quote.kind === 'invoice' ? 'Create final invoice' : 'Create quotation'}
         subtitle={`Total from the job card: ${rupees(totals.total)}`} footer={<>
           <Button variant="ghost" onClick={() => setQuote({ ...quote, open: false })}>Cancel</Button>
-          <Button variant="gold" disabled={busy === 'quote'} onClick={() => void run('quote', () => createQuotation(b.id, quote.kind, quote.notes, quote.valid_until || null, quote.send), quote.kind === 'invoice' ? 'Invoice issued' : quote.send ? 'Quotation sent to the customer' : 'Draft saved').then(() => setQuote({ ...quote, open: false }))}>
+          <Button variant="gold" disabled={busy === 'quote'} onClick={() => void run('quote', () => createQuotation(b.id, quote.kind, quote.notes, quote.valid_until || null, quote.send), quote.kind === 'invoice' ? 'Invoice issued' : quote.send ? 'Quotation sent to the customer' : 'Draft saved').then((ok) => ok && setQuote({ ...quote, open: false }))}>
             {quote.kind === 'invoice' ? 'Issue invoice' : quote.send ? 'Create & send' : 'Save draft'}</Button>
         </>}>
         <div className="space-y-4">
@@ -341,7 +341,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
 
       <Modal open={!!pay} onClose={() => setPay(null)} title="Record payment" footer={<>
         <Button variant="ghost" onClick={() => setPay(null)}>Cancel</Button>
-        <Button variant="gold" disabled={busy === 'pay'} onClick={() => { if (!pay) return; const amt = Number(pay.amount); if (!(amt > 0)) { toast('Enter the amount received', 'error'); return; } void run('pay', () => quotationAction(pay.id, 'paid', amt, pay.method), 'Payment recorded').then(() => setPay(null)); }}>Save payment</Button>
+        <Button variant="gold" disabled={busy === 'pay'} onClick={() => { if (!pay) return; const amt = Number(pay.amount); if (!(amt > 0)) { toast('Enter the amount received', 'error'); return; } void run('pay', () => quotationAction(pay.id, 'paid', amt, pay.method), 'Payment recorded').then((ok) => ok && setPay(null)); }}>Save payment</Button>
       </>}>
         {pay && <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Amount received (₹)"><Input type="number" min={1} value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} /></Field>

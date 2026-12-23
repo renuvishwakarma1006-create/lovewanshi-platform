@@ -7,6 +7,9 @@ import { useStore } from '@/store/AppStore';
 import { cn } from '@/lib/format';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { FinanceStatus } from '@/types';
+import { Link } from 'react-router-dom';
+import { isLive } from '@/lib/mode';
+import { DISCLAIMER, ENQUIRY_STATUSES, GENERAL_DOCUMENTS } from '@/services/financePartners';
 
 export const FIN_STEPS: { id: FinanceStatus; label: string; text: string }[] = [
   { id: 'submitted', label: 'Submitted', text: 'Application received by Lovewanshi finance desk' },
@@ -49,23 +52,41 @@ export default function Finance() {
       <section className="bg-surface-muted py-12">
         <div className="container-x mb-8"><EmiPlanner /></div>
         <div id="apply" className="container-x grid scroll-mt-28 gap-8 lg:grid-cols-[1.4fr_1fr]">
-          <Card title={t('form.finance.title')} subtitle="Takes about 2 minutes · no impact on your credit score">
+          <Card title={t('form.finance.title')} subtitle={isLive ? 'Takes about 2 minutes · this is an enquiry, not a loan application' : 'Takes about 2 minutes · no impact on your credit score'}>
             <FinanceForm />
           </Card>
           <div className="space-y-6">
             <Card title="Documents usually required">
               <ul className="space-y-2.5 text-sm">
-                {['Aadhaar card & PAN card', 'Bank statement — last 6 months', 'Land records (Khasra / B1) for farmers', 'Income proof / ITR for salaried & business', '2 passport-size photographs', 'Vehicle quotation (we provide)'].map((d) => <li key={d} className="flex items-start gap-2.5"><FileText size={15} className="mt-0.5 shrink-0 text-gold-600" />{d}</li>)}
+                {(isLive ? GENERAL_DOCUMENTS : ['Aadhaar card & PAN card', 'Bank statement — last 6 months', 'Land records (Khasra / B1) for farmers', 'Income proof / ITR for salaried & business', '2 passport-size photographs', 'Vehicle quotation (we provide)']).map((d) => <li key={d} className="flex items-start gap-2.5"><FileText size={15} className="mt-0.5 shrink-0 text-gold-600" />{d}</li>)}
               </ul>
+              {isLive && <p className="mt-3 text-[12px] text-ink-faint">Final requirements depend on the lender and your application. Please don’t send documents with the enquiry — we request them securely later.</p>}
             </Card>
           </div>
         </div>
         <div className="container-x mt-8">
+          {isLive ? (
+            <Card title="How enquiry tracking works" subtitle="You can follow every step in My account → Finance. Approval is decided only by the lender.">
+              <div className="flex flex-wrap gap-2 text-xs">{ENQUIRY_STATUSES.map((s) => <span key={s.id} className="chip bg-surface-muted text-ink-soft">{s.label}</span>)}</div>
+            </Card>
+          ) : (
           <Card title="How application tracking works" subtitle="Every application moves through these stages — you get notified at each step">
             <FinanceTracker status="documents-required" />
             <div className="mt-6 flex flex-wrap gap-2 border-t border-[#eef0f4] pt-4 text-xs text-ink-faint">Possible statuses: {(['submitted', 'under-review', 'documents-required', 'approved', 'rejected', 'completed'] as const).map((s) => <StatusBadge key={s} status={s} />)}</div>
-          </Card>
+          </Card>)}
         </div>
+        {isLive ? (
+          <div className="container-x mt-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[26px]">Our banking & finance partners</h2>
+              <Link to="/finance-partners" className="btn btn-md btn-navy">View all partners</Link>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+              {state.banks.map((b) => <Link key={b.id} to="/finance-partners" className="card p-4 text-sm font-semibold leading-tight hover:border-gold-400">{b.name}{b.rate && <span className="mt-1 block text-xs font-normal text-ink-faint">{b.rate}</span>}</Link>)}
+            </div>
+            <p className="mt-5 rounded-2xl border border-line bg-white p-4 text-[12.5px] leading-relaxed text-ink-soft">{DISCLAIMER}</p>
+          </div>
+        ) : (
         <div className="container-x mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {state.banks.map((b) => (
             <div key={b.id} className="card p-4">
@@ -75,7 +96,7 @@ export default function Finance() {
               <p className="mt-2 text-[11px] text-ink-soft">{b.products.join(' · ')}</p>
             </div>
           ))}
-        </div>
+        </div>)}
       </section>
     </>
   );

@@ -138,6 +138,27 @@ Signed-in customers also see their bookings and part requests in **My account �
 
 No extra environment variables are needed. The site uses the same Supabase URL and publishable key; the service-role key is only used inside the Supabase Edge Function and never in the frontend.
 
+### Banking & finance partners, finance enquiries and RC limits
+
+**Public:** `/finance-partners` (directory: search, bank/NBFC filter, vehicle-category filter) and `/finance-partners/<slug>` (profile: company, financing solutions, eligibility, documents, loan information, last-verified date, apply / callback / contact / official website). Every page carries the lender disclaimer. SEO: per-page title, description, canonical URL, Open Graph and accurate breadcrumb JSON-LD; `public/sitemap.xml` and `robots.txt`. Vehicle pages show “Explore … Finance Options” with **only** partners the owner has confirmed and enabled for that vehicle category.
+
+**One enquiry form** everywhere (finance page, partner pages, vehicle pages, inventory): one or several preferred partners, or “let LOVEWANSHI recommend”; consent is required and stored with its text and time; no identity documents are collected. Each enquiry gets a number like `FE-7K3M9Q`.
+
+**Statuses:** New → Under Review → Assigned → Contacted → Documents Pending → Submitted to Lender → Under Lender Review → Approved / Rejected by Lender → Disbursed → Closed. Every change is recorded. Lender outcomes need an assigned partner and a decision note, disbursal needs a prior approval, and partners can set only lender-side statuses. Nothing is approved automatically.
+
+**Owner → Finance Partners** (`/app/owner/banks`): partner profiles and logos (shown only if marked authorised), company type, official URLs, aliases, eligibility, products with numeric rates/amounts/tenure/fees, vehicle-category matrix (advertised / confirmed via LOVEWANSHI / shown on vehicle pages), lender documents, private contacts, portal staff access, the verification workflow (Unverified → Information pending → Official information verified → Partnership confirmed → Published, each step logged with a note), finance enquiries, RC limits, partner performance and audit history.
+
+**Bank / NBFC portal** (`/app/bank`): dashboard, assigned enquiries (lender reference, status, notes, document requests and review), RC limits, team (admins request colleague access; the owner grants it), reports with CSV export, audit history. A partner sees only its own organisation's assigned enquiries and RC accounts.
+
+**RC limits** (built from the feature list in the brief, as no earlier RC specification existed): RC accounts per partner with a sanctioned limit; LOVEWANSHI requests drawdowns (checked against the available limit including pending requests); the partner's admin approves them; receivables are approved drawdowns not yet settled (overdue past their due date); settlement requests are approved by the other side; nobody approves their own request; every change is in the audit history. Public pages never show RC data. **Confirm these rules with the owner and each lender before real use.**
+
+**What is published and what is not (migration `20261223000009_finance_partners.sql`):**
+
+- `banks` was adapted into `finance_partners` (same ids, so the bank portal and older records keep working); the 6 starter sample banks with invented rates were removed.
+- The 13 partners are listed with their display name. Legal name and website appear only for the 9 whose identity came from the brief with an official website (IndoStar's website, and the exact identity of Tiger Finance, Vastu Finance, Dugar Finance and Baid Finance, still need confirmation).
+- All 50 products named in the brief are stored as **awaiting verification** and are hidden until the owner marks each one verified with its official product URL and the date checked. No vehicle category is confirmed yet, so vehicle pages show no partners until the owner confirms them.
+- The public reads partners only through `finance_directory()`, which strips anything unverified; documents live in the private `finance-documents` bucket (customer uploads on request; visible to the case's staff, the assigned partner and the customer).
+
 ### WhatsApp Cloud API
 
 Owner → **Settings → WhatsApp Cloud API** (live site only) connects the business WhatsApp number. No code change or redeploy is needed.

@@ -27,7 +27,9 @@ function useMenus(): MenuDef[] {
       { label: lang === 'hi' ? 'सर्विस सेंटर' : 'Service centre', to: '/service' }, { label: lang === 'hi' ? 'सर्विस बुक करें' : 'Book a service', to: '/service/book' },
       { label: lang === 'hi' ? 'बुकिंग ट्रैक करें' : 'Track my booking', to: '/service/track' }, { label: lang === 'hi' ? 'स्पेयर पार्ट्स' : 'Spare parts', to: '/parts' },
     ] },
-    { label: t('nav.finance'), to: '/finance' },
+    { label: t('nav.finance'), to: '/finance', items: [
+      { label: lang === 'hi' ? 'फाइनेंस और ईएमआई' : 'Finance & EMI planner', to: '/finance' }, { label: lang === 'hi' ? 'हमारे फाइनेंस पार्टनर' : 'Our finance partners', to: '/finance-partners' },
+    ] },
     { label: t('nav.gold'), to: '/gold-loan' },
     { label: lang === 'hi' ? 'हमारे बारे में' : 'About', to: '/reviews' },
     { label: t('nav.contact'), to: '/contact' },

@@ -1,13 +1,14 @@
 import { ArrowRight, Calculator, Handshake, IndianRupee, ShieldCheck, Zap } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
-import { instalment, minRate } from './EmiPlanner';
+import { Link } from 'react-router-dom';
+import { hasRate, instalment, minRate } from './EmiPlanner';
 import { inr } from '@/lib/format';
 
 const FEATURES = [
-  { icon: IndianRupee, title: 'Attractive interest rates', sub: 'Starting rates from partner banks' },
-  { icon: Zap, title: 'Fast approval', sub: 'Decisions in 24–72 hours' },
-  { icon: Handshake, title: 'Multiple bank partners', sub: 'We compare offers for you' },
-  { icon: ShieldCheck, title: 'Flexible tenure', sub: 'Monthly, quarterly or crop cycle' },
+  { icon: IndianRupee, title: 'Compare lenders', sub: 'Banks and NBFCs in one place' },
+  { icon: Zap, title: 'One enquiry', sub: 'Choose one or more partners' },
+  { icon: Handshake, title: 'Help at every step', sub: 'We follow up with the lender' },
+  { icon: ShieldCheck, title: 'Lender decides terms', sub: 'Rates and approval set by the lender' },
 ];
 
 function GoldCoin({ children }: { children: React.ReactNode }) {
@@ -26,7 +27,8 @@ function GoldCoin({ children }: { children: React.ReactNode }) {
 export function FinanceHero() {
   const { state } = useStore();
   const banks = state.banks;
-  const best = banks.length ? Math.min(...banks.filter((b) => b.products.some((p) => !/gold/i.test(p))).map(minRate)) : 0;
+  const rated = banks.filter((b) => hasRate(b) && b.products.some((p) => !/gold/i.test(p)));
+  const best = rated.length ? Math.min(...rated.map(minRate)) : 0;
   const cheapest = state.vehicles.filter((v) => v.status !== 'sold' && v.financeAvailable).sort((a, b) => a.price - b.price)[0];
   const emiFrom = cheapest && best ? Math.round(instalment(cheapest.price * 0.8, best, 60) / 100) * 100 : 0;
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -93,15 +95,15 @@ export function FinanceHero() {
         </svg>
         <div className="bg-navy-900 pb-5 text-white lg:pb-6">
           <div className="container-x flex flex-col items-center gap-4 lg:flex-row lg:gap-6">
-            <p className="flex shrink-0 items-center gap-2.5 text-[15px] text-gold-200"><Handshake size={26} className="text-gold-300" strokeWidth={1.6} /><span className="leading-tight">Our bank<br className="hidden lg:block" /> partners</span></p>
+            <p className="flex shrink-0 items-center gap-2.5 text-[15px] text-gold-200"><Handshake size={26} className="text-gold-300" strokeWidth={1.6} /><span className="leading-tight">Our finance<br className="hidden lg:block" /> partners</span></p>
             <span className="hidden h-10 w-px bg-white/20 lg:block" />
             <div className="relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
               <div className="flex w-max animate-marquee gap-3 hover:[animation-play-state:paused]">
                 {[...banks, ...banks, ...banks].map((b, i) => (
-                  <span key={`${b.id}-${i}`} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-[13.5px] text-ink shadow-card">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg text-[9px] font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>
-                    {b.name}<span className="text-[11.5px] text-ink-faint">· {b.rate}</span>
-                  </span>
+                  <Link to="/finance-partners" key={`${b.id}-${i}`} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-[13.5px] text-ink shadow-card">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg text-[9px] font-bold text-white" style={{ background: b.color }}>{b.short.split(/\s+/).map((w) => w[0]).join('').slice(0, 3)}</span>
+                    {b.name}{b.rate && <span className="text-[11.5px] text-ink-faint">· {b.rate}</span>}
+                  </Link>
                 ))}
               </div>
             </div>

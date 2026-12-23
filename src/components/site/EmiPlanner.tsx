@@ -19,7 +19,9 @@ const FREQS: { id: Freq; label: string; sub: string }[] = [
 const TENURES = [12, 24, 36, 48, 60, 72, 84];
 const DOWNS = [10, 15, 20, 25, 30, 40];
 
-export const minRate = (b: Bank) => parseFloat(b.rate.match(/[\d.]+/)?.[0] ?? '10');
+export const minRate = (b: Bank) => parseFloat(b.rate.match(/[\d.]+/)?.[0] ?? 'NaN');
+/** Only partners with a verified, published rate take part in rate comparisons. */
+export const hasRate = (b: Bank) => Number.isFinite(minRate(b));
 
 /** Equal instalment for a loan repaid every `freq` months over `months`. */
 export function instalment(loan: number, ratePa: number, months: number, freq: Freq = 1) {
@@ -162,7 +164,7 @@ export function EmiPlanner() {
   const { state } = useStore();
   const [params] = useSearchParams();
   const vehicles = useMemo(() => state.vehicles.filter((v) => v.status !== 'sold' && v.financeAvailable), [state.vehicles]);
-  const banks = useMemo(() => state.banks.filter((b) => b.products.some((p) => !/gold/i.test(p))).sort((a, b) => minRate(a) - minRate(b)), [state.banks]);
+  const banks = useMemo(() => state.banks.filter((b) => hasRate(b) && b.products.some((p) => !/gold/i.test(p))).sort((a, b) => minRate(a) - minRate(b)), [state.banks]);
 
   const [vehicleId, setVehicleId] = useState(params.get('vehicle') ?? '');
   const picked = vehicles.find((v) => v.id === vehicleId);
@@ -323,7 +325,7 @@ export function EmiPlanner() {
           {bankRows.length > 0 && (
             <div>
               <h3 className="font-display text-[17px] font-bold text-ink">Compare partner banks</h3>
-              <p className="text-[12px] text-ink-faint">Starting rates on the same loan and tenure</p>
+              <p className="text-[12px] text-ink-faint">Lenders' published starting rates on the same loan and tenure. The final rate is decided by the lender.</p>
               <ul className="mt-3 space-y-2">
                 {bankRows.map(({ b, r, inst: bi }, i) => (
                   <li key={b.id}>

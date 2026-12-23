@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator, Handshake, IndianRupee, Lock, Percent, ShieldCheck, Zap } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
-import { minRate } from './EmiPlanner';
+import { hasRate, minRate } from './EmiPlanner';
+import { isLive } from '@/lib/mode';
 import { Reveal, Tilt } from './Motion';
 
 function Coin({ children, small }: { children: React.ReactNode; small?: boolean }) {
@@ -32,7 +33,9 @@ const GOLD_POINTS = [
 export function ApplyBanners() {
   const { state } = useStore();
   const vehicleBanks = state.banks.filter((b) => b.products.some((p) => !/gold/i.test(p)));
-  const best = vehicleBanks.length ? Math.min(...vehicleBanks.map(minRate)) : 0;
+  const rated = vehicleBanks.filter(hasRate);
+  const best = rated.length ? Math.min(...rated.map(minRate)) : 0;
+  const partnerCount = isLive ? state.banks.length : vehicleBanks.length;
 
   return (
     <section className="py-10">
@@ -71,7 +74,7 @@ export function ApplyBanners() {
                   <path d="M0 30 L0 18 C160 2 480 0 700 12 L700 30 Z" fill="#073B32" /><path d="M0 18 C160 2 480 0 700 12" fill="none" stroke="#C5A052" strokeWidth="2" />
                 </svg>
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-navy-900 px-6 pb-4 pt-1 text-[13px] text-white/90 sm:px-8">
-                  <span className="flex items-center gap-2 text-gold-200"><Handshake size={18} className="text-gold-300" />{vehicleBanks.length || 'Multiple'} partner banks</span>
+                  <span className="flex items-center gap-2 text-gold-200"><Handshake size={18} className="text-gold-300" />{partnerCount || 'Multiple'} finance partners</span>
                   {best > 0 && <span>Rates from <b className="figure text-[17px] text-gold-200">{best}%</b> p.a.</span>}
                   <span className="hidden sm:inline">Your trusted partner for vehicle finance</span>
                 </div>

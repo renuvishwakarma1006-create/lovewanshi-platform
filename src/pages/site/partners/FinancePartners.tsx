@@ -1,0 +1,341 @@
+import { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowRight, BadgeCheck, Building2, Bus, Car, ChevronRight, Clock, Construction, ExternalLink, FileText, Headset, Info, Landmark, Phone, Search, ShieldAlert, Tractor, Truck, Wheat,
+} from 'lucide-react';
+import { Badge, Button, Modal, SearchBox, Select } from '@/components/ui';
+import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
+import { FinanceEnquiryForm } from '@/components/finance/EnquiryForm';
+import { WaIcon } from '@/components/site/WhatsAppButton';
+import { useStore } from '@/store/AppStore';
+import { useI18n } from '@/i18n/I18nProvider';
+import { fmtDate } from '@/lib/date';
+import { cn } from '@/lib/format';
+import { breadcrumbLd, useSeo } from '@/lib/seo';
+import {
+  DISCLAIMER, FIN_CATEGORIES, GENERAL_DOCUMENTS, catLabel, initials, isBankType, loadDirectory, money, rateText, tenureText, typeLabel, useAsync,
+  type DirectoryPartner, type DirectoryProduct, type FinCategory,
+} from '@/services/financePartners';
+import { waText } from '@/services/serviceCentre';
+
+export const CAT_ICON: Record<string, typeof Tractor> = { tractor: Tractor, car: Car, harvester: Wheat, jcb: Construction, pickup: Truck, matador: Bus, commercial: Truck };
+
+export function PartnerLogo({ p, size = 56 }: { p: Pick<DirectoryPartner, 'display_name' | 'logo_url'>; size?: number }) {
+  return p.logo_url
+    ? <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-white p-1.5" style={{ width: size, height: size }}><img src={p.logo_url} alt={`${p.display_name} logo`} className="max-h-full max-w-full object-contain" /></span>
+    : <span aria-hidden className="flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 font-serif text-gold-200 shadow-card" style={{ width: size, height: size, fontSize: size * 0.34 }}>{initials(p.display_name)}</span>;
+}
+
+export function Disclaimer({ className }: { className?: string }) {
+  return (
+    <aside className={cn('flex gap-3 rounded-2xl border border-gold-200 bg-gold-50/60 p-4 text-[12.5px] leading-relaxed text-ink-soft', className)}>
+      <ShieldAlert size={18} className="mt-0.5 shrink-0 text-gold-700" /><p>{DISCLAIMER}</p>
+    </aside>
+  );
+}
+
+function TypeBadge({ type }: { type: string }) {
+  if (type === 'unverified') return <Badge tone="gray">Type to be verified</Badge>;
+  return <Badge tone={isBankType(type) ? 'navy' : 'gold'}>{typeLabel(type)}</Badge>;
+}
+
+function CategoryChips({ cats, empty = 'Finance categories being confirmed' }: { cats: string[]; empty?: string }) {
+  if (!cats.length) return <p className="text-[12.5px] italic text-ink-faint">{empty}</p>;
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {cats.map((c) => { const I = CAT_ICON[c] ?? Truck; return <li key={c} className="chip bg-navy-50 text-navy-800"><I size={13} />{catLabel(c)}</li>; })}
+    </ul>
+  );
+}
+
+function EnquireModal({ partner, open, onClose }: { partner?: DirectoryPartner; open: boolean; onClose: () => void }) {
+  return (
+    <Modal open={open} onClose={onClose} size="lg" title="Enquire for finance" subtitle={partner ? `Preferred partner: ${partner.display_name}` : 'Tell us what you need — we will suggest suitable partners'}>
+      <FinanceEnquiryForm partnerId={partner?.id} />
+    </Modal>
+  );
+}
+
+// ================================================================ directory
+export default function FinancePartnersDirectory() {
+  const { lang } = useI18n();
+  const dir = useAsync(() => loadDirectory(true), []);
+  const [q, setQ] = useState('');
+  const [type, setType] = useState<'' | 'bank' | 'nbfc' | 'other'>('');
+  const [cat, setCat] = useState<'' | FinCategory>('');
+  const [enquire, setEnquire] = useState<{ open: boolean; partner?: DirectoryPartner }>({ open: false });
+  useSeo({
+    title: 'Our Banking & Finance Partners',
+    description: 'Explore vehicle finance options through the banking and financial partners of LOVEWANSHI ENTERPRISES AND AUTO DEALER for tractors, cars, harvesters, JCB, pickups and commercial vehicles.',
+    path: '/finance-partners',
+    jsonLd: breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Finance', path: '/finance' }, { name: 'Finance partners', path: '/finance-partners' }]),
+  });
+
+  const list = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return (dir.data ?? []).filter((p) => (!term || [p.display_name, p.legal_name].filter(Boolean).join(' ').toLowerCase().includes(term))
+      && (!type || (type === 'bank' ? isBankType(p.company_type) : type === 'nbfc' ? p.company_type === 'nbfc' : !isBankType(p.company_type) && p.company_type !== 'nbfc'))
+      && (!cat || p.categories.includes(cat)));
+  }, [dir.data, q, type, cat]);
+
+  return (
+    <>
+      <section className="relative overflow-hidden rounded-b-[32px] bg-[linear-gradient(180deg,#eef6f2_0%,#f7f1e3_70%,#faf8f2_100%)]">
+        <div className="pointer-events-none absolute -right-24 -top-28 h-[420px] w-[420px] rounded-full bg-gold-200/40 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-navy-100/70 blur-3xl" aria-hidden />
+        <div className="container-x relative grid gap-10 pb-14 pt-10 md:pb-20 md:pt-14 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+          <div className="animate-[fadeUp_.7s_ease-out_both]">
+            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-[13px] text-ink-faint"><Link to="/finance" className="hover:text-ink">Finance</Link><ChevronRight size={13} /><span className="text-ink">Finance partners</span></nav>
+            <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />Our banking & finance partners</p>
+            <h1 className="mt-3 max-w-2xl text-[40px] leading-[1.04] sm:text-[58px]">Drive Your Dreams. <span className="font-elegant italic text-navy-700">Finance Made Easier.</span></h1>
+            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-soft">Explore financing options through our banking and financial partners. Find suitable financing solutions for your next vehicle purchase with assistance from LOVEWANSHI ENTERPRISES AND AUTO DEALER.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button variant="gold" size="lg" onClick={() => setEnquire({ open: true })}>Enquire for finance <ArrowRight size={16} /></Button>
+              <Link to="/inventory" className="btn btn-lg btn-outline">Browse vehicles</Link>
+            </div>
+          </div>
+          <div className="relative hidden lg:block" aria-hidden>
+            <div className="grid grid-cols-3 gap-3">
+              {FIN_CATEGORIES.slice(0, 6).map((c, i) => { const I = CAT_ICON[c.id]; return (
+                <div key={c.id} className="flex flex-col items-center gap-2 rounded-2xl border border-white/80 bg-white/70 p-4 text-center shadow-card backdrop-blur animate-[fadeUp_.6s_ease-out_both]" style={{ animationDelay: `${120 + i * 70}ms` }}>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 text-gold-300"><I size={20} /></span>
+                  <span className="text-[12.5px] leading-tight">{lang === 'hi' ? c.hi : c.label}</span>
+                </div>
+              ); })}
+            </div>
+            <div className="absolute -bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-gold-200 bg-white px-4 py-2 text-[13px] shadow-lift"><Landmark size={16} className="text-gold-600" />Banks · NBFCs · Finance companies</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-x py-10">
+        <div className="mb-6 grid gap-3 rounded-[22px] border border-line bg-white p-4 shadow-card md:grid-cols-[1fr_200px_260px]">
+          <SearchBox value={q} onChange={setQ} placeholder="Search by company name" />
+          <Select aria-label="Company type" value={type} onChange={(e) => setType(e.target.value as typeof type)}><option value="">Banks & NBFCs</option><option value="bank">Banks</option><option value="nbfc">NBFCs</option><option value="other">Other / to be verified</option></Select>
+          <Select aria-label="Vehicle category" value={cat} onChange={(e) => setCat(e.target.value as typeof cat)}><option value="">All vehicle categories</option>{FIN_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select>
+        </div>
+        {cat && <p className="mb-4 text-[12.5px] text-ink-soft">Showing partners confirmed by LOVEWANSHI for {catLabel(cat).toLowerCase()} finance.</p>}
+        {dir.loading && <LoadingBlock label="Loading finance partners…" />}
+        {dir.error && <ErrorBlock message={dir.error} onRetry={dir.reload} />}
+        {dir.data && (list.length ? (
+          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {list.map((p, i) => (
+              <li key={p.id} className="animate-[fadeUp_.5s_ease-out_both]" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
+                <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
+                  <div className="flex items-start gap-4">
+                    <PartnerLogo p={p} />
+                    <div className="min-w-0">
+                      <h2 className="font-serif text-[21px] leading-tight"><Link to={`/finance-partners/${p.slug}`} className="hover:text-navy-700">{p.display_name}</Link></h2>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5"><TypeBadge type={p.company_type} />{p.official_partner && <Badge tone="green"><BadgeCheck size={12} />Official partner</Badge>}</div>
+                    </div>
+                  </div>
+                  <p className="mt-4 flex-1 text-[13.5px] leading-relaxed text-ink-soft">{p.description ?? (p.info_verified ? '' : 'Company details are being verified with the lender. Ask us about finance options.')}</p>
+                  <div className="mt-4"><p className="mb-1.5 font-caps text-[10.5px] text-gold-700">Vehicle finance</p><CategoryChips cats={p.categories} /></div>
+                  {p.official_website && (
+                    <a href={p.official_website} target="_blank" rel="noopener noreferrer nofollow" className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-navy-700 hover:underline">
+                      <ExternalLink size={13} />Official website<span className="sr-only"> of {p.display_name} (opens in a new tab)</span>
+                    </a>
+                  )}
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    <Link to={`/finance-partners/${p.slug}`} className="btn btn-sm btn-outline">View details</Link>
+                    <Button size="sm" variant="gold" onClick={() => setEnquire({ open: true, partner: p })}>Enquire for finance</Button>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+        ) : <EmptyBlock icon={<Search />} title="No partners match" text={cat ? 'No partner is confirmed for this vehicle category yet. Send an enquiry and we will check for you.' : 'Try another search.'} action={<Button size="sm" variant="gold" onClick={() => setEnquire({ open: true })}>Send an enquiry</Button>} />)}
+        <Disclaimer className="mt-10" />
+        <div className="mt-6 flex flex-wrap gap-3 text-sm">
+          <Link to="/finance" className="inline-flex items-center gap-1.5 text-navy-700 hover:underline">EMI planner & finance <ArrowRight size={14} /></Link>
+          <Link to="/inventory" className="inline-flex items-center gap-1.5 text-navy-700 hover:underline">Vehicle inventory <ArrowRight size={14} /></Link>
+        </div>
+      </section>
+      <EnquireModal open={enquire.open} partner={enquire.partner} onClose={() => setEnquire({ open: false })} />
+    </>
+  );
+}
+
+// ================================================================ profile
+function Row({ label, value }: { label: string; value: string | null }) {
+  if (!value) return null;
+  return <div className="flex justify-between gap-4 border-b border-[#f0f2f5] py-2 text-sm last:border-0"><dt className="text-ink-faint">{label}</dt><dd className="text-right">{value}</dd></div>;
+}
+function ProductCard({ x }: { x: DirectoryProduct }) {
+  const fee = x.processing_fee_pct !== null ? `${+x.processing_fee_pct}% of loan amount` : money(x.processing_fee_amount);
+  return (
+    <article className="rounded-2xl border border-line bg-white p-5 shadow-card">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="font-serif text-[19px] leading-tight">{x.product_name}</h3>
+          <p className="text-[12px] text-ink-faint">{catLabel(x.vehicle_category)}{x.new_or_used !== 'na' ? ` · ${x.new_or_used === 'both' ? 'new & used' : x.new_or_used}` : ''}</p>
+        </div>
+        {x.available_through_lovewanshi ? <Badge tone="green"><BadgeCheck size={12} />Available through LOVEWANSHI</Badge> : <Badge tone="gray">Advertised by the lender</Badge>}
+      </div>
+      {x.product_description && <p className="mt-2 text-[13.5px] text-ink-soft">{x.product_description}</p>}
+      <dl className="mt-3">
+        <Row label="Lender's published interest rate" value={rateText(x) ? `${rateText(x)}${x.interest_rate_type ? ` (${x.interest_rate_type})` : ''}` : null} />
+        <Row label="Loan amount" value={x.loan_amount_min !== null || x.loan_amount_max !== null ? [money(x.loan_amount_min), money(x.loan_amount_max)].filter(Boolean).join(' – ') : null} />
+        <Row label="Maximum funding" value={x.max_funding_pct !== null ? `Up to ${+x.max_funding_pct}% of vehicle value` : null} />
+        <Row label="Tenure" value={tenureText(x.min_tenure_months, x.maximum_tenure_months)} />
+        <Row label="Processing fee" value={fee} />
+        <Row label="Documentation charges" value={money(x.documentation_charges)} />
+        <Row label="Prepayment / foreclosure" value={x.foreclosure_terms} />
+        <Row label="Other charges" value={x.other_charges} />
+        <Row label="Eligibility" value={x.eligibility} />
+      </dl>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-faint">
+        {x.last_verified_at && <span className="flex items-center gap-1"><Clock size={12} />Verified {fmtDate(x.last_verified_at)}</span>}
+        {x.official_product_url && <a href={x.official_product_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-navy-700 hover:underline"><ExternalLink size={12} />Official product page</a>}
+      </div>
+    </article>
+  );
+}
+
+export function FinancePartnerProfile() {
+  const { slug = '' } = useParams();
+  const { state } = useStore();
+  const dir = useAsync(() => loadDirectory(true), [slug]);
+  const [enquire, setEnquire] = useState<{ open: boolean; callback?: boolean }>({ open: false });
+  const p = dir.data?.find((x) => x.slug === slug);
+  useSeo({
+    title: p ? `${p.display_name} — Vehicle Finance Partner` : 'Finance partner',
+    description: p ? `${p.display_name}${p.company_type !== 'unverified' ? ` (${typeLabel(p.company_type)})` : ''} — finance options available through LOVEWANSHI ENTERPRISES AND AUTO DEALER. Eligibility, rates and terms are decided by the lender.` : 'Finance partner of LOVEWANSHI ENTERPRISES AND AUTO DEALER.',
+    path: `/finance-partners/${slug}`,
+    image: p?.logo_url ?? null,
+    jsonLd: p ? breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Finance partners', path: '/finance-partners' }, { name: p.display_name, path: `/finance-partners/${p.slug}` }]) : null,
+  });
+
+  if (dir.loading) return <LoadingBlock className="py-32" />;
+  if (dir.error) return <div className="container-x py-24"><ErrorBlock message={dir.error} onRetry={dir.reload} /></div>;
+  if (!p) return <div className="container-x py-24"><EmptyBlock title="Finance partner not found" action={<Link to="/finance-partners" className="btn btn-md btn-navy">All finance partners</Link>} /></div>;
+
+  const has = (c: string) => p.products.some((x) => x.vehicle_category === c);
+  const solutions = [
+    { label: 'New vehicle finance', ok: p.products.some((x) => x.new_or_used === 'new' || x.new_or_used === 'both') },
+    { label: 'Used vehicle finance', ok: p.products.some((x) => x.new_or_used === 'used' || x.new_or_used === 'both') },
+    { label: 'Commercial vehicle finance', ok: has('commercial') || has('pickup') || has('matador') },
+    { label: 'Tractor finance', ok: has('tractor') },
+    { label: 'Construction equipment finance', ok: has('jcb') },
+  ].filter((s) => s.ok);
+  const wa = state.settings.whatsapp;
+  const el = p.eligibility ?? {};
+
+  return (
+    <>
+      <section className="relative overflow-hidden rounded-b-[32px] bg-[linear-gradient(180deg,#eef6f2_0%,#f7f1e3_80%,#faf8f2_100%)]">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold-200/40 blur-3xl" aria-hidden />
+        <div className="container-x relative pb-12 pt-10">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-ink-faint"><Link to="/finance-partners" className="hover:text-ink">Finance partners</Link><ChevronRight size={13} /><span className="text-ink">{p.display_name}</span></nav>
+          <div className="mt-6 flex flex-wrap items-start gap-5">
+            <PartnerLogo p={p} size={84} />
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[36px] leading-tight sm:text-[48px]">{p.display_name}</h1>
+              {p.legal_name && p.legal_name !== p.display_name && <p className="text-sm text-ink-soft">{p.legal_name}</p>}
+              <div className="mt-2 flex flex-wrap gap-1.5"><TypeBadge type={p.company_type} />{p.official_partner && <Badge tone="green"><BadgeCheck size={12} />Official LOVEWANSHI partner</Badge>}</div>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Button variant="gold" onClick={() => setEnquire({ open: true })}>Apply for finance</Button>
+            <Button variant="outline" icon={<Phone size={15} />} onClick={() => setEnquire({ open: true, callback: true })}>Request a callback</Button>
+            {wa && <a href={waText(wa, `Namaste, I would like to know about finance through ${p.display_name}.`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-white"><WaIcon size={15} />Contact LOVEWANSHI</a>}
+            {p.official_website && <a href={p.official_website} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-md btn-outline"><ExternalLink size={15} />Official website</a>}
+          </div>
+        </div>
+      </section>
+
+      <div className="container-x grid gap-8 py-10 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0 space-y-8">
+          {/* A. introduction */}
+          <section>
+            <h2 className="flex items-center gap-2 text-[26px]"><Building2 size={20} className="text-gold-600" />About the company</h2>
+            {p.description ? <p className="mt-3 whitespace-pre-line leading-relaxed text-ink-soft">{p.description}</p>
+              : <p className="mt-3 flex gap-2 rounded-2xl bg-surface-muted p-4 text-sm text-ink-soft"><Info size={16} className="mt-0.5 shrink-0" />Company information is being verified from official sources and will appear here once confirmed. Contact us for current finance options.</p>}
+            <dl className="mt-4 rounded-2xl border border-line bg-white px-4">
+              <Row label="Official name" value={p.legal_name} />
+              <Row label="Company category" value={p.company_type === 'unverified' ? 'To be verified' : typeLabel(p.company_type)} />
+            </dl>
+            {(p.official_website || p.customer_support_url || p.official_contact_url) && (
+              <div className="mt-3 flex flex-wrap gap-4 text-sm">
+                {p.official_website && <a href={p.official_website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 text-navy-700 hover:underline"><ExternalLink size={14} />Official website</a>}
+                {p.customer_support_url && <a href={p.customer_support_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 text-navy-700 hover:underline"><Headset size={14} />Customer support</a>}
+                {p.official_contact_url && <a href={p.official_contact_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1.5 text-navy-700 hover:underline"><Phone size={14} />Contact page</a>}
+              </div>
+            )}
+          </section>
+
+          {/* B. financing solutions */}
+          <section>
+            <h2 className="text-[26px]">Financing solutions</h2>
+            <p className="mt-1 text-[13px] text-ink-soft">Vehicle categories confirmed by LOVEWANSHI for finance through {p.display_name}:</p>
+            <div className="mt-3"><CategoryChips cats={p.categories} empty="Not confirmed yet — send an enquiry and our team will check for your vehicle." /></div>
+            {solutions.length > 0 && <ul className="mt-4 flex flex-wrap gap-2 text-[13px]">{solutions.map((s) => <li key={s.label} className="chip bg-gold-50 text-gold-800"><BadgeCheck size={13} />{s.label}</li>)}</ul>}
+            {p.products.length > 0 ? <div className="mt-5 grid gap-4 md:grid-cols-2">{p.products.map((x) => <ProductCard key={x.id} x={x} />)}</div>
+              : <p className="mt-4 text-sm italic text-ink-faint">Product details are published here only after they are verified on the lender’s official website.</p>}
+          </section>
+
+          {/* C. eligibility */}
+          <section>
+            <h2 className="text-[26px]">Eligibility</h2>
+            {Object.keys(el).length ? (
+              <dl className="mt-3 rounded-2xl border border-line bg-white px-4">
+                <Row label="Customer categories" value={el.customer_categories ?? null} /><Row label="Business requirements" value={el.business ?? null} />
+                <Row label="Age" value={el.age ?? null} /><Row label="Credit assessment" value={el.credit ?? null} /><Row label="Location availability" value={el.locations ?? null} />
+              </dl>
+            ) : <p className="mt-2 text-sm text-ink-soft">Eligibility is assessed by the lender for each application. Our finance desk can explain the current criteria.</p>}
+          </section>
+
+          {/* D. documents */}
+          <section>
+            <h2 className="flex items-center gap-2 text-[26px]"><FileText size={20} className="text-gold-600" />Documents usually required</h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">{(p.documents.length ? p.documents.map((d) => d.document_name) : GENERAL_DOCUMENTS).map((d) => <li key={d} className="flex items-center gap-2 rounded-xl bg-surface-muted px-3 py-2 text-sm"><FileText size={14} className="text-gold-600" />{d}</li>)}</ul>
+            <p className="mt-2 text-[12.5px] text-ink-faint">{p.documents.length ? '' : 'General checklist. '}Final requirements depend on the lender and the individual application. Do not send documents with an enquiry — we request them securely when needed.</p>
+          </section>
+
+          {/* E. loan information */}
+          {p.last_verified_at && <p className="flex items-center gap-1.5 text-[12.5px] text-ink-faint"><Clock size={13} />Information last verified on {fmtDate(p.last_verified_at)}</p>}
+          <Disclaimer />
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-[22px] border border-line bg-white p-5 shadow-card">
+            <p className="font-serif text-[20px]">Interested in finance through {p.display_name}?</p>
+            <p className="mt-1 text-[13px] text-ink-soft">Send one enquiry. Our finance desk helps with the application and follows up with the lender.</p>
+            <Button variant="gold" className="mt-4 w-full" onClick={() => setEnquire({ open: true })}>Apply for finance</Button>
+            <Button variant="outline" className="mt-2 w-full" icon={<Phone size={15} />} onClick={() => setEnquire({ open: true, callback: true })}>Request a callback</Button>
+            <Link to="/contact" className="mt-3 block text-center text-[13px] text-navy-700 hover:underline">Contact LOVEWANSHI</Link>
+          </div>
+          <div className="rounded-[22px] border border-line bg-white p-5 text-sm">
+            <p className="font-medium">Explore vehicles</p>
+            <ul className="mt-2 space-y-1.5">{FIN_CATEGORIES.slice(0, 6).map((c) => <li key={c.id}><Link to={`/inventory?category=${c.id === 'matador' ? 'matador' : c.id}`} className="text-navy-700 hover:underline">{c.label}</Link></li>)}</ul>
+          </div>
+        </aside>
+      </div>
+      <Modal open={enquire.open} onClose={() => setEnquire({ open: false })} size="lg" title={enquire.callback ? 'Request a callback' : 'Apply for finance'} subtitle={`Preferred partner: ${p.display_name}`}>
+        <FinanceEnquiryForm partnerId={p.id} />
+      </Modal>
+    </>
+  );
+}
+
+/** Vehicle page block: only partners the owner confirmed and enabled for this vehicle's category. */
+export function VehicleFinancePartners({ category, onEnquire }: { category: string; onEnquire: () => void }) {
+  const dir = useAsync(() => loadDirectory(true), [category]);
+  const fin = (['tractor', 'car', 'harvester', 'jcb', 'pickup', 'matador'].includes(category) ? category : 'commercial') as FinCategory;
+  const list = (dir.data ?? []).filter((p) => p.categories.includes(fin));
+  const label = ({ tractor: 'Tractor', car: 'Car', harvester: 'Harvester', jcb: 'Construction Equipment', pickup: 'Pickup', matador: 'Commercial Vehicle', commercial: 'Commercial Vehicle' } as Record<FinCategory, string>)[fin];
+  return (
+    <section className="rounded-[22px] border border-line bg-white p-5 shadow-card">
+      <h2 className="font-serif text-[22px]">Explore {label} Finance Options</h2>
+      {dir.loading ? <LoadingBlock className="py-6" /> : list.length ? (
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          {list.map((p) => (
+            <li key={p.id}><Link to={`/finance-partners/${p.slug}`} className="flex items-center gap-3 rounded-xl border border-line p-3 hover:border-gold-400"><PartnerLogo p={p} size={40} /><span className="min-w-0"><span className="block truncate font-medium">{p.display_name}</span><span className="text-[11.5px] text-ink-faint">{p.company_type === 'unverified' ? '' : typeLabel(p.company_type)}</span></span></Link></li>
+          ))}
+        </ul>
+      ) : <p className="mt-2 text-sm text-ink-soft">Our finance desk will find suitable partners for this vehicle.</p>}
+      <div className="mt-4 flex flex-wrap gap-2"><Button size="sm" variant="gold" onClick={onEnquire}>Enquire for finance</Button><Link to="/finance-partners" className="btn btn-sm btn-outline">All finance partners</Link></div>
+      <p className="mt-3 text-[11.5px] text-ink-faint">Approval, rates and terms are decided by the lender.</p>
+    </section>
+  );
+}

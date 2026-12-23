@@ -9,6 +9,8 @@ import { CATEGORIES, LOCATIONS, vehicleName } from '@/data/catalog';
 import type { Review, Vehicle, VehicleCategory } from '@/types';
 import { cn, inr } from '@/lib/format';
 import { daysAhead, toInputDate } from '@/lib/date';
+import { isLive } from '@/lib/mode';
+import { FinanceEnquiryForm } from '@/components/finance/EnquiryForm';
 
 function useDefaults() {
   const { state } = useStore();
@@ -91,7 +93,11 @@ export function EnquiryForm({ vehicle, compact, onDone }: { vehicle?: Vehicle; c
 }
 
 // ---------------- Finance ----------------
-export function FinanceForm({ vehicle, onDone }: { vehicle?: Vehicle; onDone?: () => void }) {
+/** Live: the common finance enquiry (multiple partners, consent, no approval implied). Demo: the original sample form. */
+export function FinanceForm({ vehicle, onDone, partnerId }: { vehicle?: Vehicle; onDone?: () => void; partnerId?: string }) {
+  return isLive ? <FinanceEnquiryForm vehicle={vehicle} onDone={onDone} partnerId={partnerId} /> : <DemoFinanceForm vehicle={vehicle} onDone={onDone} />;
+}
+function DemoFinanceForm({ vehicle, onDone }: { vehicle?: Vehicle; onDone?: () => void }) {
   const { actions, inviteReview, state } = useStore();
   const { t } = useI18n();
   const d = useDefaults();
@@ -204,7 +210,7 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
   );
   const est = Number(f.values.grams) > 0 ? Math.round(Number(f.values.grams) * 5400) : 0;
   const goldBanks = state.banks.filter((b) => b.products.includes('Gold loan'));
-  const bankId = goldBanks.some((b) => b.id === f.values.bank) ? f.values.bank : goldBanks[0]?.id ?? '';
+  const bankId = goldBanks.some((b) => b.id === f.values.bank) ? f.values.bank : isLive ? '' : goldBanks[0]?.id ?? '';
   const sub = useSubmit();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -221,21 +227,21 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
       <div className={cn('grid gap-4', hero ? 'grid-cols-1 gap-3' : 'sm:grid-cols-2')}>
         <Field label={t('common.name')} error={f.errors.name} required><Input value={f.values.name} onChange={f.set('name')} invalid={!!f.errors.name} placeholder={hero ? 'Full name' : undefined} leading={hero ? <User size={16} className="text-navy-700" /> : undefined} /></Field>
         <Field label={t('common.mobile')} error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} inputMode="numeric" maxLength={10} leading={hero ? <span className="flex items-center gap-1.5 text-xs font-semibold"><Phone size={15} className="text-navy-700" />+91</span> : <span className="text-xs font-semibold">+91</span>} /></Field>
-        <Field label="Approximate gold quantity (grams)" error={f.errors.grams} required hint={est ? `Indicative eligibility up to ${inr(est)} (demo rate ₹5,400/g, 75% LTV)` : undefined}><Input value={f.values.grams} onChange={f.set('grams')} invalid={!!f.errors.grams} inputMode="decimal" placeholder="e.g. 40" leading={hero ? <Gem size={16} className="text-gold-600" /> : undefined} /></Field>
+        <Field label="Approximate gold quantity (grams)" error={f.errors.grams} required hint={est && !isLive ? `Indicative eligibility up to ${inr(est)} (demo rate ₹5,400/g, 75% LTV)` : isLive ? 'The lender values the gold and decides the loan amount.' : undefined}><Input value={f.values.grams} onChange={f.set('grams')} invalid={!!f.errors.grams} inputMode="decimal" placeholder="e.g. 40" leading={hero ? <Gem size={16} className="text-gold-600" /> : undefined} /></Field>
         <Field label="Required loan amount (₹)" error={f.errors.loan} required><Input value={f.values.loan} onChange={f.set('loan')} invalid={!!f.errors.loan} inputMode="numeric" placeholder="e.g. 150000" leading={hero ? <IndianRupee size={16} className="text-navy-700" /> : undefined} /></Field>
         <div className={cn('grid gap-3', hero ? 'grid-cols-2' : 'contents')}>
-          <Field label="Preferred bank / NBFC"><Select value={bankId} onChange={f.set('bank')} disabled={!goldBanks.length}>{goldBanks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
+          <Field label="Preferred bank / NBFC"><Select value={bankId} onChange={f.set('bank')} disabled={!isLive && !goldBanks.length}>{isLive && <option value="">Let LOVEWANSHI recommend</option>}{goldBanks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
           <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
         </div>
       </div>
       <SubmitError text={sub.error} />
       {hero ? (
         <>
-          <Button type="submit" variant="navy" size="lg" disabled={sub.busy || !bankId} icon={spin(sub.busy, <Send size={16} />)}>Submit Application</Button>
+          <Button type="submit" variant="navy" size="lg" disabled={sub.busy || (!bankId && !isLive)} icon={spin(sub.busy, <Send size={16} />)}>Submit Application</Button>
           <p className="-mt-1 flex items-center justify-center gap-1.5 text-[12px] text-ink-soft"><Lock size={12} />Your information is safe with us</p>
         </>
       ) : (
-        <Button type="submit" variant="gold" size="lg" disabled={sub.busy || !bankId} icon={spin(sub.busy, <Send size={16} />)}>{t('common.submit')}</Button>
+        <Button type="submit" variant="gold" size="lg" disabled={sub.busy || (!bankId && !isLive)} icon={spin(sub.busy, <Send size={16} />)}>{t('common.submit')}</Button>
       )}
     </form>
   );

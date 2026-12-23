@@ -29,7 +29,20 @@ const mapVehicle = (r: Row): Vehicle => ({
   color: r.color, specs: r.specs ?? {}, description: r.description ?? '', featured: r.featured, financeAvailable: r.finance_available,
   listedAt: r.listed_at, status: r.status,
 });
-const mapBank = (r: Row): Bank => ({ id: r.id, name: r.name, short: r.short_name, branch: r.branch, contactPerson: r.contact_person, phone: r.phone, color: r.color, rate: r.rate, products: r.products ?? [] });
+/**
+ * Live partners come from public.finance_directory(): only verified, published facts.
+ * `rate` is filled only from an officially verified product rate that is confirmed as available
+ * through LOVEWANSHI; otherwise it stays empty so no rate is ever shown or used in calculations.
+ */
+const mapBank = (r: Row): Bank => {
+  const avail = ((r.products ?? []) as Row[]).filter((p) => p.available_through_lovewanshi);
+  const rates = avail.map((p) => p.interest_rate_min).filter((x) => x !== null && x !== undefined).map(Number);
+  return {
+    id: r.id, name: r.display_name, short: r.display_name, branch: '', contactPerson: '', phone: '', color: '#073B32',
+    rate: rates.length ? `from ${Math.min(...rates)}% p.a.` : '',
+    products: avail.map((p) => (p.vehicle_category === 'gold' ? 'Gold loan' : String(p.product_name))),
+  };
+};
 const mapReview = (r: Row): Review => ({ id: r.id, name: r.name, location: r.location, rating: r.rating, text: r.text, topic: r.topic, date: r.created_at, status: r.status, response: r.response ?? undefined, customerId: r.customer_id ?? undefined });
 const mapManager = (r: Row): Manager => ({ id: r.id, name: r.name, phone: r.phone, email: r.email ?? '', location: r.location, joinedAt: r.joined_at, hue: r.hue, designation: r.designation });
 const fmt10 = (p: string) => (p && p.length === 10 ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : p);
@@ -55,11 +68,11 @@ export interface PublicData { vehicles: Vehicle[]; banks: Bank[]; reviews: Revie
 export async function fetchPublic(): Promise<PublicData> {
   const [v, b, r, s] = await Promise.all([
     supabase.from('vehicles').select('*').order('listed_at', { ascending: false }),
-    supabase.from('banks').select('*').order('name'),
+    supabase.rpc('finance_directory', { p_slug: null }),
     supabase.from('reviews').select('*').order('created_at', { ascending: false }),
     supabase.from('settings').select('*').maybeSingle(),
   ]);
-  return { vehicles: (check(v) ?? []).map(mapVehicle), banks: (check(b) ?? []).map(mapBank), reviews: (check(r) ?? []).map(mapReview), settings: s.data };
+  return { vehicles: (check(v) ?? []).map(mapVehicle), banks: ((check(b) ?? []) as Row[]).map(mapBank), reviews: (check(r) ?? []).map(mapReview), settings: s.data };
 }
 
 export interface Profile { id: string; role: Role; full_name: string | null; phone: string | null; email: string | null; manager_id: string | null; employee_id: string | null; bank_id: string | null; customer_id: string | null; date_of_birth?: string | null; avatar_url?: string | null; phone_verified?: boolean; email_verified?: boolean }
@@ -140,7 +153,7 @@ export async function fetchScoped(): Promise<ScopedData> {
     })),
     goldLeads: gold.map((g) => ({
       id: remember(g), customerId: g.customer_id, name: custById.get(g.customer_id)?.name ?? 'Customer', phone: fmt10(custById.get(g.customer_id)?.phone ?? ''),
-      goldGrams: Number(g.gold_grams), loanAmount: g.loan_amount, bankId: g.bank_id, location: g.location, status: g.status, createdAt: g.created_at,
+      goldGrams: Number(g.gold_grams), loanAmount: g.loan_amount, bankId: g.bank_id ?? '', location: g.location, status: g.status, createdAt: g.created_at,
       employeeId: g.employee_id ?? '', notes: g.notes ?? undefined,
     })),
     notifications: nts.map((n) => ({ id: n.id, role: n.recipient_role, userId: n.recipient_id ?? undefined, title: n.title, body: n.body, kind: n.kind, at: n.created_at, read: n.read, link: n.link ?? undefined })),
@@ -168,7 +181,7 @@ export const api = {
   submitService: async (a: { name: string; phone: string; vehicleType: string; brand: string; model: string; requirement: string; preferredDate: string; location?: string; notes?: string }) =>
     check(await supabase.rpc('submit_service_request', { p_name: a.name, p_phone: digits(a.phone), p_vehicle_type: a.vehicleType, p_brand: a.brand, p_model: a.model, p_requirement: a.requirement, p_preferred_date: a.preferredDate, p_location: a.location ?? null, p_notes: a.notes ?? '' })) as string,
   submitGold: async (a: { name: string; phone: string; grams: number; loanAmount: number; bankId: string; location?: string }) =>
-    check(await supabase.rpc('submit_gold_lead', { p_name: a.name, p_phone: digits(a.phone), p_gold_grams: a.grams, p_loan_amount: a.loanAmount, p_bank_id: a.bankId, p_location: a.location ?? null })) as string,
+    check(await supabase.rpc('submit_gold_lead', { p_name: a.name, p_phone: digits(a.phone), p_gold_grams: a.grams, p_loan_amount: a.loanAmount, p_bank_id: a.bankId || null, p_location: a.location ?? null })) as string,
   submitReview: async (a: { name: string; location: string; rating: number; text: string; topic: string }) =>
     check(await supabase.rpc('submit_review', { p_name: a.name, p_location: a.location, p_rating: a.rating, p_text: a.text, p_topic: a.topic })),
 

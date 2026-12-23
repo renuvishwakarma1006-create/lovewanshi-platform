@@ -17,7 +17,7 @@ const owner: NavItem[] = [
 ];
 const manager: NavItem[] = [
   { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'cases', k: 'dash.cases', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'team', k: 'dash.team', icon: Users },
-  { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall }, { to: 'performance', k: 'dash.performance', icon: BarChart3 },
+  { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall }, { to: 'service', k: 'dash.service', icon: Wrench }, { to: 'performance', k: 'dash.performance', icon: BarChart3 },
   { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'profile', k: 'dash.profile', icon: User },
 ];
 const employee: NavItem[] = [

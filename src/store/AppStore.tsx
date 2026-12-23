@@ -16,7 +16,7 @@ import { VEHICLES } from '@/data/catalog';
 import { now } from '@/lib/date';
 import { isLive } from '@/lib/mode';
 import { supabase } from '@/lib/supabase';
-import { api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile } from '@/services/live';
+import { BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile } from '@/services/live';
 import { uid } from '@/lib/format';
 
 export interface DataState {
@@ -406,8 +406,8 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       if (LIVE) {
         const r = get().serviceRequests.find((x) => x.id === id);
         remote(async () => {
-          await api.update('service_requests', id, { status });
-          if (status === 'completed' && r) await api.insert('notifications', { recipient_role: 'customer', recipient_id: r.customerId, title: 'Service completed', body: `${id} is complete. We’d love your feedback.`, kind: 'service', link: '/app/customer/reviews' }).catch(() => undefined);
+          // customer notification and timeline entry come from the database trigger
+          await api.update('service_bookings', id, { status: BOOKING_STATUS_FROM_LEGACY[status] });
         }, `Service ${id} → ${status}`, [`marked service ${status} for`, r?.customerName ?? id]);
       }
       set((s) => {

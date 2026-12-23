@@ -99,7 +99,7 @@ export async function fetchScoped(): Promise<ScopedData> {
     all(supabase.from('finance_documents').select('*')),
     all(supabase.from('finance_status_history').select('*').order('created_at')),
     all(supabase.from('finance_notes').select('*').order('created_at')),
-    all(supabase.from('service_requests').select('*').order('created_at', { ascending: false })),
+    all(supabase.from('service_bookings').select('*, category:service_categories(vehicle_category)').order('created_at', { ascending: false })),
     all(supabase.from('gold_leads').select('*').order('created_at', { ascending: false })),
     all(supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(200)),
     all(supabase.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(300)),
@@ -132,10 +132,11 @@ export async function fetchScoped(): Promise<ScopedData> {
       history: hist.filter((h) => h.application_id === a.id).map((h) => ({ status: h.status, at: h.created_at, by: h.by_name, note: h.note ?? undefined })),
       notes: fnotes.filter((n) => n.application_id === a.id).map((n) => ({ by: n.by_name, text: n.text, at: n.created_at })),
     })),
+    // service_bookings, summarised in the older ServiceRequest shape used by dashboards and reports
     serviceRequests: srv.map((r) => ({
-      id: remember(r), customerId: r.customer_id, customerName: custById.get(r.customer_id)?.name ?? 'Customer', phone: fmt10(custById.get(r.customer_id)?.phone ?? ''),
-      vehicleType: r.vehicle_type, brand: r.brand, model: r.model, requirement: r.requirement, preferredDate: r.preferred_date, location: r.location, notes: r.notes,
-      status: r.status, createdAt: r.created_at, employeeId: r.employee_id ?? '', estimate: r.estimate ?? undefined,
+      id: remember(r), customerId: r.customer_id, customerName: r.name ?? custById.get(r.customer_id)?.name ?? 'Customer', phone: fmt10(r.phone ?? custById.get(r.customer_id)?.phone ?? ''),
+      vehicleType: r.category?.vehicle_category ?? 'tractor', brand: r.brand_name, model: r.model_name, requirement: r.service_summary, preferredDate: r.preferred_date, location: r.location ?? '', notes: r.problem ?? '',
+      status: LEGACY_SERVICE_STATUS[r.status as string] ?? 'requested', createdAt: r.created_at, employeeId: r.employee_id ?? '', estimate: undefined,
     })),
     goldLeads: gold.map((g) => ({
       id: remember(g), customerId: g.customer_id, name: custById.get(g.customer_id)?.name ?? 'Customer', phone: fmt10(custById.get(g.customer_id)?.phone ?? ''),
@@ -152,6 +153,12 @@ export async function fetchScoped(): Promise<ScopedData> {
 
 // ---------------- writes ----------------
 const digits = (p: string) => p.replace(/\D/g, '').slice(-10);
+
+const LEGACY_SERVICE_STATUS: Record<string, ServiceRequest['status']> = {
+  new: 'requested', 'under-review': 'requested', confirmed: 'scheduled', 'vehicle-received': 'scheduled', inspection: 'in-progress', 'in-progress': 'in-progress',
+  'waiting-parts': 'in-progress', completed: 'completed', cancelled: 'cancelled',
+};
+export const BOOKING_STATUS_FROM_LEGACY: Record<ServiceRequest['status'], string> = { requested: 'new', scheduled: 'confirmed', 'in-progress': 'in-progress', completed: 'completed', cancelled: 'cancelled' };
 
 export const api = {
   submitEnquiry: async (a: { name: string; phone: string; type: string; message: string; vehicleId?: string; location?: string; budget?: number }) =>

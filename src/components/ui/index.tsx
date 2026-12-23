@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { createContext, forwardRef, useContext, useEffect, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, Info, Star, X, AlertCircle, Inbox } from 'lucide-react';
 import { cn, initials } from '@/lib/format';
@@ -64,33 +64,51 @@ export function Card({ children, className, title, action, subtitle, bodyClass }
 }
 
 // ---------- Form fields ----------
+/** Links a Field's label (and its error/hint text) to the first control inside it. */
+const FieldCtx = createContext<{ claim: (id: string) => void; described?: string } | null>(null);
+function useFieldControl(ownId?: string) {
+  const ctx = useContext(FieldCtx);
+  const auto = useId();
+  const id = ownId ?? auto;
+  useEffect(() => { ctx?.claim(id); }, [ctx, id]);
+  return { id, describedBy: ctx?.described };
+}
 export function Field({ label, error, hint, children, className, required }: { label?: string; error?: string; hint?: string; children: ReactNode; className?: string; required?: boolean }) {
+  const [forId, setForId] = useState<string>();
+  const msgId = useId();
+  const [ctx] = useState(() => ({ claim: (id: string) => setForId((cur) => cur ?? id), described: msgId }));
   return (
     <div className={className}>
-      {label && <label className="label">{label}{required && <span className="text-gold-600"> *</span>}</label>}
-      {children}
-      {error ? <p role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-600"><AlertCircle size={12} />{error}</p> : hint ? <p className="mt-1.5 text-xs text-ink-faint">{hint}</p> : null}
+      {label && <label className="label" htmlFor={forId}>{label}{required && <span className="text-gold-600"> *</span>}</label>}
+      <FieldCtx.Provider value={ctx}>{children}</FieldCtx.Provider>
+      {error ? <p id={msgId} role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-600"><AlertCircle size={12} />{error}</p> : hint ? <p id={msgId} className="mt-1.5 text-xs text-ink-faint">{hint}</p> : null}
     </div>
   );
 }
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; leading?: ReactNode }>(function Input({ className, invalid, leading, ...rest }, ref) {
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; leading?: ReactNode }>(function Input({ className, invalid, leading, id: ownId, ...rest }, ref) {
+  const { id, describedBy } = useFieldControl(ownId);
+  const ctl = { id, 'aria-describedby': describedBy };
   if (leading) return (
     <div className="relative">
       <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-ink-faint">{leading}</span>
-      <input ref={ref} className={cn('input pl-10', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...rest} />
+      <input ref={ref} className={cn('input pl-10', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...ctl} {...rest} />
     </div>
   );
-  return <input ref={ref} className={cn('input', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...rest} />;
+  return <input ref={ref} className={cn('input', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...ctl} {...rest} />;
 });
-export function Select({ className, invalid, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
+export function Select({ className, invalid, children, id: ownId, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
+  const { id, describedBy } = useFieldControl(ownId);
+  const ctl = { id, 'aria-describedby': describedBy };
   return (
-    <select className={cn('input appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%237b8499%27 stroke-width=%272.5%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")] bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-9', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...rest}>
+    <select className={cn('input appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%237b8499%27 stroke-width=%272.5%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")] bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-9', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...ctl} {...rest}>
       {children}
     </select>
   );
 }
-export function Textarea({ className, invalid, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }) {
-  return <textarea className={cn('input h-auto min-h-[96px] py-3 leading-relaxed', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...rest} />;
+export function Textarea({ className, invalid, id: ownId, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }) {
+  const { id, describedBy } = useFieldControl(ownId);
+  const ctl = { id, 'aria-describedby': describedBy };
+  return <textarea className={cn('input h-auto min-h-[96px] py-3 leading-relaxed', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...ctl} {...rest} />;
 }
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (

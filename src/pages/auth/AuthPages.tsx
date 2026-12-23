@@ -239,3 +239,21 @@ export const VerifyOtp = () => (isLive ? <Navigate to="/login" replace /> : <Dem
 export const Recover = () => (isLive ? <LiveRecover /> : <DemoRecover />);
 export const ResetPassword = () => (isLive ? <LiveResetPassword /> : <Navigate to="/login" replace />);
 export { AuthCallback, CompleteProfile };
+
+/**
+ * One-click demo: /demo opens the owner dashboard with sample data (or /demo/manager, /demo/employee, /demo/bank, /demo/customer).
+ * It switches this browser to demo mode — nothing touches the live database. "Go to the live site" on the demo login switches back.
+ */
+export function DemoEntry() {
+  const { pathname } = useLocation();
+  const nav = useNavigate();
+  const { actions } = useStore();
+  const asked = pathname.split('/')[2] as Role | undefined;
+  const role: Role = asked && asked in DEMO_IDENTITIES ? asked : 'owner';
+  useEffect(() => {
+    if (isLive) { switchMode('demo', pathname); return; }
+    actions.login(DEMO_IDENTITIES[role]);
+    nav(`/app/${role}`, { replace: true });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="flex min-h-[60vh] items-center justify-center gap-2 text-ink-faint"><Loader2 className="animate-spin" size={22} />Opening the demo…</div>;
+}

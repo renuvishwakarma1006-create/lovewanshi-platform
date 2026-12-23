@@ -56,6 +56,88 @@ The code is complete; these switches live in the Supabase dashboard (project `hm
 7. **Authentication → Sign In / Providers → "Allow manual linking"** — turn on so customers can connect Google from My profile.
 8. **Authentication → Policies / Passwords** — minimum length 8 (the site already enforces it); turn on leaked-password protection if your plan has it.
 
+### Service centre & spare parts
+
+**Public pages**
+
+| Page | What it does |
+|---|---|
+| `/service` | Service centre home: vehicle categories, services, active packages and offers, featured parts, how it works, published testimonials, booking CTA, WhatsApp |
+| `/service/:category` (`tractors`, `cars`, `harvesters`, `jcb`, `matador`, `pickups`) | Brand and model picker, services grouped by type, packages, compatible parts, and a **price calculator** that shows parts, labour, inspection, package and GST separately |
+| `/service/book` | Booking form: name, mobile, email, category, brand, model, registration, services or package, problem, up to 6 photos, preferred date and time. Returns a booking ID such as `SB-7K3M9Q` |
+| `/service/track` | Tracking with **booking ID + the booking's mobile number**: status steps, inspection report, parts being replaced, quotation approve/decline, final invoice, feedback. Wrong guesses are rate-limited (8 failed tries per booking per hour) |
+| `/parts`, `/parts/:id` | Searchable catalogue (name, part number, brand), filters (part category, fits my vehicle, genuine/aftermarket, part brand, in stock), sorting, and **Request this part** on every part. No online payment |
+
+Signed-in customers also see their bookings and part requests in **My account → Service requests**.
+
+**Staff dashboards**
+
+- **Owner → Service Centre** has these tabs:
+  - **Overview**: analytics.
+  - **Bookings**: list, assign, change status.
+  - **Services & prices**.
+  - **Packages**: create, edit, activate, deactivate.
+  - **Spare parts & stock**: photos, part numbers, MRP and selling price, stock quantity, compatibility.
+  - **Vehicles**: categories, brands, models.
+  - **Part requests**: respond with availability and a quotation.
+  - **Feedback**: publish or reply.
+  - **GST & settings**.
+- **Booking detail (job card).** Shows status, assigned employee and estimated completion. Staff add parts (from stock), labour, inspection, package and additional charges with GST per line. They also add inspection reports, internal or customer-visible notes, and create quotations (draft or sent) and the final invoice. The owner or a manager records the payment.
+- **Employees** see only the bookings assigned to them, under Service leads. **Managers** see their team's bookings plus unassigned ones, under Service.
+
+**Rules that keep it honest**
+
+- Nothing about prices, brands, models, parts, warranties or packages was invented. The 6 vehicle categories, the listed service types and the 13 part categories are seeded. Every service shows **"Final price after inspection"** until the owner sets its labour charge. The 7 packages start **unpublished** with no price; they cannot be activated until their inclusions are filled in.
+- Monthly revenue counts **only payments recorded against invoices**.
+- Parts on a job card come out of stock once, when the booking is marked **Completed**.
+- Spare-part prices are MRP (tax-inclusive). GST is added to labour, inspection, package and additional charges only when **GST & settings → GST registered** is on.
+
+**Database** (migration `20261223000008_service_centre.sql`)
+
+- **Tables:**
+  - `service_categories`
+  - `vehicle_brands`
+  - `vehicle_models`
+  - `service_catalog` (+ `service_catalog_models`)
+  - `service_packages`
+  - `spare_part_categories`
+  - `spare_parts`
+  - `spare_part_compatibility`
+  - `service_bookings`
+  - `service_booking_events`
+  - `service_booking_items`
+  - `service_inspection_reports`
+  - `service_quotations`
+  - `spare_part_enquiries`
+  - `service_feedback`
+  - `service_track_attempts`
+- **Replaces `service_requests`.** `service_bookings` replaces the old `service_requests` table, which was empty and is now dropped. The old `submit_service_request` function still works and creates a booking. Older dashboard widgets read bookings in the old shape.
+- **Row-level security:**
+  - The public reads only published catalogue rows.
+  - The owner edits the catalogue; managers may update stock and prices.
+  - Bookings and everything under them are visible only to the owner, the assigned employee, that employee's manager, and the booking's own signed-in customer.
+  - Quotations and invoices change only through `create_service_quotation` and `update_service_quotation`.
+- **Public functions:**
+  - `submit_service_booking`
+  - `track_service_booking`
+  - `respond_service_quotation`
+  - `submit_service_feedback`
+  - `request_spare_part`
+  - `service_testimonials`
+- **Storage:**
+  - `catalog-media` (public; only the owner uploads) holds part and category photos.
+  - `booking-photos` (private; anyone can upload into a fresh `uploads/<uuid>/` folder, and only staff can view) holds customer photos.
+
+**To go live with real information**, the owner:
+
+1. adds brands and models under **Vehicles**;
+2. sets labour, inspection and parts-estimate charges under **Services & prices**;
+3. completes and activates packages;
+4. adds spare parts with real part numbers, prices, stock, warranty and confirmed compatibility, and publishes them;
+5. sets GST, if registered, and workshop hours.
+
+No extra environment variables are needed. The site uses the same Supabase URL and publishable key; the service-role key is only used inside the Supabase Edge Function and never in the frontend.
+
 ### WhatsApp Cloud API
 
 Owner → **Settings → WhatsApp Cloud API** (live site only) connects the business WhatsApp number. No code change or redeploy is needed.

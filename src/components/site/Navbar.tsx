@@ -23,7 +23,10 @@ function useMenus(): MenuDef[] {
       ...CATEGORIES.map((c) => ({ label: lang === 'hi' ? c.hi : c.en, to: `/inventory?category=${c.id}`, sub: c.blurb })),
       { label: 'New vehicles', to: '/inventory?condition=new' }, { label: 'Certified used', to: '/inventory?condition=used' },
     ] },
-    { label: t('nav.service'), to: '/service' },
+    { label: t('nav.service'), to: '/service', items: [
+      { label: lang === 'hi' ? 'सर्विस सेंटर' : 'Service centre', to: '/service' }, { label: lang === 'hi' ? 'सर्विस बुक करें' : 'Book a service', to: '/service/book' },
+      { label: lang === 'hi' ? 'बुकिंग ट्रैक करें' : 'Track my booking', to: '/service/track' }, { label: lang === 'hi' ? 'स्पेयर पार्ट्स' : 'Spare parts', to: '/parts' },
+    ] },
     { label: t('nav.finance'), to: '/finance' },
     { label: t('nav.gold'), to: '/gold-loan' },
     { label: lang === 'hi' ? 'हमारे बारे में' : 'About', to: '/reviews' },

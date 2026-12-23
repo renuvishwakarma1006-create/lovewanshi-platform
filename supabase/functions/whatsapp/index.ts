@@ -88,7 +88,7 @@ async function deliver(cfg: Cfg, m: { phone: string | null | undefined; template
 const TABLE: Record<string, { table: string; label: string }> = {
   enquiry: { table: 'enquiries', label: 'Vehicle enquiry' },
   finance: { table: 'finance_applications', label: 'Finance application' },
-  service: { table: 'service_requests', label: 'Service booking' },
+  service: { table: 'service_bookings', label: 'Service booking' },
   gold: { table: 'gold_leads', label: 'Gold loan enquiry' },
 };
 

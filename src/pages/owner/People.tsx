@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Mail, MapPin, Phone, Plus, Send, UserPlus } from 'lucide-react';
 import type { Employee } from '@/types';
 import { useStore } from '@/store/AppStore';
@@ -16,13 +16,14 @@ import type { Enquiry } from '@/types';
 
 // ======================= MANAGERS =======================
 export function ManagersList() {
-  const { state, actions } = useStore();
+  const { state, actions, live } = useStore();
+  const nav = useNavigate();
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', email: '', location: 'Bawdikheda', designation: 'Branch Manager' });
   const [err, setErr] = useState('');
   return (
     <>
-      <PageHeader title="Managers" sub="Monitor each manager’s team, cases and monthly performance" actions={<Button variant="gold" icon={<UserPlus size={15} />} onClick={() => setAdding(true)}>Add manager</Button>} />
+      <PageHeader title="Managers" sub="Monitor each manager’s team, cases and monthly performance" actions={<Button variant="gold" icon={<UserPlus size={15} />} onClick={() => (live ? nav('/app/owner/staff') : setAdding(true))}>Add manager</Button>} />
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {state.managers.map((m) => {
           const team = state.employees.filter((e) => e.managerId === m.id);
@@ -176,7 +177,8 @@ export function ManagerProfile() {
 
 // ======================= EMPLOYEES =======================
 export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
-  const { state, actions } = useStore();
+  const { state, actions, live } = useStore();
+  const nav = useNavigate();
   const [q, setQ] = useState('');
   const [mgr, setMgr] = useState(scopeManager ?? '');
   const [loc, setLoc] = useState('');
@@ -191,7 +193,7 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
   const total = sumMetrics(list.map(cur));
   return (
     <>
-      <PageHeader title={scopeManager ? 'My team' : 'Employees'} sub="Monthly work, calls and conversions for every team member (demo activity records)" actions={<Button variant="gold" icon={<Plus size={15} />} onClick={() => setAdding(true)}>Add employee</Button>} />
+      <PageHeader title={scopeManager ? 'My team' : 'Employees'} sub="Monthly work, calls and conversions for every team member (demo activity records)" actions={live && scopeManager ? undefined : <Button variant="gold" icon={<Plus size={15} />} onClick={() => (live ? nav('/app/owner/staff') : setAdding(true))}>Add employee</Button>} />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search name or employee ID…" className="sm:w-64" />
         {!scopeManager && <Select value={mgr} onChange={(e) => setMgr(e.target.value)} className="h-10 sm:w-52" aria-label="Manager"><option value="">All managers</option>{state.managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>}

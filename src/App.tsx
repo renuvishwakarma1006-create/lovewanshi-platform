@@ -28,6 +28,8 @@ const Contact = lazy(() => import('@/pages/site/Contact'));
 const auth = () => import('@/pages/auth/AuthPages');
 const Login = lazy(() => auth().then((m) => ({ default: m.Login })));
 const Signup = lazy(() => auth().then((m) => ({ default: m.Signup })));
+const StaffAccounts = lazy(() => import('@/pages/owner/StaffAccounts'));
+const StaffLogin = lazy(() => auth().then((m) => ({ default: m.StaffLogin })));
 const VerifyOtp = lazy(() => auth().then((m) => ({ default: m.VerifyOtp })));
 const Recover = lazy(() => auth().then((m) => ({ default: m.Recover })));
 const ResetPassword = lazy(() => auth().then((m) => ({ default: m.ResetPassword })));
@@ -111,6 +113,7 @@ export default function App() {
         </Route>
         <Route path="login" element={<S><Login /></S>} />
         <Route path="signup" element={<S><Signup /></S>} />
+        <Route path="staff-login" element={<S><StaffLogin /></S>} />
         <Route path="verify" element={<S><VerifyOtp /></S>} />
         <Route path="recover" element={<S><Recover /></S>} />
         <Route path="reset-password" element={<S><ResetPassword /></S>} />
@@ -144,6 +147,7 @@ export default function App() {
           <Route path="activity" element={<S><Owner.Activity /></S>} />
           <Route path="notifications" element={<S><Owner.Notifications /></S>} />
           <Route path="settings" element={<S><Owner.Settings /></S>} />
+          <Route path="staff" element={<S><StaffAccounts /></S>} />
         </Route>
         <Route path="app/manager" element={<DashboardLayout role="manager" />}>
           <Route index element={<S><Mgr.Overview /></S>} />

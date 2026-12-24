@@ -1,6 +1,6 @@
 import {
   Activity, BarChart3, Bell, Building2, Car, ClipboardList, Coins, FileText, Gauge, Handshake, Heart, History, Landmark, LayoutDashboard,
-  MessageSquareQuote, PhoneCall, Settings, Star, User, UserCog, Users, Wrench, ScrollText, Wallet, type LucideIcon,
+  MessageSquareQuote, PhoneCall, Settings, ShieldCheck, Star, User, UserCog, Users, Wrench, ScrollText, Wallet, type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/types';
 import { isLive } from '@/lib/mode';
@@ -14,7 +14,8 @@ const owner: NavItem[] = [
   { to: 'employees', k: 'dash.employees', icon: Users }, { to: 'banks', k: 'dash.banks', icon: Landmark }, { to: 'finance', k: 'dash.finance', icon: FileText },
   { to: 'service', k: 'dash.service', icon: Wrench }, { to: 'gold', k: 'dash.gold', icon: Coins }, { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall },
   { to: 'reviews', k: 'dash.reviews', icon: Star, badge: 'pendingReviews' }, { to: 'reports', k: 'dash.reports', icon: BarChart3 },
-  { to: 'activity', k: 'dash.activity', icon: Activity }, { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'settings', k: 'dash.settings', icon: Settings },
+  { to: 'activity', k: 'dash.activity', icon: Activity }, { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' },
+  ...(isLive ? [{ to: 'staff', k: 'dash.staffAccounts', icon: ShieldCheck } as NavItem] : []), { to: 'settings', k: 'dash.settings', icon: Settings },
 ];
 const manager: NavItem[] = [
   { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'cases', k: 'dash.cases', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'team', k: 'dash.team', icon: Users },

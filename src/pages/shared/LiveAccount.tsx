@@ -1,12 +1,13 @@
 /**
- * "My profile" for live accounts: personal details, profile photo, verified
- * email and mobile, password, connected Google account and sign-out options.
- * Every change goes through Supabase Auth so contact details stay verified.
+ * "My profile" for live accounts: personal details, profile photo, contact mobile,
+ * email, password and sign-out options. Email and password changes go through
+ * Supabase Auth. Managers and employees sign in with their Staff ID; their sign-in
+ * details and passwords are managed by the owner.
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { UserIdentity } from '@supabase/supabase-js';
-import { BadgeCheck, Camera, KeyRound, Link2, Loader2, LogOut, Mail, MonitorSmartphone, ShieldAlert, Smartphone, Trash2, UserRound } from 'lucide-react';
+import { BadgeCheck, Camera, KeyRound, Loader2, LogOut, Mail, MonitorSmartphone, ShieldAlert, Smartphone, Trash2, UserRound } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { supabase } from '@/lib/supabase';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
@@ -15,8 +16,8 @@ import { InfoRow } from '@/components/dashboard/modules/common';
 import { cn } from '@/lib/format';
 import { uploadAvatar } from '@/pages/auth/live/LiveAuth';
 import {
-  CountrySelect, EMAIL_RE, FormError, FormNote, GoogleIcon, MIN_PASSWORD, OtpInput, PasswordInput, RESEND_SECONDS,
-  callbackUrl, digitsOnly, e164, friendlyAuthError, mmss, passwordStrength, prettyPhone, rememberNext, useCountdown, validPhone,
+  EMAIL_RE, FormError, FormNote, MIN_PASSWORD, PasswordInput,
+  callbackUrl, friendlyAuthError, passwordStrength, prettyPhone, rememberNext,
 } from '@/pages/auth/live/authKit';
 
 const Spin = () => <Loader2 size={15} className="animate-spin" />;
@@ -43,19 +44,24 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
   useEffect(() => { void loadAuth(); }, [loadAuth]);
 
   const hasEmailLogin = identities.some((i) => i.provider === 'email');
-  const google = identities.find((i) => i.provider === 'google');
-  const methods = identities.map((i) => (i.provider === 'email' ? 'Email' : i.provider === 'phone' ? 'Mobile OTP' : i.provider === 'google' ? 'Google' : i.provider));
+  const methods = s.staffCode ? [`Staff ID ${s.staffCode}`] : identities.map((i) => (i.provider === 'email' ? 'Email' : i.provider === 'phone' ? 'Mobile' : i.provider));
+  /** Managers and employees: the owner controls their sign-in details and passwords. */
+  const ownerManaged = s.role === 'manager' || s.role === 'employee';
+  const loginPath = s.role === 'owner' || ownerManaged ? '/staff-login' : '/login';
 
   /* ---------- personal details ---------- */
   const [name, setName] = useState(s.name === 'New Customer' ? '' : s.name);
   const [dob, setDob] = useState(s.dateOfBirth ?? '');
+  const [mobile, setMobile] = useState(s.phone ?? '');
   const [detailsErr, setDetailsErr] = useState('');
   const [savingDetails, setSavingDetails] = useState(false);
   const saveDetails = async () => {
     if (name.trim().length < 3) return setDetailsErr('Please enter your full name (at least 3 letters).');
+    const m = mobile.replace(/\D/g, '');
+    if (!s.phoneVerified && m && !/^[6-9]\d{9}$/.test(m)) return setDetailsErr('Please enter a valid 10-digit mobile number, or leave it empty.');
     setSavingDetails(true); setDetailsErr('');
     const { data } = await supabase.auth.getUser();
-    const { error } = await supabase.from('profiles').update({ full_name: name.trim().replace(/\s+/g, ' '), date_of_birth: dob || null }).eq('id', data.user!.id);
+    const { error } = await supabase.from('profiles').update({ full_name: name.trim().replace(/\s+/g, ' '), date_of_birth: dob || null, ...(s.phoneVerified ? {} : { phone: m || null }) }).eq('id', data.user!.id);
     if (!error) await supabase.auth.updateUser({ data: { full_name: name.trim() } });
     setSavingDetails(false);
     if (error) return setDetailsErr(friendlyAuthError(error));
@@ -100,35 +106,6 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
     setEmailOpen(false); setNewEmail(''); void loadAuth();
   };
 
-  /* ---------- phone ---------- */
-  const [phoneOpen, setPhoneOpen] = useState(false);
-  const [dial, setDial] = useState('91');
-  const [newPhone, setNewPhone] = useState('');
-  const [phoneCodeSent, setPhoneCodeSent] = useState(false);
-  const [phoneCode, setPhoneCode] = useState('');
-  const [phoneErr, setPhoneErr] = useState('');
-  const [phoneBusy, setPhoneBusy] = useState(false);
-  const [phoneRound, setPhoneRound] = useState(0);
-  const phoneResendIn = useCountdown(RESEND_SECONDS, phoneRound);
-  const sendPhoneCode = async () => {
-    const d = digitsOnly(newPhone);
-    if (!validPhone(dial, d)) return setPhoneErr(dial === '91' ? 'Please enter a valid 10-digit Indian mobile number.' : 'Please enter a valid mobile number.');
-    setPhoneBusy(true); setPhoneErr('');
-    const { error } = await supabase.auth.updateUser({ phone: e164(dial, d) });
-    setPhoneBusy(false);
-    if (error) return setPhoneErr(friendlyAuthError(error));
-    setPhoneCodeSent(true); setPhoneRound((r) => r + 1); setPhoneCode('');
-  };
-  const verifyPhone = async (code = phoneCode) => {
-    if (!/^\d{6}$/.test(code)) return setPhoneErr('Please enter all 6 digits.');
-    setPhoneBusy(true); setPhoneErr('');
-    const { error } = await supabase.auth.verifyOtp({ phone: e164(dial, digitsOnly(newPhone)), token: code, type: 'phone_change' });
-    setPhoneBusy(false);
-    if (error) { setPhoneCode(''); return setPhoneErr(friendlyAuthError(error)); }
-    setPhoneOpen(false); setPhoneCodeSent(false); setNewPhone('');
-    await reload(); void loadAuth(); toast('Mobile number verified and saved');
-  };
-
   /* ---------- password ---------- */
   const [pwOpen, setPwOpen] = useState(false);
   const [pw, setPw] = useState('');
@@ -157,25 +134,10 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
     void loadAuth();
   };
 
-  /* ---------- Google ---------- */
-  const [linkErr, setLinkErr] = useState('');
-  const connectGoogle = async () => {
-    setLinkErr('');
-    rememberNext(loc.pathname);
-    const { error } = await supabase.auth.linkIdentity({ provider: 'google', options: { redirectTo: callbackUrl() } });
-    if (error) setLinkErr(friendlyAuthError(error));
-  };
-  const disconnectGoogle = async () => {
-    if (!google) return;
-    if (identities.length < 2) return setLinkErr('Add another way to sign in (mobile or email) before disconnecting Google.');
-    const { error } = await supabase.auth.unlinkIdentity(google);
-    if (error) return setLinkErr(friendlyAuthError(error));
-    toast('Google account disconnected'); void loadAuth();
-  };
-
+  /* ---------- sessions ---------- */
   const signOutEverywhere = async () => {
     await supabase.auth.signOut({ scope: 'global' });
-    actions.logout(); nav('/login');
+    actions.logout(); nav(loginPath);
   };
 
   return (
@@ -203,7 +165,7 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
           <Card title="Sessions">
             <p className="text-[13.5px] text-ink-soft">Signed in on a shared or lost phone? Log out everywhere to end every session.</p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <Button variant="outline" icon={<LogOut size={15} />} onClick={() => { actions.logout(); nav('/login'); }}>Log out</Button>
+              <Button variant="outline" icon={<LogOut size={15} />} onClick={() => { actions.logout(); nav(loginPath); }}>Log out</Button>
               <Button variant="outline" className="text-red-600" icon={<MonitorSmartphone size={15} />} onClick={() => void signOutEverywhere()}>Log out of all devices</Button>
             </div>
           </Card>
@@ -215,14 +177,23 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Full name" error={detailsErr}><Input value={name} onChange={(e) => { setName(e.target.value); setDetailsErr(''); }} autoComplete="name" leading={<UserRound size={16} />} /></Field>
               <Field label="Date of birth"><Input type="date" value={dob} onChange={(e) => setDob(e.target.value)} max={new Date().toISOString().slice(0, 10)} /></Field>
+              <Field label="Mobile number" hint={s.phoneVerified ? 'Verified mobile numbers can be changed by contacting us.' : 'So our team can call you about your requests.'}>
+                <Input value={s.phoneVerified && s.phone ? prettyPhone('91', s.phone) : mobile} onChange={(e) => { setMobile(e.target.value.replace(/[^\d\s]/g, '')); setDetailsErr(''); }} disabled={s.phoneVerified} inputMode="tel" autoComplete="tel-national" placeholder="98XXX XXXXX" leading={<Smartphone size={16} />} />
+              </Field>
             </div>
             <div className="mt-5 flex justify-end"><Button variant="gold" disabled={savingDetails} icon={savingDetails ? <Spin /> : undefined} onClick={() => void saveDetails()}>Save changes</Button></div>
           </Card>
 
           {/* ---------- contact & sign-in ---------- */}
-          <Card title="Email & mobile" subtitle="Used to sign in and to send you updates. Changes are confirmed with a code or link.">
-            <div className="divide-y divide-line">
-              <div className="py-3 first:pt-0">
+          {ownerManaged ? (
+            <Card title="Sign-in" subtitle="Your Staff ID and password are managed by the owner">
+              <p className="text-[13.5px] text-ink-soft">You sign in at <b className="text-ink">Staff login</b> with Staff ID <b className="text-ink" data-no-translate>{s.staffCode}</b>. If you forget your password, ask the owner to set a new one.</p>
+            </Card>
+          ) : (
+          <>
+          <Card title="Email" subtitle="Used to sign in and to send you updates. A change is confirmed by a link sent to the new address.">
+            <div>
+              <div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-50 text-navy-700"><Mail size={17} /></span>
@@ -242,38 +213,11 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
                 {emailOpen && <div className="mt-2"><FormError text={emailErr} /></div>}
               </div>
 
-              <div className="py-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-50 text-navy-700"><Smartphone size={17} /></span>
-                    <div className="min-w-0"><p className="text-[12px] text-ink-faint">Mobile number</p><p className="truncate text-[14.5px] text-ink" data-no-translate>{s.phone ? (s.phone.startsWith('+') ? s.phone : prettyPhone('91', s.phone)) : 'Not added'}</p></div>
-                    {s.phone && <Verified ok={s.phoneVerified} />}
-                  </div>
-                  <Button size="sm" variant="outline" onClick={() => { setPhoneOpen((o) => !o); setPhoneErr(''); setPhoneCodeSent(false); }}>{s.phone && s.phoneVerified ? 'Change' : s.phone ? 'Verify' : 'Add mobile'}</Button>
-                </div>
-                {phoneOpen && !phoneCodeSent && (
-                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                    <div className="flex flex-1 gap-2"><CountrySelect value={dial} onChange={setDial} /><Input value={newPhone} onChange={(e) => { setNewPhone(e.target.value.replace(/[^\d\s]/g, '')); setPhoneErr(''); }} inputMode="tel" placeholder={s.phone && !s.phone.startsWith('+') ? s.phone : '98XXX XXXXX'} className="min-w-0 flex-1" invalid={!!phoneErr} /></div>
-                    <Button disabled={phoneBusy} icon={phoneBusy ? <Spin /> : undefined} onClick={() => void sendPhoneCode()}>Send code</Button>
-                  </div>
-                )}
-                {phoneOpen && phoneCodeSent && (
-                  <div className="mt-3 space-y-3 rounded-xl bg-brand-ivory p-3">
-                    <p className="text-[13px] text-ink-soft">Enter the code sent to <b className="text-ink" data-no-translate>{prettyPhone(dial, digitsOnly(newPhone))}</b></p>
-                    <OtpInput value={phoneCode} disabled={phoneBusy} invalid={!!phoneErr} onChange={(v) => { setPhoneCode(v); setPhoneErr(''); if (v.length === 6) void verifyPhone(v); }} />
-                    <div className="flex items-center justify-between text-[12.5px]">
-                      <button type="button" onClick={() => setPhoneCodeSent(false)} className="text-navy-700 underline">Change number</button>
-                      {phoneResendIn > 0 ? <span className="text-ink-soft">Resend in {mmss(phoneResendIn)}</span> : <button type="button" onClick={() => void sendPhoneCode()} className="font-semibold text-navy-800 underline">Resend code</button>}
-                    </div>
-                  </div>
-                )}
-                {phoneOpen && <div className="mt-2"><FormError text={phoneErr} /></div>}
-              </div>
             </div>
           </Card>
 
           {/* ---------- password ---------- */}
-          <Card title="Password" subtitle={hasEmailLogin ? 'Used with your email address' : authEmail ? 'Set a password to also log in with your email' : 'Add an email first to use a password — mobile accounts log in with a one-time code'}>
+          <Card title="Password" subtitle={hasEmailLogin ? 'Used with your email address' : 'Set a password to log in with your email'}>
             {!pwOpen ? (
               <Button variant="outline" icon={<KeyRound size={15} />} disabled={!authEmail} onClick={() => setPwOpen(true)}>{hasEmailLogin ? 'Change password' : 'Set a password'}</Button>
             ) : (
@@ -292,19 +236,8 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
             )}
           </Card>
 
-          {/* ---------- connected accounts ---------- */}
-          <Card title="Connected accounts" subtitle="Sign in faster with Google">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white"><GoogleIcon /></span>
-                <div><p className="text-[14.5px] text-ink">Google</p><p className="text-[12.5px] text-ink-faint" data-no-translate>{google ? (google.identity_data?.email as string | undefined) ?? 'Connected' : 'Not connected'}</p></div>
-              </div>
-              {google
-                ? <Button size="sm" variant="outline" onClick={() => void disconnectGoogle()}>Disconnect</Button>
-                : <Button size="sm" variant="outline" icon={<Link2 size={14} />} onClick={() => void connectGoogle()}>Connect Google</Button>}
-            </div>
-            {linkErr && <div className="mt-3"><FormError text={linkErr} /></div>}
-          </Card>
+          </>
+          )}
           {extra}
         </div>
       </div>

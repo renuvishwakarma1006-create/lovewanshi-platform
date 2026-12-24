@@ -17,44 +17,60 @@ npm run build      # type-check + production build into dist/
 
 ### Live mode — sign-in and accounts
 
-Customers (and staff) sign in on one page, `/login`. The box accepts a **mobile number or an email** and works out which it is:
+There is one authentication system (Supabase Auth) and one role table (`public.profiles`). Roles are always read from the database; nothing the browser sends decides a role.
 
-- **Mobile number** (+91 by default, other country codes selectable) → 6-digit SMS code. New numbers get an account automatically; the person then adds their name on `/welcome`.
-- **Email** → password, or **"Email me a one-time code instead"**. Forgot password sends a reset link to `/reset-password`.
-- **Continue with Google** → Supabase OAuth, back through `/auth/callback`, then to the page the visitor originally asked for.
-- **Keep me signed in** keeps the session in `localStorage`; unticked, it lasts only for the browser tab.
+**Customers** — `/login` and `/signup`, email and password only.
+- Sign-up: full name, email, password, confirm password. A verification link is emailed; the account becomes usable once the email is verified. Every new account is a **customer** (set by the database trigger), and no role can be chosen.
+- Log-in: email, password, show/hide, "Keep me signed in", **Forgot password?** (reset link to `/reset-password`).
+- The public website works without logging in. Login is needed only for the customer dashboard and other protected pages.
 
-Registration (`/signup`) offers mobile + OTP, email + password (with confirmation email), email + code, or Google. Full name is required; date of birth and a profile photo are optional. An existing email or number is never registered twice: the person is told to log in (or is signed in to the existing account after OTP).
+**Staff** — `/staff-login`, with a **Staff ID** and password.
 
-**My profile** (`/app/<role>/profile`) lets a signed-in person edit their name, date of birth and photo, add or change a verified email or mobile (by link or code), set or change a password, connect or disconnect Google, and log out of all devices.
+| Staff ID | Role | Opens |
+|---|---|---|
+| `OWN-001` | owner | `/app/owner` |
+| `MGR-001` | manager | `/app/manager` |
+| `EMP-001` … `EMP-007` | employee | `/app/employee` |
 
-How it is stored (migrations `…0005_customer_accounts.sql`, `…0006_customer_record_on_signup.sql`):
+- The `staff-auth` Edge Function looks up the Staff ID on the server and asks Supabase Auth to check the password. Unknown IDs and wrong passwords get the same message. After 5 failed attempts for an ID, or 20 from one network address, logins are refused for 15 minutes.
+- The owner manages manager and employee accounts in **Owner → Staff accounts** (`/app/owner/staff`) through the owner-only `staff-admin` Edge Function: activate an ID and type its password, set a new password, edit the name and mobile number, deactivate, reactivate.
+  - Passwords go straight to Supabase Auth, which hashes them. They are never stored in our tables, listed, logged or retrievable.
+  - Setting a new password signs the person out on every device.
+  - Deactivating an account blocks sign-in, ends all its sessions and switches off every database permission at once.
+- A manager or employee who forgets their password asks the owner for a new one. If the owner gave them a recovery email, "Forgot password?" on the staff login also sends a reset link.
 
-- A `profiles` row is created by a database trigger **only after Supabase Auth has authenticated the person**. New accounts are always role `customer`.
-- `phone_verified` / `email_verified` mirror Supabase Auth. A customer CRM record is linked or created only from a **verified** Indian mobile number, so nobody can attach themselves to someone else's records by typing their number.
-- Verified email and phone can only change through Supabase verification; roles and account links only by the owner.
-- Profile photos go to the public `avatars` storage bucket, in a folder named after the user's id (2 MB, JPG/PNG/WebP).
+**Making the owner account (OWN-001), once.** The owner signs up at `/signup` with their own email and a password they choose, verifies the email, then runs this in the Supabase SQL editor:
 
-To make the first owner, sign up on the site, then run this in the Supabase SQL editor:
 ```sql
-update public.profiles set role = 'owner' where email = 'you@example.com';
+select private.assign_owner('owner@example.com');
 ```
-Then sign out and back in. Staff and bank accounts are linked the same way; `supabase/README.md` has the steps.
+
+The function refuses if an owner already exists. Only one owner account is allowed. The owner then logs in at `/staff-login` with `OWN-001` (or at `/login` with their email).
+
+**My profile** lets people edit their name, date of birth, contact mobile and photo, and log out of all devices. Customers and the owner can also change their email (confirmed by link) and password. For managers and employees, the owner manages sign-in details.
+
+Database rules (migrations `…0010_staff_authentication.sql`, `…0011_staff_account_status_sync.sql`):
+- `profiles.staff_code` (unique and permanent) and `profiles.is_active`.
+- Every RLS helper (`is_owner`, `is_staff`, `my_*_id`, `can_see_employee`, …) requires an active account.
+- Only the owner can change roles, Staff IDs, account status, account links or manager assignments. Nobody can change their own role or deactivate themselves.
+- The `@staff.lovewanshi.internal` sign-in addresses cannot be registered from the website.
+- The full audit is in `docs/AUTH_CLEANUP_REPORT.md`.
 
 Website forms (enquiry, finance, service, gold loan, review) call database functions. These create the customer, assign an employee and notify the team.
 
 ### Supabase settings to finish in the dashboard
 
-The code is complete; these switches live in the Supabase dashboard (project `hmvigwwbphxphrhbyjxn`). Until a provider is on, its button shows a friendly "not available yet" message instead of failing.
+These settings can only be changed in the Supabase dashboard (project `hmvigwwbphxphrhbyjxn`):
 
-1. **Authentication → URL Configuration** — **Site URL**: the live address (e.g. `https://lovewanshi-platform.vercel.app`). **Redirect URLs**: add `https://<your-site>/auth/callback`, `https://<your-site>/reset-password` and, for local testing, `http://localhost:5173/**`.
-2. **Authentication → Emails → SMTP** — connect your own email sender (e.g. Resend, Brevo, Zoho, Amazon SES). Supabase's built-in sender only delivers to project team members and a few emails per hour, so real customers won't receive codes without this.
-3. **Authentication → Emails → Templates** — for email codes, put `{{ .Token }}` in the **Magic Link** and **Confirm signup** templates (e.g. "Your Lovewanshi code is {{ .Token }}"). Keep `{{ .ConfirmationURL }}` in Confirm signup so the link also works.
-4. **Authentication → Providers → Email** — keep "Confirm email" on; set **Email OTP expiration** to `600` seconds and OTP length to 6 (the site shows a 10-minute timer).
-5. **Authentication → Providers → Phone** — enable, pick an SMS provider (MSG91, Twilio, Vonage or Textlocal) and paste its keys. Indian numbers need DLT registration with your provider. Set OTP expiry to `600` and length 6.
-6. **Authentication → Providers → Google** — create an OAuth client (type *Web application*) in Google Cloud Console with the authorised redirect URI `https://hmvigwwbphxphrhbyjxn.supabase.co/auth/v1/callback`, then paste the Client ID and Secret here. Google also asks for Privacy Policy and Terms pages on the site.
-7. **Authentication → Sign In / Providers → "Allow manual linking"** — turn on so customers can connect Google from My profile.
-8. **Authentication → Policies / Passwords** — minimum length 8 (the site already enforces it); turn on leaked-password protection if your plan has it.
+1. **Authentication → URL Configuration**
+   - **Site URL:** `https://lovewanshi-platform.vercel.app`
+   - **Redirect URLs:** add `https://lovewanshi-platform.vercel.app/auth/callback` and `https://lovewanshi-platform.vercel.app/reset-password`. For local testing, also add `http://localhost:5173/**`.
+2. **Authentication → Emails → SMTP:** connect your own email sender (e.g. Resend, Brevo, Zoho, Amazon SES). Supabase's built-in sender only delivers to project team members and a few emails per hour, so customers won't receive verification or reset emails without this.
+3. **Authentication → Providers → Email:** keep "Confirm email" **on**.
+4. **Authentication → Providers:** leave **Phone** and **Google** switched **off**. The site no longer uses them.
+5. **Authentication → Policies / Passwords:**
+   - Set the minimum length to 8. The site enforces 8 for customers and 10 for staff.
+   - Turn on leaked-password protection if your plan has it.
 
 ### Service centre & spare parts
 
@@ -224,7 +240,8 @@ Visiting another role's route shows an **Access restricted** screen. In live mod
 - **Done:** the Supabase database, with schema, row-level security and form RPCs (see `supabase/README.md`), and live mode connecting the website and dashboards to it.
 - **To do:**
   - vehicle photo upload: `VehicleArt` already accepts `src`, so photos will replace the illustrations
-  - switch on SMS, Google, custom SMTP and email-code templates in the Supabase dashboard (see the list above)
+  - finish the Supabase dashboard settings above (site URL, redirect URLs, custom SMTP)
+  - create the owner account (`select private.assign_owner(...)`), then activate MGR-001 and EMP-001…007 from Owner → Staff accounts
   - call tracking: employee call counts are read from `employee_daily_activity` and `employee_monthly_metrics`, which nothing fills yet
 
 ## Design reference

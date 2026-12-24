@@ -131,7 +131,8 @@ export function DashboardLayout({ role }: { role: Role }) {
   useEffect(() => { setMobile(false); setUserMenu(false); window.scrollTo(0, 0); }, [loc.pathname]);
 
   if (!authReady) return <div className="flex min-h-screen items-center justify-center bg-surface-muted text-ink-faint"><Loader2 className="animate-spin" size={28} /></div>;
-  if (!state.session) return <Navigate to="/login" state={{ from: loc.pathname }} replace />;
+  const loginPath = live && (role === 'owner' || role === 'manager' || role === 'employee') ? '/staff-login' : '/login';
+  if (!state.session) return <Navigate to={loginPath} state={{ from: loc.pathname }} replace />;
   if (state.session.role !== role) return <AccessRestricted role={role} />;
 
   const searchTarget = role === 'owner' ? 'enquiries' : role === 'manager' ? 'cases' : role === 'employee' ? 'enquiries' : role === 'bank' ? 'applications' : 'enquiries';
@@ -174,7 +175,7 @@ export function DashboardLayout({ role }: { role: Role }) {
                         <button onClick={() => switchMode('live', '/login')} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm hover:bg-[#f5f6f8]"><ExternalLink size={15} />Leave demo · live site</button>
                       </>
                     )}
-                    <button onClick={() => { actions.logout(); nav('/login'); }} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} />{t('nav.logout')}</button>
+                    <button onClick={() => { actions.logout(); nav(loginPath); }} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} />{t('nav.logout')}</button>
                   </div>
                 )}
               </div>

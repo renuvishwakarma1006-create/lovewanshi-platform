@@ -75,19 +75,21 @@ export async function fetchPublic(): Promise<PublicData> {
   return { vehicles: (check(v) ?? []).map(mapVehicle), banks: ((check(b) ?? []) as Row[]).map(mapBank), reviews: (check(r) ?? []).map(mapReview), settings: s.data };
 }
 
-export interface Profile { id: string; role: Role; full_name: string | null; phone: string | null; email: string | null; manager_id: string | null; employee_id: string | null; bank_id: string | null; customer_id: string | null; date_of_birth?: string | null; avatar_url?: string | null; phone_verified?: boolean; email_verified?: boolean }
+export interface Profile { id: string; role: Role; full_name: string | null; phone: string | null; email: string | null; manager_id: string | null; employee_id: string | null; bank_id: string | null; customer_id: string | null; date_of_birth?: string | null; avatar_url?: string | null; phone_verified?: boolean; email_verified?: boolean; staff_code?: string | null; is_active?: boolean }
 
 export async function fetchProfile(): Promise<Profile | null> {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return null;
   const { data } = await supabase.from('profiles').select('*').eq('id', u.user.id).maybeSingle();
+  // a deactivated account is signed out everywhere it is still open
+  if (data && (data as Profile).is_active === false) { await supabase.auth.signOut(); return null; }
   return (data as Profile) ?? null;
 }
 
 export function sessionFromProfile(p: Profile, method: Session['method']): Session {
   const userId = p.role === 'owner' ? 'owner' : p.role === 'manager' ? p.manager_id : p.role === 'employee' ? p.employee_id : p.role === 'bank' ? p.bank_id : p.customer_id ?? p.id;
   return { role: p.role, userId: userId ?? p.id, name: p.full_name || p.email || 'Customer', phone: p.phone ?? undefined, email: p.email ?? undefined, method,
-    avatarUrl: p.avatar_url ?? undefined, dateOfBirth: p.date_of_birth ?? undefined, phoneVerified: !!p.phone_verified, emailVerified: !!p.email_verified, authUserId: p.id };
+    avatarUrl: p.avatar_url ?? undefined, dateOfBirth: p.date_of_birth ?? undefined, phoneVerified: !!p.phone_verified, emailVerified: !!p.email_verified, authUserId: p.id, staffCode: p.staff_code ?? undefined };
 }
 
 export interface ScopedData {

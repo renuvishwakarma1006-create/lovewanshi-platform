@@ -45,19 +45,20 @@ Signed-in staff use one more function: `update_finance_status(p_application_id, 
 
 ## Accounts
 
-Every new login gets a `profiles` row with the `customer` role. If the phone number matches an existing customer, the profile is linked to that customer automatically.
+Every new account gets a `profiles` row with the `customer` role (trigger `private.handle_new_user`). Customers sign up with email and password.
 
-To make someone the owner, run this in the Supabase SQL editor after they sign up:
+Staff accounts use fixed Staff IDs: `OWN-001`, `MGR-001` and `EMP-001` … `EMP-007`.
+- The manager and employee records already exist with these codes. They have no login until the owner activates them in **Owner → Staff accounts**.
+- That page calls the owner-only `staff-admin` Edge Function, which creates the Supabase Auth user with the password the owner typed and links it to the record.
+- Staff log in at `/staff-login` through the `staff-auth` Edge Function.
+
+To make the owner account, the owner signs up on the website with their own email and password, then runs:
 
 ```sql
-update public.profiles set role = 'owner' where email = 'owner@example.com';  -- or: where phone = '9XXXXXXXXX'
+select private.assign_owner('owner@example.com');
 ```
 
-Staff accounts work the same way. First create the manager, employee or bank record, then link it to the person's profile, for example:
-
-```sql
-update public.profiles set role = 'employee', employee_id = '<employees.id>' where phone = '9XXXXXXXXX';
-```
+Do not set roles by hand with `update profiles …`. Use Staff accounts, so the Staff ID, the account link and the account status stay consistent.
 
 ## Demo data (optional, for a separate demo or staging project)
 

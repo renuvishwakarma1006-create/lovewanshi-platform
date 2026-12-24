@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AuthCallback, CompleteProfile, LiveLogin, LiveRecover, LiveResetPassword, LiveSignup } from './live/LiveAuth';
+import { AuthCallback, CompleteProfile, LiveLogin, LiveRecover, LiveResetPassword, LiveSignup, StaffLogin as LiveStaffLogin } from './live/LiveAuth';
 import { Building2, Briefcase, KeyRound, Landmark, Loader2, Phone, ShieldCheck, User, UserCog } from 'lucide-react';
 import { AuthLayout, GoogleIcon } from './AuthLayout';
 import { Button, DemoNote, Field, Input, Modal } from '@/components/ui';
@@ -234,6 +234,8 @@ function DemoRecover() {
 
 export const Login = () => (isLive ? <LiveLogin /> : <DemoLogin />);
 export const Signup = () => (isLive ? <LiveSignup /> : <DemoSignup />);
+/** Staff ID sign-in (live only; the demo picks a role on the login page). */
+export const StaffLogin = () => (isLive ? <LiveStaffLogin /> : <Navigate to="/login" replace />);
 /** Live OTP entry now happens inside the login/sign-up pages; old /verify links go to login. */
 export const VerifyOtp = () => (isLive ? <Navigate to="/login" replace /> : <DemoVerifyOtp />);
 export const Recover = () => (isLive ? <LiveRecover /> : <DemoRecover />);

@@ -583,6 +583,27 @@ export const HI: Record<string, string> = {
   "Approved by Lender": "ऋणदाता द्वारा मंज़ूर",
   "Rejected by Lender": "ऋणदाता द्वारा अस्वीकृत",
   "Disbursed": "राशि जारी",
+  // staff login and accounts
+  "Staff login": "स्टाफ लॉगिन",
+  "Staff ID": "स्टाफ आईडी",
+  "Login": "लॉगिन",
+  "Customer login": "ग्राहक लॉगिन",
+  "Lovewanshi staff?": "लववंशी स्टाफ?",
+  "Customer?": "ग्राहक?",
+  "For Lovewanshi owner, managers and employees.": "लववंशी के मालिक, मैनेजर और कर्मचारियों के लिए।",
+  "Log in to track your enquiries, finance applications and service bookings.": "अपनी पूछताछ, फाइनेंस आवेदन और सर्विस बुकिंग ट्रैक करने के लिए लॉगिन करें।",
+  "Staff ID or password is incorrect.": "स्टाफ आईडी या पासवर्ड गलत है।",
+  "Staff accounts": "स्टाफ खाते",
+  "Activate": "सक्रिय करें",
+  "Set new password": "नया पासवर्ड सेट करें",
+  "Deactivate": "निष्क्रिय करें",
+  "Reactivate": "फिर से सक्रिय करें",
+  "No account yet": "अभी खाता नहीं",
+  "Deactivated": "निष्क्रिय",
+  "Not set up": "सेट नहीं",
+  "Last sign-in": "पिछला लॉगिन",
+  "Sign-in": "लॉगिन",
+  "Your Staff ID and password are managed by the owner": "आपकी स्टाफ आईडी और पासवर्ड मालिक द्वारा प्रबंधित हैं",
 };
 
 const MONTHS: Record<string, string> = { Sept: 'सित', Jan: 'जन', Feb: 'फ़र', Mar: 'मार्च', Apr: 'अप्रै', May: 'मई', Jun: 'जून', Jul: 'जुला', Aug: 'अग', Sep: 'सित', Oct: 'अक्टू', Nov: 'नव', Dec: 'दिस', January: 'जनवरी', February: 'फ़रवरी', March: 'मार्च', April: 'अप्रैल', June: 'जून', July: 'जुलाई', August: 'अगस्त', September: 'सितंबर', October: 'अक्टूबर', November: 'नवंबर', December: 'दिसंबर' };

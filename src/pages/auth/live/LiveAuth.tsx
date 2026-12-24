@@ -1,25 +1,25 @@
 /**
  * Live sign-in, registration and recovery, backed by Supabase Auth.
  *
- *   Mobile number  → 6-digit SMS code (new numbers get an account automatically)
- *   Email          → password, or a 6-digit email code
- *   Google         → OAuth through Supabase, back to /auth/callback
+ *   Customers → email and password (email verification, password reset by email)
+ *   Staff     → Staff ID and password (/staff-login). The staff-auth Edge Function
+ *               resolves the Staff ID on the server and Supabase Auth checks the password.
  *
- * Profiles are created by the database trigger only after Supabase has
- * authenticated the person, so no customer record exists for an unverified sign-up.
+ * The database trigger gives every new account the customer role; staff roles are
+ * set only by the owner's staff-admin function. Roles are always read from the
+ * database, never from anything the browser sends.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, AtSign, Camera, CheckCircle2, KeyRound, Loader2, Mail, MailCheck, Pencil, Phone, ShieldCheck, Smartphone, UserRound } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Camera, CheckCircle2, KeyRound, Loader2, Mail, MailCheck, ShieldCheck, UserRound } from 'lucide-react';
 import { AuthLayout } from '../AuthLayout';
 import { Button, Field, Input } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
-import { supabase, initialAuthUrl, rememberSession, setRememberSession } from '@/lib/supabase';
-import { cn } from '@/lib/format';
+import { SUPABASE_KEY, SUPABASE_URL, supabase, initialAuthUrl, rememberSession, setRememberSession } from '@/lib/supabase';
 import {
-  CountrySelect, EMAIL_RE, FormError, FormNote, GoogleButton, MIN_PASSWORD, OTP_TTL_SECONDS, OrDivider, OtpInput, PasswordInput, RESEND_SECONDS,
-  callbackUrl, detectIdentifier, digitsOnly, e164, friendlyAuthError, isNewAccount, landingFor, mmss, passwordStrength, peekNext, prettyPhone,
-  rememberNext, safePath, splitTypedPhone, takeNext, useCountdown, validPhone, welcomeOnce,
+  EMAIL_RE, FormError, FormNote, MIN_PASSWORD, PasswordInput, RESEND_SECONDS,
+  callbackUrl, friendlyAuthError, isNewAccount, landingFor, mmss, passwordStrength, peekNext,
+  rememberNext, safePath, takeNext, useCountdown, welcomeOnce,
 } from './authKit';
 
 /* ================================================================== */
@@ -87,56 +87,6 @@ function useAfterSignIn(requested: string | null) {
   }, [live, id]);
 }
 
-/** Code entry with expiry timer, resend countdown and "change" link. */
-function OtpStep({ channel, target, onVerify, onResend, onChange, busyText = 'Verify & continue' }: {
-  channel: 'phone' | 'email'; target: string; onVerify: (code: string) => Promise<string | null>; onResend: () => Promise<string | null>; onChange: () => void; busyText?: string;
-}) {
-  const [code, setCode] = useState('');
-  const [err, setErr] = useState('');
-  const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [round, setRound] = useState(0);
-  const resendIn = useCountdown(RESEND_SECONDS, round);
-  const expiresIn = useCountdown(OTP_TTL_SECONDS, round);
-  const submit = async (c = code) => {
-    if (!/^\d{6}$/.test(c)) return setErr('Please enter all 6 digits of the code.');
-    if (expiresIn === 0) return setErr('This code has expired. Please request a new one.');
-    setBusy(true); setErr(''); setNote('');
-    const e = await onVerify(c);
-    setBusy(false);
-    if (e) { setErr(e); setCode(''); }
-  };
-  const resend = async () => {
-    setErr(''); setNote('');
-    const e = await onResend();
-    if (e) return setErr(e);
-    setRound((r) => r + 1); setCode('');
-    setNote(`A new code has been sent to ${target}.`);
-  };
-  return (
-    <div>
-      <Heading icon={channel === 'phone' ? <Smartphone size={22} /> : <MailCheck size={22} />} title={channel === 'phone' ? 'Verify your mobile number' : 'Check your email'}
-        sub={<>Enter the 6-digit code sent to <b className="text-ink" data-no-translate>{target}</b>{' '}
-          <button type="button" onClick={onChange} className="inline-flex items-center gap-1 font-medium text-navy-700 underline underline-offset-2"><Pencil size={12} />{channel === 'phone' ? 'Change number' : 'Change email'}</button></>} />
-      <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="mt-7 space-y-4" noValidate>
-        <OtpInput value={code} invalid={!!err} disabled={busy} onChange={(v) => { setCode(v); setErr(''); if (v.length === 6) void submit(v); }} />
-        <p className={cn('text-[12.5px]', expiresIn < 60 ? 'text-red-600' : 'text-ink-soft')} aria-live="polite">
-          {expiresIn > 0 ? <>The code expires in <b data-no-translate>{mmss(expiresIn)}</b></> : 'This code has expired — request a new one.'}
-        </p>
-        <FormError text={err} />
-        {note && <FormNote>{note}</FormNote>}
-        <Button type="submit" size="lg" className="w-full" disabled={busy || code.length < 6} icon={busy ? <Spin /> : <ShieldCheck size={16} />}>{busyText}</Button>
-      </form>
-      <p className="mt-5 text-center text-[13.5px] text-ink-soft">
-        Didn’t get it?{' '}
-        {resendIn > 0 ? <span>Resend in <b data-no-translate>{mmss(resendIn)}</b></span>
-          : <button type="button" onClick={() => void resend()} className="font-semibold text-navy-800 underline underline-offset-2">Resend code</button>}
-      </p>
-      {channel === 'email' && <p className="mt-2 text-center text-[12px] text-ink-faint">Check your spam or promotions folder too.</p>}
-    </div>
-  );
-}
-
 function RememberMe() {
   const [on, setOn] = useState(rememberSession());
   return (
@@ -148,167 +98,130 @@ function RememberMe() {
 }
 
 /* ================================================================== */
-/* LOGIN                                                               */
+/* CUSTOMER LOGIN — email and password                                 */
 /* ================================================================== */
-type LoginStep = { kind: 'id' } | { kind: 'password'; email: string } | { kind: 'otp'; channel: 'phone'; dial: string; digits: string } | { kind: 'otp'; channel: 'email'; email: string };
-
 export function LiveLogin() {
   const { toast } = useStore();
   const requested = useRequestedPath();
   useAfterSignIn(requested);
   const [params] = useSearchParams();
-  const [step, setStep] = useState<LoginStep>({ kind: 'id' });
-  const [identifier, setIdentifier] = useState(params.get('email') ?? '');
-  const [dial, setDial] = useState('91');
+  const [email, setEmail] = useState(params.get('email') ?? '');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
   const [errAction, setErrAction] = useState<React.ReactNode>(null);
   const [busy, setBusy] = useState(false);
-  const kind = detectIdentifier(identifier);
 
-  // keep the "send me back" target across a Google redirect or email link
   useEffect(() => { if (requested) rememberNext(requested); }, [requested]);
-
-  const fail = (e: unknown, action: React.ReactNode = null) => { setErr(friendlyAuthError(e)); setErrAction(action); };
   const clear = () => { setErr(''); setErrAction(null); };
 
-  const sendPhoneOtp = async (d: string, n: string) => {
-    const { error } = await supabase.auth.signInWithOtp({ phone: e164(d, n), options: { shouldCreateUser: true, channel: 'sms' } });
-    return error ? friendlyAuthError(error) : null;
-  };
-  const sendEmailOtp = async (email: string) => {
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: callbackUrl() } });
-    return error ? friendlyAuthError(error) : null;
-  };
-
-  const continueWithId = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault(); clear();
-    if (kind === 'email') {
-      const email = identifier.trim().toLowerCase();
-      if (!EMAIL_RE.test(email)) return setErr('Please enter a valid email address, e.g. name@gmail.com');
-      setStep({ kind: 'password', email });
-      return;
-    }
-    if (kind === 'phone') {
-      const { dial: d, digits } = splitTypedPhone(identifier, dial);
-      if (!validPhone(d, digits)) return setErr(d === '91' ? 'Please enter a valid 10-digit Indian mobile number.' : 'Please enter a valid mobile number for the selected country.');
-      setDial(d); setBusy(true);
-      const er = await sendPhoneOtp(d, digits);
-      setBusy(false);
-      if (er) return setErr(er);
-      setStep({ kind: 'otp', channel: 'phone', dial: d, digits });
-      return;
-    }
-    setErr('Enter your mobile number or email address to continue.');
-  };
-
-  const loginPassword = async (e: React.FormEvent) => {
-    e.preventDefault(); clear();
-    if (step.kind !== 'password') return;
+    const addr = email.trim().toLowerCase();
+    if (!EMAIL_RE.test(addr)) return setErr('Please enter a valid email address, e.g. name@gmail.com');
     if (!password) return setErr('Please enter your password.');
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: step.email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email: addr, password });
     setBusy(false);
     if (!error) return;
     if (/Email not confirmed/i.test(error.message)) {
-      const email = step.email;
-      return fail(error, <button type="button" className="font-semibold underline" onClick={async () => {
-        const { error: e2 } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: callbackUrl() } });
-        if (e2) fail(e2); else { clear(); toast(`A new verification link has been sent to ${email}`); }
+      setErr('Please verify your email first — open the link we sent when you registered.');
+      setErrAction(<button type="button" className="font-semibold underline" onClick={async () => {
+        const { error: e2 } = await supabase.auth.resend({ type: 'signup', email: addr, options: { emailRedirectTo: callbackUrl() } });
+        if (e2) setErr(friendlyAuthError(e2)); else { clear(); toast(`A new verification link has been sent to ${addr}`); }
       }}>Resend verification email</button>);
-    }
-    fail(error);
-  };
-
-  const emailMeACode = async () => {
-    if (step.kind !== 'password') return;
-    clear(); setBusy(true);
-    const er = await sendEmailOtp(step.email);
-    setBusy(false);
-    if (er) {
-      setErr(er);
-      setErrAction(/No account/i.test(er) ? <Link className="font-semibold underline" to={`/signup?email=${encodeURIComponent(step.email)}`}>Create an account with this email</Link> : null);
       return;
     }
-    setStep({ kind: 'otp', channel: 'email', email: step.email });
+    setErr(/Invalid login credentials/i.test(error.message) ? 'Email or password is incorrect.' : friendlyAuthError(error));
   };
 
   return (
     <AuthLayout>
-      {step.kind === 'id' && (
-        <>
-          <Heading title="Welcome back" sub="Log in with your mobile number or email to track enquiries, finance applications and service bookings." />
-          <form onSubmit={continueWithId} className="mt-7 space-y-4" noValidate>
-            <Field label="Mobile number or email">
-              <div className="flex gap-2">
-                {kind === 'phone' && !identifier.trim().startsWith('+') && <CountrySelect value={dial} onChange={setDial} />}
-                <div className="relative min-w-0 flex-1">
-                  <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-ink-faint">{kind === 'email' ? <Mail size={16} /> : kind === 'phone' ? <Phone size={16} /> : <UserRound size={16} />}</span>
-                  <input value={identifier} onChange={(e) => { setIdentifier(e.target.value); clear(); }} autoFocus autoComplete="username" inputMode={kind === 'phone' ? 'tel' : 'email'}
-                    placeholder="98XXX XXXXX or name@gmail.com" className={cn('input pl-10', err && 'input-error')} aria-describedby="id-hint" />
-                </div>
-              </div>
-              <p id="id-hint" className="mt-1.5 flex items-center gap-1.5 text-[12px] text-ink-faint" aria-live="polite">
-                {kind === 'phone' ? <><Smartphone size={13} className="text-navy-600" />Mobile number — we’ll send you a one-time code</>
-                  : kind === 'email' ? <><AtSign size={13} className="text-navy-600" />Email — log in with your password or a one-time code</>
-                    : 'We’ll work out whether it’s a mobile number or an email.'}
-              </p>
-            </Field>
-            <RememberMe />
-            <FormError text={err} action={errAction} />
-            <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Continue</Button>
-          </form>
-          <OrDivider />
-          <GoogleButton next={requested} />
-          <p className="mt-7 text-center text-[14px] text-ink-soft">New to Lovewanshi? <Link to={`/signup${requested ? `?next=${encodeURIComponent(requested)}` : ''}`} className="font-semibold text-navy-900 hover:underline">Create an account</Link></p>
-        </>
-      )}
-
-      {step.kind === 'password' && (
-        <>
-          <button type="button" onClick={() => { setStep({ kind: 'id' }); clear(); setPassword(''); }} className="mb-6 inline-flex items-center gap-1.5 text-[13.5px] text-ink-soft hover:text-ink"><ArrowLeft size={15} />Back</button>
-          <Heading icon={<KeyRound size={22} />} title="Enter your password" sub={<>Logging in as <b className="text-ink" data-no-translate>{step.email}</b></>} />
-          <form onSubmit={loginPassword} className="mt-7 space-y-4" noValidate>
-            <input type="email" value={step.email} autoComplete="username" readOnly hidden />
-            <Field label="Password"><PasswordInput value={password} onChange={(v) => { setPassword(v); clear(); }} invalid={!!err} /></Field>
-            <div className="flex items-center justify-between gap-3">
-              <RememberMe />
-              <Link to={`/recover?email=${encodeURIComponent(step.email)}`} className="text-[13.5px] font-medium text-navy-700 hover:underline">Forgot password?</Link>
-            </div>
-            <FormError text={err} action={errAction} />
-            <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Log in</Button>
-          </form>
-          <OrDivider />
-          <button type="button" onClick={() => void emailMeACode()} disabled={busy} className="btn btn-lg w-full border-[1.5px] border-navy-900/70 bg-white text-navy-900 hover:bg-brand-ivory"><Mail size={16} />Email me a one-time code instead</button>
-        </>
-      )}
-
-      {step.kind === 'otp' && step.channel === 'phone' && (
-        <OtpStep channel="phone" target={prettyPhone(step.dial, step.digits)}
-          onChange={() => { setStep({ kind: 'id' }); clear(); }}
-          onResend={() => sendPhoneOtp(step.dial, step.digits)}
-          onVerify={async (token) => {
-            const { error } = await supabase.auth.verifyOtp({ phone: e164(step.dial, step.digits), token, type: 'sms' });
-            return error ? friendlyAuthError(error) : null;
-          }} />
-      )}
-      {step.kind === 'otp' && step.channel === 'email' && (
-        <OtpStep channel="email" target={step.email}
-          onChange={() => { setStep({ kind: 'id' }); clear(); }}
-          onResend={() => sendEmailOtp(step.email)}
-          onVerify={async (token) => {
-            const { error } = await supabase.auth.verifyOtp({ email: step.email, token, type: 'email' });
-            return error ? friendlyAuthError(error) : null;
-          }} />
-      )}
+      <Heading title="Welcome back" sub="Log in to track your enquiries, finance applications and service bookings." />
+      <form onSubmit={submit} className="mt-7 space-y-4" noValidate>
+        <Field label="Email address"><Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); clear(); }} autoFocus autoComplete="username" placeholder="name@gmail.com" leading={<Mail size={16} />} invalid={!!err} /></Field>
+        <Field label="Password"><PasswordInput value={password} onChange={(v) => { setPassword(v); clear(); }} invalid={!!err} /></Field>
+        <div className="flex items-center justify-between gap-3">
+          <RememberMe />
+          <Link to={`/recover${email.trim() ? `?email=${encodeURIComponent(email.trim())}` : ''}`} className="text-[13.5px] font-medium text-navy-700 hover:underline">Forgot password?</Link>
+        </div>
+        <FormError text={err} action={errAction} />
+        <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Log in</Button>
+      </form>
+      <p className="mt-7 text-center text-[14px] text-ink-soft">New to Lovewanshi? <Link to={`/signup${requested ? `?next=${encodeURIComponent(requested)}` : ''}`} className="font-semibold text-navy-900 hover:underline">Create an account</Link></p>
+      <p className="mt-3 text-center text-[13px] text-ink-faint">Lovewanshi staff? <Link to="/staff-login" className="font-medium text-navy-700 hover:underline">Staff login</Link></p>
     </AuthLayout>
   );
 }
 
 /* ================================================================== */
-/* REGISTRATION                                                        */
+/* STAFF LOGIN — Staff ID and password                                 */
 /* ================================================================== */
-type Method = 'phone' | 'email' | 'emailcode';
+const STAFF_ID_RE = /^(OWN|MGR|EMP)-\d{3}$/;
+
+export function StaffLogin() {
+  const requested = useRequestedPath();
+  useAfterSignIn(requested);
+  const [staffId, setStaffId] = useState('');
+  const [password, setPassword] = useState('');
+  const [err, setErr] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const code = staffId.trim().toUpperCase();
+
+  const call = async (route: 'login' | 'forgot', body: Record<string, string>) => {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/staff-auth/${route}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, body: JSON.stringify(body),
+    });
+    return { ok: r.ok, body: (await r.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; error?: string; message?: string } };
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr(''); setNote('');
+    if (!STAFF_ID_RE.test(code)) return setErr('Enter your Staff ID, e.g. EMP-001.');
+    if (!password) return setErr('Please enter your password.');
+    setBusy(true);
+    try {
+      const { ok, body } = await call('login', { staff_id: code, password });
+      if (!ok || !body.access_token || !body.refresh_token) { setErr(body.error ?? 'Staff ID or password is incorrect.'); return; }
+      const { error } = await supabase.auth.setSession({ access_token: body.access_token, refresh_token: body.refresh_token });
+      if (error) setErr(friendlyAuthError(error));
+    } catch {
+      setErr('We couldn’t reach the server. Check your connection and try again.');
+    } finally { setBusy(false); setPassword(''); }
+  };
+
+  const forgot = async () => {
+    setErr(''); setNote('');
+    if (!STAFF_ID_RE.test(code)) return setErr('Enter your Staff ID first, then choose “Forgot password?”.');
+    setBusy(true);
+    try {
+      const { body } = await call('forgot', { staff_id: code, redirect_to: `${window.location.origin}/reset-password` });
+      setNote(body.message ?? 'Please ask the owner to reset your password.');
+    } catch { setErr('We couldn’t reach the server. Please try again.'); } finally { setBusy(false); }
+  };
+
+  return (
+    <AuthLayout>
+      <Heading icon={<ShieldCheck size={22} />} title="Staff login" sub="For Lovewanshi owner, managers and employees." />
+      <form onSubmit={submit} className="mt-7 space-y-4" noValidate>
+        <Field label="Staff ID"><Input value={staffId} onChange={(e) => { setStaffId(e.target.value.toUpperCase()); setErr(''); }} autoFocus autoComplete="username" autoCapitalize="characters" spellCheck={false} placeholder="EMP-001" leading={<BadgeCheck size={16} />} invalid={!!err} /></Field>
+        <Field label="Password"><PasswordInput value={password} onChange={(v) => { setPassword(v); setErr(''); }} invalid={!!err} /></Field>
+        <div className="flex items-center justify-between gap-3">
+          <RememberMe />
+          <button type="button" onClick={() => void forgot()} disabled={busy} className="text-[13.5px] font-medium text-navy-700 hover:underline">Forgot password?</button>
+        </div>
+        <FormError text={err} />
+        {note && <FormNote>{note}</FormNote>}
+        <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Login</Button>
+      </form>
+      <p className="mt-7 text-center text-[13px] text-ink-faint">Customer? <Link to="/login" className="font-medium text-navy-700 hover:underline">Customer login</Link></p>
+    </AuthLayout>
+  );
+}
+
+/* ================================================================== */
+/* CUSTOMER REGISTRATION — full name, email, password                  */
+/* ================================================================== */
 
 function AvatarPicker({ file, onFile }: { file: File | null; onFile: (f: File | null) => void }) {
   const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
@@ -341,51 +254,29 @@ export function LiveSignup() {
   useAfterSignIn(requested);
   const { toast } = useStore();
   const [params] = useSearchParams();
-  const [method, setMethod] = useState<Method>(params.get('email') ? 'email' : 'phone');
   const [name, setName] = useState('');
-  const [dial, setDial] = useState('91');
-  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState(params.get('email') ?? '');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [dob, setDob] = useState('');
-  const [photo, setPhoto] = useState<File | null>(null);
   const [agree, setAgree] = useState(false);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [otp, setOtp] = useState<null | { channel: 'phone' | 'email' }>(null);
   const [checkEmail, setCheckEmail] = useState(false);
   const [round, setRound] = useState(0);
   const resendIn = useCountdown(RESEND_SECONDS, round);
 
   useEffect(() => { if (requested) rememberNext(requested); }, [requested]);
 
-  const meta = () => ({ full_name: name.trim().replace(/\s+/g, ' '), ...(dob ? { date_of_birth: dob } : {}) });
-
   const validate = () => {
     const er: Record<string, string> = {};
     if (name.trim().length < 3 || !/[a-z\u0900-\u097F]/i.test(name)) er.name = 'Please enter your full name (at least 3 letters).';
-    if (method === 'phone' && !validPhone(dial, digitsOnly(phone))) er.phone = dial === '91' ? 'Please enter a valid 10-digit Indian mobile number.' : 'Please enter a valid mobile number.';
-    if (method !== 'phone' && !EMAIL_RE.test(email.trim())) er.email = 'Please enter a valid email address.';
-    if (method === 'email') {
-      if (password.length < MIN_PASSWORD) er.password = `Use at least ${MIN_PASSWORD} characters.`;
-      else if (passwordStrength(password).score < 2) er.password = 'Add capital letters, numbers or symbols to make it stronger.';
-      if (confirm !== password) er.confirm = 'The passwords do not match.';
-    }
-    if (dob) {
-      const d = new Date(dob); const age = (Date.now() - d.getTime()) / (365.25 * 864e5);
-      if (Number.isNaN(age) || age < 13 || age > 110) er.dob = 'Please enter a valid date of birth.';
-    }
+    if (!EMAIL_RE.test(email.trim())) er.email = 'Please enter a valid email address.';
+    if (password.length < MIN_PASSWORD) er.password = `Use at least ${MIN_PASSWORD} characters.`;
+    else if (passwordStrength(password).score < 2) er.password = 'Add capital letters, numbers or symbols to make it stronger.';
+    if (confirm !== password) er.confirm = 'The passwords do not match.';
     if (!agree) er.agree = 'Please accept to continue.';
     setErrs(er);
     return Object.keys(er).length === 0;
-  };
-
-  /** After an OTP sign-up: existing accounts are signed in (never duplicated); new ones get their photo. */
-  const afterOtp = async () => {
-    const { data } = await supabase.auth.getUser();
-    if (data.user && !isNewAccount(data.user.created_at)) { toast('You already had an account with these details — you are now signed in.', 'info'); return; }
-    if (photo) { try { await uploadAvatar(photo); } catch (e) { toast(friendlyAuthError(e), 'error'); } }
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -393,63 +284,28 @@ export function LiveSignup() {
     if (!validate()) return;
     setBusy(true); setErrs({});
     try {
-      if (method === 'phone') {
-        const { error } = await supabase.auth.signInWithOtp({ phone: e164(dial, digitsOnly(phone)), options: { shouldCreateUser: true, channel: 'sms', data: meta() } });
-        if (error) throw error;
-        setOtp({ channel: 'phone' });
-      } else if (method === 'emailcode') {
-        const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true, data: meta(), emailRedirectTo: callbackUrl() } });
-        if (error) throw error;
-        setOtp({ channel: 'email' });
-      } else {
-        const { data, error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: meta(), emailRedirectTo: callbackUrl() } });
-        if (error) throw error;
-        // Supabase answers a sign-up for an existing email with a user that has no identities.
-        if (data.user && (data.user.identities?.length ?? 0) === 0) {
-          setErrs({ form: 'An account with this email already exists. Please log in, or reset your password if you’ve forgotten it.' });
-          return;
-        }
-        if (data.session) { if (photo) await uploadAvatar(photo).catch(() => undefined); }
-        else { setCheckEmail(true); setRound((r) => r + 1); }
+      // the database gives every new account the customer role; no role is sent from here
+      const { data, error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { full_name: name.trim().replace(/\s+/g, ' ') }, emailRedirectTo: callbackUrl() } });
+      if (error) throw error;
+      // Supabase answers a sign-up for an existing email with a user that has no identities.
+      if (data.user && (data.user.identities?.length ?? 0) === 0) {
+        setErrs({ form: 'An account with this email already exists. Please log in, or reset your password if you’ve forgotten it.' });
+        return;
       }
+      if (!data.session) { setCheckEmail(true); setRound((r) => r + 1); }
     } catch (er) {
-      setErrs({ form: friendlyAuthError(er) });
+      setErrs({ form: /reserved/i.test(String((er as Error)?.message)) ? 'Please use your own email address.' : friendlyAuthError(er) });
     } finally { setBusy(false); }
   };
-
-  if (otp) {
-    const target = otp.channel === 'phone' ? prettyPhone(dial, digitsOnly(phone)) : email.trim().toLowerCase();
-    return (
-      <AuthLayout>
-        <OtpStep channel={otp.channel} target={target} busyText="Verify & create account"
-          onChange={() => setOtp(null)}
-          onResend={async () => {
-            const { error } = otp.channel === 'phone'
-              ? await supabase.auth.signInWithOtp({ phone: e164(dial, digitsOnly(phone)), options: { shouldCreateUser: true, channel: 'sms', data: meta() } })
-              : await supabase.auth.signInWithOtp({ email: target, options: { shouldCreateUser: true, data: meta(), emailRedirectTo: callbackUrl() } });
-            return error ? friendlyAuthError(error) : null;
-          }}
-          onVerify={async (token) => {
-            const { error } = otp.channel === 'phone'
-              ? await supabase.auth.verifyOtp({ phone: e164(dial, digitsOnly(phone)), token, type: 'sms' })
-              : await supabase.auth.verifyOtp({ email: target, token, type: 'email' });
-            if (error) return friendlyAuthError(error);
-            await afterOtp();
-            return null;
-          }} />
-      </AuthLayout>
-    );
-  }
 
   if (checkEmail) {
     const addr = email.trim().toLowerCase();
     return (
       <AuthLayout>
-        <Heading icon={<MailCheck size={22} />} title="Verify your email" sub={<>We’ve sent a verification link to <b className="text-ink" data-no-translate>{addr}</b>. Open it on this device to activate your account — you’ll be signed in automatically.</>} />
+        <Heading icon={<MailCheck size={22} />} title="Verify your email" sub={<>We’ve sent a verification link to <b className="text-ink" data-no-translate>{addr}</b>. Open it to activate your account — you’ll be signed in automatically.</>} />
         <ul className="mt-6 space-y-2 text-[13.5px] text-ink-soft">
           <li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-navy-600" />The link expires after a while, so open it soon.</li>
           <li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-navy-600" />Can’t find it? Check your spam or promotions folder.</li>
-          {photo && <li className="flex gap-2"><Camera size={16} className="mt-0.5 shrink-0 text-navy-600" />You can add your profile photo from <b>My profile</b> after signing in.</li>}
         </ul>
         <div className="mt-7 space-y-3">
           <Button size="lg" variant="outline" className="w-full" disabled={resendIn > 0} onClick={async () => {
@@ -462,64 +318,31 @@ export function LiveSignup() {
     );
   }
 
-  const tabs: { id: Method; label: string; icon: React.ReactNode }[] = [
-    { id: 'phone', label: 'Mobile number', icon: <Smartphone size={15} /> },
-    { id: 'email', label: 'Email & password', icon: <KeyRound size={15} /> },
-    { id: 'emailcode', label: 'Email code', icon: <Mail size={15} /> },
-  ];
-
   return (
     <AuthLayout>
       <Heading title="Create your account" sub="Save vehicles, apply for finance and track every request in one place." />
-      <div className="mt-6 grid grid-cols-3 gap-1 rounded-2xl bg-brand-cream p-1" role="tablist" aria-label="How do you want to register?">
-        {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={method === t.id} onClick={() => { setMethod(t.id); setErrs({}); }}
-            className={cn('flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-[12px] transition sm:flex-row sm:justify-center sm:text-[13px]', method === t.id ? 'bg-navy-900 text-white shadow-card' : 'text-ink-soft hover:text-ink')}>
-            {t.icon}{t.label}
-          </button>
-        ))}
-      </div>
-      <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
+      <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
         <Field label="Full name" error={errs.name} required><Input value={name} onChange={(e) => setName(e.target.value)} invalid={!!errs.name} autoComplete="name" placeholder="e.g. Ramesh Patel" leading={<UserRound size={16} />} /></Field>
-        {method === 'phone' ? (
-          <Field label="Mobile number" error={errs.phone} required hint="We’ll send a 6-digit code to verify it.">
-            <div className="flex gap-2"><CountrySelect value={dial} onChange={setDial} /><Input value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d\s]/g, ''))} invalid={!!errs.phone} inputMode="tel" autoComplete="tel-national" placeholder="98XXX XXXXX" className="min-w-0 flex-1" /></div>
-          </Field>
-        ) : (
-          <Field label="Email address" error={errs.email} required hint={method === 'emailcode' ? 'We’ll email you a 6-digit code — no password needed.' : undefined}>
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!errs.email} autoComplete="email" placeholder="name@gmail.com" leading={<Mail size={16} />} />
-          </Field>
-        )}
-        {method === 'email' && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Password" error={errs.password} required><PasswordInput value={password} onChange={setPassword} autoComplete="new-password" invalid={!!errs.password} showMeter /></Field>
-            <Field label="Confirm password" error={errs.confirm} required><PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" invalid={!!errs.confirm} /></Field>
-          </div>
-        )}
-        <details className="group rounded-xl border border-line bg-white/60 px-4 py-3">
-          <summary className="cursor-pointer list-none text-[13.5px] font-medium text-ink">Add date of birth & photo <span className="text-ink-faint">(optional)</span></summary>
-          <div className="mt-4 space-y-4">
-            <Field label="Date of birth" error={errs.dob}><Input type="date" value={dob} onChange={(e) => setDob(e.target.value)} max={new Date().toISOString().slice(0, 10)} invalid={!!errs.dob} /></Field>
-            <AvatarPicker file={photo} onFile={setPhoto} />
-          </div>
-        </details>
+        <Field label="Email address" error={errs.email} required><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!errs.email} autoComplete="email" placeholder="name@gmail.com" leading={<Mail size={16} />} /></Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Password" error={errs.password} required><PasswordInput value={password} onChange={setPassword} autoComplete="new-password" invalid={!!errs.password} showMeter /></Field>
+          <Field label="Confirm password" error={errs.confirm} required><PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" invalid={!!errs.confirm} /></Field>
+        </div>
         <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-ink-soft">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-line accent-[#073B32]" />
           <span>I agree to be contacted by Lovewanshi about my enquiries via call, SMS or WhatsApp.</span>
         </label>
         {errs.agree && <p className="-mt-2 text-[12px] text-red-600">{errs.agree}</p>}
         <FormError text={errs.form} action={/already exists/.test(errs.form ?? '') ? <Link to={`/login?email=${encodeURIComponent(email.trim())}`} className="font-semibold underline">Log in instead</Link> : null} />
-        <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>{method === 'email' ? 'Create account' : 'Send code'}</Button>
+        <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Create account</Button>
       </form>
-      <OrDivider />
-      <GoogleButton next={requested} label="Sign up with Google" />
       <p className="mt-7 text-center text-[14px] text-ink-soft">Already have an account? <Link to="/login" className="font-semibold text-navy-900 hover:underline">Log in</Link></p>
     </AuthLayout>
   );
 }
 
 /* ================================================================== */
-/* OAUTH / EMAIL-LINK CALLBACK                                         */
+/* EMAIL-LINK CALLBACK (verification, recovery)                       */
 /* ================================================================== */
 export function AuthCallback() {
   const nav = useNavigate();
@@ -545,7 +368,7 @@ export function AuthCallback() {
     return (
       <AuthLayout>
         <Heading icon={<ShieldCheck size={22} />} title={cancelled ? 'Sign-in cancelled' : expired ? 'This link has expired' : 'We couldn’t sign you in'}
-          sub={cancelled ? 'You cancelled the Google sign-in. You can try again, or use your mobile number or email.'
+          sub={cancelled ? 'The sign-in was cancelled. Please log in with your email and password.'
             : expired ? 'Verification and sign-in links can only be used once and expire after a while. Request a new one below.'
               : url.type === 'signup' ? 'Your email may already be verified — please log in.' : friendlyAuthError(url.desc ?? 'The sign-in link could not be completed.')} />
         <div className="mt-8 space-y-3">
@@ -566,7 +389,7 @@ export function AuthCallback() {
 }
 
 /* ================================================================== */
-/* COMPLETE PROFILE (first sign-in by mobile / Google without a name)  */
+/* COMPLETE PROFILE (first sign-in without a name)                     */
 /* ================================================================== */
 export function CompleteProfile() {
   const { state, live, toast, reload } = useStore();
@@ -645,9 +468,8 @@ export function LiveRecover() {
         </form>
       )}
       <div className="mt-7 rounded-xl bg-brand-cream/70 p-4 text-[13.5px] text-ink-soft">
-        <p className="flex items-center gap-2 font-medium text-ink"><Smartphone size={15} className="text-navy-600" />Registered with your mobile number?</p>
-        <p className="mt-1">You don’t need a password — <Link to="/login" className="font-semibold text-navy-800 underline">log in with a one-time code</Link>.</p>
-        <p className="mt-2">Lost access to both? Call us at <b data-no-translate>{state.settings.phone}</b> with your Aadhaar for manual verification.</p>
+        <p>Lost access to your email? Call us at <b data-no-translate>{state.settings.phone}</b> for manual verification.</p>
+        <p className="mt-2">Staff member? Use <Link to="/staff-login" className="font-semibold text-navy-800 underline">Staff login</Link> — the owner resets staff passwords.</p>
       </div>
     </AuthLayout>
   );

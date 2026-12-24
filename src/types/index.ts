@@ -263,6 +263,8 @@ export interface Session {
   phone?: string;
   email?: string;
   method: 'otp' | 'google' | 'demo' | 'email';
+  /** Live staff accounts: permanent Staff ID such as OWN-001, MGR-001, EMP-001 */
+  staffCode?: string;
   /** Live accounts only */
   avatarUrl?: string;
   dateOfBirth?: string;

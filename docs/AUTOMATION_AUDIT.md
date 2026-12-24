@@ -1,6 +1,6 @@
 # LOVEWANSHI — n8n Automation: Audit & Implementation Plan
 
-Status: **Stage 1 (audit) and Stage 2 (n8n check) done. Nothing has been built or changed yet.**
+Status: audit and n8n check done (below). **Build completed in test mode: see `docs/AUTOMATION.md`.**
 Audit date: 24 Dec 2026. Everything below was read from the live Supabase project, the repository and the connected n8n instance. No table or column names were invented.
 
 ---

@@ -6,6 +6,8 @@
 //   POST /whatsapp/check    owner: test the saved token & phone number ID
 //   POST /whatsapp/test     owner: send a test template to a number
 //   POST /whatsapp/send     owner / manager / employee: send an approved template to a customer
+//   POST /whatsapp/dispatch the automation Edge Function (signed with the hook secret): one template message,
+//                           through the same duplicate-proof log as /notify
 //
 // Secrets (access token, app secret) are read from Supabase Vault through
 // public.whatsapp_runtime_config(), which only the service role can call.
@@ -221,6 +223,19 @@ async function handleSend(req: Request) {
   return json(res);
 }
 
+/** Called only by the automation Edge Function (n8n workflows), signed with the same hook secret as /notify. */
+async function handleDispatch(req: Request) {
+  const cfg = await config();
+  if (!cfg.hook_secret || req.headers.get('x-lw-hook') !== cfg.hook_secret) return json({ error: 'forbidden' }, 403);
+  if (!cfg.enabled) return json({ ok: false, skipped: 'WhatsApp messaging is switched off in Settings' });
+  const { to, template, params, event, related_id, related_type, customer_id } = await req.json().catch(() => ({}));
+  if (!template || !event) return json({ ok: false, error: 'template and event are required' }, 400);
+  const res = await deliver(cfg, { phone: to, template, params: Array.isArray(params) ? params.map(String) : [], event: String(event).slice(0, 200),
+    relatedType: related_type ?? 'automation', relatedId: related_id ?? undefined, customerId: customer_id ?? null });
+  if ('skipped' in res) return json({ ok: false, skipped: res.skipped });
+  return json(res);
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const url = new URL(req.url);
@@ -231,6 +246,7 @@ Deno.serve(async (req) => {
     if (route === 'check' && req.method === 'POST') return await handleCheck(req);
     if (route === 'test' && req.method === 'POST') return await handleTest(req);
     if (route === 'send' && req.method === 'POST') return await handleSend(req);
+    if (route === 'dispatch' && req.method === 'POST') return await handleDispatch(req);
     return json({ error: 'not found' }, 404);
   } catch (e) {
     console.error(e);

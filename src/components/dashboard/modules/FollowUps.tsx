@@ -7,6 +7,7 @@ import { Avatar, Badge, Button, Card, EmptyState, Field, Input, Modal, Select, S
 import { InfoRow, Timeline } from './common';
 import { daysAhead, fmtDate, fmtDateTime, fmtTime, fmtWeekday, fromInputs, isToday, now, relTime, toInputDate, toInputTime } from '@/lib/date';
 import { cn, inr, title } from '@/lib/format';
+import { LogCallButton } from './LogCall';
 
 export const isOverdue = (f: FollowUp) => f.status !== 'completed' && new Date(f.dueAt) < now();
 export const fuState = (f: FollowUp) => (f.status === 'completed' ? 'completed' : isOverdue(f) ? 'overdue' : f.status);
@@ -153,6 +154,7 @@ function FollowUpDetail({ f, showEmployee }: { f: FollowUp; showEmployee: boolea
         </div>
         <div className="mt-5 flex flex-wrap gap-2 border-t border-[#eef0f4] pt-4">
           <Button variant="gold" size="sm" icon={<CheckCircle2 size={14} />} disabled={f.status === 'completed'} onClick={() => actions.completeFollowUp(f.id)}>Mark as completed</Button>
+          <LogCallButton customerId={f.customerId} customerName={f.customerName} enquiryId={f.enquiryId} />
           <Button variant="outline" size="sm" icon={<RefreshCw size={14} />} onClick={() => setModal('reschedule')}>Reschedule</Button>
           <Button variant="outline" size="sm" icon={<MessageSquarePlus size={14} />} onClick={() => setModal('note')}>Add negotiation note</Button>
           <Button variant="outline" size="sm" icon={<CalendarPlus size={14} />} onClick={() => setModal('next')}>Create next reminder</Button>

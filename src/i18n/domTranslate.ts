@@ -11,7 +11,21 @@
  * Content inside an element marked `data-no-translate` (and form field values)
  * is never touched, so names, prices typed by users and similar data stay as-is.
  */
-import { HI, HI_PATTERNS } from './hi';
+import type { HI as HiDict, HI_PATTERNS as HiPatterns } from './hi';
+
+// The Hindi dictionary is large, so it is downloaded only when Hindi is first chosen.
+let HI: typeof HiDict = {};
+let HI_PATTERNS: typeof HiPatterns = [];
+let HI_LC: Record<string, string> = {};
+let loading: Promise<void> | null = null;
+export const hindiReady = () => Object.keys(HI).length > 0;
+export function loadHindi(): Promise<void> {
+  loading ??= import('./hi').then((m) => {
+    HI = m.HI; HI_PATTERNS = m.HI_PATTERNS;
+    HI_LC = Object.fromEntries(Object.entries(HI).map(([k, v]) => [k.toLowerCase(), v]));
+  });
+  return loading;
+}
 
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'] as const;
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT']);
@@ -24,7 +38,6 @@ const attrMine = new WeakMap<Element, Map<string, string>>();
 const missing = new Set<string>();
 
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
-const HI_LC: Record<string, string> = Object.fromEntries(Object.entries(HI).map(([k, v]) => [k.toLowerCase(), v]));
 
 function matchPattern(s: string): string | null {
   for (const [re, rep] of HI_PATTERNS) {
@@ -35,6 +48,7 @@ function matchPattern(s: string): string | null {
 }
 
 export function translatePhrase(raw: string): string | null {
+  if (!hindiReady()) return null;
   const s = norm(raw);
   if (!s || !/[A-Za-z]/.test(s)) return null;
   if (/[\u0900-\u097F]/.test(s) && !/[A-Za-z]{4,}/.test(s.replace(/\b(OTP|Google|3D|EMI|JCB|SMS|API|CSV|SBI|HDFC|PNB|BOB)\b/g, ''))) return null; // already Hindi
@@ -114,8 +128,11 @@ function walk(root: Node) {
 
 let observer: MutationObserver | null = null;
 
+let wanted = false;
 export function startHindi() {
+  wanted = true;
   if (observer) return;
+  if (!hindiReady()) { void loadHindi().then(() => { if (wanted) startHindi(); }); return; }
   walk(document.body);
   observer = new MutationObserver((muts) => {
     for (const m of muts) {
@@ -128,6 +145,7 @@ export function startHindi() {
 }
 
 export function stopHindi() {
+  wanted = false;
   observer?.disconnect();
   observer = null;
   textOrig.forEach((orig, node) => { if (node.isConnected && textMine.get(node) === node.nodeValue) node.nodeValue = orig; });

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import { startHindi, stopHindi } from './domTranslate';
+import { hindiReady, loadHindi, startHindi, stopHindi } from './domTranslate';
 import { DICT, EN, type DictKey, type Lang } from './dict';
 
 interface Ctx { lang: Lang; setLang: (l: Lang) => void; t: (k: DictKey) => string }
@@ -15,7 +15,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     if (lang === 'hi') startHindi(); else stopHindi();
   }, [lang]);
-  const value = useMemo<Ctx>(() => ({ lang, setLang, t: (k) => DICT[lang][k] ?? EN[k] ?? k }), [lang]);
+  // headings translated in React (MixTitle) re-render once the Hindi dictionary has downloaded
+  const [hiReady, setHiReady] = useState(hindiReady);
+  useEffect(() => { if (lang === 'hi' && !hiReady) void loadHindi().then(() => setHiReady(true)); }, [lang, hiReady]);
+  const value = useMemo<Ctx>(() => ({ lang, setLang, t: (k) => DICT[lang][k] ?? EN[k] ?? k }), [lang, hiReady]); // eslint-disable-line react-hooks/exhaustive-deps
   return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
 }
 export function useI18n() {

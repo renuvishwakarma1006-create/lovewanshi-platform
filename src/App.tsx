@@ -2,9 +2,9 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { SiteLayout, ScrollToTop } from '@/components/site/SiteLayout';
-import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { ReviewInvite } from '@/components/shared/ReviewInvite';
 import { Toaster } from '@/components/ui';
+import type { Role } from '@/types';
 import { initialAuthUrl, supabase } from '@/lib/supabase';
 import Home from '@/pages/site/Home';
 
@@ -57,7 +57,7 @@ const Owner = {
 };
 const Mgr = {
   Overview: lz(mg, 'ManagerOverview'), Cases: lz(mg, 'ManagerCases'), Team: lz(mg, 'ManagerTeam'), Member: lz(mg, 'ManagerTeamMember'), FollowUps: lz(mg, 'ManagerFollowUps'),
-  Performance: lz(mg, 'ManagerPerformance'), Service: lz(sr, 'ManagerServiceRoute'), Finance: lz(fr, 'ManagerFinanceRoute'), FinanceDetail: lz(fr, 'ManagerFinanceDetailRoute'), Booking: lz(sr, 'ManagerBookingRoute'), Notifications: lz(mg, 'ManagerNotifications'), Profile: lz(mg, 'ManagerProfile'),
+  Performance: lz(mg, 'ManagerPerformance'), Service: lz(sr, 'ManagerServiceRoute'), Finance: lz(fr, 'ManagerFinanceRoute'), FinanceDetail: lz(fr, 'ManagerFinanceDetailRoute'), Booking: lz(sr, 'ManagerBookingRoute'), Notifications: lz(mg, 'ManagerNotifications'), Profile: lz(mg, 'ManagerProfile'), Vehicles: lz(op, 'OwnerVehicles'),
 };
 const Emp = {
   Overview: lz(em, 'EmployeeOverview'), Enquiries: lz(em, 'EmployeeEnquiries'), Customers: lz(em, 'EmployeeCustomers'), FollowUps: lz(em, 'EmployeeFollowUps'),
@@ -74,6 +74,9 @@ function Loading() {
   return <div className="flex min-h-[50vh] items-center justify-center text-ink-faint"><Loader2 className="animate-spin" size={26} /></div>;
 }
 const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loading />}>{children}</Suspense>;
+/** Dashboards load only when someone opens one, keeping the public website quick. */
+const DashboardLayoutLazy = lazy(() => import('@/components/dashboard/DashboardLayout').then((m) => ({ default: m.DashboardLayout })));
+const DashboardLayout = ({ role }: { role: Role }) => <S><DashboardLayoutLazy role={role} /></S>;
 
 function NotFound() {
   return (
@@ -155,6 +158,7 @@ export default function App() {
           <Route path="cases" element={<S><Mgr.Cases /></S>} />
           <Route path="team" element={<S><Mgr.Team /></S>} />
           <Route path="team/:id" element={<S><Mgr.Member /></S>} />
+          <Route path="vehicles" element={<S><Mgr.Vehicles /></S>} />
           <Route path="follow-ups" element={<S><Mgr.FollowUps /></S>} />
           <Route path="performance" element={<S><Mgr.Performance /></S>} />
           <Route path="service" element={<S><Mgr.Service /></S>} />

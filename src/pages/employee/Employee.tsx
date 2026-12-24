@@ -71,7 +71,7 @@ export function EmployeeOverview() {
           <ul className="space-y-3 text-sm">
             {[['Calls made', m.totalCalls], ['Connect rate', `${pct(m.successfulCalls, m.totalCalls)}%`], ['Enquiries converted', m.enquiriesConverted], ['Follow-ups completed', m.followUpsCompleted], ['Finance leads', m.financeLeads], ['Service leads', m.serviceLeads]].map(([l, v]) => <li key={l as string} className="flex justify-between"><span className="text-ink-soft">{l as string}</span><b>{v as string}</b></li>)}
           </ul>
-          <InfoNote className="mt-4">Call tracking is not connected yet, so call counts stay at zero until it is.</InfoNote>
+          <InfoNote className="mt-4">Record every call with <b>Log call</b> on the enquiry, follow-up or customer — your call counts and performance update straight away.</InfoNote>
         </Card>
       </div>
       <Card className="mt-5" title="New enquiries assigned to you" bodyClass="p-0">

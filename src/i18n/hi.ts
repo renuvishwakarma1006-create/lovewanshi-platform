@@ -596,6 +596,18 @@ export const HI: Record<string, string> = {
   "Last sign-in": "पिछला लॉगिन",
   "Sign-in": "लॉगिन",
   "Your Staff ID and password are managed by the owner": "आपकी स्टाफ आईडी और पासवर्ड मालिक द्वारा प्रबंधित हैं",
+  // call logging
+  "Log call": "कॉल दर्ज करें",
+  "How did the call go?": "कॉल कैसी रही?",
+  "Not answered": "नहीं उठाई",
+  "Busy": "व्यस्त",
+  "Switched off": "फ़ोन बंद",
+  "Wrong number": "गलत नंबर",
+  "Save call": "कॉल सेव करें",
+  "Note (optional)": "नोट (वैकल्पिक)",
+  "What did the customer say? Next step?": "ग्राहक ने क्या कहा? अगला कदम?",
+  "logged by your team": "आपकी टीम द्वारा दर्ज",
+  "Choose how the call went.": "चुनें कि कॉल कैसी रही।",
 };
 
 const MONTHS: Record<string, string> = { Sept: 'सित', Jan: 'जन', Feb: 'फ़र', Mar: 'मार्च', Apr: 'अप्रै', May: 'मई', Jun: 'जून', Jul: 'जुला', Aug: 'अग', Sep: 'सित', Oct: 'अक्टू', Nov: 'नव', Dec: 'दिस', January: 'जनवरी', February: 'फ़रवरी', March: 'मार्च', April: 'अप्रैल', June: 'जून', July: 'जुलाई', August: 'अगस्त', September: 'सितंबर', October: 'अक्टूबर', November: 'नवंबर', December: 'दिसंबर' };

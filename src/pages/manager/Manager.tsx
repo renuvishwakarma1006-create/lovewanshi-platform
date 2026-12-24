@@ -33,7 +33,7 @@ export function ManagerOverview() {
         <StatCard label="New cases" value={E.filter((e) => e.status === 'new').length} icon={<ClipboardList size={17} />} tone="blue" />
         <StatCard label="Pending" value={E.filter((e) => ['contacted', 'negotiation', 'pending'].includes(e.status)).length} icon={<Hourglass size={17} />} tone="red" />
         <StatCard label="Converted" value={E.filter((e) => e.status === 'converted').length} icon={<CheckCircle2 size={17} />} tone="green" hint={`${pct(E.filter((e) => e.status === 'converted').length, E.length)}% rate`} />
-        <StatCard label="Team calls (month)" value={cur.totalCalls} icon={<PhoneCall size={17} />} tone="violet" hint="call tracking not connected yet" />
+        <StatCard label="Team calls (month)" value={cur.totalCalls} icon={<PhoneCall size={17} />} tone="violet" hint="logged by your team" />
         <StatCard label="Overdue follow-ups" value={scope.overdue.length} icon={<AlarmClock size={17} />} tone="gold" onClick={() => nav('/app/manager/follow-ups')} />
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-3">

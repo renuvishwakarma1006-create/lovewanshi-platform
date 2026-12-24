@@ -9,6 +9,7 @@ import { FilterBar, InfoRow, KindIcon, TableWrap, Timeline } from './common';
 import { BankChip } from './Finance';
 import { fmtDate, fmtDateTime, relTime } from '@/lib/date';
 import { cn, inr, title } from '@/lib/format';
+import { LogCallButton } from './LogCall';
 
 export const SV_STATUSES: ServiceRequest['status'][] = ['requested', 'scheduled', 'in-progress', 'completed', 'cancelled'];
 export const GOLD_STATUSES: GoldLead['status'][] = ['new', 'contacted', 'referred', 'disbursed', 'closed'];
@@ -162,7 +163,8 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
         </table>
       </TableWrap>
       {live && (
-        <Modal open onClose={() => setOpen(null)} size="lg" title={live.name} subtitle={`${live.phone} · ${live.location}`}>
+        <Modal open onClose={() => setOpen(null)} size="lg" title={live.name} subtitle={`${live.phone} · ${live.location}`}
+          footer={<><a href={`tel:${live.phone.replace(/\s/g, '')}`} className="btn btn-md btn-outline">Call</a><LogCallButton customerId={live.id} customerName={live.name} size="md" variant="gold" /></>}>
           <div className="grid gap-6 md:grid-cols-2">
             <div>
               <InfoRow label="Status"><select value={live.status} onChange={(e) => actions.updateCustomerStatus(live.id, e.target.value as Customer['status'])} className="h-8 rounded-full border border-[#e4e7ee] px-2.5 text-xs font-semibold">{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</select></InfoRow>

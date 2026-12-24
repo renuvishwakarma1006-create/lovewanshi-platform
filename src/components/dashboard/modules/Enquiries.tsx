@@ -7,6 +7,7 @@ import { useScope } from '../useScope';
 import { Avatar, Badge, Button, Card, EmptyState, Modal, SearchBox, Select, StatusBadge, Tabs } from '@/components/ui';
 import { FilterBar, InfoRow, TableWrap, Timeline } from './common';
 import { NewReminderModal } from './FollowUps';
+import { LogCallButton } from './LogCall';
 import { fmtDate, relTime } from '@/lib/date';
 import { inr, title } from '@/lib/format';
 
@@ -23,6 +24,7 @@ export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClo
     <Modal open onClose={onClose} size="lg" title={`${live.id} · ${live.customerName}`} subtitle={`${title(live.type)} enquiry · received ${relTime(live.createdAt)}`}
       footer={<>
         <a href={`tel:${live.phone.replace(/\s/g, '')}`} className="btn btn-md btn-outline"><Phone size={15} />Call customer</a>
+        <LogCallButton customerId={live.customerId} customerName={live.customerName} enquiryId={live.id} size="md" />
         <Button variant="gold" icon={<CalendarPlus size={15} />} onClick={() => setRemind(true)}>Create reminder</Button>
       </>}>
       <div className="grid gap-6 md:grid-cols-2">

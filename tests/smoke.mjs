@@ -1,0 +1,65 @@
+/**
+ * Smoke test for the public website and sign-in guards. It only reads: no accounts,
+ * forms or data are created, so it is safe to run against the live site.
+ *
+ *   npm run dev                      # in one terminal
+ *   npm run test:smoke               # in another (BASE_URL=https://… to test a deployment)
+ *
+ * Needs a Chromium for Playwright (`npx playwright install chromium` once, if not present).
+ */
+import { chromium } from 'playwright';
+
+const BASE = (process.env.BASE_URL || 'http://localhost:5173').replace(/\/$/, '');
+const results = [];
+const check = (ok, name) => { results.push({ ok, name }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); };
+const path = (page) => new URL(page.url()).pathname;
+
+const PUBLIC_PAGES = ['/', '/inventory', '/finance', '/finance-partners', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', '/privacy', '/login', '/signup', '/staff-login', '/recover'];
+const GUARDED = [['/app/owner', '/staff-login'], ['/app/manager', '/staff-login'], ['/app/employee', '/staff-login'], ['/app/owner/staff', '/staff-login'], ['/app/customer', '/login'], ['/app/bank', '/login']];
+
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(`${page.url()} :: ${e.message}`));
+try {
+  for (const p of PUBLIC_PAGES) {
+    await page.goto(BASE + p, { waitUntil: 'networkidle' });
+    const text = await page.innerText('body');
+    check(path(page) === p && text.length > 200 && !/Something went wrong/i.test(text), `public page ${p} renders`);
+  }
+  await page.goto(BASE + '/inventory', { waitUntil: 'networkidle' });
+  check((await page.locator('a[href^="/vehicle/"]').count()) > 0, 'inventory lists vehicles from the database');
+
+  await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
+  const login = await page.innerText('main');
+  check(/Email address/.test(login) && /Password/.test(login) && !/Google|one-time code/i.test(login), 'customer login is email + password only');
+  await page.click('button[type=submit]');
+  check(/valid email/i.test(await page.innerText('body')), 'customer login validates the email');
+
+  await page.goto(BASE + '/staff-login', { waitUntil: 'networkidle' });
+  await page.fill('input[autocomplete=username]', 'emp-999');
+  check((await page.inputValue('input[autocomplete=username]')) === 'EMP-999', 'staff ID is upper-cased');
+
+  for (const [from, to] of GUARDED) {
+    await page.goto(BASE + from, { waitUntil: 'networkidle' });
+    check(path(page) === to, `signed-out ${from} redirects to ${to}`);
+  }
+  for (const p of ['/demo', '/?mode=demo']) {
+    await page.goto(BASE + p, { waitUntil: 'networkidle' });
+    check(path(page) === '/', `old demo link ${p} goes to the home page`);
+  }
+
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => localStorage.setItem('lw.lang', 'hi'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(1500);
+  check(/[\u0900-\u097F]{3,}/.test(await page.innerText('body')), 'Hindi translation loads when Hindi is chosen');
+  await page.evaluate(() => localStorage.setItem('lw.lang', 'en'));
+
+  check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+} finally {
+  await browser.close();
+}
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} passed`);
+process.exit(failed ? 1 : 0);

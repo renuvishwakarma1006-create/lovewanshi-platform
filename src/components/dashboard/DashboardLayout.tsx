@@ -1,37 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MixTitle } from '@/components/ui/MixTitle';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, ExternalLink, Loader2, LogOut, Menu, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
-import { switchMode } from '@/lib/mode';
+import { Bell, ChevronDown, ExternalLink, Loader2, LogOut, Menu, Search, ShieldAlert, X } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { LanguageSwitch } from '@/components/site/LanguageSwitch';
 import { Avatar } from '@/components/ui';
 import { NAV } from './nav';
 import { useScope } from './useScope';
 import { useI18n } from '@/i18n/I18nProvider';
-import { DEMO_IDENTITIES, useStore } from '@/store/AppStore';
+import { useStore } from '@/store/AppStore';
 import { cn } from '@/lib/format';
-import { isRealClock, now, relTime } from '@/lib/date';
+import { now, relTime } from '@/lib/date';
 import type { Role } from '@/types';
 import type { DictKey } from '@/i18n/dict';
-
-const ROLES: Role[] = ['owner', 'manager', 'employee', 'bank', 'customer'];
-
-export function RoleSwitcher({ compact }: { compact?: boolean }) {
-  const { t } = useI18n();
-  const { state, actions, live } = useStore();
-  const nav = useNavigate();
-  if (live) return <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Live data</span>;
-  return (
-    <label className={cn('flex items-center gap-2 rounded-full border border-dashed border-gold-400 bg-gold-50 py-1 pl-3 pr-1 text-xs font-medium text-gold-900', compact && 'pl-2')}>
-      {!compact && <span className="hidden whitespace-nowrap md:inline">{t('dash.viewAs')}</span>}
-      <select value={state.session?.role ?? ''} onChange={(e) => { const r = e.target.value as Role; actions.switchRole(r); nav(`/app/${r}`); }}
-        className="rounded-full bg-white px-2 py-1 text-xs font-semibold text-navy-900 focus:outline-none" aria-label={t('dash.viewAs')}>
-        {ROLES.map((r) => <option key={r} value={r}>{t(`role.${r}` as DictKey)}</option>)}
-      </select>
-    </label>
-  );
-}
 
 function NotificationBell({ role }: { role: Role }) {
   const { notifications } = useScope();
@@ -121,7 +102,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
 }
 
 export function DashboardLayout({ role }: { role: Role }) {
-  const { state, actions, resetDemo, live, authReady } = useStore();
+  const { state, actions, authReady } = useStore();
   const { t } = useI18n();
   const [mobile, setMobile] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
@@ -131,7 +112,7 @@ export function DashboardLayout({ role }: { role: Role }) {
   useEffect(() => { setMobile(false); setUserMenu(false); window.scrollTo(0, 0); }, [loc.pathname]);
 
   if (!authReady) return <div className="flex min-h-screen items-center justify-center bg-surface-muted text-ink-faint"><Loader2 className="animate-spin" size={28} /></div>;
-  const loginPath = live && (role === 'owner' || role === 'manager' || role === 'employee') ? '/staff-login' : '/login';
+  const loginPath = role === 'owner' || role === 'manager' || role === 'employee' ? '/staff-login' : '/login';
   if (!state.session) return <Navigate to={loginPath} state={{ from: loc.pathname }} replace />;
   if (state.session.role !== role) return <AccessRestricted role={role} />;
 
@@ -157,8 +138,7 @@ export function DashboardLayout({ role }: { role: Role }) {
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('dash.searchPh')} className="input h-10 rounded-full bg-[#f5f6f8] pl-10" aria-label="Search" />
             </form>
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-              <span className="hidden rounded-full bg-navy-50 px-3 py-1.5 text-[11px] font-medium text-navy-700 xl:inline">{isRealClock() ? 'Today' : 'Demo date'} · {now().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
-              <RoleSwitcher />
+              <span className="hidden rounded-full bg-navy-50 px-3 py-1.5 text-[11px] font-medium text-navy-700 xl:inline">Today · {now().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
               <div className="hidden sm:block"><LanguageSwitch /></div>
               <NotificationBell role={role} />
               <div className="relative">
@@ -167,14 +147,8 @@ export function DashboardLayout({ role }: { role: Role }) {
                 </button>
                 {userMenu && (
                   <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-[#e4e7ee] bg-white py-1 shadow-lift animate-fadeUp">
-                    <div className="border-b border-[#eef0f4] px-4 py-2.5"><p className="text-sm font-semibold">{state.session.name}</p><p className="text-xs capitalize text-ink-faint">{t(`role.${role}` as DictKey)} · {state.session.method === 'demo' ? 'demo login' : state.session.method}</p></div>
+                    <div className="border-b border-[#eef0f4] px-4 py-2.5"><p className="text-sm font-semibold">{state.session.name}</p><p className="text-xs capitalize text-ink-faint">{t(`role.${role}` as DictKey)} · {state.session.staffCode ?? state.session.email ?? state.session.method}</p></div>
                     <div className="px-4 py-2 sm:hidden"><LanguageSwitch /></div>
-                    {live ? null : (
-                      <>
-                        <button onClick={resetDemo} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm hover:bg-[#f5f6f8]"><RotateCcw size={15} />Reset demo data</button>
-                        <button onClick={() => switchMode('live', '/login')} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm hover:bg-[#f5f6f8]"><ExternalLink size={15} />Leave demo · live site</button>
-                      </>
-                    )}
                     <button onClick={() => { actions.logout(); nav(loginPath); }} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} />{t('nav.logout')}</button>
                   </div>
                 )}
@@ -189,9 +163,8 @@ export function DashboardLayout({ role }: { role: Role }) {
 }
 
 function AccessRestricted({ role }: { role: Role }) {
-  const { state, actions, live } = useStore();
+  const { state } = useStore();
   const { t } = useI18n();
-  const nav = useNavigate();
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface-muted p-6">
       <div className="card max-w-md p-8 text-center">
@@ -200,7 +173,6 @@ function AccessRestricted({ role }: { role: Role }) {
         <p className="mt-2 text-sm text-ink-soft">You are signed in as <b>{t(`role.${state.session!.role}` as DictKey)}</b>. The {t(`role.${role}` as DictKey)} dashboard is not available to your account.</p>
         <div className="mt-6 flex flex-col gap-2">
           <Link to={`/app/${state.session!.role}`} className="btn btn-md btn-navy">Go to my dashboard</Link>
-          {!live && <button onClick={() => { actions.login(DEMO_IDENTITIES[role]); nav(`/app/${role}`); }} className="btn btn-md btn-outline">Demo: switch to {t(`role.${role}` as DictKey)}</button>}
         </div>
       </div>
     </div>

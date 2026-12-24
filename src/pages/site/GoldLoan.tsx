@@ -1,6 +1,6 @@
 import { BadgeCheck, Coins, Handshake, HeartHandshake, Percent, ShieldCheck, Timer, Zap } from 'lucide-react';
 import { GoldForm } from '@/components/shared/Forms';
-import { DemoNote } from '@/components/ui';
+import { InfoNote } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
 
 /** Gold coin icon badge used across the page. */
@@ -114,7 +114,7 @@ export default function GoldLoan() {
                 </ul>
               </div>
             )}
-            <div className="mt-5"><DemoNote>Lovewanshi provides lead assistance only. Loans are evaluated, sanctioned and disbursed by the partner bank / NBFC as per their policy.</DemoNote></div>
+            <div className="mt-5"><InfoNote>Lovewanshi provides lead assistance only. Loans are evaluated, sanctioned and disbursed by the partner bank / NBFC as per their policy.</InfoNote></div>
           </div>
           <div className="hidden lg:block" aria-hidden />
         </div>

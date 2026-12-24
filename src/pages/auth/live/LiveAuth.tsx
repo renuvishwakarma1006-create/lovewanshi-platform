@@ -62,16 +62,16 @@ export async function uploadAvatar(file: File): Promise<string> {
 }
 
 /**
- * Once the store has a live session: new customers without a name finish their
+ * Once the store has a session: new customers without a name finish their
  * profile first; everyone else goes to the page they asked for (or their dashboard).
  */
 function useAfterSignIn(requested: string | null) {
-  const { state, live, toast } = useStore();
+  const { state, toast } = useStore();
   const nav = useNavigate();
   const done = useRef(false);
   const id = state.session?.authUserId;
   useEffect(() => {
-    if (!live || !state.session || done.current) return;
+    if (!state.session || done.current) return;
     done.current = true;
     const s = state.session;
     void (async () => {
@@ -84,7 +84,7 @@ function useAfterSignIn(requested: string | null) {
       nav(target, { replace: true });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, id]);
+  }, [id]);
 }
 
 function RememberMe() {
@@ -346,7 +346,7 @@ export function LiveSignup() {
 /* ================================================================== */
 export function AuthCallback() {
   const nav = useNavigate();
-  const { state, live } = useStore();
+  const { state } = useStore();
   const requested = useMemo(() => peekNext(), []);
   const url = useMemo(() => {
     const p = new URLSearchParams(initialAuthUrl.search);
@@ -361,7 +361,7 @@ export function AuthCallback() {
   }, [url.type, nav]);
   useEffect(() => { const t = window.setTimeout(() => setTimedOut(true), 9000); return () => window.clearTimeout(t); }, []);
 
-  const failed = url.error || (timedOut && live && !state.session);
+  const failed = url.error || (timedOut && !state.session);
   if (failed) {
     const cancelled = url.error === 'access_denied' && !/expired/i.test(url.desc ?? '') && url.code !== 'otp_expired';
     const expired = url.code === 'otp_expired' || /expired/i.test(url.desc ?? '');
@@ -392,7 +392,7 @@ export function AuthCallback() {
 /* COMPLETE PROFILE (first sign-in without a name)                     */
 /* ================================================================== */
 export function CompleteProfile() {
-  const { state, live, toast, reload } = useStore();
+  const { state, toast, reload } = useStore();
   const nav = useNavigate();
   const s = state.session;
   const [name, setName] = useState(s && s.name !== 'New Customer' && s.name !== s.email ? s.name : '');
@@ -400,7 +400,7 @@ export function CompleteProfile() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (live && !s) { const t = window.setTimeout(() => { if (!state.session) nav('/login', { replace: true }); }, 4000); return () => window.clearTimeout(t); } }, [live, s, state.session, nav]);
+  useEffect(() => { if (!s) { const t = window.setTimeout(() => { if (!state.session) nav('/login', { replace: true }); }, 4000); return () => window.clearTimeout(t); } }, [s, state.session, nav]);
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 3 || !/[a-z\u0900-\u097F]/i.test(name)) return setErr('Please enter your full name (at least 3 letters).');

@@ -55,7 +55,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
 
 export function Navbar() {
   const { t, lang } = useI18n();
-  const { state, actions, live } = useStore();
+  const { state, actions } = useStore();
   const menus = useMenus();
   const [open, setOpen] = useState(false);
   const [drop, setDrop] = useState<string | null>(null);
@@ -141,7 +141,7 @@ export function Navbar() {
                   {m.items && <div className="grid gap-0.5 pb-2 pl-3">{m.items.map((it) => <Link key={it.to + it.label} to={it.to} className="rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-white">{it.label}</Link>)}</div>}
                 </details>
               ))}
-              <div className="mt-2 flex items-center justify-between gap-3 px-1"><LanguageSwitch />{!live && <span className="rounded-full bg-gold-100 px-2.5 py-0.5 text-[11px] font-semibold text-gold-700">Demo data</span>}</div>
+              <div className="mt-2 flex items-center justify-between gap-3 px-1"><LanguageSwitch /></div>
               <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" className="btn btn-md mt-2 bg-[#25d366] text-white"><WaIcon size={16} />{lang === 'hi' ? 'व्हाट्सऐप पर पूछताछ' : 'Enquire on WhatsApp'}</a>
               {!s && <Link to="/login" className="btn btn-md btn-navy">{t('nav.login')}</Link>}
             </nav>

@@ -1,7 +1,7 @@
 /**
- * Vector vehicle illustrations used in Phase 1 in place of photographs, so the demo
- * never shows broken images. Phase 2: pass a real `src` (uploaded photo URL) and the
- * component renders the photo instead, keeping layouts unchanged.
+ * Vector vehicle illustrations shown when a listing has no photograph, so the site
+ * never shows broken images. Pass a real `src` (uploaded photo URL) and the component
+ * renders the photo instead, keeping layouts unchanged.
  */
 import { createContext, useContext, useId, type ReactNode } from 'react';
 

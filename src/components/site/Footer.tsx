@@ -15,7 +15,7 @@ const SOCIAL = [
 /** Emerald footer from the reference: logo, links, social icons, then copyright and tagline. */
 export function Footer() {
   const { t } = useI18n();
-  const { state, live } = useStore();
+  const { state } = useStore();
   return (
     <footer className="relative overflow-hidden bg-navy-900 text-white/75">
       <div className="h-1 bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500" />
@@ -44,7 +44,7 @@ export function Footer() {
       </div>
       <div className="relative border-t border-white/10">
         <div className="container-x flex flex-col items-center justify-between gap-3 py-5 text-[13px] sm:flex-row">
-          <span>© {new Date().getFullYear()} Lovewanshi Enterprises and Auto Dealer. All Rights Reserved.{live ? '' : ' · Demo data'}</span>
+          <span>© {new Date().getFullYear()} Lovewanshi Enterprises and Auto Dealer. All Rights Reserved.</span>
           <span className="flex items-center gap-5">
             <em className="font-editorial text-[16px] text-gold-300">{t('footer.tagline')}</em>
             <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex h-9 w-9 items-center justify-center rounded-full bg-gold-300 text-navy-900 transition hover:-translate-y-0.5" aria-label="Back to top"><ArrowUp size={16} /></button>

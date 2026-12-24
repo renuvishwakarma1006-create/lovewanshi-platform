@@ -12,7 +12,7 @@ import { inr, pct } from '@/lib/format';
 import type { LeadSource, VehicleCategory } from '@/types';
 
 export default function OwnerOverview() {
-  const { state, live } = useStore();
+  const { state } = useStore();
   const nav = useNavigate();
   const E = state.enquiries;
   const byMonth = enquiriesByMonth(E);
@@ -34,7 +34,7 @@ export default function OwnerOverview() {
         actions={<><Link to="/app/owner/reports" className="btn btn-md btn-outline">Full reports</Link><Link to="/app/owner/enquiries" className="btn btn-md btn-navy">View enquiries</Link></>} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="Total enquiries" value={E.length} icon={<ClipboardList size={17} />} delta={pct(cur.total - prev.total, prev.total)} hint={live ? "all time" : "all time, demo data"} onClick={() => nav('/app/owner/enquiries')} />
+        <StatCard label="Total enquiries" value={E.length} icon={<ClipboardList size={17} />} delta={pct(cur.total - prev.total, prev.total)} hint="all time" onClick={() => nav('/app/owner/enquiries')} />
         <StatCard label="New enquiries" value={E.filter((e) => e.status === 'new').length} icon={<Inbox size={17} />} tone="blue" hint="awaiting first contact" onClick={() => nav('/app/owner/enquiries')} />
         <StatCard label="Pending enquiries" value={E.filter((e) => ['pending', 'negotiation', 'contacted'].includes(e.status)).length} icon={<Hourglass size={17} />} tone="red" hint="contacted · negotiation · pending" />
         <StatCard label="Converted" value={E.filter((e) => e.status === 'converted').length} icon={<CheckCircle2 size={17} />} tone="green" hint={`${pct(E.filter((e) => e.status === 'converted').length, E.length)}% conversion rate`} />
@@ -46,10 +46,10 @@ export default function OwnerOverview() {
         <StatCard label="Service requests" value={state.serviceRequests.length} icon={<Wrench size={17} />} tone="violet" hint={`${state.serviceRequests.filter((s) => s.status === 'requested' || s.status === 'scheduled').length} open`} onClick={() => nav('/app/owner/service')} />
       </div>
 
-      <div className="mt-5"><TodayCallout followUps={live ? state.followUps : state.followUps.filter((f) => f.employeeId === 'e1')} onOpen={() => nav('/app/owner/follow-ups')} /></div>
+      <div className="mt-5"><TodayCallout followUps={state.followUps} onOpen={() => nav('/app/owner/follow-ups')} /></div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        <Card className="xl:col-span-2" title="Monthly business performance" subtitle={live ? 'Sales value (₹) from monthly figures' : 'Sales value (₹) — demo figures'} action={revLast && <div className="text-right"><p className="font-display text-xl font-semibold">{inr(revLast.revenue, true)}</p><p className={`text-xs ${revDelta >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{revDelta >= 0 ? '▲' : '▼'} {Math.abs(revDelta)}% vs last month · {revLast.unitsSold} units</p></div>}>
+        <Card className="xl:col-span-2" title="Monthly business performance" subtitle="Sales value (₹) from monthly figures" action={revLast && <div className="text-right"><p className="font-display text-xl font-semibold">{inr(revLast.revenue, true)}</p><p className={`text-xs ${revDelta >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{revDelta >= 0 ? '▲' : '▼'} {Math.abs(revDelta)}% vs last month · {revLast.unitsSold} units</p></div>}>
           {rev.length ? <BarChart labels={rev.map((r) => monthLabel(r.month))} series={[{ name: 'Sales value', values: rev.map((r) => r.revenue) }]} format={(v) => inr(v, true)} height={250} />
             : <EmptyState title="No sales figures yet" text="Monthly sales totals will appear here once they are recorded in the business_monthly table." />}
         </Card>

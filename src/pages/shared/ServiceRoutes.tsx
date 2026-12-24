@@ -1,30 +1,24 @@
-// Live mode uses the Supabase service-centre module; the demo keeps its original local screens.
+// Service centre routes for each dashboard (backed by Supabase).
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, ChevronRight, PackageSearch, Wrench } from 'lucide-react';
-import { isLive } from '@/lib/mode';
 import { supabase } from '@/lib/supabase';
-import { Badge, Card, DemoNote } from '@/components/ui';
+import { Badge, Card } from '@/components/ui';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { BookingDetail, BookingsBoard } from '@/components/service/BookingAdmin';
 import { EmptyBlock, ErrorBlock, LoadingBlock, StatusPill, TrackedBookingView } from '@/components/service/ServiceUi';
 import ServiceCentreAdmin from '@/pages/owner/ServiceCentre';
-import { OwnerService } from '@/pages/owner/Pages';
-import { EmployeeServiceLeads } from '@/pages/employee/Employee';
-import { CustomerService } from '@/pages/customer/Customer';
 import { fmtDate, relTime } from '@/lib/date';
 import { cn } from '@/lib/format';
 import { rupees, trackBooking, useAsync, type Booking, type PartEnquiry } from '@/services/serviceCentre';
 
-export const OwnerServiceRoute = () => (isLive ? <ServiceCentreAdmin /> : <OwnerService />);
+export const OwnerServiceRoute = () => <ServiceCentreAdmin />;
 export const OwnerBookingRoute = () => <BookingDetail role="owner" backTo="/app/owner/service?tab=bookings" />;
-export const EmployeeServiceRoute = () => (isLive ? <BookingsBoard role="employee" detailBase="/app/employee/service-leads" title="Service bookings" /> : <EmployeeServiceLeads />);
+export const EmployeeServiceRoute = () => <BookingsBoard role="employee" detailBase="/app/employee/service-leads" title="Service bookings" />;
 export const EmployeeBookingRoute = () => <BookingDetail role="employee" backTo="/app/employee/service-leads" />;
-export const ManagerServiceRoute = () => (isLive
-  ? <BookingsBoard role="manager" detailBase="/app/manager/service" title="Service bookings" />
-  : <><PageHeader title="Service bookings" sub="Your team’s service bookings" /><DemoNote>Service bookings for managers are available on the live site.</DemoNote></>);
+export const ManagerServiceRoute = () => <BookingsBoard role="manager" detailBase="/app/manager/service" title="Service bookings" />;
 export const ManagerBookingRoute = () => <BookingDetail role="manager" backTo="/app/manager/service" />;
-export const CustomerServiceRoute = () => (isLive ? <CustomerServiceLive /> : <CustomerService />);
+export const CustomerServiceRoute = () => <CustomerServiceLive />;
 
 function CustomerServiceLive() {
   const data = useAsync(async () => {

@@ -8,7 +8,6 @@ import { VehicleCard } from '@/components/site/VehicleCard';
 import { Badge, Card, EmptyState, Modal, Tabs } from '@/components/ui';
 import { EnquiryForm, FinanceForm } from '@/components/shared/Forms';
 import { VehicleFinancePartners } from '@/pages/site/partners/FinancePartners';
-import { isLive } from '@/lib/mode';
 import { inr, cn } from '@/lib/format';
 import { fmtDate } from '@/lib/date';
 import { CATEGORIES } from '@/data/catalog';
@@ -95,7 +94,7 @@ export default function VehicleDetail() {
                 )}
               </div>
             </div>
-            {isLive && <VehicleFinancePartners category={v.category} onEnquire={() => setFinanceOpen(true)} />}
+            <VehicleFinancePartners category={v.category} onEnquire={() => setFinanceOpen(true)} />
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">

@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Eye, EyeOff, MessageSquareReply, Pencil, Plus, RotateCcw, Star, Trash2, Check, Plug } from 'lucide-react';
+import { Download, Eye, EyeOff, MessageSquareReply, Pencil, Plus, Star, Trash2, Check, Plug } from 'lucide-react';
 import type { Role, Vehicle, VehicleCategory } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Avatar, Badge, Button, Card, DemoNote, Field, Input, Modal, Progress, SearchBox, Select, StatCard, StatusBadge, Stars, Tabs, Textarea, Toggle } from '@/components/ui';
+import { Avatar, Badge, Button, Card, InfoNote, Field, Input, Modal, SearchBox, Select, StatCard, StatusBadge, Stars, Tabs, Textarea, Toggle } from '@/components/ui';
 import { BarChart, DonutChart, HBarChart, LineChart, SERIES } from '@/components/charts';
 import { EnquiriesView } from '@/components/dashboard/modules/Enquiries';
 import { FollowUpWorkspace } from '@/components/dashboard/modules/FollowUps';
-import { FinanceDetailPage, FinanceTable, FIN_STATUSES } from '@/components/dashboard/modules/Finance';
-import { CustomersView, GoldTable, NotificationsView, ServiceTable } from '@/components/dashboard/modules/Ops';
+import { FIN_STATUSES } from '@/components/dashboard/modules/Finance';
+import { CustomersView, GoldTable, NotificationsView } from '@/components/dashboard/modules/Ops';
 import { FilterBar, TableWrap } from '@/components/dashboard/modules/common';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { WhatsAppSettings } from '@/components/dashboard/modules/WhatsAppSettings';
@@ -17,44 +17,14 @@ import { VehicleArt } from '@/components/site/VehicleArt';
 import { CATEGORIES, LOCATIONS } from '@/data/catalog';
 import { CAT_LABEL, SOURCE_LABEL, countBy, downloadCsv, enquiriesByDay, enquiriesByMonth, enquiriesByWeek, inRange } from '@/lib/analytics';
 import { fmtDate, fmtDateTime, monthLabel, relTime } from '@/lib/date';
-import { cn, inr, pct, title } from '@/lib/format';
+import { inr, pct, title } from '@/lib/format';
 
 export const OwnerEnquiries = () => (<><PageHeader title="Enquiries" sub="Every enquiry across branches — open a record to assign, update status or set a reminder" /><EnquiriesView canAssign /></>);
 export const OwnerCustomers = () => (<><PageHeader title="Customers" sub="Customer directory with interaction history" /><CustomersView /></>);
 export const OwnerFollowUps = () => (<><PageHeader title="Follow-up reminders" sub="All scheduled callbacks across the team" /><FollowUpWorkspace /></>);
 export const OwnerNotifications = () => (<><PageHeader title="Notifications" /><NotificationsView /></>);
-export const OwnerFinanceDetail = () => <FinanceDetailPage backTo="/app/owner/finance" canUpdate />;
 
-export function OwnerFinance() {
-  const { state } = useStore();
-  const a = state.financeApps;
-  return (
-    <>
-      <PageHeader title="Finance applications" sub="Master view of every application sent to bank partners" />
-      <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {FIN_STATUSES.map((s) => <StatCard key={s} label={title(s)} value={a.filter((x) => x.status === s).length} tone={s === 'approved' || s === 'completed' ? 'green' : s === 'rejected' ? 'red' : s === 'documents-required' ? 'gold' : 'navy'} />)}
-      </div>
-      <FinanceTable linkBase="/app/owner/finance" />
-    </>
-  );
-}
 
-export function OwnerService() {
-  const { state } = useStore();
-  const r = state.serviceRequests;
-  return (
-    <>
-      <PageHeader title="Service centre" sub="Manage service requests and appointments" actions={<Link to="/service" className="btn btn-md btn-outline">Public booking page</Link>} />
-      <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Open requests" value={r.filter((x) => x.status === 'requested').length} tone="blue" />
-        <StatCard label="Scheduled" value={r.filter((x) => x.status === 'scheduled').length} tone="violet" />
-        <StatCard label="In workshop" value={r.filter((x) => x.status === 'in-progress').length} tone="gold" />
-        <StatCard label="Completed" value={r.filter((x) => x.status === 'completed').length} tone="green" hint={`${inr(r.filter((x) => x.status === 'completed').reduce((s, x) => s + (x.estimate ?? 0), 0), true)} billed (demo)`} />
-      </div>
-      <ServiceTable />
-    </>
-  );
-}
 
 export function OwnerGold() {
   const { state } = useStore();
@@ -147,7 +117,7 @@ export function OwnerVehicles() {
               <p className="label">Preview & colour</p>
               <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={form.category} color={form.color} /></div>
               <input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} className="mt-3 h-10 w-full cursor-pointer rounded-lg" aria-label="Paint colour" />
-              <DemoNote className="mt-3">Photo upload will be enabled in Phase 2 (cloud storage).</DemoNote>
+              <InfoNote className="mt-3">Vehicle photo upload is not available yet — listings show an illustration until it is.</InfoNote>
             </div>
           </div>
         )}
@@ -157,37 +127,6 @@ export function OwnerVehicles() {
 }
 
 // ---------------- Banks ----------------
-export function OwnerBanks() {
-  const { state } = useStore();
-  const [bank, setBank] = useState<string>('');
-  const apps = state.financeApps;
-  return (
-    <>
-      <PageHeader title="Bank partners" sub="Master view of all bank partners and the leads shared with each" />
-      <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {state.banks.map((b) => {
-          const mine = apps.filter((a) => a.bankId === b.id);
-          const appr = mine.filter((a) => a.status === 'approved' || a.status === 'completed').length;
-          const decided = mine.filter((a) => ['approved', 'completed', 'rejected'].includes(a.status)).length;
-          const gold = state.goldLeads.filter((g) => g.bankId === b.id).length;
-          return (
-            <button key={b.id} onClick={() => setBank(bank === b.id ? '' : b.id)} className={cn('card p-5 text-left transition hover:shadow-lift', bank === b.id && 'ring-2 ring-gold-400')}>
-              <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span><div><p className="font-semibold">{b.name}</p><p className="text-xs text-ink-faint">{b.branch} · {b.contactPerson}</p></div></div>
-              <div className="mt-4 grid grid-cols-4 gap-2 text-center text-xs">
-                {[['Leads', mine.length], ['Pending', mine.filter((a) => ['submitted', 'under-review', 'documents-required'].includes(a.status)).length], ['Approved', appr], ['Gold', gold]].map(([l, v]) => <div key={l as string} className="rounded-lg bg-[#f5f6f8] py-2"><p className="font-display text-base font-semibold">{v as number}</p><p className="text-ink-faint">{l as string}</p></div>)}
-              </div>
-              <div className="mt-3"><div className="mb-1 flex justify-between text-xs"><span className="text-ink-faint">Approval rate</span><b>{pct(appr, decided)}%</b></div><Progress value={pct(appr, decided)} tone="green" /></div>
-              <p className="mt-3 text-xs text-ink-soft">{inr(mine.reduce((s, a) => s + a.loanAmount, 0), true)} requested · {b.rate}</p>
-            </button>
-          );
-        })}
-      </div>
-      <Card title={bank ? `Leads shared with ${state.banks.find((b) => b.id === bank)?.name}` : 'All bank leads'} subtitle="Click a bank card to filter" bodyClass="pt-4">
-        <FinanceTable base={bank ? apps.filter((a) => a.bankId === bank) : apps} showBank={!bank} linkBase="/app/owner/finance" />
-      </Card>
-    </>
-  );
-}
 
 // ---------------- Reviews ----------------
 export function OwnerReviews() {
@@ -307,7 +246,7 @@ export function OwnerReports() {
           </table>
         </Card>
       </div>
-      <Card className="mt-5" title="Team performance trend" subtitle="All employees — monthly calls (demo records)">
+      <Card className="mt-5" title="Team performance trend" subtitle="All employees — monthly calls">
         <LineChart labels={teamSeries(state.employees).map((m) => monthLabel(m.month))} series={[{ name: 'Total calls', values: teamSeries(state.employees).map((m) => m.totalCalls) }, { name: 'Successful calls', values: teamSeries(state.employees).map((m) => m.successfulCalls) }]} />
       </Card>
     </>
@@ -339,7 +278,7 @@ export function OwnerActivity() {
 
 // ---------------- Settings ----------------
 export function OwnerSettings() {
-  const { state, actions, resetDemo, live } = useStore();
+  const { state, actions } = useStore();
   const [f, setF] = useState(state.settings);
   return (
     <>
@@ -366,20 +305,16 @@ export function OwnerSettings() {
           </Card>
           <Card title="Integrations">
             <ul className="space-y-2.5">
-              {([['Supabase database & auth', live ? 'on' : 'off'], ['WhatsApp Cloud API', live ? 'below' : 'off'], ['SMS OTP provider', 'dash'], ['Google sign-in (OAuth)', 'dash'], ['Bank partner APIs', 'off'], ['Call tracking', 'off']] as const).map(([x, st]) => (
+              {([['Supabase database & sign-in', 'on'], ['WhatsApp Cloud API', 'below'], ['Customer emails (SMTP)', 'dash'], ['Bank partner APIs', 'off'], ['Call tracking', 'off']] as const).map(([x, st]) => (
                 <li key={x} className="flex items-center justify-between text-sm"><span className="flex items-center gap-2"><Plug size={14} className="text-ink-faint" />{x}</span>
-                  {st === 'on' ? <Badge tone="green">Connected</Badge> : st === 'below' ? <Badge tone="gold">Set up below</Badge> : st === 'dash' && live ? <Badge tone="gray">Supabase dashboard</Badge> : <Badge tone="gray">Not connected</Badge>}
+                  {st === 'on' ? <Badge tone="green">Connected</Badge> : st === 'below' ? <Badge tone="gold">Set up below</Badge> : st === 'dash' ? <Badge tone="gray">Supabase dashboard</Badge> : <Badge tone="gray">Not connected</Badge>}
                 </li>))}
             </ul>
           </Card>
-          {!live && <Card title="Demo data">
-            <p className="mb-3 text-sm text-ink-soft">All changes are stored in this browser only. Reset to restore the original sample dataset.</p>
-            <Button variant="outline" icon={<RotateCcw size={15} />} onClick={resetDemo}>Reset demo data</Button>
-          </Card>}
         </div>
       </div>
       <div id="whatsapp" className="mt-5 scroll-mt-24">
-        {live ? <WhatsAppSettings /> : <Card title="WhatsApp Cloud API" subtitle="Live site only"><p className="text-sm text-ink-soft">On the live site the owner connects the WhatsApp Business number here (phone number ID + access token), sends a test message and switches automatic customer updates on.</p></Card>}
+        <WhatsAppSettings />
       </div>
     </>
   );

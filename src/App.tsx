@@ -1,12 +1,11 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { BrowserRouter, Link, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { SiteLayout, ScrollToTop } from '@/components/site/SiteLayout';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { ReviewInvite } from '@/components/shared/ReviewInvite';
 import { Toaster } from '@/components/ui';
 import { initialAuthUrl, supabase } from '@/lib/supabase';
-import { isLive } from '@/lib/mode';
 import Home from '@/pages/site/Home';
 
 const Inventory = lazy(() => import('@/pages/site/Inventory'));
@@ -37,7 +36,6 @@ const Recover = lazy(() => auth().then((m) => ({ default: m.Recover })));
 const ResetPassword = lazy(() => auth().then((m) => ({ default: m.ResetPassword })));
 const AuthCallback = lazy(() => auth().then((m) => ({ default: m.AuthCallback })));
 const CompleteProfile = lazy(() => auth().then((m) => ({ default: m.CompleteProfile })));
-const DemoEntry = lazy(() => auth().then((m) => ({ default: m.DemoEntry })));
 
 // Helper to lazy-load a named export
 function lz<T extends Record<string, unknown>>(loader: () => Promise<T>, name: keyof T) {
@@ -118,12 +116,12 @@ export default function App() {
         <Route path="signup" element={<S><Signup /></S>} />
         <Route path="staff-login" element={<S><StaffLogin /></S>} />
         <Route path="verify" element={<S><VerifyOtp /></S>} />
+        {/* old demo links */}
+        <Route path="demo/*" element={<Navigate to="/" replace />} />
         <Route path="recover" element={<S><Recover /></S>} />
         <Route path="reset-password" element={<S><ResetPassword /></S>} />
         <Route path="auth/callback" element={<S><AuthCallback /></S>} />
         <Route path="welcome" element={<S><CompleteProfile /></S>} />
-        <Route path="demo" element={<S><DemoEntry /></S>} />
-        <Route path="demo/:role" element={<S><DemoEntry /></S>} />
 
         <Route path="app/owner" element={<DashboardLayout role="owner" />}>
           <Route index element={<S><Owner.Overview /></S>} />
@@ -219,7 +217,6 @@ export default function App() {
 function RecoveryRedirect() {
   const nav = useNavigate();
   useEffect(() => {
-    if (!isLive) return;
     if (/(^|[#&?])type=recovery(&|$)/.test(initialAuthUrl.hash) && initialAuthUrl.path !== '/reset-password') nav('/reset-password', { replace: true });
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY' && window.location.pathname !== '/reset-password') nav('/reset-password', { replace: true });

@@ -257,7 +257,8 @@ export function Toaster() {
   );
 }
 
-export function DemoNote({ children, className }: { children: ReactNode; className?: string }) {
+/** A small highlighted note (disclaimers, notices). */
+export function InfoNote({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn('flex items-start gap-2 rounded-xl border border-dashed border-gold-300 bg-gold-50/70 px-3.5 py-2.5 text-xs text-gold-900', className)}>
       <Info size={14} className="mt-0.5 shrink-0" />

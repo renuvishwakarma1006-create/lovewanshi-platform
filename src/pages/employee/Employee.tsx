@@ -4,12 +4,11 @@ import { CalendarClock, CheckCircle2, ClipboardList, Hourglass, ListChecks, Phon
 import { useStore } from '@/store/AppStore';
 import { useScope } from '@/components/dashboard/useScope';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Avatar, Badge, Card, DemoNote, SearchBox, Select, StatCard, StatusBadge } from '@/components/ui';
+import { Avatar, Badge, Card, InfoNote, SearchBox, Select, StatCard, StatusBadge } from '@/components/ui';
 import { BarChart } from '@/components/charts';
 import { EnquiriesView } from '@/components/dashboard/modules/Enquiries';
 import { FollowUpWorkspace, TodayCallout, isOverdue } from '@/components/dashboard/modules/FollowUps';
-import { FinanceDetailPage, FinanceTable } from '@/components/dashboard/modules/Finance';
-import { CustomersView, NotificationsView, ServiceTable } from '@/components/dashboard/modules/Ops';
+import { CustomersView, NotificationsView } from '@/components/dashboard/modules/Ops';
 import { PerformancePanel } from '@/components/dashboard/modules/Performance';
 import { ProfilePage } from '@/pages/shared/Profile';
 import { fmtDate, fmtDateTime, fmtTime, isToday, monthLabel, now } from '@/lib/date';
@@ -41,7 +40,7 @@ export function EmployeeOverview() {
         <StatCard label="Pending enquiries" value={scope.enquiries.filter((x) => ['contacted', 'negotiation', 'pending'].includes(x.status)).length} icon={<Hourglass size={17} />} tone="red" />
         <StatCard label="Completed" value={scope.enquiries.filter((x) => x.status === 'converted' || x.status === 'lost').length} icon={<CheckCircle2 size={17} />} tone="green" />
         <StatCard label="Upcoming callbacks" value={upcoming.length + todayFU.length} icon={<CalendarClock size={17} />} tone="violet" onClick={() => nav('/app/employee/follow-ups')} />
-        <StatCard label="Today’s calls" value={today?.calls ?? 0} icon={<PhoneCall size={17} />} hint={`${today?.connected ?? 0} connected · demo`} />
+        <StatCard label="Today’s calls" value={today?.calls ?? 0} icon={<PhoneCall size={17} />} hint={`${today?.connected ?? 0} connected`} />
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
         <Card title="Today’s tasks" subtitle="Tick off as you go" className="xl:col-span-2" bodyClass="p-0">
@@ -72,7 +71,7 @@ export function EmployeeOverview() {
           <ul className="space-y-3 text-sm">
             {[['Calls made', m.totalCalls], ['Connect rate', `${pct(m.successfulCalls, m.totalCalls)}%`], ['Enquiries converted', m.enquiriesConverted], ['Follow-ups completed', m.followUpsCompleted], ['Finance leads', m.financeLeads], ['Service leads', m.serviceLeads]].map(([l, v]) => <li key={l as string} className="flex justify-between"><span className="text-ink-soft">{l as string}</span><b>{v as string}</b></li>)}
           </ul>
-          <DemoNote className="mt-4">Call counts are demo records — real call tracking arrives in a later phase.</DemoNote>
+          <InfoNote className="mt-4">Call tracking is not connected yet, so call counts stay at zero until it is.</InfoNote>
         </Card>
       </div>
       <Card className="mt-5" title="New enquiries assigned to you" bodyClass="p-0">
@@ -87,9 +86,6 @@ export function EmployeeOverview() {
 export const EmployeeEnquiries = () => (<><PageHeader title="My enquiries" sub="Enquiries assigned to you" /><EnquiriesView showTeam={false} /></>);
 export const EmployeeCustomers = () => (<><PageHeader title="My customers" sub="Customers you are responsible for" /><CustomersView showOwner={false} /></>);
 export const EmployeeFollowUps = () => (<><PageHeader title="Follow-up reminders" sub="Review previous negotiations before every call" /><FollowUpWorkspace /></>);
-export const EmployeeFinanceLeads = () => (<><PageHeader title="Finance leads" sub="Applications from your customers" /><FinanceTable linkBase="/app/employee/finance-leads" /></>);
-export const EmployeeFinanceDetail = () => <FinanceDetailPage backTo="/app/employee/finance-leads" canUpdate={false} />;
-export const EmployeeServiceLeads = () => (<><PageHeader title="Service leads" sub="Service requests from your customers" /><ServiceTable showStaff={false} /></>);
 export function EmployeePerformance() { const { employee } = useScope(); return (<><PageHeader title="My performance" sub="Monthly metrics, targets and daily work log" /><PerformancePanel employee={employee!} /></>); }
 export const EmployeeNotifications = () => (<><PageHeader title="Notifications" /><NotificationsView /></>);
 export function EmployeeProfile() {

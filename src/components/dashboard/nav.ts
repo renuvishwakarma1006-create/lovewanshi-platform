@@ -3,7 +3,6 @@ import {
   MessageSquareQuote, PhoneCall, Settings, ShieldCheck, Star, User, UserCog, Users, Wrench, ScrollText, Wallet, type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/types';
-import { isLive } from '@/lib/mode';
 import type { DictKey } from '@/i18n/dict';
 
 export interface NavItem { to: string; k: DictKey; icon: LucideIcon; badge?: 'notifications' | 'followups' | 'newEnquiries' | 'pendingReviews' | 'newApps' }
@@ -15,12 +14,12 @@ const owner: NavItem[] = [
   { to: 'service', k: 'dash.service', icon: Wrench }, { to: 'gold', k: 'dash.gold', icon: Coins }, { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall },
   { to: 'reviews', k: 'dash.reviews', icon: Star, badge: 'pendingReviews' }, { to: 'reports', k: 'dash.reports', icon: BarChart3 },
   { to: 'activity', k: 'dash.activity', icon: Activity }, { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' },
-  ...(isLive ? [{ to: 'staff', k: 'dash.staffAccounts', icon: ShieldCheck } as NavItem] : []), { to: 'settings', k: 'dash.settings', icon: Settings },
+  { to: 'staff', k: 'dash.staffAccounts', icon: ShieldCheck }, { to: 'settings', k: 'dash.settings', icon: Settings },
 ];
 const manager: NavItem[] = [
   { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'cases', k: 'dash.cases', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'team', k: 'dash.team', icon: Users },
   { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall }, { to: 'service', k: 'dash.service', icon: Wrench },
-  ...(isLive ? [{ to: 'finance', k: 'dash.financeEnquiries', icon: FileText } as NavItem] : []), { to: 'performance', k: 'dash.performance', icon: BarChart3 },
+  { to: 'finance', k: 'dash.financeEnquiries', icon: FileText }, { to: 'performance', k: 'dash.performance', icon: BarChart3 },
   { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'profile', k: 'dash.profile', icon: User },
 ];
 const employee: NavItem[] = [
@@ -29,13 +28,10 @@ const employee: NavItem[] = [
   { to: 'finance-leads', k: 'dash.financeLeads', icon: FileText }, { to: 'service-leads', k: 'dash.serviceLeads', icon: Wrench },
   { to: 'performance', k: 'dash.myPerformance', icon: Gauge }, { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'profile', k: 'dash.profile', icon: User },
 ];
-const bank: NavItem[] = isLive ? [
+const bank: NavItem[] = [
   { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'enquiries', k: 'dash.enquiriesAssigned', icon: FileText },
   { to: 'rc', k: 'dash.rc', icon: Wallet }, { to: 'team', k: 'dash.team', icon: Users }, { to: 'reports', k: 'dash.reports', icon: BarChart3 },
   { to: 'audit', k: 'dash.audit', icon: ScrollText }, { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'profile', k: 'dash.profile', icon: Building2 },
-] : [
-  { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'applications', k: 'dash.applications', icon: FileText, badge: 'newApps' },
-  { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'profile', k: 'dash.profile', icon: Building2 },
 ];
 const customer: NavItem[] = [
   { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'saved', k: 'dash.saved', icon: Heart }, { to: 'enquiries', k: 'dash.myEnquiries', icon: ClipboardList },

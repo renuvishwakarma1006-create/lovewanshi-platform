@@ -4,26 +4,22 @@ import { ArrowLeft, Mail, MapPin, Phone, Plus, Send, UserPlus } from 'lucide-rea
 import type { Employee } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Avatar, Badge, Button, Card, EmptyState, Field, Input, Modal, Progress, SearchBox, Select, StatCard, StatusBadge, Tabs, Textarea } from '@/components/ui';
+import { Avatar, Badge, Button, Card, EmptyState, Modal, Progress, SearchBox, Select, StatCard, StatusBadge, Tabs, Textarea } from '@/components/ui';
 import { BarChart } from '@/components/charts';
 import { FilterBar, TableWrap, Timeline } from '@/components/dashboard/modules/common';
 import { PerformancePanel, sumMetrics, teamSeries } from '@/components/dashboard/modules/Performance';
 import { EnquiryDetail } from '@/components/dashboard/modules/Enquiries';
-import { LOCATIONS } from '@/data/catalog';
 import { fmtDate, inRangeDays, monthLabel, relTime } from './peopleUtils';
 import { inr, pct } from '@/lib/format';
 import type { Enquiry } from '@/types';
 
 // ======================= MANAGERS =======================
 export function ManagersList() {
-  const { state, actions, live } = useStore();
+  const { state } = useStore();
   const nav = useNavigate();
-  const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ name: '', phone: '', email: '', location: 'Bawdikheda', designation: 'Branch Manager' });
-  const [err, setErr] = useState('');
   return (
     <>
-      <PageHeader title="Managers" sub="Monitor each manager’s team, cases and monthly performance" actions={<Button variant="gold" icon={<UserPlus size={15} />} onClick={() => (live ? nav('/app/owner/staff') : setAdding(true))}>Add manager</Button>} />
+      <PageHeader title="Managers" sub="Monitor each manager’s team, cases and monthly performance" actions={<Button variant="gold" icon={<UserPlus size={15} />} onClick={() => nav('/app/owner/staff')}>Add manager</Button>} />
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {state.managers.map((m) => {
           const team = state.employees.filter((e) => e.managerId === m.id);
@@ -45,15 +41,6 @@ export function ManagersList() {
           );
         })}
       </div>
-      <Modal open={adding} onClose={() => setAdding(false)} title="Add manager" footer={<><Button variant="outline" onClick={() => setAdding(false)}>Cancel</Button><Button variant="gold" onClick={() => { if (!form.name.trim() || form.phone.replace(/\D/g, '').length < 10) return setErr('Name and a valid phone are required'); actions.addManager(form); setAdding(false); setForm({ ...form, name: '', phone: '', email: '' }); }}>Add manager</Button></>}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Full name" error={err}><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-          <Field label="Phone"><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 9XXXX XXXXX" /></Field>
-          <Field label="Email"><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
-          <Field label="Assigned location"><Select value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
-          <Field label="Designation" className="sm:col-span-2"><Input value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} /></Field>
-        </div>
-      </Modal>
     </>
   );
 }
@@ -177,14 +164,11 @@ export function ManagerProfile() {
 
 // ======================= EMPLOYEES =======================
 export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
-  const { state, actions, live } = useStore();
+  const { state, actions } = useStore();
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const [mgr, setMgr] = useState(scopeManager ?? '');
   const [loc, setLoc] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ name: '', phone: '', email: '', managerId: scopeManager ?? 'm1', location: 'Bawdikheda', designation: 'Sales Executive' });
-  const [err, setErr] = useState('');
   const base = state.employees.filter((e) => !scopeManager || e.managerId === scopeManager);
   const list = base.filter((e) => (!mgr || e.managerId === mgr) && (!loc || e.location === loc) && (!q || `${e.name} ${e.code}`.toLowerCase().includes(q.toLowerCase())));
   const cur = (e: Employee) => e.metrics[e.metrics.length - 1];
@@ -193,7 +177,7 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
   const total = sumMetrics(list.map(cur));
   return (
     <>
-      <PageHeader title={scopeManager ? 'My team' : 'Employees'} sub="Monthly work, calls and conversions for every team member (demo activity records)" actions={live && scopeManager ? undefined : <Button variant="gold" icon={<Plus size={15} />} onClick={() => (live ? nav('/app/owner/staff') : setAdding(true))}>Add employee</Button>} />
+      <PageHeader title={scopeManager ? 'My team' : 'Employees'} sub="Monthly work, calls and conversions for every team member" actions={scopeManager ? undefined : <Button variant="gold" icon={<Plus size={15} />} onClick={() => nav('/app/owner/staff')}>Add employee</Button>} />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search name or employee ID…" className="sm:w-64" />
         {!scopeManager && <Select value={mgr} onChange={(e) => setMgr(e.target.value)} className="h-10 sm:w-52" aria-label="Manager"><option value="">All managers</option>{state.managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>}
@@ -244,16 +228,6 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
           </tbody>
         </table>
       </TableWrap>
-      <Modal open={adding} onClose={() => setAdding(false)} title="Add employee" footer={<><Button variant="outline" onClick={() => setAdding(false)}>Cancel</Button><Button variant="gold" onClick={() => { if (!form.name.trim() || form.phone.replace(/\D/g, '').length < 10) return setErr('Name and a valid phone are required'); actions.addEmployee(form); setAdding(false); setErr(''); setForm({ ...form, name: '', phone: '', email: '' }); }}>Add employee</Button></>}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Full name" error={err}><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-          <Field label="Phone"><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 9XXXX XXXXX" /></Field>
-          <Field label="Email"><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
-          <Field label="Assigned manager"><Select value={form.managerId} disabled={!!scopeManager} onChange={(e) => setForm({ ...form, managerId: e.target.value })}>{state.managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select></Field>
-          <Field label="Work location"><Select value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
-          <Field label="Designation"><Input value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} /></Field>
-        </div>
-      </Modal>
     </>
   );
 }

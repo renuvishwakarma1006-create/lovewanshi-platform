@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Employee, MonthlyMetrics } from '@/types';
 import { BarChart, LineChart } from '@/components/charts';
-import { Card, DemoNote, Progress, Select, StatCard } from '@/components/ui';
+import { Card, InfoNote, Progress, Select, StatCard } from '@/components/ui';
 import { TableWrap } from './common';
 import { monthLabel, fmtDate } from '@/lib/date';
 import { pct } from '@/lib/format';
@@ -47,12 +47,12 @@ export function PerformancePanel({ employee }: { employee: Employee }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <DemoNote className="flex-1">Calls and activity shown here are <b>demo records</b> for Phase 1 — no real phone calls are tracked yet.</DemoNote>
+        <InfoNote className="flex-1">Call tracking is not connected yet, so call counts stay at zero until it is. Enquiry and follow-up figures are live.</InfoNote>
         <Select value={mi} onChange={(e) => setMi(Number(e.target.value))} className="h-10 w-48" aria-label="Month">{months.map((x, i) => <option key={x.month} value={i}>{monthLabel(x.month, true)}</option>)}</Select>
       </div>
       <MetricGrid m={m} prev={months[mi - 1]} />
       <div className="grid gap-5 xl:grid-cols-2">
-        <Card title="Calls per month" subtitle="Total vs successful (demo records)">
+        <Card title="Calls per month" subtitle="Total vs successful">
           <LineChart labels={months.map((x) => monthLabel(x.month))} series={[{ name: 'Total calls', values: months.map((x) => x.totalCalls) }, { name: 'Successful', values: months.map((x) => x.successfulCalls) }]} />
         </Card>
         <Card title="Enquiry outcomes" subtitle="Handled vs converted">
@@ -66,7 +66,7 @@ export function PerformancePanel({ employee }: { employee: Employee }) {
           ))}
         </div>
       </Card>
-      <Card title="Daily activity — last 14 days" subtitle="Demo work log" bodyClass="p-0">
+      <Card title="Daily activity — last 14 days" subtitle="Work log" bodyClass="p-0">
         <TableWrap>
           <table className="table-x min-w-[620px]">
             <thead><tr><th>Date</th><th className="text-right">Calls</th><th className="text-right">Connected</th><th className="text-right">Connect %</th><th className="text-right">New enquiries</th><th className="text-right">Follow-ups</th><th className="text-right">Visits</th></tr></thead>

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator, Handshake, IndianRupee, Lock, Percent, ShieldCheck, Zap } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { hasRate, minRate } from './EmiPlanner';
-import { isLive } from '@/lib/mode';
 import { Reveal, Tilt } from './Motion';
 
 function Coin({ children, small }: { children: React.ReactNode; small?: boolean }) {
@@ -35,7 +34,7 @@ export function ApplyBanners() {
   const vehicleBanks = state.banks.filter((b) => b.products.some((p) => !/gold/i.test(p)));
   const rated = vehicleBanks.filter(hasRate);
   const best = rated.length ? Math.min(...rated.map(minRate)) : 0;
-  const partnerCount = isLive ? state.banks.length : vehicleBanks.length;
+  const partnerCount = state.banks.length;
 
   return (
     <section className="py-10">

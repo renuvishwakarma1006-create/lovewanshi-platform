@@ -33,7 +33,7 @@ export function ManagerOverview() {
         <StatCard label="New cases" value={E.filter((e) => e.status === 'new').length} icon={<ClipboardList size={17} />} tone="blue" />
         <StatCard label="Pending" value={E.filter((e) => ['contacted', 'negotiation', 'pending'].includes(e.status)).length} icon={<Hourglass size={17} />} tone="red" />
         <StatCard label="Converted" value={E.filter((e) => e.status === 'converted').length} icon={<CheckCircle2 size={17} />} tone="green" hint={`${pct(E.filter((e) => e.status === 'converted').length, E.length)}% rate`} />
-        <StatCard label="Team calls (month)" value={cur.totalCalls} icon={<PhoneCall size={17} />} tone="violet" hint="demo records" />
+        <StatCard label="Team calls (month)" value={cur.totalCalls} icon={<PhoneCall size={17} />} tone="violet" hint="call tracking not connected yet" />
         <StatCard label="Overdue follow-ups" value={scope.overdue.length} icon={<AlarmClock size={17} />} tone="gold" onClick={() => nav('/app/manager/follow-ups')} />
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
@@ -52,7 +52,7 @@ export function ManagerOverview() {
             <tbody>{stale.slice(0, 6).map((e) => <tr key={e.id}><td className="font-mono text-xs font-semibold text-navy-700">{e.id}</td><td className="font-medium">{e.customerName}</td><td>{state.employees.find((x) => x.id === e.employeeId)?.name}</td><td className="text-xs">{relTime(e.createdAt)}</td><td><StatusBadge status={e.status} /></td></tr>)}</tbody></table></div>
         </Card>
       </div>
-      <Card className="mt-5" title="Team call activity" subtitle="Total vs successful calls per month (demo records)"><LineChart labels={ts.map((x) => monthLabel(x.month))} series={[{ name: 'Total calls', values: ts.map((x) => x.totalCalls) }, { name: 'Successful', values: ts.map((x) => x.successfulCalls) }]} /></Card>
+      <Card className="mt-5" title="Team call activity" subtitle="Total vs successful calls per month"><LineChart labels={ts.map((x) => monthLabel(x.month))} series={[{ name: 'Total calls', values: ts.map((x) => x.totalCalls) }, { name: 'Successful', values: ts.map((x) => x.successfulCalls) }]} /></Card>
     </>
   );
 }

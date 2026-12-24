@@ -4,11 +4,9 @@ import './styles/index.css';
 import App from './App';
 import { AppStoreProvider } from './store/AppStore';
 import { I18nProvider } from './i18n/I18nProvider';
-import { isLive } from './lib/mode';
-import { enableRealClock } from './lib/date';
 
-// Live mode runs on the real clock; demo mode keeps its fixed demo date.
-if (isLive) enableRealClock();
+// Browsers that once opened the old demo mode still hold its settings and sample data; remove them.
+try { ['lw.mode', 'lw.demo.state.v4', 'lw.demo.state.v3', 'lw.demo.state.v2', 'lw.demo.state'].forEach((k) => localStorage.removeItem(k)); } catch { /* storage blocked */ }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

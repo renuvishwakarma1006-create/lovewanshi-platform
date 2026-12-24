@@ -1,11 +1,8 @@
-# Lovewanshi Enterprises & Auto Dealer — Phase 1 frontend
+# Lovewanshi Enterprises & Auto Dealer
 
 The website, CRM and business-management platform for **Lovewanshi Enterprises and Auto Dealer** (Bawdikheda, Madhya Pradesh).
 
-The site has two modes:
-
-- **Live (default).** The website and all dashboards read and write the Supabase database. Logins are real, using Supabase Auth.
-- **Demo.** The original sample data is stored in the browser, with a role switcher for presentations. Open it from the login page ("Explore the demo"), or add `?mode=demo` to any URL. To return to live, add `?mode=live` or use the link on the demo login page.
+The website and every dashboard read and write the Supabase database, and every login is a real Supabase Auth account. There is no demo or sample-data mode. (The 32 vehicle listings loaded on 18–19 Dec 2026 were starter examples; replace them with real stock in Owner → Vehicles.)
 
 ## Run
 
@@ -192,10 +189,6 @@ How it works:
 - Each record is messaged at most once per event. Every message, its delivery status and any error are listed under *Recent WhatsApp messages*.
 - Template parameters: enquiry and gold `{{1}}` name, `{{2}}` reference; finance `{{1}}` name, `{{2}}` reference, `{{3}}` status; service `{{1}}` name, `{{2}}` reference, `{{3}}` preferred date; owner alert `{{1}}` lead type, `{{2}}` customer name, `{{3}}` phone, `{{4}}` reference.
 
-### Demo mode
-
-Use **Staff & partner demo access** on the demo login page, or log in with any mobile number; the OTP is `123456`. Inside a dashboard, the **Demo: view as** switcher changes the role, and the account menu has **Reset demo data**. The demo clock is fixed to the upcoming Monday at 9:30 AM, so the scripted follow-up *"Call Ram Sharma today at 11:00 AM."* always appears on that day.
-
 ## Stack
 
 React 18, TypeScript, Vite, Tailwind CSS 3, React Router 7, lucide-react and supabase-js. The charts are SVG components written for this project, and the vehicle images are vector illustrations.
@@ -206,13 +199,12 @@ The Supabase URL and publishable key are built into `src/lib/supabase.ts`. The p
 
 ```
 src/
-  types/            domain model (mirrors the planned Phase 2 tables)
-  data/             catalog.ts (vehicles), seed.ts (deterministic fictional CRM data)
-  store/AppStore    single store; in live mode every action writes to Supabase and then refreshes
+  types/            domain model (mirrors the database tables)
+  data/             catalog.ts (vehicle categories and locations)
+  store/AppStore    single store; every action writes to Supabase and then refreshes
   services/live.ts  Supabase reads, writes and row → type mapping
-  lib/mode.ts       live / demo switch
   i18n/             English / Hindi dictionary + provider
-  lib/              dates (demo clock), formatting (INR), analytics helpers
+  lib/              dates, formatting (INR), analytics helpers
   components/
     ui/             design-system primitives (Button, Card, Badge, Modal, Tabs, StatCard…)
     charts/         Line / Bar / HBar / Donut / Sparkline (SVG, hover tooltips, legends)

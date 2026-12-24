@@ -1,15 +1,13 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Banknote, Bell, ClipboardList, FileText, Heart, MessageSquareQuote, Plus, Wrench, Phone } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { useScope } from '@/components/dashboard/useScope';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Avatar, Badge, Button, Card, EmptyState, Modal, StatCard, StatusBadge, Stars } from '@/components/ui';
+import { Avatar, Badge, Card, EmptyState, StatCard, StatusBadge, Stars } from '@/components/ui';
 import { Timeline } from '@/components/dashboard/modules/common';
 import { NotificationsView } from '@/components/dashboard/modules/Ops';
-import { BankChip } from '@/components/dashboard/modules/Finance';
 import { FinanceTracker } from '@/pages/site/Finance';
-import { FinanceForm, ReviewForm, ServiceForm } from '@/components/shared/Forms';
+import { ReviewForm } from '@/components/shared/Forms';
 import { VehicleCard } from '@/components/site/VehicleCard';
 import { ProfilePage } from '@/pages/shared/Profile';
 import { fmtDate, relTime } from '@/lib/date';
@@ -103,57 +101,7 @@ export function CustomerEnquiries() {
   );
 }
 
-export function CustomerFinance() {
-  const { financeApps } = useScope();
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <PageHeader title="Finance applications" sub="Track each application from submission to disbursal" actions={<Button variant="gold" icon={<Plus size={15} />} onClick={() => setOpen(true)}>New application</Button>} />
-      {financeApps.length === 0 ? <Card><EmptyState icon={<FileText size={22} />} title="No applications yet" action={<Button variant="navy" onClick={() => setOpen(true)}>Apply for finance</Button>} /></Card> : (
-        <div className="space-y-5">
-          {financeApps.map((a) => (
-            <Card key={a.id} title={<span className="flex flex-wrap items-center gap-2">{a.id}<StatusBadge status={a.status} /></span>} subtitle={`${a.vehicleName} · applied ${fmtDate(a.appliedAt)}`} action={<BankChip id={a.bankId} />}>
-              <FinanceTracker status={a.status} />
-              <div className="mt-5 grid gap-3 border-t border-[#eef0f4] pt-4 text-sm sm:grid-cols-4">
-                <div><p className="text-xs text-ink-faint">Vehicle price</p><p className="font-semibold">{inr(a.vehiclePrice)}</p></div>
-                <div><p className="text-xs text-ink-faint">Loan requested</p><p className="font-semibold">{inr(a.loanAmount)}</p></div>
-                <div><p className="text-xs text-ink-faint">Documents</p><p className="font-semibold">{a.documents.filter((d) => d.status !== 'pending').length} / {a.documents.length} received</p></div>
-                <div><p className="text-xs text-ink-faint">Last update</p><p className="font-semibold">{relTime(a.history[a.history.length - 1].at)}</p></div>
-              </div>
-              {a.history[a.history.length - 1].note && <p className="mt-3 rounded-xl bg-[#f5f6f8] p-3 text-sm text-ink-soft"><b>Bank remark:</b> {a.history[a.history.length - 1].note}</p>}
-            </Card>
-          ))}
-        </div>
-      )}
-      <Modal open={open} onClose={() => setOpen(false)} size="lg" title="Vehicle finance application"><FinanceForm /></Modal>
-    </>
-  );
-}
 
-export function CustomerService() {
-  const { serviceRequests } = useScope();
-  const { inviteReview } = useStore();
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <PageHeader title="Service requests" sub="Your bookings at the Lovewanshi Service Centre" actions={<Button variant="gold" icon={<Plus size={15} />} onClick={() => setOpen(true)}>Book service</Button>} />
-      {serviceRequests.length === 0 ? <Card><EmptyState icon={<Wrench size={22} />} title="No service bookings" action={<Button variant="navy" onClick={() => setOpen(true)}>Book a service</Button>} /></Card> : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {serviceRequests.map((r) => (
-            <Card key={r.id}>
-              <div className="flex items-start justify-between gap-3"><div><p className="font-mono text-xs text-ink-faint">{r.id}</p><p className="mt-1 font-semibold">{r.brand} {r.model}</p><p className="text-sm text-ink-soft">{r.requirement}</p></div><StatusBadge status={r.status} /></div>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#eef0f4] pt-3 text-xs text-ink-faint">
-                <span>Preferred date: <b className="text-ink">{fmtDate(r.preferredDate, { weekday: 'short', day: 'numeric', month: 'short' })}</b>{r.estimate ? ` · Est. ${inr(r.estimate)}` : ''}</span>
-                {r.status === 'completed' && <Button size="sm" variant="outline" icon={<MessageSquareQuote size={13} />} onClick={() => inviteReview({ topic: 'service', reason: `Your service ${r.id} is complete. How was the work done on your ${r.brand} ${r.model}?` })}>Rate this service</Button>}
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
-      <Modal open={open} onClose={() => setOpen(false)} size="lg" title="Book a service"><ServiceForm /></Modal>
-    </>
-  );
-}
 
 export function CustomerInteractions() {
   const { state } = useStore();

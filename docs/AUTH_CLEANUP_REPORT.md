@@ -21,7 +21,7 @@ Date: 24 Dec 2026 · Supabase project `hmvigwwbphxphrhbyjxn`
 | Duplicate auth tables | **None.** Supabase Auth (`auth.users`) is the only identity store. `public.profiles` is the only profile and role table. |
 | Duplicate role systems | **None.** There is one `app_role` enum on `profiles.role`. Staff IDs were missing, so `profiles.staff_code` was added rather than a new table. |
 | Unused login columns | **None** in the database. `profiles.phone_verified` is kept: it protects verified numbers and links customer records. |
-| Demo auth data | **None** in the database (0 users). Demo accounts exist only in the frontend's demo mode (`?mode=demo`, browser storage). They never touch Supabase. |
+| Demo auth data | **None** in the database (0 users). The frontend's browser-only demo mode was later removed entirely (24 Dec 2026). |
 | Legacy finance tables (`finance_applications`, `finance_documents`, `finance_notes`, `finance_status_history`) | **Still used** by the live app (`src/services/live.ts`, `AppStore.tsx`). Kept. |
 | `service_track_attempts` (RLS on, no policies) | Intentional. Only security-definer functions write to it, for rate limiting. Kept. |
 | `public.rls_auto_enable()` (advisor warning) | Supabase's own event-trigger function. It cannot be called through the API. Not ours to change. |

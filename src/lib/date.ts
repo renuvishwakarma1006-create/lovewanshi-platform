@@ -1,24 +1,5 @@
-/**
- * The demo runs on a fixed "demo clock" so the scripted data (e.g. the Ram Sharma
- * callback on Monday 11:00 AM) is always consistent. It is the upcoming (or current)
- * Monday at 09:30 local time. Phase 2: replace DEMO_NOW with `new Date()`.
- */
-function computeDemoNow() {
-  const d = new Date();
-  d.setHours(9, 30, 0, 0);
-  // scripts/generate-seed.ts anchors the database seed to today instead of the next Monday
-  if ((globalThis as { __LW_SEED_TODAY__?: boolean }).__LW_SEED_TODAY__) return d;
-  const day = d.getDay(); // 0 Sun .. 6 Sat
-  const add = day === 1 ? 0 : (8 - day) % 7;
-  d.setDate(d.getDate() + add);
-  return d;
-}
-export const DEMO_NOW = computeDemoNow();
-let realClock = false;
-/** Live mode runs on the real clock; demo mode keeps the fixed demo clock. */
-export function enableRealClock() { realClock = true; }
-export const isRealClock = () => realClock;
-export const now = () => (realClock ? new Date() : new Date(DEMO_NOW));
+/** The current time. */
+export const now = () => new Date();
 
 export function daysAgo(n: number, h = 10, m = 0) {
   const d = now();

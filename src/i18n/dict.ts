@@ -21,7 +21,6 @@ const en = {
   // nav
   'nav.home': 'Home', 'nav.inventory': 'Vehicles', 'nav.finance': 'Finance', 'nav.service': 'Service Centre', 'nav.gold': 'Gold Loan',
   'nav.reviews': 'Reviews', 'nav.contact': 'Contact', 'nav.login': 'Login / Sign up', 'nav.dashboard': 'My Dashboard', 'nav.logout': 'Logout',
-  'demo.badge': 'Frontend demo · sample data',
   // hero
   'hero.eyebrow': 'Bawdikheda · Madhya Pradesh',
   'hero.title1': 'Drive home the', 'hero.title2': 'right vehicle.',
@@ -64,7 +63,7 @@ const en = {
   'auth.welcome': 'Welcome back', 'auth.create': 'Create your account', 'auth.mobile': 'Continue with mobile', 'auth.google': 'Continue with Google',
   'auth.sendOtp': 'Send OTP', 'auth.verify': 'Verify & continue', 'auth.otpSent': 'We sent a 6-digit code to', 'auth.resend': 'Resend code',
   'auth.noAccount': 'New to Lovewanshi?', 'auth.haveAccount': 'Already have an account?', 'auth.trouble': 'Trouble signing in?',
-  'auth.staff': 'Staff & partner demo access',
+  'auth.staff': 'Staff login',
   // dashboard
   'dash.overview': 'Overview', 'dash.enquiries': 'Enquiries', 'dash.customers': 'Customers', 'dash.vehicles': 'Vehicles', 'dash.managers': 'Managers',
   'dash.employees': 'Employees', 'dash.banks': 'Finance Partners', 'dash.finance': 'Finance Applications', 'dash.service': 'Service Centre',
@@ -74,8 +73,7 @@ const en = {
   'dash.myPerformance': 'My Performance', 'dash.notifications': 'Notifications', 'dash.profile': 'My Profile', 'dash.team': 'My Team',
   'dash.rc': 'RC Limits', 'dash.audit': 'Audit History', 'dash.enquiriesAssigned': 'Assigned Enquiries', 'dash.financeEnquiries': 'Finance Enquiries',
   'dash.cases': 'Team Cases', 'dash.performance': 'Performance', 'dash.applications': 'Applications', 'dash.saved': 'Saved Vehicles',
-  'dash.serviceRequests': 'Service Requests', 'dash.interactions': 'Interactions', 'dash.feedback': 'Reviews & Feedback',
-  'dash.viewAs': 'Demo: view as', 'dash.backToSite': 'Back to website', 'dash.searchPh': 'Search customers, enquiries…',
+  'dash.serviceRequests': 'Service Requests', 'dash.interactions': 'Interactions', 'dash.feedback': 'Reviews & Feedback', 'dash.backToSite': 'Back to website', 'dash.searchPh': 'Search customers, enquiries…',
   'role.owner': 'Owner', 'role.manager': 'Manager', 'role.employee': 'Employee', 'role.bank': 'Bank Partner', 'role.customer': 'Customer',
 };
 
@@ -101,7 +99,6 @@ const hi: Partial<Record<DictKey, string>> = {
   'sec.whatSay': 'हमारे ग्राहक क्या कहते हैं', 'sec.visit': 'शोरूम पर आइए', 'footer.tagline': 'बेहतर चलाइए। मज़बूत जीइए।',
   'nav.home': 'होम', 'nav.inventory': 'वाहन', 'nav.finance': 'फाइनेंस', 'nav.service': 'सर्विस सेंटर', 'nav.gold': 'गोल्ड लोन',
   'nav.reviews': 'समीक्षाएँ', 'nav.contact': 'संपर्क', 'nav.login': 'लॉगिन / साइन अप', 'nav.dashboard': 'मेरा डैशबोर्ड', 'nav.logout': 'लॉग आउट',
-  'demo.badge': 'फ्रंटएंड डेमो · नमूना डेटा',
   'hero.eyebrow': 'बावड़ीखेड़ा · मध्य प्रदेश',
   'hero.title1': 'घर लाइए', 'hero.title2': 'सही वाहन।',
   'hero.sub': 'नए और प्रमाणित पुराने ट्रैक्टर, कार, पिकअप, जेसीबी और हार्वेस्टर — बैंक फाइनेंस, भरोसेमंद सर्विस सेंटर और गोल्ड लोन सहायता के साथ, सब एक ही जगह।',
@@ -144,7 +141,7 @@ const hi: Partial<Record<DictKey, string>> = {
   'dash.negotiations': 'बातचीत इतिहास', 'dash.financeLeads': 'फाइनेंस लीड', 'dash.serviceLeads': 'सर्विस लीड', 'dash.myPerformance': 'मेरा प्रदर्शन',
   'dash.rc': 'आरसी लिमिट', 'dash.audit': 'ऑडिट इतिहास', 'dash.enquiriesAssigned': 'सौंपी गई पूछताछ', 'dash.financeEnquiries': 'फाइनेंस पूछताछ', 'dash.notifications': 'सूचनाएँ', 'dash.profile': 'मेरी प्रोफ़ाइल', 'dash.team': 'मेरी टीम', 'dash.cases': 'टीम केस', 'dash.performance': 'प्रदर्शन',
   'dash.applications': 'आवेदन', 'dash.saved': 'सहेजे गए वाहन', 'dash.serviceRequests': 'सर्विस अनुरोध', 'dash.interactions': 'बातचीत',
-  'dash.feedback': 'समीक्षा और फीडबैक', 'dash.viewAs': 'डेमो: इस रूप में देखें', 'dash.backToSite': 'वेबसाइट पर वापस', 'dash.searchPh': 'ग्राहक, पूछताछ खोजें…',
+  'dash.feedback': 'समीक्षा और फीडबैक', 'dash.backToSite': 'वेबसाइट पर वापस', 'dash.searchPh': 'ग्राहक, पूछताछ खोजें…',
   'role.owner': 'मालिक', 'role.manager': 'मैनेजर', 'role.employee': 'कर्मचारी', 'role.bank': 'बैंक पार्टनर', 'role.customer': 'ग्राहक',
 };
 

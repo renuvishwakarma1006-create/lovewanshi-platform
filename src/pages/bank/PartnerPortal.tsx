@@ -5,14 +5,15 @@ import { Badge, Button, Card, Field, Input, Select, StatCard } from '@/component
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
 import { EnquiryStatusPill } from '@/components/finance/EnquiryAdmin';
-import { RcModule } from '@/components/finance/RcModule';
+import { RcHome } from '@/components/rc/RcScreens';
+import { fetchOverview, rupee } from '@/services/rc';
 import { Audit } from '@/pages/owner/FinancePartnersAdmin';
 import { useStore } from '@/store/AppStore';
 import { supabase } from '@/lib/supabase';
 import { fmtDate } from '@/lib/date';
 import { downloadCsv } from '@/lib/analytics';
 import {
-  ENQUIRY_STATUSES, errMessage, fetchEnquiryBoard, fetchMyMembership, fetchRc, money, requestMember, setMember, useAsync, type MemberRow,
+  ENQUIRY_STATUSES, errMessage, fetchEnquiryBoard, fetchMyMembership, requestMember, setMember, useAsync, type MemberRow,
 } from '@/services/financePartners';
 
 function useMembership() { return useAsync(fetchMyMembership, []); }
@@ -23,7 +24,7 @@ function NoAccess() {
 export function PortalOverview() {
   const me = useMembership();
   const board = useAsync(fetchEnquiryBoard, []);
-  const rc = useAsync(fetchRc, []);
+  const rc = useAsync(async () => ({ accounts: await fetchOverview() }), []);
   if (me.loading || board.loading) return <LoadingBlock />;
   if (!me.data || !me.data.active) return <NoAccess />;
   if (board.error) return <ErrorBlock message={board.error} onRetry={board.reload} />;
@@ -37,8 +38,8 @@ export function PortalOverview() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Assigned enquiries" value={enquiries.length} icon={<ClipboardList size={18} />} />
         <StatCard label="Open" value={open.length} />
-        <StatCard label="Sanctioned RC limits" value={money(acc.reduce((a, x) => a + x.sanctioned_limit, 0)) ?? '₹0'} icon={<Landmark size={18} />} />
-        <StatCard label="Available RC limits" value={money(acc.reduce((a, x) => a + x.available, 0)) ?? '₹0'} icon={<IndianRupee size={18} />} />
+        <StatCard label="Sanctioned RC limits" value={rupee(acc.reduce((a, x) => a + Math.round(x.sanctioned * 100), 0) / 100)} icon={<Landmark size={18} />} />
+        <StatCard label="Available RC limits" value={rupee(acc.reduce((a, x) => a + Math.round(x.available * 100), 0) / 100)} icon={<IndianRupee size={18} />} />
       </div>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card title="Latest enquiries" action={<Link to="/app/bank/enquiries" className="text-sm text-navy-700 hover:underline">All</Link>}>
@@ -58,10 +59,8 @@ export function PortalOverview() {
 }
 
 export function PortalRc() {
-  const me = useMembership();
-  if (me.loading) return <LoadingBlock />;
-  if (!me.data || !me.data.active) return <NoAccess />;
-  return (<><PageHeader title="RC limits" sub="Sanctioned, utilised and available limits, receivables and settlement approvals" /><RcModule side="partner" isAdmin={me.data.member_role === 'partner_admin'} /></>);
+  // read-only: finance-partner staff see only their own company's RC accounts (enforced by the database)
+  return <RcHome role="bank" />;
 }
 
 export function PortalTeam() {
@@ -116,7 +115,7 @@ export function PortalTeam() {
 
 export function PortalReports() {
   const board = useAsync(fetchEnquiryBoard, []);
-  const rc = useAsync(fetchRc, []);
+  const rc = useAsync(async () => ({ accounts: await fetchOverview() }), []);
   const counts = useMemo(() => ENQUIRY_STATUSES.map((s) => ({ s, n: (board.data?.enquiries ?? []).filter((e) => e.status === s.id).length })), [board.data]);
   if (board.loading || rc.loading) return <LoadingBlock />;
   if (board.error) return <ErrorBlock message={board.error} onRetry={board.reload} />;
@@ -127,7 +126,7 @@ export function PortalReports() {
         actions={<Button variant="outline" icon={<Download size={15} />} onClick={() => downloadCsv('assigned-enquiries.csv', [['Enquiry', 'Date', 'Customer', 'City', 'Vehicle', 'Finance amount', 'Status'], ...enquiries.map((e) => [e.ref, fmtDate(e.created_at), e.name, e.city, e.vehicle_description, String(e.loan_amount), e.status])])}>Export enquiries (CSV)</Button>} />
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Enquiries by status"><ul className="space-y-1.5 text-sm">{counts.filter((c) => c.n).map(({ s, n }) => <li key={s.id} className="flex justify-between"><span>{s.label}</span><b>{n}</b></li>)}{!enquiries.length && <li className="text-ink-faint">No enquiries yet.</li>}</ul></Card>
-        <Card title="RC accounts">{(rc.data?.accounts ?? []).length ? <ul className="space-y-2 text-sm">{rc.data!.accounts.map((a) => <li key={a.account_id} className="flex justify-between gap-2"><span>{a.account_name}</span><span>{money(a.utilized)} / {money(a.sanctioned_limit)}</span></li>)}</ul> : <p className="text-sm text-ink-faint">No RC accounts.</p>}</Card>
+        <Card title="RC accounts">{(rc.data?.accounts ?? []).length ? <ul className="space-y-2 text-sm">{rc.data!.accounts.map((a) => <li key={a.account_id} className="flex justify-between gap-2"><span>{a.account_name}</span><span>{rupee(a.outstanding)} / {rupee(a.sanctioned)}</span></li>)}</ul> : <p className="text-sm text-ink-faint">No RC accounts.</p>}</Card>
       </div>
     </>
   );

@@ -48,23 +48,24 @@ const mg = () => import('@/pages/manager/Manager');
 const em = () => import('@/pages/employee/Employee');
 const bk = () => import('@/pages/bank/Bank');
 const cu = () => import('@/pages/customer/Customer');
+const rcs = () => import('@/components/rc/RcScreens');
 
 const Owner = {
   Overview: lazy(ow), Enquiries: lz(op, 'OwnerEnquiries'), Customers: lz(op, 'OwnerCustomers'), Vehicles: lz(op, 'OwnerVehicles'), Managers: lz(ope, 'ManagersList'),
   Manager: lz(ope, 'ManagerProfile'), Employees: lz(ope, 'EmployeesList'), Employee: lz(ope, 'EmployeeProfile'), Banks: lz(fr, 'OwnerBanksRoute'), Partner: lz(fr, 'OwnerPartnerRoute'), Finance: lz(fr, 'OwnerFinanceRoute'), Enquiry: lz(fr, 'OwnerEnquiryRoute'),
   FinanceDetail: lz(fr, 'OwnerFinanceDetailRoute'), Service: lz(sr, 'OwnerServiceRoute'), Booking: lz(sr, 'OwnerBookingRoute'), Gold: lz(op, 'OwnerGold'), FollowUps: lz(op, 'OwnerFollowUps'), Reviews: lz(op, 'OwnerReviews'),
-  Reports: lz(op, 'OwnerReports'), Activity: lz(op, 'OwnerActivity'), Settings: lz(op, 'OwnerSettings'), Notifications: lz(op, 'OwnerNotifications'),
+  Reports: lz(op, 'OwnerReports'), Activity: lz(op, 'OwnerActivity'), Settings: lz(op, 'OwnerSettings'), Notifications: lz(op, 'OwnerNotifications'), Rc: lz(rcs, 'OwnerRcPage'), RcAccount: lz(rcs, 'OwnerRcAccount'),
 };
 const Mgr = {
   Overview: lz(mg, 'ManagerOverview'), Cases: lz(mg, 'ManagerCases'), Team: lz(mg, 'ManagerTeam'), Member: lz(mg, 'ManagerTeamMember'), FollowUps: lz(mg, 'ManagerFollowUps'),
-  Performance: lz(mg, 'ManagerPerformance'), Service: lz(sr, 'ManagerServiceRoute'), Finance: lz(fr, 'ManagerFinanceRoute'), FinanceDetail: lz(fr, 'ManagerFinanceDetailRoute'), Booking: lz(sr, 'ManagerBookingRoute'), Notifications: lz(mg, 'ManagerNotifications'), Profile: lz(mg, 'ManagerProfile'), Vehicles: lz(op, 'OwnerVehicles'),
+  Performance: lz(mg, 'ManagerPerformance'), Service: lz(sr, 'ManagerServiceRoute'), Finance: lz(fr, 'ManagerFinanceRoute'), FinanceDetail: lz(fr, 'ManagerFinanceDetailRoute'), Booking: lz(sr, 'ManagerBookingRoute'), Notifications: lz(mg, 'ManagerNotifications'), Profile: lz(mg, 'ManagerProfile'), Vehicles: lz(op, 'OwnerVehicles'), Rc: lz(rcs, 'ManagerRcPage'), RcAccount: lz(rcs, 'ManagerRcAccount'),
 };
 const Emp = {
   Overview: lz(em, 'EmployeeOverview'), Enquiries: lz(em, 'EmployeeEnquiries'), Customers: lz(em, 'EmployeeCustomers'), FollowUps: lz(em, 'EmployeeFollowUps'),
   Negotiations: lz(em, 'EmployeeNegotiations'), FinanceLeads: lz(fr, 'EmployeeFinanceRoute'), FinanceDetail: lz(fr, 'EmployeeFinanceDetailRoute'), ServiceLeads: lz(sr, 'EmployeeServiceRoute'), Booking: lz(sr, 'EmployeeBookingRoute'),
-  Performance: lz(em, 'EmployeePerformance'), Notifications: lz(em, 'EmployeeNotifications'), Profile: lz(em, 'EmployeeProfile'),
+  Performance: lz(em, 'EmployeePerformance'), Notifications: lz(em, 'EmployeeNotifications'), Profile: lz(em, 'EmployeeProfile'), Rc: lz(rcs, 'EmployeeRcPage'), RcAccount: lz(rcs, 'EmployeeRcAccount'),
 };
-const Bnk = { Overview: lz(fr, 'BankOverviewRoute'), Enquiries: lz(fr, 'BankEnquiriesRoute'), Enquiry: lz(fr, 'BankEnquiryRoute'), Rc: lz(fr, 'BankRcRoute'), Team: lz(fr, 'BankTeamRoute'), Reports: lz(fr, 'BankReportsRoute'), Audit: lz(fr, 'BankAuditRoute'), Applications: lz(bk, 'BankApplications'), Detail: lz(bk, 'BankApplicationDetail'), Notifications: lz(bk, 'BankNotifications'), Profile: lz(bk, 'BankProfile') };
+const Bnk = { Overview: lz(fr, 'BankOverviewRoute'), Enquiries: lz(fr, 'BankEnquiriesRoute'), Enquiry: lz(fr, 'BankEnquiryRoute'), Rc: lz(fr, 'BankRcRoute'), RcAccount: lz(rcs, 'BankRcAccount'), Team: lz(fr, 'BankTeamRoute'), Reports: lz(fr, 'BankReportsRoute'), Audit: lz(fr, 'BankAuditRoute'), Applications: lz(bk, 'BankApplications'), Detail: lz(bk, 'BankApplicationDetail'), Notifications: lz(bk, 'BankNotifications'), Profile: lz(bk, 'BankProfile') };
 const Cus = {
   Overview: lz(cu, 'CustomerOverview'), Saved: lz(cu, 'CustomerSaved'), Enquiries: lz(cu, 'CustomerEnquiries'), Finance: lz(fr, 'CustomerFinanceRoute'), Service: lz(sr, 'CustomerServiceRoute'),
   Interactions: lz(cu, 'CustomerInteractions'), Notifications: lz(cu, 'CustomerNotifications'), Reviews: lz(cu, 'CustomerReviews'), Profile: lz(cu, 'CustomerProfile'),
@@ -152,6 +153,8 @@ export default function App() {
           <Route path="notifications" element={<S><Owner.Notifications /></S>} />
           <Route path="settings" element={<S><Owner.Settings /></S>} />
           <Route path="staff" element={<S><StaffAccounts /></S>} />
+          <Route path="rc" element={<S><Owner.Rc /></S>} />
+          <Route path="rc/:id" element={<S><Owner.RcAccount /></S>} />
         </Route>
         <Route path="app/manager" element={<DashboardLayout role="manager" />}>
           <Route index element={<S><Mgr.Overview /></S>} />
@@ -159,6 +162,8 @@ export default function App() {
           <Route path="team" element={<S><Mgr.Team /></S>} />
           <Route path="team/:id" element={<S><Mgr.Member /></S>} />
           <Route path="vehicles" element={<S><Mgr.Vehicles /></S>} />
+          <Route path="rc" element={<S><Mgr.Rc /></S>} />
+          <Route path="rc/:id" element={<S><Mgr.RcAccount /></S>} />
           <Route path="follow-ups" element={<S><Mgr.FollowUps /></S>} />
           <Route path="performance" element={<S><Mgr.Performance /></S>} />
           <Route path="service" element={<S><Mgr.Service /></S>} />
@@ -179,6 +184,8 @@ export default function App() {
           <Route path="service-leads" element={<S><Emp.ServiceLeads /></S>} />
           <Route path="service-leads/:id" element={<S><Emp.Booking /></S>} />
           <Route path="performance" element={<S><Emp.Performance /></S>} />
+          <Route path="rc" element={<S><Emp.Rc /></S>} />
+          <Route path="rc/:id" element={<S><Emp.RcAccount /></S>} />
           <Route path="notifications" element={<S><Emp.Notifications /></S>} />
           <Route path="profile" element={<S><Emp.Profile /></S>} />
         </Route>
@@ -189,6 +196,7 @@ export default function App() {
           <Route path="enquiries" element={<S><Bnk.Enquiries /></S>} />
           <Route path="enquiries/:id" element={<S><Bnk.Enquiry /></S>} />
           <Route path="rc" element={<S><Bnk.Rc /></S>} />
+          <Route path="rc/:id" element={<S><Bnk.RcAccount /></S>} />
           <Route path="team" element={<S><Bnk.Team /></S>} />
           <Route path="reports" element={<S><Bnk.Reports /></S>} />
           <Route path="audit" element={<S><Bnk.Audit /></S>} />

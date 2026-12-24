@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
 import { ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
 import { EnquiryBoard } from '@/components/finance/EnquiryAdmin';
-import { RcModule } from '@/components/finance/RcModule';
+import { RcHome } from '@/components/rc/RcScreens';
 import { PartnerLogo } from '@/pages/site/partners/FinancePartners';
 import { useStore } from '@/store/AppStore';
 import { fmtDate, fmtDateTime } from '@/lib/date';
@@ -40,7 +40,7 @@ export default function FinancePartnersAdmin() {
       ]} />
       {tab === 'partners' && <PartnersList partners={partners} />}
       {tab === 'enquiries' && <EnquiryBoard role="owner" detailBase="/app/owner/finance/enquiries" bare />}
-      {tab === 'rc' && (partners.data ? <RcModule side="dealer" isAdmin partners={partners.data.map((p) => ({ id: p.id, display_name: p.display_name }))} /> : <LoadingBlock />)}
+      {tab === 'rc' && <RcHome role="owner" embedded />}
       {tab === 'performance' && <Performance />}
       {tab === 'audit' && <Audit partners={partners.data ?? []} />}
     </>

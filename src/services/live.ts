@@ -44,7 +44,7 @@ const mapBank = (r: Row): Bank => {
   };
 };
 const mapReview = (r: Row): Review => ({ id: r.id, name: r.name, location: r.location, rating: r.rating, text: r.text, topic: r.topic, date: r.created_at, status: r.status, response: r.response ?? undefined, customerId: r.customer_id ?? undefined });
-const mapManager = (r: Row): Manager => ({ id: r.id, name: r.name, phone: r.phone, email: r.email ?? '', location: r.location, joinedAt: r.joined_at, hue: r.hue, designation: r.designation });
+const mapManager = (r: Row): Manager => ({ id: r.id, name: r.name, phone: r.phone, email: r.email ?? '', location: r.location, joinedAt: r.joined_at, hue: r.hue, designation: r.designation, code: r.code ?? undefined });
 const fmt10 = (p: string) => (p && p.length === 10 ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : p);
 const mapCustomer = (r: Row): Customer => ({ id: r.id, name: r.name, phone: fmt10(r.phone), email: r.email ?? undefined, location: r.location, joinedAt: r.joined_at, source: r.source, status: r.status, employeeId: r.employee_id ?? '', interest: r.interest });
 

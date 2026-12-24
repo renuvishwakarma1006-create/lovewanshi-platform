@@ -69,6 +69,38 @@ These settings can only be changed in the Supabase dashboard (project `hmvigwwbp
    - Set the minimum length to 8. The site enforces 8 for customers and 10 for staff.
    - Turn on leaked-password protection if your plan has it.
 
+### RC limit management
+
+Owner → **RC Limits** (also in the manager and employee menus, and the bank portal). Migration `…0015_rc_limit_management.sql`.
+
+**Who can do what** (enforced by database functions and row-level security, never by the screen alone):
+
+| Role | Can do |
+|---|---|
+| Owner | Everything. Approves over-limit exceptions (a reason is required). Gives managers and employees access in **Access & permissions** |
+| Manager | Only the finance partners the owner assigned. Each manager has separate rights to **record** (utilisation and recovery received), **verify** (confirm recoveries, corrections) and **manage limits** (add accounts, enhance, reduce, renew) |
+| LOVEWANSHI employee | View only, for the partners the owner shared with them |
+| Finance-company employee | View only, for their own company. Linked through Finance Partners → Team |
+
+**Figures** (exact decimal arithmetic in the database):
+- Outstanding = utilisation − confirmed recoveries
+- Available = sanctioned − outstanding
+- Utilisation % = outstanding ÷ sanctioned × 100
+- A recovery received stays **pending** and does not increase the available limit until someone else verifies it.
+
+**Ledger** (`rc_ledger`):
+- Append-only: nothing is edited or deleted; mistakes are fixed with a **reversal** entry.
+- Every entry has an ID (RC-000001…), date, reference, customer and vehicle references, remarks, an optional private document (`rc-documents` bucket), and who created and verified it.
+- Every change also goes to the permanent audit log.
+- Writes lock the account, so simultaneous entries can never exceed the limit.
+- A submitted form carries a one-time key, so double-clicking saves once.
+
+**Notifications** go to the owner, the assigned managers and the bank for: low limit, recovery waiting for verification, confirmed recovery, limit changes, status changes, and expiry (30 days, 7 days and on expiry, checked daily at 9:00 IST by `pg_cron`).
+
+**Reports:** monthly or date-range statements and a summary. **Excel** downloads real `.xlsx` files; **PDF / print** opens a print-ready statement (choose "Save as PDF").
+
+The earlier two-sided drawdown/settlement approval (`rc_transactions`, `rc_settlement_requests`) is retired. Those tables were empty, are kept read-only, and their functions are locked.
+
 ### Service centre & spare parts
 
 **Public pages**

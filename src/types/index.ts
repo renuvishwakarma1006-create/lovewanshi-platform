@@ -43,6 +43,8 @@ export interface Manager {
   joinedAt: string;
   hue: number;
   designation: string;
+  /** permanent Staff ID, e.g. MGR-001 */
+  code?: string;
 }
 
 export interface MonthlyMetrics {

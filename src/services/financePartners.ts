@@ -266,33 +266,8 @@ export async function uploadLogo(file: File) {
   return supabase.storage.from('catalog-media').getPublicUrl(path).data.publicUrl;
 }
 
-// ---------------------------------------------------------------- RC limits
-export interface RcSummary { account_id: string; partner_id: string; partner_name: string; account_name: string; account_number_last4: string | null; status: string; valid_from: string | null; valid_to: string | null; sanctioned_limit: number; utilized: number; available: number; pending_drawdowns: number; receivables: number; overdue: number; pending_settlements: number }
-export interface RcTx { id: string; account_id: string; kind: 'drawdown' | 'repayment'; parent_id: string | null; amount: number; reference: string | null; enquiry_id: string | null; value_date: string; due_date: string | null; status: 'pending' | 'approved' | 'rejected'; requested_by: string | null; requested_by_name: string | null; requested_side: 'dealer' | 'partner'; decided_by_name: string | null; decided_at: string | null; note: string | null; created_at: string }
-export interface RcSettlement { id: string; account_id: string; drawdown_id: string; amount: number; requested_side: 'dealer' | 'partner'; requested_by: string | null; requested_by_name: string | null; status: string; decided_by_name: string | null; decided_at: string | null; note: string | null; decision_note: string | null; created_at: string }
+// ---------------------------------------------------------------- audit (RC limits live in services/rc.ts)
 export interface AuditRow { id: number; table_name: string; row_id: string | null; partner_id: string | null; action: string; actor_name: string | null; old_data: Record<string, unknown> | null; new_data: Record<string, unknown> | null; created_at: string }
-export async function fetchRc() {
-  const [s, t, r] = await Promise.all([
-    supabase.rpc('rc_summary'),
-    supabase.from('rc_transactions').select('*').order('created_at', { ascending: false }).limit(2000),
-    supabase.from('rc_settlement_requests').select('*').order('created_at', { ascending: false }).limit(1000),
-  ]);
-  if (s.error) throw s.error;
-  const n = (x: number | string) => Number(x);
-  return {
-    accounts: (s.data as RcSummary[]).map((a) => ({ ...a, sanctioned_limit: n(a.sanctioned_limit), utilized: n(a.utilized), available: n(a.available), pending_drawdowns: n(a.pending_drawdowns), receivables: n(a.receivables), overdue: n(a.overdue), pending_settlements: n(a.pending_settlements) })),
-    transactions: ((t.data ?? []) as RcTx[]).map((x) => ({ ...x, amount: n(x.amount) })),
-    settlements: ((r.data ?? []) as RcSettlement[]).map((x) => ({ ...x, amount: n(x.amount) })),
-  };
-}
-/** Outstanding on each approved drawdown = amount − approved repayments against it. */
-export const outstanding = (tx: RcTx[], drawdown: RcTx) => drawdown.amount - tx.filter((t) => t.parent_id === drawdown.id && t.status === 'approved').reduce((a, t) => a + t.amount, 0);
-export const rcSaveAccount = (a: { id?: string; partner_id: string; name: string; last4: string; limit: number; from: string | null; to: string | null; status: string; notes: string | null }) =>
-  rpc('rc_save_account', { p_id: a.id ?? null, p_partner: a.partner_id, p_name: a.name, p_last4: a.last4, p_limit: a.limit, p_from: a.from, p_to: a.to, p_status: a.status, p_notes: a.notes });
-export const rcRequestDrawdown = (account: string, amount: number, reference: string, due: string | null, note: string) => rpc('rc_request_drawdown', { p_account: account, p_amount: amount, p_reference: reference, p_due: due, p_enquiry: null, p_note: note });
-export const rcDecideDrawdown = (tx: string, approve: boolean, note: string) => rpc('rc_decide_drawdown', { p_tx: tx, p_approve: approve, p_note: note || null });
-export const rcRequestSettlement = (drawdown: string, amount: number, note: string) => rpc('rc_request_settlement', { p_drawdown: drawdown, p_amount: amount, p_note: note || null });
-export const rcDecideSettlement = (req: string, approve: boolean, note: string) => rpc('rc_decide_settlement', { p_request: req, p_approve: approve, p_note: note || null });
 export async function fetchAudit(limit = 300): Promise<AuditRow[]> {
   const { data, error } = await supabase.from('finance_audit_log').select('*').order('created_at', { ascending: false }).limit(limit);
   if (error) throw error;

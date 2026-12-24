@@ -53,7 +53,7 @@ Database rules (migrations `…0010_staff_authentication.sql`, `…0011_staff_ac
 - `profiles.staff_code` (unique and permanent) and `profiles.is_active`.
 - Every RLS helper (`is_owner`, `is_staff`, `my_*_id`, `can_see_employee`, …) requires an active account.
 - Only the owner can change roles, Staff IDs, account status, account links or manager assignments. Nobody can change their own role or deactivate themselves.
-- The `@staff.lovewanshi.internal` sign-in addresses cannot be registered from the website.
+- The `@staff.lovewanshi.internal` sign-in addresses contain a random part, so they cannot be guessed or registered in advance; nobody can verify an address on that domain.
 - The full audit is in `docs/AUTH_CLEANUP_REPORT.md`.
 
 Website forms (enquiry, finance, service, gold loan, review) call database functions. These create the customer, assign an employee and notify the team.

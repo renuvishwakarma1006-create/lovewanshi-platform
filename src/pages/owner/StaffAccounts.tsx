@@ -54,7 +54,11 @@ export default function StaffAccounts() {
     const off = row.active !== false;
     if (off && !window.confirm(`Deactivate ${row.code}${row.name && row.name !== row.code ? ` (${row.name})` : ''}? They will be signed out on every device and cannot log in until you reactivate the account.`)) return;
     setBusyCode(row.code);
-    try { await staffAdmin(off ? 'deactivate' : 'reactivate', { code: row.code }); toast(off ? `${row.code} deactivated and signed out` : `${row.code} reactivated`); await load(); void reload(); }
+    try {
+      await staffAdmin(off ? 'deactivate' : 'reactivate', { code: row.code });
+      setRows((rs) => rs?.map((r) => (r.code === row.code ? { ...r, active: !off } : r)) ?? rs);
+      toast(off ? `${row.code} deactivated and signed out` : `${row.code} reactivated`); void load(); void reload();
+    }
     catch (e) { toast((e as Error).message, 'error'); }
     setBusyCode('');
   };
@@ -110,12 +114,16 @@ export default function StaffAccounts() {
           </table>
         </TableWrap>
       )}
-      {dialog && <StaffDialog dialog={dialog} onClose={() => setDialog(null)} onDone={async (msg) => { setDialog(null); toast(msg); await load(); void reload(); }} />}
+      {dialog && <StaffDialog dialog={dialog} onClose={() => setDialog(null)} onDone={(msg, patch) => {
+        setDialog(null);
+        if (patch) setRows((rs) => rs?.map((r) => (r.code === dialog.row.code ? { ...r, ...patch } : r)) ?? rs);
+        toast(msg); void load(); void reload();
+      }} />}
     </>
   );
 }
 
-function StaffDialog({ dialog, onClose, onDone }: { dialog: NonNullable<Dialog>; onClose: () => void; onDone: (msg: string) => void }) {
+function StaffDialog({ dialog, onClose, onDone }: { dialog: NonNullable<Dialog>; onClose: () => void; onDone: (msg: string, patch?: Partial<StaffRow>) => void }) {
   const { mode, row } = dialog;
   const [name, setName] = useState(row.name && row.name !== row.code ? row.name : '');
   const [phone, setPhone] = useState(row.phone ?? '');
@@ -138,7 +146,9 @@ function StaffDialog({ dialog, onClose, onDone }: { dialog: NonNullable<Dialog>;
       if (mode === 'password') await staffAdmin('set-password', { code: row.code, password: pw });
       if (mode === 'edit') await staffAdmin('update', { code: row.code, name: name.trim(), phone, recovery_email: recovery.trim() });
       setPw(''); setPw2('');
-      onDone(mode === 'activate' ? `${row.code} is active — share the password with them in person` : mode === 'password' ? `New password set for ${row.code}; their other sessions were signed out` : `${row.code} updated`);
+      const details = { name: name.trim(), phone: phone.replace(/\D/g, '') || null, recovery_email: recovery.trim() || null };
+      onDone(mode === 'activate' ? `${row.code} is active — share the password with them in person` : mode === 'password' ? `New password set for ${row.code}; their other sessions were signed out` : `${row.code} updated`,
+        mode === 'activate' ? { ...details, has_account: true, active: true } : mode === 'edit' ? details : undefined);
     } catch (e) { setErr((e as Error).message); setPw(''); setPw2(''); } finally { setBusy(false); }
   };
 

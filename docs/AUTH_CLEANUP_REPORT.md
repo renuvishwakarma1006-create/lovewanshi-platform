@@ -93,3 +93,14 @@ The brief asked for email and password only for customers.
 - No column was removed.
 
 The only changes were added columns, added objects and replaced policies, all recorded in the migration files above. When the changes were made, the database held no user, profile or customer rows, so there was no personal data to back up. The previous policy definitions remain in earlier migrations (`20261219000002_security_and_rpcs.sql`, `20261223000008_service_centre.sql`, `20261223000009_finance_partners.sql`) and can be restored from there.
+
+## 6. Fixes found by end-to-end testing (24 Dec 2026)
+
+- `20261224000012_staff_signin_address_fix.sql`: the reserved-address check in the new-user trigger also blocked the owner's `staff-admin` function, because Supabase Auth stores app_metadata after inserting the user. The check was removed. Staff sign-in addresses now contain a random part, so they cannot be guessed or pre-registered, and nobody can verify an address on that internal domain.
+- `20261224000013_staff_auth_summary.sql`: one service-role-only call returns all staff sign-in details, so the Staff accounts list no longer looks up each account separately.
+- Frontend:
+  - **Logout:** clears the saved session immediately and ends it on the server, so a reload straight after logging out cannot restore it.
+  - **Reset links:** a link that lands on any page now opens "Choose a new password".
+  - **Staff accounts rows:** update as soon as an action succeeds.
+
+All temporary test accounts (`OWN-901`, `MGR-901`, `EMP-901`, `EMP-902` and two customers on the reserved `.test` domain) were removed afterwards, along with their sessions, tokens, customers, follow-ups, activity-log rows and login-attempt rows. The database returned to its pre-test state, and the nine permanent IDs were never used.

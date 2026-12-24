@@ -15,7 +15,7 @@ import * as seed from '@/data/seed';
 import { VEHICLES } from '@/data/catalog';
 import { now } from '@/lib/date';
 import { isLive } from '@/lib/mode';
-import { supabase } from '@/lib/supabase';
+import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
 import { BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile } from '@/services/live';
 import { uid } from '@/lib/format';
 
@@ -163,7 +163,17 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       });
     },
     logout() {
-      if (LIVE) void supabase.auth.signOut();
+      if (LIVE) {
+        // forget the saved session on this device at once, so a reload straight after logging out cannot restore it;
+        // signOut then ends the session on the server
+        let token: string | undefined;
+        try {
+          token = (JSON.parse(localStorage.getItem('lw.auth') ?? sessionStorage.getItem('lw.auth') ?? '{}') as { access_token?: string }).access_token;
+          localStorage.removeItem('lw.auth'); sessionStorage.removeItem('lw.auth');
+        } catch { /* storage blocked */ }
+        if (token) void fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, keepalive: true }).catch(() => undefined);
+        void supabase.auth.signOut({ scope: 'local' });
+      }
       set((s) => ({ ...s, session: null }));
       toast('You have been logged out', 'info');
     },

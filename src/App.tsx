@@ -1,10 +1,12 @@
-import { lazy, Suspense, type ReactNode } from 'react';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { BrowserRouter, Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { SiteLayout, ScrollToTop } from '@/components/site/SiteLayout';
 import { DashboardLayout } from '@/components/dashboard/DashboardLayout';
 import { ReviewInvite } from '@/components/shared/ReviewInvite';
 import { Toaster } from '@/components/ui';
+import { initialAuthUrl, supabase } from '@/lib/supabase';
+import { isLive } from '@/lib/mode';
 import Home from '@/pages/site/Home';
 
 const Inventory = lazy(() => import('@/pages/site/Inventory'));
@@ -91,6 +93,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <RecoveryRedirect />
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<Home />} />
@@ -206,4 +209,22 @@ export default function App() {
       <Toaster />
     </BrowserRouter>
   );
+}
+
+/**
+ * A password-reset link always ends on "Choose a new password", even when Supabase sends
+ * the visitor to the home page (it does that if /reset-password is not yet in the
+ * project's allowed Redirect URLs).
+ */
+function RecoveryRedirect() {
+  const nav = useNavigate();
+  useEffect(() => {
+    if (!isLive) return;
+    if (/(^|[#&?])type=recovery(&|$)/.test(initialAuthUrl.hash) && initialAuthUrl.path !== '/reset-password') nav('/reset-password', { replace: true });
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY' && window.location.pathname !== '/reset-password') nav('/reset-password', { replace: true });
+    });
+    return () => data.subscription.unsubscribe();
+  }, [nav]);
+  return null;
 }

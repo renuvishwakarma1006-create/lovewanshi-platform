@@ -21,6 +21,8 @@ class Fail extends Error { constructor(msg: string, public status = 400) { super
 const STAFF_DOMAIN = 'staff.lovewanshi.internal';
 const CODE_RE = /^(MGR|EMP)-\d{3}$/;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/** Internal sign-in address for a staff account without a recovery email. The random part makes it impossible to guess or pre-register. */
+const internalEmail = (code: string) => `${code.toLowerCase()}.${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}@${STAFF_DOMAIN}`;
 
 function checkPassword(pw: unknown) {
   const p = String(pw ?? '');
@@ -62,12 +64,15 @@ async function list() {
   ]);
   const accounts = new Map<string, { id: string; is_active: boolean }>();
   (p.data ?? []).forEach((x) => accounts.set(x.staff_code, x));
+  // one lookup for every staff sign-in record (email and last sign-in), instead of one per row
+  const { data: auth } = await admin.rpc('staff_auth_summary');
+  const authById = new Map<string, { email: string | null; last_sign_in_at: string | null }>((auth ?? []).map((u: { id: string; email: string | null; last_sign_in_at: string | null }) => [u.id, u]));
   const info = async (code: string) => {
     const acc = accounts.get(code);
     if (!acc) return { has_account: false };
-    const { data } = await admin.auth.admin.getUserById(acc.id);
-    const email = data.user?.email ?? '';
-    return { has_account: true, active: acc.is_active, recovery_email: email.endsWith(`@${STAFF_DOMAIN}`) ? null : email, last_sign_in_at: data.user?.last_sign_in_at ?? null };
+    const u = authById.get(acc.id);
+    const email = u?.email ?? '';
+    return { has_account: true, active: acc.is_active, recovery_email: email.endsWith(`@${STAFF_DOMAIN}`) ? null : email, last_sign_in_at: u?.last_sign_in_at ?? null };
   };
   const owner = (p.data ?? []).find((x) => x.role === 'owner');
   const rows = [
@@ -90,7 +95,7 @@ async function activate(actor: string, b: Record<string, unknown>) {
   if (recovery && !EMAIL_RE.test(recovery)) throw new Fail('Enter a valid recovery email, or leave it empty.');
   if (recovery.endsWith(`@${STAFF_DOMAIN}`)) throw new Fail('Use a real email address for recovery.');
   const password = checkPassword(b.password);
-  const email = recovery || `${code.toLowerCase()}@${STAFF_DOMAIN}`;
+  const email = recovery || internalEmail(code);
   const { data: created, error } = await admin.auth.admin.createUser({
     email, password, email_confirm: true, app_metadata: { lw_staff: true, staff_code: code }, user_metadata: { full_name: name },
   });
@@ -149,11 +154,17 @@ async function update(actor: string, b: Record<string, unknown>) {
   if (b.recovery_email !== undefined && p) {
     const recovery = String(b.recovery_email ?? '').trim().toLowerCase();
     if (recovery && (!EMAIL_RE.test(recovery) || recovery.endsWith(`@${STAFF_DOMAIN}`))) throw new Fail('Enter a valid recovery email, or leave it empty.');
-    const email = recovery || `${code.toLowerCase()}@${STAFF_DOMAIN}`;
-    const { error } = await admin.auth.admin.updateUserById(p.id, { email, email_confirm: true });
-    if (error) throw new Fail(/already/i.test(error.message) ? 'That email is already used by another account.' : 'Could not update the email.');
+    const { data: cur } = await admin.auth.admin.getUserById(p.id);
+    const current = cur.user?.email ?? '';
+    const isInternal = current.endsWith(`@${STAFF_DOMAIN}`);
+    // only touch the sign-in address when the recovery email actually changes
+    if ((recovery && recovery !== current) || (!recovery && !isInternal)) {
+      const email = recovery || internalEmail(code);
+      const { error } = await admin.auth.admin.updateUserById(p.id, { email, email_confirm: true });
+      if (error) throw new Fail(/already/i.test(error.message) ? 'That email is already used by another account.' : 'Could not update the email.');
+      await admin.from('profiles').update({ email }).eq('id', p.id);
+    }
     patch.email = recovery || null;
-    await admin.from('profiles').update({ email }).eq('id', p.id);
   }
   await admin.from(table).update(patch).eq('id', s.id);
   if (p) await admin.from('profiles').update({ full_name: name, phone: phone || null }).eq('id', p.id);

@@ -166,7 +166,7 @@ export function Showroom3D({ vehicles }: { vehicles: Vehicle[] }) {
               className={cn('absolute block rounded-2xl border border-line bg-white p-3 text-left [backface-visibility:hidden]', mobile ? 'shadow-card' : 'shadow-lift')}
               style={{ width: card, left: -card / 2, top: -card * 0.5, transform: `rotateY(${i * step}deg) translateZ(${radius}px)` }}
               tabIndex={i === front ? 0 : -1} aria-hidden={i !== front} aria-label={i === front ? `${v.brand} ${v.model} — open details` : `Show ${v.brand} ${v.model}`}>
-              <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={v.category} color={v.color} scene="day" label={`${v.brand} ${v.model}`} /></div>
+              <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene="day" label={`${v.brand} ${v.model}`} /></div>
               <div className="px-1 pb-1 pt-3">
                 <p className="font-caps text-[10px] text-gold-700">{v.brand}</p>
                 <p className="truncate font-wide text-[16px] text-navy-900 sm:text-[17px]">{v.model}</p>

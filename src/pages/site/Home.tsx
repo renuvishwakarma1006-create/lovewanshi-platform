@@ -253,7 +253,7 @@ export default function Home() {
                   <Tilt className="h-full rounded-2xl" max={6}>
                     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card">
                       <Link to={`/vehicle/${v.id}`} className="group relative block aspect-[16/11] overflow-hidden">
-                        <VehicleArt category={v.category} color={v.color} scene="white" className="transition duration-700 group-hover:scale-105" label={`${v.brand} ${v.model}`} />
+                        <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene="white" className="transition duration-700 group-hover:scale-105" label={`${v.brand} ${v.model}`} />
                         <span className={cn('absolute left-3 top-3 rounded-full px-3 py-1 text-[11.5px] font-bold', v.condition === 'new' ? 'bg-navy-900 text-white' : 'bg-gold-500 text-white')}>{v.condition === 'new' ? t('common.new') : t('common.used')}</span>
                       </Link>
                       <div className="z-pop-1 flex flex-1 flex-col px-4 pb-4 pt-1">

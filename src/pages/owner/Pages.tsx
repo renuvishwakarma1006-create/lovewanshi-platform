@@ -4,7 +4,7 @@ import { Download, Eye, EyeOff, MessageSquareReply, Pencil, Plus, Star, Trash2, 
 import type { Role, Vehicle, VehicleCategory } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Avatar, Badge, Button, Card, InfoNote, Field, Input, Modal, SearchBox, Select, StatCard, StatusBadge, Stars, Tabs, Textarea, Toggle } from '@/components/ui';
+import { Avatar, Badge, Button, Card, Field, Input, Modal, SearchBox, Select, StatCard, StatusBadge, Stars, Tabs, Textarea, Toggle } from '@/components/ui';
 import { BarChart, DonutChart, HBarChart, LineChart, SERIES } from '@/components/charts';
 import { EnquiriesView } from '@/components/dashboard/modules/Enquiries';
 import { FollowUpWorkspace } from '@/components/dashboard/modules/FollowUps';
@@ -15,6 +15,7 @@ import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { WhatsAppSettings } from '@/components/dashboard/modules/WhatsAppSettings';
 import { VehicleArt } from '@/components/site/VehicleArt';
 import { CATEGORIES, LOCATIONS } from '@/data/catalog';
+import { VehiclePhotos } from '@/components/owner/VehiclePhotos';
 import { CAT_LABEL, SOURCE_LABEL, countBy, downloadCsv, enquiriesByDay, enquiriesByMonth, enquiriesByWeek, inRange } from '@/lib/analytics';
 import { fmtDate, fmtDateTime, monthLabel, relTime } from '@/lib/date';
 import { inr, pct, title } from '@/lib/format';
@@ -44,7 +45,7 @@ export function OwnerGold() {
 }
 
 // ---------------- Vehicles ----------------
-const emptyVehicle = { brand: '', model: '', category: 'tractor' as VehicleCategory, condition: 'new' as const, year: String(new Date().getFullYear()), price: '', location: 'Bawdikheda', fuel: 'Diesel', power: '', transmission: '', usage: '0 hrs', color: '#c8262c' };
+const emptyVehicle = { brand: '', model: '', category: 'tractor' as VehicleCategory, condition: 'new' as const, year: String(new Date().getFullYear()), price: '', location: 'Bawdikheda', fuel: 'Diesel', power: '', transmission: '', usage: '0 hrs', color: '#c8262c', photos: [] as string[] };
 export function OwnerVehicles() {
   const { state, actions } = useStore();
   const [q, setQ] = useState('');
@@ -80,7 +81,7 @@ export function OwnerVehicles() {
           <tbody>
             {list.map((v) => (
               <tr key={v.id}>
-                <td><div className="flex items-center gap-3"><div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg"><VehicleArt category={v.category} color={v.color} /></div><div><Link to={`/vehicle/${v.id}`} className="font-medium hover:underline">{v.brand} {v.model}</Link><p className="font-mono text-[11px] text-ink-faint">{v.id.toUpperCase()}</p></div></div></td>
+                <td><div className="flex items-center gap-3"><div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg"><VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} /></div><div><Link to={`/vehicle/${v.id}`} className="font-medium hover:underline">{v.brand} {v.model}</Link><p className="font-mono text-[11px] text-ink-faint">{v.id.toUpperCase()}</p></div></div></td>
                 <td className="capitalize">{v.category}</td>
                 <td><Badge tone={v.condition === 'new' ? 'gold' : 'navy'}>{title(v.condition)}</Badge></td>
                 <td>{v.year}</td>
@@ -90,7 +91,7 @@ export function OwnerVehicles() {
                 <td><Toggle checked={v.featured} onChange={(x) => actions.updateVehicle(v.id, { featured: x })} label="Featured" /></td>
                 <td><select value={v.status} onChange={(e) => actions.updateVehicle(v.id, { status: e.target.value as Vehicle['status'] })} className="h-8 rounded-full border border-[#e4e7ee] bg-white px-2.5 text-xs font-semibold" aria-label="Status"><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option></select></td>
                 <td><div className="flex gap-1">
-                  <button className="rounded-lg p-2 text-ink-faint hover:bg-[#f1f3f6] hover:text-ink" aria-label="Edit" onClick={() => { setEditing(v); setForm({ brand: v.brand, model: v.model, category: v.category, condition: v.condition as 'new', year: String(v.year), price: String(v.price), location: v.location, fuel: v.fuel, power: v.power, transmission: v.transmission, usage: v.usage, color: v.color }); }}><Pencil size={15} /></button>
+                  <button className="rounded-lg p-2 text-ink-faint hover:bg-[#f1f3f6] hover:text-ink" aria-label="Edit" onClick={() => { setEditing(v); setForm({ brand: v.brand, model: v.model, category: v.category, condition: v.condition as 'new', year: String(v.year), price: String(v.price), location: v.location, fuel: v.fuel, power: v.power, transmission: v.transmission, usage: v.usage, color: v.color, photos: v.photos ?? [] }); }}><Pencil size={15} /></button>
                   <button className="rounded-lg p-2 text-ink-faint hover:bg-red-50 hover:text-red-600" aria-label="Remove" onClick={() => { if (confirm(`Remove ${v.brand} ${v.model} from inventory?`)) actions.removeVehicle(v.id); }}><Trash2 size={15} /></button>
                 </div></td>
               </tr>
@@ -100,7 +101,7 @@ export function OwnerVehicles() {
       </TableWrap>
       <Modal open={!!form} onClose={() => { setForm(null); setEditing(null); }} size="lg" title={editing ? 'Edit vehicle' : 'Add vehicle'} footer={<><Button variant="outline" onClick={() => setForm(null)}>Cancel</Button><Button variant="gold" onClick={save}>{editing ? 'Save changes' : 'Add to inventory'}</Button></>}>
         {form && (
-          <div className="grid gap-5 md:grid-cols-[1fr_220px]">
+          <div className="grid gap-5 md:grid-cols-[1fr_300px]">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Brand" error={err.brand}><Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} invalid={!!err.brand} /></Field>
               <Field label="Model" error={err.model}><Input value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} invalid={!!err.model} /></Field>
@@ -114,10 +115,13 @@ export function OwnerVehicles() {
               <Field label="Usage"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} /></Field>
             </div>
             <div>
-              <p className="label">Preview & colour</p>
-              <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={form.category} color={form.color} /></div>
-              <input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} className="mt-3 h-10 w-full cursor-pointer rounded-lg" aria-label="Paint colour" />
-              <InfoNote className="mt-3">Vehicle photo upload is not available yet — listings show an illustration until it is.</InfoNote>
+              <p className="label">Photos</p>
+              <VehiclePhotos photos={form.photos} onChange={(photos) => setForm((f) => (f ? { ...f, photos } : f))} />
+              {!form.photos.length && <>
+                <p className="label mt-4">Illustration colour <span className="font-normal text-ink-faint">(shown until photos are added)</span></p>
+                <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={form.category} color={form.color} /></div>
+                <input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} className="mt-3 h-10 w-full cursor-pointer rounded-lg" aria-label="Paint colour" />
+              </>}
             </div>
           </div>
         )}

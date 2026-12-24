@@ -27,7 +27,7 @@ const mapVehicle = (r: Row): Vehicle => ({
   id: r.id, brand: r.brand, model: r.model, category: r.category, condition: r.condition, year: r.year, price: r.price,
   location: r.location, fuel: r.fuel, power: r.power ?? '', transmission: r.transmission ?? '', usage: r.usage ?? '', owners: r.owners,
   color: r.color, specs: r.specs ?? {}, description: r.description ?? '', featured: r.featured, financeAvailable: r.finance_available,
-  listedAt: r.listed_at, status: r.status,
+  listedAt: r.listed_at, status: r.status, photos: (r.photo_urls ?? []).filter(Boolean),
 });
 /**
  * Live partners come from public.finance_directory(): only verified, published facts.

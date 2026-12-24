@@ -30,6 +30,8 @@ export interface Vehicle {
   financeAvailable: boolean;
   listedAt: string;
   status: 'available' | 'reserved' | 'sold';
+  /** uploaded photos (public URLs); the first is the cover. Empty: the illustration is shown. */
+  photos?: string[];
 }
 
 export interface Manager {

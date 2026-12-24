@@ -30,6 +30,10 @@ export default function VehicleDetail() {
   const related = state.vehicles.filter((x) => x.category === v.category && x.id !== v.id).slice(0, 3);
   const emi = Math.round((v.price * 0.8 * 0.0207) / 100) * 100;
   const cat = CATEGORIES.find((c) => c.id === v.category)!;
+  // real photos when the listing has them; otherwise the illustrated views
+  const photos = v.photos ?? [];
+  const count = photos.length || VIEWS.length;
+  const cur = img % count;
   return (
     <>
       <div className="border-b border-[#eef0f4] bg-white">
@@ -42,15 +46,21 @@ export default function VehicleDetail() {
           <div className="min-w-0 space-y-6">
             <div className="card overflow-hidden p-2">
               <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-navy-900">
-                <VehicleArt key={img} category={v.category} color={v.color} {...VIEWS[img]} className="animate-fadeUp" label={`${v.brand} ${v.model} — ${VIEWS[img].label}`} />
+                {photos.length
+                  ? <img key={cur} src={photos[cur]} alt={`${v.brand} ${v.model} — photo ${cur + 1}`} className="h-full w-full animate-fadeUp object-cover" />
+                  : <VehicleArt key={cur} category={v.category} color={v.color} {...VIEWS[cur]} className="animate-fadeUp" label={`${v.brand} ${v.model} — ${VIEWS[cur].label}`} />}
                 <div className="absolute left-4 top-4 flex gap-2"><Badge tone={v.condition === 'new' ? 'gold' : 'navy'}>{v.condition === 'new' ? 'New' : `Used · ${v.year}`}</Badge>{v.financeAvailable && <Badge tone="green">Finance available</Badge>}</div>
-                <button onClick={() => setImg((img - 1 + VIEWS.length) % VIEWS.length)} className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow" aria-label="Previous image"><ChevronLeft size={18} /></button>
-                <button onClick={() => setImg((img + 1) % VIEWS.length)} className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow" aria-label="Next image"><ChevronRight size={18} /></button>
-                <span className="absolute bottom-3 right-3 rounded-full bg-navy-950/70 px-2.5 py-1 text-xs text-white">{img + 1} / {VIEWS.length}</span>
+                <button onClick={() => setImg((cur - 1 + count) % count)} className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow" aria-label="Previous image"><ChevronLeft size={18} /></button>
+                <button onClick={() => setImg((cur + 1) % count)} className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow" aria-label="Next image"><ChevronRight size={18} /></button>
+                <span className="absolute bottom-3 right-3 rounded-full bg-navy-950/70 px-2.5 py-1 text-xs text-white">{cur + 1} / {count}</span>
               </div>
               <div className="mt-2 grid grid-cols-5 gap-2">
-                {VIEWS.map((vw, i) => (
-                  <button key={i} onClick={() => setImg(i)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition', img === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={vw.label}>
+                {photos.length ? photos.map((src, i) => (
+                  <button key={src} onClick={() => setImg(i)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition', cur === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={`Photo ${i + 1}`}>
+                    <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  </button>
+                )) : VIEWS.map((vw, i) => (
+                  <button key={i} onClick={() => setImg(i)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition', cur === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={vw.label}>
                     <VehicleArt category={v.category} color={v.color} {...vw} />
                   </button>
                 ))}

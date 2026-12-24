@@ -53,7 +53,7 @@ export interface ReviewInvite { topic: Review['topic']; reason: string }
 type NewEnquiry = Pick<Enquiry, 'customerName' | 'phone' | 'type' | 'message'> & Partial<Pick<Enquiry, 'vehicleId' | 'category' | 'location' | 'budget' | 'source'>>;
 
 function toVehicleRow(v: Partial<Vehicle>) {
-  const m: Record<string, string> = { brand: 'brand', model: 'model', category: 'category', condition: 'condition', year: 'year', price: 'price', location: 'location', fuel: 'fuel', power: 'power', transmission: 'transmission', usage: 'usage', owners: 'owners', color: 'color', specs: 'specs', description: 'description', featured: 'featured', financeAvailable: 'finance_available', status: 'status' };
+  const m: Record<string, string> = { brand: 'brand', model: 'model', category: 'category', condition: 'condition', year: 'year', price: 'price', location: 'location', fuel: 'fuel', power: 'power', transmission: 'transmission', usage: 'usage', owners: 'owners', color: 'color', specs: 'specs', description: 'description', featured: 'featured', financeAvailable: 'finance_available', status: 'status', photos: 'photo_urls' };
   return Object.fromEntries(Object.entries(v).filter(([k]) => m[k]).map(([k, val]) => [m[k], val]));
 }
 

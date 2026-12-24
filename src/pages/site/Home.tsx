@@ -275,13 +275,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= 3D SHOWROOM ================= */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-ivory to-brand-cream py-16">
+      {/* ================= 3D SHOWROOM (shown once there is real stock) ================= */}
+      {available.length > 0 && <section className="relative overflow-hidden bg-gradient-to-b from-brand-ivory to-brand-cream py-16">
         <div className="container-x">
           <Reveal><SectionTitle eyebrow={t('sec.walk')} title={t('sec.showroom3d')} /></Reveal>
           <Reveal delay={120}><Showroom3D vehicles={available.filter((v) => v.featured).length >= 6 ? available.filter((v) => v.featured) : available} /></Reveal>
         </div>
-      </section>
+      </section>}
 
       {/* ================= BANK PARTNERS ================= */}
       <section className="border-b border-line bg-white py-9">

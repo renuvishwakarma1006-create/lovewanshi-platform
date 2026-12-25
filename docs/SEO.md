@@ -7,7 +7,7 @@ Domain: **https://lovewanmshienterprisescom.com**
 | Item | Where |
 |---|---|
 | Own title + description for every public page | `src/lib/seo-routes.json` (fixed pages); vehicle, spare-part, finance-partner and service-category pages build theirs from the listing |
-| Correct tags in the **first HTML response** (Google, WhatsApp, Facebook previews) | `scripts/seo-build.mjs` runs after `vite build` and writes one HTML file per page: `dist/finance.html`, `dist/vehicle/<id>.html` … `vercel.json` `cleanUrls` serves them |
+| Correct tags in the **first HTML response** (Google, WhatsApp, Facebook previews) | `scripts/seo-build.mjs` runs after `vite build` and writes one HTML file per page: `dist/finance/index.html`, `dist/vehicle/<id>/index.html` … It is run by a Vite plugin (`vite.config.ts`), so it runs with any build command. Vercel serves these files first; every other address falls back to the app |
 | Canonical URL on every page | Prevents duplicates between the domain, `www.` and `lovewanshi-platform.vercel.app` |
 | `www.` → main domain (301) | `vercel.json` |
 | Sharing image 1200×630 | `public/og-image.jpg`; vehicle pages use the vehicle's first photo |
@@ -46,3 +46,13 @@ Before these changes, performance was 45–61.
 3. **Bing Webmaster Tools** (optional): https://www.bing.com/webmasters, where you can import from Google Search Console.
 4. **Reviews:** ask happy customers to leave Google reviews. The website's own reviews page stays as well.
 5. **Vehicle photos and descriptions:** every vehicle with real photos and a few lines of description gets its own search result and a proper WhatsApp preview when shared.
+
+## Live checks done on the domain (25 Dec 2026)
+
+- **All public pages return 200** with their own title in the raw HTML:
+  - `/`, `/finance`, `/inventory`, `/contact`, `/service/tractors`, `/finance-partners/sk-finance`, `/login`, `/privacy`, `/parts`
+  - unknown and deep links fall back to the app
+- **Googlebot and WhatsApp previews** get the page-specific title and sharing tags.
+- **Redirects:** `www.` redirects to the main domain (308), and `/sitemap.xml` is served as XML from the live catalogue.
+- **Vercel's automatic bot protection** briefly blocked our automated test browser after a fast crawl from a cloud server. Normal visitors, Googlebot and WhatsApp were not affected. If people ever report a "Vercel Security Checkpoint" page, check Vercel → project → **Firewall**: Attack Challenge Mode should be **off** and verified bots allowed.
+- **Incident:** for about 10 minutes after the first SEO deploy, deep links returned 404. The cause was Vercel `cleanUrls` combined with the app fallback rule. It was fixed in commit 6bfce64; `cleanUrls` is not used.

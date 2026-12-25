@@ -44,7 +44,9 @@ export function useSeo({ title, description, path, image, jsonLd, noindex, skip 
     if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
     link.href = url;
     let script: HTMLScriptElement | null = null;
-    if (ld) {
+    // the page's own HTML may already carry the same data (written at build time): do not add it twice
+    const already = ld && [...document.head.querySelectorAll('script[type="application/ld+json"]')].some((x) => x.textContent === ld);
+    if (ld && !already) {
       script = document.createElement('script');
       script.type = 'application/ld+json';
       script.dataset.seo = 'page';

@@ -1,8 +1,8 @@
-// Runs after `vite build`.
+// Runs at the end of `vite build` (see the seo-pages plugin in vite.config.ts), whatever build command is used.
 //
 // The site is a single-page app, so every URL used to return the same <head>. Search engines can run
 // JavaScript, but WhatsApp, Facebook and many crawlers read only the first HTML response. This step writes
-// one small HTML file per public page (dist/finance.html, dist/vehicle/<id>.html …) that is the normal app
+// one small HTML file per public page (dist/finance/index.html, dist/vehicle/<id>/index.html …) that is the normal app
 // shell with that page's own title, description, canonical URL and sharing image already in the <head>.
 // Pages for vehicles, spare parts, finance partners and service categories come from the live catalogue.
 // If the catalogue cannot be read, the fixed pages are still written and the build continues.
@@ -43,7 +43,7 @@ function page({ path, title, description, image, noindex, jsonLd }) {
   if (path === '/') html = html.replace(/\s*<link rel="canonical" href="[^"]*" \/>/, '');
   if (image) html = html.replace(/\s*<meta property="og:image:(width|height)" content="[^"]*" \/>/g, ''); // not the 1200×630 default
   if (jsonLd) html = html.replace('</head>', `    <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>\n  </head>`);
-  const file = path === '/' ? join(DIST, 'index.html') : join(DIST, `${path.slice(1)}.html`);
+  const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path.slice(1), 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
 }

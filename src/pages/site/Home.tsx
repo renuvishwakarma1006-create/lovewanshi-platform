@@ -112,7 +112,7 @@ function Hero() {
         </div>
 
         {/* banner photo (mobile / tablet) */}
-        <img src="/images/hero-banner-mobile.webp" alt="Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB" className="mt-8 w-full rounded-2xl shadow-lift hd:hidden" />
+        <img src="/images/hero-banner-mobile.webp" alt="Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB" width={976} height={402} fetchPriority="high" decoding="async" className="mt-8 h-auto w-full rounded-2xl shadow-lift hd:hidden" />
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 hd:mt-0">
           <div className="flex items-center gap-3">
@@ -285,7 +285,7 @@ export default function Home() {
 
       {/* ================= BANK PARTNERS ================= */}
       <section className="border-b border-line bg-white py-9">
-        <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[.2em] text-gold-600">{t('sec.banks')}</p>
+        <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[.2em] text-gold-700">{t('sec.banks')}</p>
         <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
           <div className="flex w-max animate-marquee gap-12">
             {[...state.banks, ...state.banks, ...state.banks, ...state.banks].map((b, i) => (

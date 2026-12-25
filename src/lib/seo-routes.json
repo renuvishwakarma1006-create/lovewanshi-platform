@@ -1,0 +1,59 @@
+{
+  "site": {
+    "name": "LOVEWANSHI ENTERPRISES AND AUTO DEALER",
+    "short": "Lovewanshi Enterprises & Auto Dealer",
+    "url": "https://lovewanmshienterprisescom.com",
+    "image": "/og-image.jpg",
+    "phone": "+91 7697272905",
+    "email": "lovewanshienterprises@gmail.com",
+    "street": "Main Pachore Road",
+    "locality": "Bawdikheda",
+    "region": "Madhya Pradesh",
+    "country": "IN"
+  },
+  "routes": {
+    "/": {
+      "title": "Lovewanshi Enterprises & Auto Dealer — Tractors, Cars, JCB & Vehicle Finance in Bawdikheda, MP",
+      "description": "New and used tractors, cars, pickups, JCB, harvesters and matadors in Bawdikheda, Madhya Pradesh. Easy vehicle finance with leading banks, service centre, spare parts and gold loan help."
+    },
+    "/inventory": {
+      "title": "Vehicles for Sale — New & Used Tractors, Cars, Pickups, JCB",
+      "description": "Browse new and used tractors, cars, pickups, JCB, harvesters and matadors available at LOVEWANSHI, Bawdikheda (MP). See prices, photos and finance options."
+    },
+    "/finance": {
+      "title": "Vehicle Loan & Tractor Finance — Apply Online",
+      "description": "Apply for tractor, car, pickup, JCB and commercial vehicle loans through LOVEWANSHI. We compare partner banks and NBFCs and help with documents until disbursal."
+    },
+    "/gold-loan": {
+      "title": "Gold Loan Assistance — Quick Loan Against Gold",
+      "description": "Get help with a gold loan against your jewellery or coins through trusted banks and finance companies. Simple process and fast assistance from LOVEWANSHI."
+    },
+    "/service": {
+      "title": "Vehicle Service Centre — Tractor, Car, JCB & Harvester Repair",
+      "description": "Book servicing and repairs for tractors, cars, pickups, JCB, harvesters and matadors at the LOVEWANSHI service centre. Clear estimates, genuine parts and status tracking."
+    },
+    "/service/book": {
+      "title": "Book a Vehicle Service Online",
+      "description": "Book a service or repair for your tractor, car, pickup, JCB, harvester or matador online. Choose a date and our service centre will confirm your booking."
+    },
+    "/service/track": {
+      "title": "Track Your Service Booking",
+      "description": "Check the status of your vehicle service booking at the LOVEWANSHI service centre using your booking reference and phone number."
+    },
+    "/parts": {
+      "title": "Genuine Spare Parts for Tractors, Cars & Commercial Vehicles",
+      "description": "Find spare parts for tractors, cars, pickups, JCB and harvesters. Check availability and price, and send an enquiry to the LOVEWANSHI parts desk."
+    },
+    "/reviews": {
+      "title": "Customer Reviews & Ratings",
+      "description": "Read what customers say about buying vehicles, finance and servicing at LOVEWANSHI ENTERPRISES AND AUTO DEALER, Bawdikheda (MP), and share your own experience."
+    },
+    "/contact": {
+      "title": "Contact Us — Address, Phone & WhatsApp",
+      "description": "Visit or contact LOVEWANSHI ENTERPRISES AND AUTO DEALER on Main Pachore Road, Bawdikheda, Madhya Pradesh. Call or WhatsApp +91 7697272905."
+    },
+    "/login": { "title": "Customer Login", "description": "Sign in to your LOVEWANSHI customer account.", "noindex": true },
+    "/signup": { "title": "Create an Account", "description": "Create a LOVEWANSHI customer account to save vehicles and track enquiries.", "noindex": true },
+    "/staff-login": { "title": "Staff Login", "description": "Sign in with your LOVEWANSHI Staff ID.", "noindex": true }
+  }
+}

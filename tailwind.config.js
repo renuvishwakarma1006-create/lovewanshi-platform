@@ -17,7 +17,7 @@ export default {
         brand: { DEFAULT: '#073B32', forest: '#176B50', gold: '#C5A052', champagne: '#D6C49A', ivory: '#FAF8F2', cream: '#F2EBDD' },
         surface: { DEFAULT: '#ffffff', muted: '#FAF8F2', sunken: '#F2EBDD', cream: '#F2EBDD' },
         line: '#E5DDCE',
-        ink: { DEFAULT: '#202522', soft: '#4a524d', faint: '#747B76' },
+        ink: { DEFAULT: '#202522', soft: '#4a524d', faint: '#686F6A' },
       },
       fontFamily: {
         // Every word uses the Calune-style flared serif: Marcellus for text, Gloock for display (see index.css).

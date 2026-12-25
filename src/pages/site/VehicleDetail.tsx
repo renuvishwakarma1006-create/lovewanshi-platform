@@ -11,6 +11,7 @@ import { VehicleFinancePartners } from '@/pages/site/partners/FinancePartners';
 import { inr, cn } from '@/lib/format';
 import { fmtDate } from '@/lib/date';
 import { CATEGORIES } from '@/data/catalog';
+import { useSeo, breadcrumbLd, SITE_URL } from '@/lib/seo';
 
 const VIEWS: { scene: Scene; flip?: boolean; zoom?: boolean; label: string }[] = [
   { scene: 'studio', label: 'Studio view' }, { scene: 'day', flip: true, label: 'Left side' }, { scene: 'dusk', label: 'Evening' }, { scene: 'studio', zoom: true, label: 'Detail' }, { scene: 'field', flip: true, label: 'On site' },
@@ -24,6 +25,26 @@ export default function VehicleDetail() {
   const [img, setImg] = useState(0);
   const [tab, setTab] = useState<'specs' | 'desc' | 'finance'>('specs');
   const [financeOpen, setFinanceOpen] = useState(false);
+  const kind = v ? ({ tractor: 'Tractor', car: 'Car', pickup: 'Pickup', jcb: 'JCB / Backhoe loader', harvester: 'Harvester', matador: 'Matador' }[v.category] ?? v.category) : '';
+  const vName = v ? `${v.year} ${v.brand} ${v.model}` : '';
+  useSeo({
+    skip: !v,
+    title: v ? `${vName} — ${v.condition === 'new' ? 'New' : 'Used'} ${kind} for Sale in ${v.location}` : 'Vehicle',
+    description: v ? `${v.condition === 'new' ? 'New' : 'Used'} ${vName} ${kind.toLowerCase()} at ${inr(v.price)} in ${v.location}, Madhya Pradesh.${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}${v.usage && v.condition === 'used' ? `, ${v.usage}` : ''}. Photos, details and easy finance at LOVEWANSHI.` : '',
+    path: `/vehicle/${id}`,
+    image: v?.photos?.[0] ?? null,
+    noindex: v?.status === 'sold',
+    jsonLd: v ? [
+      { '@context': 'https://schema.org', '@type': 'Product', name: vName, category: kind, brand: { '@type': 'Brand', name: v.brand }, model: v.model,
+        description: v.description || `${v.condition === 'new' ? 'New' : 'Used'} ${vName} ${kind.toLowerCase()} in ${v.location}.`,
+        ...(v.photos?.length ? { image: v.photos } : {}),
+        offers: { '@type': 'Offer', price: v.price, priceCurrency: 'INR', url: `${SITE_URL}/vehicle/${v.id}`,
+          availability: v.status === 'sold' ? 'https://schema.org/SoldOut' : v.status === 'reserved' ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock',
+          itemCondition: v.condition === 'new' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
+          seller: { '@id': `${SITE_URL}/#business` } } },
+      breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Vehicles', path: '/inventory' }, { name: vName, path: `/vehicle/${v.id}` }]),
+    ] : null,
+  });
   if (!v && !publicReady) return <div className="container-x py-24 text-center text-ink-faint">Loading vehicle…</div>;
   if (!v) return <div className="container-x py-24"><Card><EmptyState title="Vehicle not found" text="It may have been sold or removed." action={<Link to="/inventory" className="btn btn-md btn-navy">Back to inventory</Link>} /></Card></div>;
   const saved = state.saved.includes(v.id);

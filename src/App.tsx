@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { SiteLayout, ScrollToTop } from '@/components/site/SiteLayout';
+import { RouteSeo, useSeo } from '@/lib/seo';
 import { ReviewInvite } from '@/components/shared/ReviewInvite';
 import { Toaster } from '@/components/ui';
 import type { Role } from '@/types';
@@ -73,7 +74,8 @@ const Cus = {
 };
 
 function Loading() {
-  return <div className="flex min-h-[50vh] items-center justify-center text-ink-faint"><Loader2 className="animate-spin" size={26} /></div>;
+  // full height, so the footer does not jump down when the page arrives (layout shift)
+  return <div className="flex min-h-screen items-center justify-center text-ink-faint"><Loader2 className="animate-spin" size={26} /></div>;
 }
 const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loading />}>{children}</Suspense>;
 /** Dashboards load only when someone opens one, keeping the public website quick. */
@@ -81,6 +83,7 @@ const DashboardLayoutLazy = lazy(() => import('@/components/dashboard/DashboardL
 const DashboardLayout = ({ role }: { role: Role }) => <S><DashboardLayoutLazy role={role} /></S>;
 
 function NotFound() {
+  useSeo({ title: 'Page not found', description: 'This page does not exist on the LOVEWANSHI website.', path: '/404', noindex: true });
   return (
     <div className="container-x flex min-h-[60vh] flex-col items-center justify-center py-16 text-center">
       <img src="/images/promo-journey.webp" alt="" aria-hidden className="mb-2 h-40 w-auto rounded-[22px] object-cover shadow-card" />
@@ -96,6 +99,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <RouteSeo />
       <RecoveryRedirect />
       <Routes>
         <Route element={<SiteLayout />}>

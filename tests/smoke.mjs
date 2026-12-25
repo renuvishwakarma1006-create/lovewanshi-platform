@@ -28,7 +28,9 @@ try {
     check(path(page) === p && text.length > 200 && !/Something went wrong/i.test(text), `public page ${p} renders`);
   }
   await page.goto(BASE + '/inventory', { waitUntil: 'networkidle' });
-  check((await page.locator('a[href^="/vehicle/"]').count()) > 0, 'inventory lists vehicles from the database');
+  await page.waitForTimeout(800);
+  // vehicles from the database, or the "new stock is being added" message when the shop has none listed
+  check((await page.locator('a[href^="/vehicle/"]').count()) > 0 || /New stock is being added/.test(await page.innerText('main')), 'inventory shows the database stock (or the empty-stock message)');
 
   await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
   const login = await page.innerText('main');

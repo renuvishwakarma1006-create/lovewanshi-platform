@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSeo, breadcrumbLd } from '@/lib/seo';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck, Calculator, ChevronRight, PackageSearch } from 'lucide-react';
 import { Field, Select } from '@/components/ui';
@@ -19,6 +20,14 @@ export default function ServiceCategory() {
   const [request, setRequest] = useState<{ open: boolean; part: SparePart | null }>({ open: false, part: null });
 
   const category = cat?.categories.find((c) => c.slug === slug && c.published);
+  useSeo({
+    skip: !category,
+    title: category ? `${category.name} Service & Repair` : 'Vehicle service',
+    description: category ? (category.description || category.tagline || `Book ${category.name.toLowerCase()} servicing and repairs at the LOVEWANSHI service centre, Bawdikheda (MP).`).slice(0, 300) : '',
+    path: `/service/${slug}`,
+    image: category?.image_url ?? null,
+    jsonLd: category ? breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Service centre', path: '/service' }, { name: category.name, path: `/service/${category.slug}` }]) : null,
+  });
   const brands = useMemo(() => (cat && category ? brandsFor(cat, category.id).filter((b) => b.published) : []), [cat, category]);
   const models = useMemo(() => (cat && category ? cat.models.filter((m) => m.category_id === category.id && m.published && (!brandId || m.brand_id === brandId)) : []), [cat, category, brandId]);
   const services = useMemo(() => (cat && category ? servicesFor(cat, category.id, modelId || null).filter((s) => s.published) : []), [cat, category, modelId]);

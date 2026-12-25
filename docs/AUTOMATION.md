@@ -1,6 +1,12 @@
 # LOVEWANSHI — n8n Automations (implementation, testing, go-live)
 
-Status: **built and tested in TEST mode. Nothing is published in n8n, and nothing has been sent to real people.**
+Status (25 Dec 2026): **all 7 workflows are published in n8n and the system runs in IN-APP ONLY mode.**
+- Staff, managers, the owner and finance-partner staff get real notifications inside the website.
+- Email and WhatsApp stay off (recorded as skipped) until the client connects them, and then the owner switches to *Live*.
+- Verified end to end with dummy records:
+  - the n8n webhook refuses calls without the key (403)
+  - website → n8n → back works in test mode (messages recorded as test)
+  - in-app only mode delivered a real in-app notification while email and WhatsApp were skipped
 See `docs/AUTOMATION_AUDIT.md` for the audit that came before this work.
 
 ## 1. How it fits together
@@ -27,7 +33,7 @@ n8n Error Monitor: logs failures to automation_runs and alerts the owner
 
 | Workflow | ID | What it does |
 |---|---|---|
-| LOVEWANSHI - Master Event Router | `AfWbIvQMl4oQu6mo` | Webhook `/webhook/lovewanshi-events` with header auth. Turns each event into messages and calls the two sub-workflows |
+| LOVEWANSHI - Master Event Router (published) | `AfWbIvQMl4oQu6mo` | Webhook `/webhook/lovewanshi-events` with header auth. Turns each event into messages and calls the two sub-workflows |
 | LOVEWANSHI - WhatsApp Notifications | `fhsyfIxfYovmqAxb` | Sub-workflow: WhatsApp + in-app delivery through Supabase |
 | LOVEWANSHI - Customer Follow-up Reminders | `uE7D2rbZE1pe1n9R` | See the reminder list below this table |
 | LOVEWANSHI - Email Notifications | `0FTDWRJleS3uOfwn` | Sub-workflow: claim → Gmail → report sent/failed |

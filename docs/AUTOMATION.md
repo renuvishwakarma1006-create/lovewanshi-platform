@@ -87,6 +87,15 @@ The website's **existing** WhatsApp trigger already sends customer WhatsApp mess
 - **Owner-only functions:** `automation_rotate_secret()` (creates the n8n key in Vault and shows it once) and `automation_health()`.
 - **Cron job** `automation-dispatch` runs every minute and does nothing until a key and the n8n URL exist.
 - **Retries** wait 2, 4, 8, 16 and 32 minutes; after 6 attempts the event is marked `failed` and stays visible.
+- **Watchdog** (migration 0018, cron `automation-watchdog`, hourly at :05) gives the owner one in-app alert per problem per day. It runs inside Supabase, so it still works if n8n itself is down, when its own Error Monitor can't fire. It alerts when:
+  - events wait more than 20 minutes or fail
+  - follow-up reminders haven't run for 75 minutes (9 AM–9 PM IST)
+  - the 8 PM report or the 9:15 AM RC check didn't run that day
+- **WhatsApp delivery receipts:** a trigger on `whatsapp_messages` updates the matching automation message to *delivered* or *failed*.
+- **Housekeeping** (cron `automation-cleanup`, 3:45 AM IST) deletes:
+  - messages older than 180 days
+  - runs older than 90 days
+  - delivered events older than 90 days
 
 ## 4. Edge Functions
 

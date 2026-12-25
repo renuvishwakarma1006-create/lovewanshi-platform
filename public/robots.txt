@@ -5,4 +5,4 @@ Disallow: /login
 Disallow: /signup
 Disallow: /auth/
 
-Sitemap: https://lovewanshi-platform.vercel.app/sitemap.xml
+Sitemap: https://lovewanmshienterprisescom.com/sitemap.xml

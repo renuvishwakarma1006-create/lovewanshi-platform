@@ -60,8 +60,8 @@ Website forms (enquiry, finance, service, gold loan, review) call database funct
 These settings can only be changed in the Supabase dashboard (project `hmvigwwbphxphrhbyjxn`):
 
 1. **Authentication → URL Configuration**
-   - **Site URL:** `https://lovewanshi-platform.vercel.app`
-   - **Redirect URLs:** add `https://lovewanshi-platform.vercel.app/auth/callback` and `https://lovewanshi-platform.vercel.app/reset-password`. For local testing, also add `http://localhost:5173/**`.
+   - **Site URL:** `https://lovewanmshienterprisescom.com` (custom domain; the old `https://lovewanshi-platform.vercel.app` keeps working)
+   - **Redirect URLs:** add `https://lovewanmshienterprisescom.com/auth/callback`, `https://lovewanmshienterprisescom.com/reset-password`, `https://lovewanshi-platform.vercel.app/auth/callback` and `https://lovewanshi-platform.vercel.app/reset-password`. For local testing, also add `http://localhost:5173/**`.
 2. **Authentication → Emails → SMTP:** connect your own email sender (e.g. Resend, Brevo, Zoho, Amazon SES). Supabase's built-in sender only delivers to project team members and a few emails per hour, so customers won't receive verification or reset emails without this.
 3. **Authentication → Providers → Email:** keep "Confirm email" **on**.
 4. **Authentication → Providers:** leave **Phone** and **Google** switched **off**. The site no longer uses them.

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export const SITE_URL = 'https://lovewanshi-platform.vercel.app';
+export const SITE_URL = 'https://lovewanmshienterprisescom.com';
 const DEFAULT_TITLE = 'LOVEWANSHI ENTERPRISES AND AUTO DEALER';
 
 function setMeta(attr: 'name' | 'property', key: string, content: string | null) {

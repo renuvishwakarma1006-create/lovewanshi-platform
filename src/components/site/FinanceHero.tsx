@@ -1,7 +1,7 @@
 import { ArrowRight, Calculator, Handshake, IndianRupee, ShieldCheck, Zap } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { Link } from 'react-router-dom';
-import { hasRate, instalment, minRate } from './EmiPlanner';
+import { hasRate, instalment, minRate } from '@/lib/emi';
 import { inr } from '@/lib/format';
 
 const FEATURES = [

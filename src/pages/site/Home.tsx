@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleArrowRight, Clock, Crown, Handshake, Headset, MapPin, Navigation, Phone, Quote, ShieldCheck, Wrench } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
 import { VehicleArt } from '@/components/site/VehicleArt';
 import { Reveal, Tilt } from '@/components/site/Motion';
-import { Showroom3D } from '@/components/site/Showroom3D';
+const Showroom3D = lazy(() => import('@/components/site/Showroom3D').then((m) => ({ default: m.Showroom3D })));
 import { ApplyBanners } from '@/components/site/ApplyBanners';
 import { Avatar, Modal, Stars } from '@/components/ui';
 import { MixTitle } from '@/components/ui/MixTitle';
@@ -279,7 +279,7 @@ export default function Home() {
       {available.length > 0 && <section className="relative overflow-hidden bg-gradient-to-b from-brand-ivory to-brand-cream py-16">
         <div className="container-x">
           <Reveal><SectionTitle eyebrow={t('sec.walk')} title={t('sec.showroom3d')} /></Reveal>
-          <Reveal delay={120}><Showroom3D vehicles={available.filter((v) => v.featured).length >= 6 ? available.filter((v) => v.featured) : available} /></Reveal>
+          <Reveal delay={120}><Suspense fallback={<div className="h-[420px]" aria-hidden />}><Showroom3D vehicles={available.filter((v) => v.featured).length >= 6 ? available.filter((v) => v.featured) : available} /></Suspense></Reveal>
         </div>
       </section>}
 

@@ -4,13 +4,12 @@ import { AlertTriangle, ArrowRight, BadgeCheck, CalendarRange, CheckCircle2, Gau
 import { useStore } from '@/store/AppStore';
 import { cn, inr } from '@/lib/format';
 import { WaIcon } from './WhatsAppButton';
-import type { Bank } from '@/types';
+import { minRate, hasRate, instalment, type Freq } from '@/lib/emi';
 
 /* Chart series (validated categorical slots 1 & 2 on the light surface). */
 const C_PRINCIPAL = '#176B50';
 const C_INTEREST = '#C5A052';
 
-type Freq = 1 | 3 | 6;
 const FREQS: { id: Freq; label: string; sub: string }[] = [
   { id: 1, label: 'Monthly', sub: 'Salaried & business' },
   { id: 3, label: 'Quarterly', sub: 'Seasonal income' },
@@ -19,19 +18,8 @@ const FREQS: { id: Freq; label: string; sub: string }[] = [
 const TENURES = [12, 24, 36, 48, 60, 72, 84];
 const DOWNS = [10, 15, 20, 25, 30, 40];
 
-export const minRate = (b: Bank) => parseFloat(b.rate.match(/[\d.]+/)?.[0] ?? 'NaN');
-/** Only partners with a verified, published rate take part in rate comparisons. */
-export const hasRate = (b: Bank) => Number.isFinite(minRate(b));
-
-/** Equal instalment for a loan repaid every `freq` months over `months`. */
-export function instalment(loan: number, ratePa: number, months: number, freq: Freq = 1) {
-  const n = Math.max(1, Math.round(months / freq));
-  const r = (ratePa / 100) * (freq / 12);
-  if (loan <= 0) return 0;
-  if (r === 0) return loan / n;
-  const f = Math.pow(1 + r, n);
-  return (loan * r * f) / (f - 1);
-}
+// helpers live in lib/emi so pages that only need them do not load the whole planner
+export { minRate, hasRate, instalment } from '@/lib/emi';
 
 function schedule(loan: number, ratePa: number, months: number, freq: Freq) {
   const n = Math.max(1, Math.round(months / freq));

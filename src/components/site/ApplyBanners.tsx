@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator, Handshake, IndianRupee, Lock, Percent, ShieldCheck, Zap } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
-import { hasRate, minRate } from './EmiPlanner';
+import { hasRate, minRate } from '@/lib/emi';
 import { Reveal, Tilt } from './Motion';
 
 function Coin({ children, small }: { children: React.ReactNode; small?: boolean }) {

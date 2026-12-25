@@ -6,7 +6,7 @@ import { useStore } from '@/store/AppStore';
 import { CATEGORIES, LOCATIONS } from '@/data/catalog';
 import { VehicleCard } from '@/components/site/VehicleCard';
 import { PageHero } from '@/components/site/SiteLayout';
-import { instalment } from '@/components/site/EmiPlanner';
+import { instalment } from '@/lib/emi';
 import { EmptyState, Modal, SearchBox, Select } from '@/components/ui';
 import { FinanceForm } from '@/components/shared/Forms';
 import { cn, inr } from '@/lib/format';

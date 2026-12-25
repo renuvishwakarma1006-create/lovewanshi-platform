@@ -17,6 +17,8 @@ export default function Contact() {
       <section className="bg-surface-muted py-12">
         <div className="container-x grid gap-8 lg:grid-cols-[1fr_1.4fr]">
           <div className="space-y-4">
+            {/* gives the page a proper heading order (h1 → h2 → card titles) for screen readers and search engines */}
+            <h2 className="sr-only">Contact details</h2>
             {[[MapPin, 'Showroom address', state.settings.address], [Phone, 'Phone / WhatsApp', state.settings.phone], [Mail, 'Email', state.settings.email], [Clock, 'Hours', 'Mon – Sat, 9:00 AM – 7:30 PM · Sun, 10:00 AM – 2:00 PM']].map(([I, h, d]) => {
               const Icon = I as typeof MapPin;
               return <div key={h as string} className="card flex gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lift"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-300"><Icon size={18} /></span><div><p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">{h as string}</p><p className="mt-1 font-medium">{d as string}</p></div></div>;

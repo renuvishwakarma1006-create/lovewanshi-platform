@@ -9,51 +9,134 @@
     "street": "Main Pachore Road",
     "locality": "Bawdikheda",
     "region": "Madhya Pradesh",
-    "country": "IN"
+    "country": "IN",
+    "nameHi": "लववंशी एंटरप्राइजेज एंड ऑटो डीलर"
   },
   "routes": {
     "/": {
       "title": "Lovewanshi Enterprises & Auto Dealer — Tractors, Cars, JCB & Vehicle Finance in Bawdikheda, MP",
-      "description": "New and used tractors, cars, pickups, JCB, harvesters and matadors in Bawdikheda, Madhya Pradesh. Easy vehicle finance with leading banks, service centre, spare parts and gold loan help."
+      "description": "New and used tractors, cars, pickups, JCB, harvesters and matadors in Bawdikheda, Madhya Pradesh. Easy vehicle finance with leading banks, service centre, spare parts and gold loan help.",
+      "hi": {
+        "title": "लववंशी एंटरप्राइजेज एंड ऑटो डीलर — ट्रैक्टर, कार, जेसीबी और वाहन लोन, बावड़ीखेड़ा (म.प्र.)",
+        "description": "बावड़ीखेड़ा, मध्य प्रदेश में नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी, हार्वेस्टर और मेटाडोर। प्रमुख बैंकों से आसान वाहन लोन, सर्विस सेंटर, स्पेयर पार्ट्स और गोल्ड लोन सहायता।"
+      }
     },
     "/inventory": {
       "title": "Vehicles for Sale — New & Used Tractors, Cars, Pickups, JCB",
-      "description": "Browse new and used tractors, cars, pickups, JCB, harvesters and matadors available at LOVEWANSHI, Bawdikheda (MP). See prices, photos and finance options."
+      "description": "Browse new and used tractors, cars, pickups, JCB, harvesters and matadors available at LOVEWANSHI, Bawdikheda (MP). See prices, photos and finance options.",
+      "hi": {
+        "title": "बिक्री के लिए वाहन — नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी",
+        "description": "लववंशी, बावड़ीखेड़ा (म.प्र.) में उपलब्ध नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी, हार्वेस्टर और मेटाडोर देखें। कीमत, फोटो और लोन विकल्प देखें।"
+      }
     },
     "/finance": {
       "title": "Vehicle Loan & Tractor Finance — Apply Online",
-      "description": "Apply for tractor, car, pickup, JCB and commercial vehicle loans through LOVEWANSHI. We compare partner banks and NBFCs and help with documents until disbursal."
+      "description": "Apply for tractor, car, pickup, JCB and commercial vehicle loans through LOVEWANSHI. We compare partner banks and NBFCs and help with documents until disbursal.",
+      "hi": {
+        "title": "वाहन लोन और ट्रैक्टर फाइनेंस — ऑनलाइन आवेदन करें",
+        "description": "लववंशी के माध्यम से ट्रैक्टर, कार, पिकअप, जेसीबी और कमर्शियल वाहन लोन के लिए आवेदन करें। हम पार्टनर बैंकों और एनबीएफसी की तुलना करते हैं और लोन मिलने तक दस्तावेज़ों में मदद करते हैं।"
+      }
     },
     "/gold-loan": {
       "title": "Gold Loan Assistance — Quick Loan Against Gold",
-      "description": "Get help with a gold loan against your jewellery or coins through trusted banks and finance companies. Simple process and fast assistance from LOVEWANSHI."
+      "description": "Get help with a gold loan against your jewellery or coins through trusted banks and finance companies. Simple process and fast assistance from LOVEWANSHI.",
+      "hi": {
+        "title": "गोल्ड लोन सहायता — सोने पर तुरंत लोन",
+        "description": "भरोसेमंद बैंकों और फाइनेंस कंपनियों के माध्यम से अपने गहनों या सिक्कों पर गोल्ड लोन पाने में मदद लें। लववंशी से आसान प्रक्रिया और जल्दी सहायता।"
+      }
     },
     "/service": {
       "title": "Vehicle Service Centre — Tractor, Car, JCB & Harvester Repair",
-      "description": "Book servicing and repairs for tractors, cars, pickups, JCB, harvesters and matadors at the LOVEWANSHI service centre. Clear estimates, genuine parts and status tracking."
+      "description": "Book servicing and repairs for tractors, cars, pickups, JCB, harvesters and matadors at the LOVEWANSHI service centre. Clear estimates, genuine parts and status tracking.",
+      "hi": {
+        "title": "वाहन सर्विस सेंटर — ट्रैक्टर, कार, जेसीबी और हार्वेस्टर रिपेयर",
+        "description": "लववंशी सर्विस सेंटर में ट्रैक्टर, कार, पिकअप, जेसीबी, हार्वेस्टर और मेटाडोर की सर्विस और रिपेयर बुक करें। साफ़ अनुमान, असली पार्ट्स और स्टेटस ट्रैकिंग।"
+      }
     },
     "/service/book": {
       "title": "Book a Vehicle Service Online",
-      "description": "Book a service or repair for your tractor, car, pickup, JCB, harvester or matador online. Choose a date and our service centre will confirm your booking."
+      "description": "Book a service or repair for your tractor, car, pickup, JCB, harvester or matador online. Choose a date and our service centre will confirm your booking.",
+      "hi": {
+        "title": "ऑनलाइन वाहन सर्विस बुक करें",
+        "description": "अपने ट्रैक्टर, कार, पिकअप, जेसीबी, हार्वेस्टर या मेटाडोर की सर्विस या रिपेयर ऑनलाइन बुक करें। तारीख चुनें, हमारा सर्विस सेंटर बुकिंग की पुष्टि करेगा।"
+      }
     },
     "/service/track": {
       "title": "Track Your Service Booking",
-      "description": "Check the status of your vehicle service booking at the LOVEWANSHI service centre using your booking reference and phone number."
+      "description": "Check the status of your vehicle service booking at the LOVEWANSHI service centre using your booking reference and phone number.",
+      "hi": {
+        "title": "अपनी सर्विस बुकिंग ट्रैक करें",
+        "description": "बुकिंग नंबर और फ़ोन नंबर से लववंशी सर्विस सेंटर में अपने वाहन की सर्विस का स्टेटस देखें।"
+      }
     },
     "/parts": {
       "title": "Genuine Spare Parts for Tractors, Cars & Commercial Vehicles",
-      "description": "Find spare parts for tractors, cars, pickups, JCB and harvesters. Check availability and price, and send an enquiry to the LOVEWANSHI parts desk."
+      "description": "Find spare parts for tractors, cars, pickups, JCB and harvesters. Check availability and price, and send an enquiry to the LOVEWANSHI parts desk.",
+      "hi": {
+        "title": "ट्रैक्टर, कार और कमर्शियल वाहनों के असली स्पेयर पार्ट्स",
+        "description": "ट्रैक्टर, कार, पिकअप, जेसीबी और हार्वेस्टर के स्पेयर पार्ट्स खोजें। उपलब्धता और कीमत देखें और लववंशी पार्ट्स डेस्क को पूछताछ भेजें।"
+      }
     },
     "/reviews": {
       "title": "Customer Reviews & Ratings",
-      "description": "Read what customers say about buying vehicles, finance and servicing at LOVEWANSHI ENTERPRISES AND AUTO DEALER, Bawdikheda (MP), and share your own experience."
+      "description": "Read what customers say about buying vehicles, finance and servicing at LOVEWANSHI ENTERPRISES AND AUTO DEALER, Bawdikheda (MP), and share your own experience.",
+      "hi": {
+        "title": "ग्राहकों की समीक्षाएँ और रेटिंग",
+        "description": "लववंशी एंटरप्राइजेज एंड ऑटो डीलर, बावड़ीखेड़ा (म.प्र.) में वाहन खरीदने, लोन और सर्विस के बारे में ग्राहकों की राय पढ़ें और अपना अनुभव साझा करें।"
+      }
     },
     "/contact": {
       "title": "Contact Us — Address, Phone & WhatsApp",
-      "description": "Visit or contact LOVEWANSHI ENTERPRISES AND AUTO DEALER on Main Pachore Road, Bawdikheda, Madhya Pradesh. Call or WhatsApp +91 7697272905."
+      "description": "Visit or contact LOVEWANSHI ENTERPRISES AND AUTO DEALER on Main Pachore Road, Bawdikheda, Madhya Pradesh. Call or WhatsApp +91 7697272905.",
+      "hi": {
+        "title": "संपर्क करें — पता, फ़ोन और व्हाट्सऐप",
+        "description": "मेन पचोर रोड, बावड़ीखेड़ा, मध्य प्रदेश में लववंशी एंटरप्राइजेज एंड ऑटो डीलर से मिलें या संपर्क करें। कॉल या व्हाट्सऐप करें +91 7697272905।"
+      }
     },
-    "/login": { "title": "Customer Login", "description": "Sign in to your LOVEWANSHI customer account.", "noindex": true },
-    "/signup": { "title": "Create an Account", "description": "Create a LOVEWANSHI customer account to save vehicles and track enquiries.", "noindex": true },
-    "/staff-login": { "title": "Staff Login", "description": "Sign in with your LOVEWANSHI Staff ID.", "noindex": true }
+    "/login": {
+      "title": "Customer Login",
+      "description": "Sign in to your LOVEWANSHI customer account.",
+      "noindex": true,
+      "hi": {
+        "title": "ग्राहक लॉगिन",
+        "description": "अपने लववंशी ग्राहक खाते में लॉगिन करें।"
+      }
+    },
+    "/signup": {
+      "title": "Create an Account",
+      "description": "Create a LOVEWANSHI customer account to save vehicles and track enquiries.",
+      "noindex": true,
+      "hi": {
+        "title": "खाता बनाएँ",
+        "description": "वाहन सेव करने और पूछताछ ट्रैक करने के लिए लववंशी ग्राहक खाता बनाएँ।"
+      }
+    },
+    "/staff-login": {
+      "title": "Staff Login",
+      "description": "Sign in with your LOVEWANSHI Staff ID.",
+      "noindex": true,
+      "hi": {
+        "title": "स्टाफ़ लॉगिन",
+        "description": "अपनी लववंशी स्टाफ़ आईडी से लॉगिन करें।"
+      }
+    }
+  },
+  "extra": {
+    "/privacy": {
+      "title": "Privacy policy",
+      "description": "How LOVEWANSHI ENTERPRISES AND AUTO DEALER collects, uses and protects the information you share on this website.",
+      "hi": {
+        "title": "गोपनीयता नीति",
+        "description": "लववंशी एंटरप्राइजेज एंड ऑटो डीलर इस वेबसाइट पर आपकी दी गई जानकारी कैसे एकत्र, उपयोग और सुरक्षित करता है।"
+      }
+    },
+    "/finance-partners": {
+      "title": "Our Banking & Finance Partners",
+      "description": "Explore vehicle finance options through the banking and financial partners of LOVEWANSHI ENTERPRISES AND AUTO DEALER for tractors, cars, harvesters, JCB, pickups and commercial vehicles.",
+      "hi": {
+        "title": "हमारे बैंकिंग और फाइनेंस पार्टनर",
+        "description": "ट्रैक्टर, कार, हार्वेस्टर, जेसीबी, पिकअप और कमर्शियल वाहनों के लिए लववंशी एंटरप्राइजेज एंड ऑटो डीलर के बैंकिंग और फाइनेंस पार्टनरों के लोन विकल्प देखें।"
+      }
+    }
   }
 }

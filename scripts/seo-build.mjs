@@ -41,6 +41,11 @@ function page({ path, title, description, image, noindex, jsonLd }) {
   // dist/index.html is also the fallback for pages without their own file (e.g. vehicles added after this build),
   // so it carries no fixed canonical URL; the app sets the right one when the page opens.
   if (path === '/') html = html.replace(/\s*<link rel="canonical" href="[^"]*" \/>/, '');
+  // English and Hindi versions (Hindi = same address + ?lang=hi); not on the home file, which doubles as the app fallback
+  if (!noindex && path !== '/') {
+    const alt = [['en', url], ['hi', `${url}?lang=hi`], ['x-default', url]].map(([l, h]) => `    <link rel="alternate" hreflang="${l}" href="${esc(h)}" />`).join('\n');
+    html = html.replace('</head>', `${alt}\n  </head>`);
+  }
   if (image) html = html.replace(/\s*<meta property="og:image:(width|height)" content="[^"]*" \/>/g, ''); // not the 1200×630 default
   if (jsonLd) html = html.replace('</head>', `    <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>\n  </head>`);
   const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path.slice(1), 'index.html');

@@ -1,13 +1,17 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import SEO from './seo-routes.json';
+import { useI18n } from '@/i18n/I18nProvider';
 
 export const SITE_URL = SEO.site.url;
 const SITE_NAME = SEO.site.name;
 const DEFAULT_IMAGE = `${SITE_URL}${SEO.site.image}`;
 
-type RouteMeta = { title: string; description: string; noindex?: boolean };
+export type HiMeta = { title: string; description: string };
+type RouteMeta = { title: string; description: string; noindex?: boolean; hi?: HiMeta };
 export const ROUTE_SEO = SEO.routes as Record<string, RouteMeta>;
+export const EXTRA_SEO = SEO.extra as Record<string, RouteMeta>;
+const SITE_NAME_HI = SEO.site.nameHi;
 
 function setMeta(attr: 'name' | 'property', key: string, content: string | null) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -17,28 +21,42 @@ function setMeta(attr: 'name' | 'property', key: string, content: string | null)
 }
 const absolute = (src?: string | null) => (!src ? DEFAULT_IMAGE : /^https?:\/\//.test(src) ? src : `${SITE_URL}${src.startsWith('/') ? '' : '/'}${src}`);
 export const fullTitle = (title: string) => (title.includes('LOVEWANSHI') || title.includes('Lovewanshi') ? title : `${title} | ${SITE_NAME}`);
+const fullTitleHi = (title: string) => (title.includes('लववंशी') ? title : `${title} | ${SITE_NAME_HI}`);
 
 /**
  * Page title, meta description, canonical URL, Open Graph / Twitter tags, robots and (optional) JSON-LD.
  * The static HTML for each page (written at build time by scripts/seo-build.mjs) already carries the
  * same tags for crawlers and link previews; this keeps them right while people navigate in the app.
  */
-export function useSeo({ title, description, path, image, jsonLd, noindex, skip }: { title: string; description: string; path: string; image?: string | null; jsonLd?: object | object[] | null; noindex?: boolean; skip?: boolean }) {
+export function useSeo({ title, description, path, image, jsonLd, noindex, skip, hi }: { title: string; description: string; path: string; image?: string | null; jsonLd?: object | object[] | null; noindex?: boolean; skip?: boolean; hi?: HiMeta | null }) {
+  const { lang } = useI18n();
   const ld = jsonLd ? JSON.stringify(jsonLd) : null;
+  const hiTitle = hi?.title ?? null; const hiDesc = hi?.description ?? null;
   useEffect(() => {
     if (skip) return;
     const prevTitle = document.title;
-    const url = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`;
-    const t = fullTitle(title);
+    const base = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`;
+    // Hindi pages live at the same address with ?lang=hi, so Google can list both languages
+    const inHindi = lang === 'hi' && !!hiTitle;
+    const url = inHindi ? `${base}?lang=hi` : base;
+    const t = inHindi ? fullTitleHi(hiTitle!) : fullTitle(title);
+    const d = inHindi ? (hiDesc ?? description) : description;
     document.title = t;
-    setMeta('name', 'description', description);
+    setMeta('name', 'description', d);
+    setMeta('property', 'og:locale', inHindi ? 'hi_IN' : 'en_IN');
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((l) => l.remove());
+    if (hiTitle && !noindex) {
+      for (const [hl, href] of [['en', base], ['hi', `${base}?lang=hi`], ['x-default', base]]) {
+        const l = document.createElement('link'); l.rel = 'alternate'; l.hreflang = hl; l.href = href; document.head.appendChild(l);
+      }
+    }
     setMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
     setMeta('property', 'og:title', t);
-    setMeta('property', 'og:description', description);
+    setMeta('property', 'og:description', d);
     setMeta('property', 'og:url', url);
     setMeta('property', 'og:image', absolute(image));
     setMeta('name', 'twitter:title', t);
-    setMeta('name', 'twitter:description', description);
+    setMeta('name', 'twitter:description', d);
     setMeta('name', 'twitter:image', absolute(image));
     let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
@@ -54,7 +72,7 @@ export function useSeo({ title, description, path, image, jsonLd, noindex, skip 
       document.head.appendChild(script);
     }
     return () => { document.title = prevTitle; script?.remove(); };
-  }, [title, description, path, image, ld, noindex, skip]);
+  }, [title, description, path, image, ld, noindex, skip, lang, hiTitle, hiDesc]);
 }
 
 /** Applies the shared title/description for fixed pages (see seo-routes.json). Pages with their own useSeo are not listed there. */
@@ -63,7 +81,7 @@ export function RouteSeo() {
   const path = pathname === '/' ? '/' : pathname.replace(/\/$/, '');
   const meta = ROUTE_SEO[path];
   // pages that are not listed (vehicle, partner, part and service-category pages, privacy) set their own tags
-  useSeo({ title: meta?.title ?? SITE_NAME, description: meta?.description ?? '', path, noindex: meta?.noindex, skip: !meta,
+  useSeo({ title: meta?.title ?? SITE_NAME, description: meta?.description ?? '', path, noindex: meta?.noindex, skip: !meta, hi: meta?.hi,
     jsonLd: path === '/' ? businessLd() : null });
   return null;
 }

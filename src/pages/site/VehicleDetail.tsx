@@ -33,6 +33,11 @@ export default function VehicleDetail() {
     description: v ? `${v.condition === 'new' ? 'New' : 'Used'} ${vName} ${kind.toLowerCase()} at ${inr(v.price)} in ${v.location}, Madhya Pradesh.${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}${v.usage && v.condition === 'used' ? `, ${v.usage}` : ''}. Photos, details and easy finance at LOVEWANSHI.` : '',
     path: `/vehicle/${id}`,
     image: v?.photos?.[0] ?? null,
+    hi: v ? (() => {
+      const k = ({ tractor: 'ट्रैक्टर', car: 'कार', pickup: 'पिकअप', jcb: 'जेसीबी', harvester: 'हार्वेस्टर', matador: 'मेटाडोर' } as Record<string, string>)[v.category] ?? kind;
+      const c = v.condition === 'new' ? 'नया' : 'पुराना';
+      return { title: `${vName} — ${c} ${k} बिक्री के लिए, ${v.location}`, description: `${v.location}, मध्य प्रदेश में ${inr(v.price)} में ${c} ${vName} ${k}।${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}। फोटो, पूरी जानकारी और आसान लोन — लववंशी।` };
+    })() : null,
     noindex: v?.status === 'sold',
     jsonLd: v ? [
       { '@context': 'https://schema.org', '@type': 'Product', name: vName, category: kind, brand: { '@type': 'Brand', name: v.brand }, model: v.model,

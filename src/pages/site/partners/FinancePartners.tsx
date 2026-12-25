@@ -11,7 +11,7 @@ import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
 import { fmtDate } from '@/lib/date';
 import { cn } from '@/lib/format';
-import { breadcrumbLd, useSeo } from '@/lib/seo';
+import { breadcrumbLd, useSeo, EXTRA_SEO } from '@/lib/seo';
 import {
   DISCLAIMER, FIN_CATEGORIES, GENERAL_DOCUMENTS, catLabel, initials, isBankType, loadDirectory, money, rateText, tenureText, typeLabel, useAsync,
   type DirectoryPartner, type DirectoryProduct, type FinCategory,
@@ -68,6 +68,7 @@ export default function FinancePartnersDirectory() {
     title: 'Our Banking & Finance Partners',
     description: 'Explore vehicle finance options through the banking and financial partners of LOVEWANSHI ENTERPRISES AND AUTO DEALER for tractors, cars, harvesters, JCB, pickups and commercial vehicles.',
     path: '/finance-partners',
+    hi: EXTRA_SEO['/finance-partners'].hi,
     jsonLd: breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Finance', path: '/finance' }, { name: 'Finance partners', path: '/finance-partners' }]),
   });
 
@@ -203,6 +204,7 @@ export function FinancePartnerProfile() {
     description: p ? `${p.display_name}${p.company_type !== 'unverified' ? ` (${typeLabel(p.company_type)})` : ''} — finance options available through LOVEWANSHI ENTERPRISES AND AUTO DEALER. Eligibility, rates and terms are decided by the lender.` : 'Finance partner of LOVEWANSHI ENTERPRISES AND AUTO DEALER.',
     path: `/finance-partners/${slug}`,
     image: p?.logo_url ?? null,
+    hi: p ? { title: `${p.display_name} — वाहन लोन पार्टनर`, description: `${p.display_name} — लववंशी एंटरप्राइजेज एंड ऑटो डीलर के माध्यम से उपलब्ध लोन विकल्प। पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।` } : null,
     jsonLd: p ? breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Finance partners', path: '/finance-partners' }, { name: p.display_name, path: `/finance-partners/${p.slug}` }]) : null,
   });
 

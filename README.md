@@ -277,3 +277,12 @@ The reference video is a premium real-estate landing page. This build follows it
 - a stats row, two- and three-column listing cards, and a partner logo marquee
 - a testimonial carousel, service cards with dark caption bars, and an FAQ accordion
 - an image CTA banner, a footer with a large wordmark, and a back-to-top button
+
+## Tests and safety checks
+
+- **Every production build** (local `npm run build` and Vercel's `vite build`) runs three steps; if any fails, the build stops and the live site stays as it was:
+  - a TypeScript check
+  - the SEO page step
+  - `scripts/verify-build.mjs`, which checks page files, titles, script files and the hosting fallback rule
+- **`npm run test:smoke`** runs the 30-check browser test of public pages and sign-in guards. Start `npm run dev` first, or set `BASE_URL=https://…` to test a deployment.
+- **GitHub Actions** (`.github/workflows/website-tests.yml`) runs the build and the smoke test on every push to `main`.

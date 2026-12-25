@@ -1,0 +1,40 @@
+# Runs on every push to main and on pull requests.
+# 1. Production build: TypeScript check, SEO page files and the build safety check (same as Vercel's build).
+# 2. The 30-check browser test (public pages, sign-in guards, dashboards protected) on the built site.
+# A failure turns the commit red on GitHub and GitHub emails the person who pushed it.
+name: Website tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: website-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Production build (type check + SEO pages + safety check)
+        run: npm run build
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Start the website
+        run: |
+          npx vite --port 5173 --strictPort > vite.log 2>&1 &
+          npx --yes wait-on http://localhost:5173 --timeout 60000
+      - name: Browser test (30 checks)
+        run: npm run test:smoke
+      - name: Show the website log if something failed
+        if: failure()
+        run: cat vite.log || true

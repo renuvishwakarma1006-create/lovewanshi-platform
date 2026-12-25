@@ -3,13 +3,23 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-/** After a production build, write one HTML file per public page with its own SEO tags (scripts/seo-build.mjs). */
+/**
+ * Production builds only:
+ *  - before bundling: TypeScript check (Vercel runs plain `vite build`, which does not type-check)
+ *  - after bundling: one HTML file per public page with its own SEO tags (scripts/seo-build.mjs),
+ *    then a safety check of the finished site (scripts/verify-build.mjs).
+ * Any failure stops the build, so Vercel keeps the current live version online.
+ */
+const node = (args: string[]) => spawnSync(process.execPath, args, { stdio: 'inherit' }).status === 0;
 const seoPages = (): Plugin => ({
   name: 'seo-pages',
   apply: 'build',
+  buildStart() {
+    if (!node(['node_modules/typescript/bin/tsc', '--noEmit', '-p', '.'])) this.error('TypeScript errors — fix them before deploying');
+  },
   closeBundle() {
-    const r = spawnSync(process.execPath, ['scripts/seo-build.mjs'], { stdio: 'inherit' });
-    if (r.status !== 0) this.warn('seo-build failed — the site still works, pages just use the default tags');
+    if (!node(['scripts/seo-build.mjs'])) throw new Error('seo-build failed');
+    if (!node(['scripts/verify-build.mjs'])) throw new Error('build safety check failed (see [verify] above)');
   },
 });
 

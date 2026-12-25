@@ -25,7 +25,10 @@ Deno.serve(async () => {
   for (const x of c.data ?? []) rows.push([`/service/${x.slug}`, day(x.updated_at), '0.7']);
   for (const x of (d.data ?? []) as { slug: string; last_verified_at: string | null }[]) if (x.slug) rows.push([`/finance-partners/${x.slug}`, day(x.last_verified_at), '0.6']);
   for (const x of p.data ?? []) rows.push([`/parts/${x.id}`, day(x.updated_at), '0.5']);
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows
-    .map(([path, mod, pr]) => `  <url><loc>${esc(SITE + path)}</loc><lastmod>${mod}</lastmod><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`;
+  // every page exists in English and in Hindi (?lang=hi); both are listed with hreflang alternates
+  const alt = (path: string) => ['en', 'hi', 'x-default'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(SITE + path + (l === 'hi' ? '?lang=hi' : ''))}"/>`).join('');
+  const entry = (loc: string, path: string, mod: string, pr: string) => `  <url><loc>${esc(loc)}</loc><lastmod>${mod}</lastmod><priority>${pr}</priority>${alt(path)}</url>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows
+    .flatMap(([path, mod, pr]) => [entry(SITE + path, path, mod, pr), entry(`${SITE}${path}?lang=hi`, path, mod, pr)]).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 });

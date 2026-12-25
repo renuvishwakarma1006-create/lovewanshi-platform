@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { PageHero } from '@/components/site/SiteLayout';
-import { useSeo } from '@/lib/seo';
+import { useSeo, EXTRA_SEO } from '@/lib/seo';
 import { useStore } from '@/store/AppStore';
 
 /** Plain-language privacy notice describing what this website actually collects. Owner to review with their adviser. */
 export default function Privacy() {
   const { state } = useStore();
-  useSeo({ title: 'Privacy policy', description: 'How LOVEWANSHI ENTERPRISES AND AUTO DEALER collects, uses and protects the information you share on this website.', path: '/privacy' });
+  useSeo({ title: 'Privacy policy', description: 'How LOVEWANSHI ENTERPRISES AND AUTO DEALER collects, uses and protects the information you share on this website.', path: '/privacy', hi: EXTRA_SEO['/privacy'].hi });
   const s = state.settings;
   return (
     <>

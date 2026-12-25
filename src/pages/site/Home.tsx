@@ -120,11 +120,13 @@ function Hero() {
             <p className="font-display text-[13px] font-semibold text-ink">{t('hero.trustedBy')}</p>
           </div>
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2" role="tablist" aria-label="Slides">
+            <div className="flex items-center" role="tablist" aria-label="Slides">
               {SLIDES.map((s, k) => (
-                <button key={s.key} onClick={() => setSlide(k)} role="tab" aria-selected={k === slide} aria-label={`Slide ${k + 1}`}
-                  className={cn('relative h-2.5 overflow-hidden rounded-full transition-all', k === slide ? 'w-9 bg-white/60' : 'w-2.5 bg-white/80 hover:bg-white')}>
-                  {k === slide && <span key={`${slide}-${paused}`} className="absolute inset-0 origin-left rounded-full bg-[#DBA73C]" style={{ animation: paused ? undefined : `progress ${SLIDE_MS}ms linear both` }} />}
+                // the button is a 24px tap area around the small dot (same look, easier to tap on phones)
+                <button key={s.key} onClick={() => setSlide(k)} role="tab" aria-selected={k === slide} aria-label={`Slide ${k + 1}`} className="group flex h-6 min-w-6 items-center justify-center px-1">
+                  <span className={cn('relative block h-2.5 overflow-hidden rounded-full transition-all', k === slide ? 'w-9 bg-white/60' : 'w-2.5 bg-white/80 group-hover:bg-white')}>
+                    {k === slide && <span key={`${slide}-${paused}`} className="absolute inset-0 origin-left rounded-full bg-[#DBA73C]" style={{ animation: paused ? undefined : `progress ${SLIDE_MS}ms linear both` }} />}
+                  </span>
                 </button>
               ))}
             </div>

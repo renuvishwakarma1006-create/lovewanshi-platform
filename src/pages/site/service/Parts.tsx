@@ -144,6 +144,7 @@ export function PartDetail() {
     description: seoPart ? `${seoPart.name}${seoPart.brand ? ` by ${seoPart.brand}` : ''}${seoPart.sku ? `, part no. ${seoPart.sku}` : ''}. ${seoPart.stock_status === 'out-of-stock' ? 'Ask for availability' : 'Available'} at the LOVEWANSHI parts desk, Bawdikheda (MP).` : '',
     path: `/parts/${id}`,
     image: seoPart?.images?.[0] ?? null,
+    hi: seoPart ? { title: `${seoPart.name}${seoPart.brand ? ` (${seoPart.brand})` : ''} — स्पेयर पार्ट`, description: `${seoPart.name}${seoPart.brand ? `, ${seoPart.brand}` : ''}${seoPart.sku ? `, पार्ट नंबर ${seoPart.sku}` : ''}। लववंशी पार्ट्स डेस्क, बावड़ीखेड़ा (म.प्र.) पर ${seoPart.stock_status === 'out-of-stock' ? 'उपलब्धता पूछें' : 'उपलब्ध'}।` } : null,
     jsonLd: seoPart ? breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Spare parts', path: '/parts' }, { name: seoPart.name, path: `/parts/${seoPart.id}` }]) : null,
   });
   if (cat.loading || parts.loading) return <LoadingBlock className="py-32" />;

@@ -16,14 +16,17 @@ Domain: **https://lovewanmshienterprisescom.com**
 | robots.txt | Allows the public site; blocks `/app/`, `/login`, `/signup`, `/auth/`. Login and 404 pages also carry `noindex` |
 | Speed | Fonts no longer block the first paint. The right banner is preloaded for phone or desktop. Hashed files are cached for a year. The page no longer jumps while loading |
 | App manifest + icons | `public/site.webmanifest` |
+| **Hindi pages** | Every page also exists in Hindi at the same address + `?lang=hi`, for example `/finance?lang=hi`. It has a Hindi title and description (`hi` in `seo-routes.json`; Hindi templates for vehicle, part, partner and service pages) and its own canonical address. All pages link both languages with `hreflang`, and the sitemap lists both |
+| **Build safety check** | `scripts/verify-build.mjs` plus a TypeScript check run inside every build (Vite plugin). If a page file, title, script file or the hosting fallback rule is missing, the build stops and Vercel keeps the current live version |
+| **GitHub test run** | `.github/workflows/website-tests.yml` runs the build and the 30-check browser test on every push. A failure turns the commit red and GitHub emails you |
 
 **Test results** (Lighthouse, phone, local build with compression):
 
 | Page | SEO | Best practices | Accessibility | Performance |
 |---|---|---|---|---|
-| Home | 100 | 100 | 93 | 85 |
+| Home | 100 | 100 | 100 | 85 |
 | Finance | 100 | 100 | 96 | 88 |
-| Contact | 100 | 100 | 93 | 90 |
+| Contact | 100 | 100 | 100 | 90 |
 | Inventory | 100 | 100 | 95 | 86 |
 
 Before these changes, performance was 45–61.

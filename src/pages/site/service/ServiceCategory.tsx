@@ -26,6 +26,7 @@ export default function ServiceCategory() {
     description: category ? (category.description || category.tagline || `Book ${category.name.toLowerCase()} servicing and repairs at the LOVEWANSHI service centre, Bawdikheda (MP).`).slice(0, 300) : '',
     path: `/service/${slug}`,
     image: category?.image_url ?? null,
+    hi: category ? { title: `${category.name} सर्विस और रिपेयर`, description: `लववंशी सर्विस सेंटर, बावड़ीखेड़ा (म.प्र.) में ${category.name} की सर्विस और रिपेयर बुक करें। साफ़ अनुमान, असली पार्ट्स और स्टेटस ट्रैकिंग।` } : null,
     jsonLd: category ? breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Service centre', path: '/service' }, { name: category.name, path: `/service/${category.slug}` }]) : null,
   });
   const brands = useMemo(() => (cat && category ? brandsFor(cat, category.id).filter((b) => b.published) : []), [cat, category]);

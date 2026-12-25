@@ -14,7 +14,7 @@ import { supabase } from '@/lib/supabase';
 import { fmtDateTime } from '@/lib/date';
 
 const WORKFLOWS = ['Master Event Router', 'Customer Follow-up Reminders', 'Daily Employee Performance Reports', 'RC Limit Alerts', 'WhatsApp Notifications', 'Email Notifications', 'Automation Error Monitor'];
-type Settings = { mode: 'test' | 'live'; n8n_webhook_url: string | null; site_url: string; test_phone: string | null; test_email: string | null; secret_set_at: string | null; updated_at: string };
+type Settings = { mode: 'test' | 'in_app' | 'live'; n8n_webhook_url: string | null; site_url: string; test_phone: string | null; test_email: string | null; secret_set_at: string | null; updated_at: string };
 type Health = {
   events_pending: number; events_failed: number; deliveries: Record<string, number>; reminders_pending: number; whatsapp_enabled: boolean; secret_set: boolean;
   workflows: { workflow: string; last_success: string | null; last_error: string | null; last_error_text: string | null; runs_24h: number; errors_24h: number }[];
@@ -55,11 +55,14 @@ export default function OwnerAutomation() {
     if (error) { toast(error.message.includes('check') ? 'Please check the values (phone: digits only, URLs must start with https://).' : error.message, 'error'); return false; }
     toast('Automation settings saved'); setForm(null); await data.reload(); return true;
   };
-  const switchMode = async () => {
-    if (s.mode === 'test') {
-      if (!window.confirm('Switch automations to LIVE?\n\nReal WhatsApp messages and emails will go to customers, staff and finance partners. Make sure the message templates are approved and the n8n workflows are published.')) return;
-      await save({ mode: 'live' });
-    } else if (window.confirm('Switch back to TEST mode? Nothing will be sent to real people until you switch to live again.')) await save({ mode: 'test' });
+  const MODE_CONFIRM: Record<Settings['mode'], string> = {
+    test: 'Switch to TEST mode?\n\nNothing will be sent to real people. Messages are only recorded (and copied to your own test phone/email if set).',
+    in_app: 'Switch to IN-APP ONLY?\n\nStaff, managers, the owner and finance-partner staff will receive real notifications inside the website (bell icon). No email or WhatsApp is sent to anyone.',
+    live: 'Switch everything LIVE?\n\nReal WhatsApp messages and emails will go to customers, staff and finance partners. Only do this after Gmail and WhatsApp are connected and the message templates are approved.',
+  };
+  const setMode = async (mode: Settings['mode']) => {
+    if (mode === s.mode || !window.confirm(MODE_CONFIRM[mode])) return;
+    await save({ mode });
   };
   const newKey = async () => {
     if (s.secret_set_at && !window.confirm('Create a new connection key? The old key stops working immediately, so n8n must be updated with the new one.')) return;
@@ -78,15 +81,22 @@ export default function OwnerAutomation() {
       <PageHeader title="Automation" sub="WhatsApp, email and in-app automations run by n8n — health, delivery status and settings"
         actions={<Button variant="outline" icon={<RefreshCw size={15} />} onClick={() => void data.reload()}>Refresh</Button>} />
 
-      <div className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${s.mode === 'live' ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}>
+      <div className={`mb-5 rounded-2xl border p-4 ${s.mode === 'live' ? 'border-emerald-200 bg-emerald-50' : s.mode === 'in_app' ? 'border-navy-200 bg-navy-50' : 'border-amber-200 bg-amber-50'}`}>
         <div className="flex items-center gap-3">
-          {s.mode === 'live' ? <CheckCircle2 className="text-emerald-700" /> : <ShieldCheck className="text-amber-700" />}
+          {s.mode === 'test' ? <ShieldCheck className="text-amber-700" /> : <CheckCircle2 className="text-emerald-700" />}
           <div>
-            <p className="font-semibold">{s.mode === 'live' ? 'Live — messages go to real people' : 'Test mode — nothing is sent to real people'}</p>
-            <p className="text-sm text-ink-soft">{s.mode === 'live' ? 'Customers, staff and finance partners receive WhatsApp, email and in-app messages.' : 'Every message is recorded as “test”. If you add your own test phone or email below, copies go only to you.'}</p>
+            <p className="font-semibold">{s.mode === 'live' ? 'Live — messages go to real people' : s.mode === 'in_app' ? 'In-app only — staff get real notifications on the website' : 'Test mode — nothing is sent to real people'}</p>
+            <p className="text-sm text-ink-soft">{s.mode === 'live' ? 'Customers, staff and finance partners receive WhatsApp, email and in-app messages.'
+              : s.mode === 'in_app' ? 'Reminders, escalations, daily reports and RC alerts appear under the bell icon. Email and WhatsApp stay off until they are connected.'
+              : 'Every message is recorded as “test”. If you add your own test phone or email below, copies go only to you.'}</p>
           </div>
         </div>
-        <Button variant={s.mode === 'live' ? 'outline' : 'gold'} disabled={busy} onClick={() => void switchMode()}>{s.mode === 'live' ? 'Switch to test mode' : 'Go live…'}</Button>
+        <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Automation mode">
+          {([['test', 'Test'], ['in_app', 'In-app only'], ['live', 'Live (all channels)']] as const).map(([m, label]) => (
+            <button key={m} role="radio" aria-checked={s.mode === m} disabled={busy} onClick={() => void setMode(m)}
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${s.mode === m ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300'}`}>{label}</button>
+          ))}
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

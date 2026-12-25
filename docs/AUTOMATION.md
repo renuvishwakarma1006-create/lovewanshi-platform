@@ -69,7 +69,7 @@ The website's **existing** WhatsApp trigger already sends customer WhatsApp mess
 ## 3. Database (migration `20261224000016_automation.sql`, applied)
 
 - **New tables** (owner-only read via RLS; no client can insert):
-  - `automation_settings`: test/live mode, n8n URL, test recipients, WhatsApp template names
+  - `automation_settings`: mode (`test`, `in_app` = real in-app notifications only, `live` = all channels; migration 0017), n8n URL, test recipients, WhatsApp template names
   - `automation_events`: the outbox
   - `automation_deliveries`: one row per message; contacts stored masked
   - `automation_runs`

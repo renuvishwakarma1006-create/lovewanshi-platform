@@ -3,7 +3,7 @@
 Paste these into **Supabase → Authentication → Emails → Templates** after the email sender (SMTP) is connected. Each email is in English and Hindi.
 
 - Keep `{{ .ConfirmationURL }}` exactly as written. Supabase replaces it with the secure link.
-- Change the phone number in the footer to the business number before saving.
+- The footer already has the business phone (+91 76972 72905) and website.
 - Staff never receive these emails: the owner sets staff passwords in Staff Accounts.
 
 ---
@@ -32,7 +32,7 @@ Paste these into **Supabase → Authentication → Emails → Templates** after 
   <p style="color:#6b7280;font-size:12px;margin-top:32px">
     If you did not create this account, you can ignore this email.<br>
     अगर आपने यह खाता नहीं बनाया है, तो इस ईमेल को अनदेखा करें।<br>
-    Help: +91 XXXXX XXXXX
+    Help: +91 76972 72905 · www.lovewanshienterprises.com
   </p>
 </div>
 ```
@@ -61,7 +61,7 @@ Paste these into **Supabase → Authentication → Emails → Templates** after 
   <p style="color:#6b7280;font-size:12px;margin-top:32px">
     If you did not ask for this, ignore this email. Your password stays the same.<br>
     अगर आपने यह अनुरोध नहीं किया, तो इसे अनदेखा करें। आपका पासवर्ड नहीं बदलेगा।<br>
-    Help: +91 XXXXX XXXXX
+    Help: +91 76972 72905 · www.lovewanshienterprises.com
   </p>
 </div>
 ```
@@ -84,8 +84,8 @@ Paste these into **Supabase → Authentication → Emails → Templates** after 
 
 ## After saving
 
-1. **Authentication → URL Configuration:** make sure `https://lovewanshi-platform.vercel.app/auth/callback` and `https://lovewanshi-platform.vercel.app/reset-password` are listed under Redirect URLs.
+1. **Authentication → URL Configuration:** Site URL `https://www.lovewanshienterprises.com`; Redirect URLs include `https://www.lovewanshienterprises.com/auth/callback` and `https://www.lovewanshienterprises.com/reset-password`.
 2. Test both emails with a second email address you own:
    - Sign up at `/signup`, then open the link.
    - Use "Forgot password?" on `/login`, then open the link.
-3. If the emails land in spam, add your own domain to the email service (see the README).
+3. Emails are sent through Resend from `no-reply@lovewanshienterprises.com` (domain verified with SPF, DKIM and DMARC records in Hostinger DNS).

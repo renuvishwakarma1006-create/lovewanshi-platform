@@ -1,7 +1,7 @@
 /**
  * Photo manager for a vehicle listing (owner and manager).
  *
- * Photos are resized in the browser (longest side 1600 px, WebP) so they load quickly on
+ * Photos are resized in the browser (longest side 1600 px, WebP, plus a 640-px copy for phones) so they load quickly on
  * mobile data, then uploaded to the public `catalog-media` bucket. Only the owner and
  * managers can upload there (storage policy). The first photo is the cover image.
  */
@@ -27,7 +27,10 @@ async function shrink(file: File, max = 1600): Promise<Blob> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-export function VehiclePhotos({ photos, onChange }: { photos: string[]; onChange: (p: string[]) => void }) {
+/** Readable file name from the listing ("used-mahindra-605-novo-tractor"), for image search. */
+const fileName = (hint?: string) => (hint ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'vehicle';
+
+export function VehiclePhotos({ photos, onChange, nameHint }: { photos: string[]; onChange: (p: string[]) => void; nameHint?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(0);
   const [err, setErr] = useState('');
@@ -46,9 +49,16 @@ export function VehiclePhotos({ photos, onChange }: { photos: string[]; onChange
       try {
         if (f.size > MAX_INPUT_BYTES) throw new Error(`${f.name} is larger than 15 MB.`);
         const blob = await shrink(f);
+        const small = await shrink(f, 640);
         const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
-        const path = `vehicles/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage.from('catalog-media').upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false });
+        const name = `${fileName(nameHint)}-${crypto.randomUUID().slice(0, 8)}`;
+        const month = new Date().toISOString().slice(0, 7);
+        const put = (key: string, data: Blob) => supabase.storage.from('catalog-media').upload(key, data, { contentType: data.type, cacheControl: '31536000', upsert: false });
+        // vehicles/v2/<month>/<readable-name>-<random>.webp with a 640-px copy (…-640.webp) that phones download instead.
+        // The small copy is uploaded first; if that is not possible the photo goes to vehicles/<month>/ and is used as it is.
+        const smallOk = small.type === blob.type && !(await put(`vehicles/v2/${month}/${name}-640.${ext}`, small)).error;
+        const path = smallOk ? `vehicles/v2/${month}/${name}.${ext}` : `vehicles/${month}/${name}.${ext}`;
+        const { error } = await put(path, blob);
         if (error) throw new Error(/row-level security|not authorized|403/i.test(error.message) ? 'Only the owner or a manager can upload photos.' : 'Upload failed. Check your connection and try again.');
         added.push(supabase.storage.from('catalog-media').getPublicUrl(path).data.publicUrl);
       } catch (e) {
@@ -67,7 +77,7 @@ export function VehiclePhotos({ photos, onChange }: { photos: string[]; onChange
       <div className="grid grid-cols-3 gap-2">
         {photos.map((src, i) => (
           <div key={src} className={cn('group relative aspect-[4/3] overflow-hidden rounded-lg border bg-surface-muted', i === 0 ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>
-            <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
+            <img src={src} alt={`${nameHint || 'Vehicle'} – photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
             {i === 0 && <span className="absolute left-1 top-1 rounded-full bg-gold-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">Cover</span>}
             <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-black/60 to-transparent p-1 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
               <div className="flex gap-0.5">

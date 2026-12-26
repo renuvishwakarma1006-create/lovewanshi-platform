@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
+import { vehiclePath } from '@/lib/vehicle-url.js';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleArrowRight, Clock, Crown, Handshake, Headset, MapPin, Navigation, Phone, Quote, ShieldCheck, Wrench } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -254,14 +255,14 @@ export default function Home() {
                 <Reveal key={v.id} delay={i * 90}>
                   <Tilt className="h-full rounded-2xl" max={6}>
                     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-                      <Link to={`/vehicle/${v.id}`} className="group relative block aspect-[16/11] overflow-hidden">
+                      <Link to={vehiclePath(v)} className="group relative block aspect-[16/11] overflow-hidden">
                         <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene="white" className="transition duration-700 group-hover:scale-105" label={`${v.brand} ${v.model}`} />
                         <span className={cn('absolute left-3 top-3 rounded-full px-3 py-1 text-[11.5px] font-bold', v.condition === 'new' ? 'bg-navy-900 text-white' : 'bg-gold-500 text-white')}>{v.condition === 'new' ? t('common.new') : t('common.used')}</span>
                       </Link>
                       <div className="z-pop-1 flex flex-1 flex-col px-4 pb-4 pt-1">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h3 className="truncate text-[17px] font-bold text-ink"><Link to={`/vehicle/${v.id}`} className="hover:text-navy-600">{v.brand} {v.model}</Link></h3>
+                            <h3 className="truncate text-[17px] font-bold text-ink"><Link to={vehiclePath(v)} className="hover:text-navy-600">{v.brand} {v.model}</Link></h3>
                             <p className="text-[13px] text-ink-soft">{CAT_NAME[v.category]} · {v.power} · {v.year}</p>
                           </div>
                           <p className="shrink-0 text-[14px] font-bold text-gold-600">{inr(v.price, true)}</p>

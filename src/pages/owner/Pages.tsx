@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { vehicleSlug } from '@/lib/vehicle-url.js';
 import { Link } from 'react-router-dom';
 import { Download, Eye, EyeOff, MessageSquareReply, Pencil, Plus, Star, Trash2, Check, Plug } from 'lucide-react';
 import type { Role, Vehicle, VehicleCategory } from '@/types';
@@ -60,6 +61,10 @@ export function OwnerVehicles() {
     const e: Record<string, string> = {};
     if (!form.brand.trim()) e.brand = 'Required';
     if (!form.model.trim()) e.model = 'Required';
+    // the most common mix-up: the year typed into Model, or the whole name typed into Brand
+    else if (/^\s*(19|20)\d{2}\s*$/.test(form.model)) e.model = 'This looks like a year. Put the model name here (e.g. 605 Novo) and the year in the Year box.';
+    const yr = Number(form.year);
+    if (!(yr >= 1950 && yr <= new Date().getFullYear() + 1)) e.year = 'Enter the model year, e.g. 2021';
     if (!(Number(form.price) > 0)) e.price = 'Enter a price';
     setErr(e);
     if (Object.keys(e).length) return;
@@ -107,16 +112,24 @@ export function OwnerVehicles() {
               <Field label="Model" hint="Model name, e.g. 605 Novo (the year has its own box)" error={err.model}><Input value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} invalid={!!err.model} placeholder="e.g. 605 Novo" /></Field>
               <Field label="Category"><Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as VehicleCategory })}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.en}</option>)}</Select></Field>
               <Field label="Condition"><Select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value as 'new' })}><option value="new">New</option><option value="used">Used</option></Select></Field>
-              <Field label="Year"><Input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} inputMode="numeric" /></Field>
+              <Field label="Year" hint="Model year (manufacture year)" error={err.year}><Input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value.replace(/\D/g, '').slice(0, 4) })} invalid={!!err.year} inputMode="numeric" placeholder="e.g. 2021" /></Field>
               <Field label="Price (₹)" error={err.price}><Input value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/\D/g, '') })} invalid={!!err.price} inputMode="numeric" /></Field>
               <Field label="Location"><Select value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
               <Field label="Power"><Input value={form.power} onChange={(e) => setForm({ ...form, power: e.target.value })} placeholder="e.g. 47 HP" /></Field>
               <Field label="Transmission"><Input value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })} /></Field>
-              <Field label="Usage"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} /></Field>
+              <Field label="Usage" hint="Hours for tractors, JCB and harvesters; km for cars and pickups"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} placeholder={['tractor', 'jcb', 'harvester'].includes(form.category) ? 'e.g. 800 hours' : 'e.g. 45,000 km'} /></Field>
+              {/* what customers and Google will see, so mistakes are noticed before saving */}
+              <div className="rounded-xl border border-line bg-surface-muted p-3 text-[12.5px] text-ink-soft sm:col-span-2">
+                <p className="font-semibold text-ink">Your listing will show as</p>
+                <p className="mt-1 font-display text-[15px] text-ink">{form.brand || 'Brand'} {form.model || 'Model'}</p>
+                <p>{form.condition === 'new' ? 'New' : 'Used'} {CATEGORIES.find((c) => c.id === form.category)?.en.toLowerCase()} · {form.year || 'year'} · {form.location}</p>
+                <p className="mt-1 break-all text-ink-faint">Web address: /vehicle/{vehicleSlug({ id: '', brand: form.brand, model: form.model, year: form.year, condition: form.condition, category: form.category })}-…</p>
+                {/\d/.test(form.brand) && form.brand.trim().split(/\s+/).length > 1 && <p className="mt-1 text-amber-700">Check Brand: it should be the manufacturer only (e.g. Mahindra), with the model name in Model.</p>}
+              </div>
             </div>
             <div>
               <p className="label">Photos</p>
-              <VehiclePhotos photos={form.photos} onChange={(photos) => setForm((f) => (f ? { ...f, photos } : f))} />
+              <VehiclePhotos photos={form.photos} nameHint={`${form.condition === 'new' ? 'new' : 'used'} ${form.brand} ${form.model} ${form.category}`} onChange={(photos) => setForm((f) => (f ? { ...f, photos } : f))} />
               {!form.photos.length && <>
                 <p className="label mt-4">Illustration colour <span className="font-normal text-ink-faint">(shown until photos are added)</span></p>
                 <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={form.category} color={form.color} /></div>

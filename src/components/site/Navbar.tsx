@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { VEHICLE_CATEGORIES } from '@/lib/vehicle-url.js';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { stripHindi } from '@/lib/seo';
 import { ArrowRight, ChevronDown, LayoutDashboard, LogOut, Menu, Search, User, X } from 'lucide-react';
@@ -21,7 +22,8 @@ function useMenus(): MenuDef[] {
   return [
     { label: t('nav.home'), to: '/' },
     { label: t('nav.inventory'), to: '/inventory', items: [
-      ...CATEGORIES.map((c) => ({ label: lang === 'hi' ? c.hi : c.en, to: `/inventory?category=${c.id}`, sub: c.blurb })),
+      // each kind of vehicle has its own landing page (/vehicles/tractors …)
+      ...CATEGORIES.map((c) => ({ label: lang === 'hi' ? c.hi : c.en, to: `/vehicles/${VEHICLE_CATEGORIES.find((x) => x.category === c.id && !x.condition)?.slug ?? ''}`, sub: c.blurb })),
       { label: 'New vehicles', to: '/inventory?condition=new' }, { label: 'Used vehicles', to: '/inventory?condition=used' },
     ] },
     { label: t('nav.service'), to: '/service', items: [

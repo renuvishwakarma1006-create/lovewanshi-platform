@@ -14,7 +14,7 @@ const results = [];
 const check = (ok, name) => { results.push({ ok, name }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); };
 const path = (page) => new URL(page.url()).pathname;
 
-const PUBLIC_PAGES = ['/', '/inventory', '/finance', '/finance-partners', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', '/privacy', '/login', '/signup', '/staff-login', '/recover'];
+const PUBLIC_PAGES = ['/', '/inventory', '/vehicles/tractors', '/vehicles/used-cars', '/vehicles/jcb', '/finance', '/finance-partners', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', '/privacy', '/login', '/signup', '/staff-login', '/recover'];
 const GUARDED = [['/app/owner', '/staff-login'], ['/app/manager', '/staff-login'], ['/app/employee', '/staff-login'], ['/app/owner/staff', '/staff-login'], ['/app/customer', '/login'], ['/app/bank', '/login']];
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});

@@ -13,6 +13,7 @@ import Home from '@/pages/site/Home';
 
 const Inventory = lazy(() => import('@/pages/site/Inventory'));
 const VehicleDetail = lazy(() => import('@/pages/site/VehicleDetail'));
+const VehicleCategory = lazy(() => import('@/pages/site/VehicleCategory'));
 const Finance = lazy(() => import('@/pages/site/Finance'));
 const ServiceHome = lazy(() => import('@/pages/site/service/ServiceHome'));
 const ServiceCategory = lazy(() => import('@/pages/site/service/ServiceCategory'));
@@ -119,6 +120,7 @@ const siteRoutes = (
     <Route index element={<Home />} />
     <Route path="inventory" element={<S><Inventory /></S>} />
     <Route path="vehicle/:id" element={<S><VehicleDetail /></S>} />
+    <Route path="vehicles/:slug" element={<S><VehicleCategory /></S>} />
     <Route path="finance" element={<S><Finance /></S>} />
     <Route path="finance-partners" element={<S><FinancePartnersPage /></S>} />
     <Route path="finance-partners/:slug" element={<S><FinancePartnerProfile /></S>} />

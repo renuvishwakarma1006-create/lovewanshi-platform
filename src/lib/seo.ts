@@ -29,7 +29,7 @@ export const isHindiPath = (pathname: string) => pathname === '/hi' || pathname.
 export const stripHindi = (pathname: string) => (isHindiPath(pathname) ? pathname.slice(3) || '/' : pathname);
 export const toHindi = (pathname: string) => (pathname === '/' ? '/hi' : `/hi${pathname}`);
 /** Public website pages that have a Hindi address (dashboards and sign-in pages do not). */
-const SITE_PREFIXES = ['/inventory', '/vehicle', '/finance', '/finance-partners', '/privacy', '/service', '/parts', '/gold-loan', '/reviews', '/contact'];
+const SITE_PREFIXES = ['/inventory', '/vehicle', '/vehicles', '/finance', '/finance-partners', '/privacy', '/service', '/parts', '/gold-loan', '/reviews', '/contact'];
 export const hasHindiPage = (pathname: string) => pathname === '/' || SITE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 /**

@@ -37,7 +37,8 @@ export function SiteLayout() {
 /** 1×1 transparent image: the placeholder a <picture> shows where its photo is not needed. */
 export const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) {
+/** `titleLines`: space kept for that many heading lines, so the text below does not move when the web font arrives and the heading re-wraps (layout shift). */
+export function PageHero({ eyebrow, title, sub, children, titleLines }: { eyebrow: string; title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode; titleLines?: number }) {
   return (
     <section className="relative overflow-hidden rounded-b-[28px] bg-[linear-gradient(180deg,#b6d4ec_0%,#dbe7ef_45%,#f6e6d2_85%,#faf3ea_100%)]">
       {/* banner photo on the right, fading into the sky like the home hero */}
@@ -51,7 +52,7 @@ export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; t
       <div className="absolute inset-0 bg-gradient-to-r from-white/40 via-white/10 to-transparent md:via-transparent" />
       <div className="container-x relative pb-14 pt-10 md:pb-16 md:pt-14">
         <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />{eyebrow}</p>
-        <h1 className="mt-3 max-w-2xl text-[40px] leading-[1.04] sm:text-[58px]"><MixTitle>{title}</MixTitle></h1>
+        <h1 className="mt-3 max-w-2xl text-[40px] leading-[1.04] sm:text-[58px]" style={titleLines ? { minHeight: `${titleLines * 1.04}em` } : undefined}><MixTitle>{title}</MixTitle></h1>
         <span className="mt-4 block h-px w-32 bg-gradient-to-r from-gold-500 to-transparent" aria-hidden />
         {sub && <p className="mt-4 max-w-xl text-[16px] font-normal leading-relaxed text-ink-soft">{sub}</p>}
         {children}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { vehiclePath } from '@/lib/vehicle-url.js';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarPlus, Eye, Phone } from 'lucide-react';
 import type { Enquiry, EnquiryStatus } from '@/types';
@@ -33,7 +34,7 @@ export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClo
           <InfoRow label="Phone">{live.phone}</InfoRow>
           <InfoRow label="Location">{live.location}</InfoRow>
           <InfoRow label="Source"><span className="capitalize">{live.source}</span></InfoRow>
-          <InfoRow label="Vehicle">{v ? <Link className="text-navy-700 underline" to={`/vehicle/${v.id}`}>{v.brand} {v.model}</Link> : '—'}</InfoRow>
+          <InfoRow label="Vehicle">{v ? <Link className="text-navy-700 underline" to={vehiclePath(v)}>{v.brand} {v.model}</Link> : '—'}</InfoRow>
           <InfoRow label="Budget">{live.budget ? inr(live.budget) : '—'}</InfoRow>
           <InfoRow label="Quoted price">{live.quotedPrice ? inr(live.quotedPrice) : '—'}</InfoRow>
           <InfoRow label="Manager">{mgr?.name}</InfoRow>

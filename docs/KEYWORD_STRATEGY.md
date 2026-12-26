@@ -18,13 +18,13 @@
 | Cluster | Main keywords (English) | Hindi / Hinglish | Target page | Status |
 |---|---|---|---|---|
 | **Brand / local dealer** | lovewanshi enterprises, lovewanshi auto dealer, vehicle dealer bawdikheda, auto dealer bawdikheda | लववंशी एंटरप्राइजेज, बावड़ीखेड़ा वाहन डीलर | `/` | ✅ Stage C |
-| **Tractor dealers** | tractor dealer bawdikheda, tractor dealer madhya pradesh, tractor showroom near me, mahindra tractor dealer *(only for brands actually sold)* | ट्रैक्टर डीलर, ट्रैक्टर शोरूम | `/inventory` now. Stage D: `/vehicles/tractors` | 🟡 Stage D |
-| **Used tractors** | used tractor for sale, second hand tractor madhya pradesh, old tractor price, used tractor bawdikheda | पुराना ट्रैक्टर, सेकंड हैंड ट्रैक्टर | Stage D: `/vehicles/used-tractors`. Each listing `/vehicle/…` | 🟡 Stage D |
-| **Used cars** | used car dealer bawdikheda, second hand car madhya pradesh, used car for sale | पुरानी कार, सेकंड हैंड कार | Stage D: `/vehicles/used-cars` | 🟡 Stage D |
-| **Harvesters** | harvester for sale, combine harvester dealer madhya pradesh, used harvester | हार्वेस्टर, कंबाइन हार्वेस्टर | Stage D: `/vehicles/harvesters` | 🟡 Stage D |
-| **JCB / construction** | jcb for sale, used jcb, backhoe loader dealer, construction equipment madhya pradesh | जेसीबी, बैकहो लोडर | Stage D: `/vehicles/jcb` | 🟡 Stage D |
-| **Pickups / matador** | pickup for sale, used pickup, matador vehicle, commercial vehicle dealer | पिकअप, मेटाडोर | Stage D: `/vehicles/pickups`, `/vehicles/matador` | 🟡 Stage D |
-| **Buy and sell vehicles** | sell old tractor, sell used car, vehicle exchange, buy used vehicle | पुराना वाहन बेचें, एक्सचेंज | `/contact?topic=sell` now. Stage D: a "Sell your vehicle" page | 🟡 Stage D |
+| **Tractor dealers** | tractor dealer bawdikheda, tractor dealer madhya pradesh, tractor showroom near me, mahindra tractor dealer *(only for brands actually sold)* | ट्रैक्टर डीलर, ट्रैक्टर शोरूम | `/vehicles/tractors`, `/vehicles/new-tractors` | ✅ Stage D |
+| **Used tractors** | used tractor for sale, second hand tractor madhya pradesh, old tractor price, used tractor bawdikheda | पुराना ट्रैक्टर, सेकंड हैंड ट्रैक्टर | `/vehicles/used-tractors`. Each listing `/vehicle/used-<brand>-<model>-<year>-tractor-<id>` | ✅ Stage D |
+| **Used cars** | used car dealer bawdikheda, second hand car madhya pradesh, used car for sale | पुरानी कार, सेकंड हैंड कार | `/vehicles/cars`, `/vehicles/used-cars` | ✅ Stage D |
+| **Harvesters** | harvester for sale, combine harvester dealer madhya pradesh, used harvester | हार्वेस्टर, कंबाइन हार्वेस्टर | `/vehicles/harvesters` | ✅ Stage D |
+| **JCB / construction** | jcb for sale, used jcb, backhoe loader dealer, construction equipment madhya pradesh | जेसीबी, बैकहो लोडर | `/vehicles/jcb` | ✅ Stage D |
+| **Pickups / matador** | pickup for sale, used pickup, matador vehicle, commercial vehicle dealer | पिकअप, मेटाडोर | `/vehicles/pickups`, `/vehicles/matador` | ✅ Stage D |
+| **Buy and sell vehicles** | sell old tractor, sell used car, vehicle exchange, buy used vehicle | पुराना वाहन बेचें, एक्सचेंज | `/contact?topic=sell`, linked from every category page. A dedicated page needs owner content on how buying works (Stage F) | 🟡 Stage F |
 | **Tractor finance** | tractor loan, tractor finance madhya pradesh, tractor loan documents, tractor loan emi | ट्रैक्टर लोन, ट्रैक्टर फाइनेंस, ट्रैक्टर लोन कैसे मिलेगा | `/finance` now. Stage E: `/finance/tractor-loan` | 🟡 Stage E |
 | **JCB finance** | jcb loan, jcb finance, construction equipment loan | जेसीबी लोन, जेसीबी फाइनेंस | Stage E: `/finance/jcb-loan` | 🟡 Stage E |
 | **Commercial vehicle finance** | commercial vehicle loan, pickup loan, harvester loan, car loan madhya pradesh | कमर्शियल वाहन लोन, पिकअप लोन, कार लोन | `/finance` now. Stage E: one page per vehicle type | 🟡 Stage E |
@@ -74,3 +74,14 @@ When Search Console is connected, check monthly:
 - **Pages:** which pages win which queries.
 
 Add or adjust page wording only where real searches show up. Do not create a page for every town.
+
+## 5. Avoiding cannibalisation (Stage D)
+
+| Page type | Targets | Does not target |
+|---|---|---|
+| `/inventory` | "vehicles for sale Bawdikheda", "new and used vehicles" (all kinds) | One kind of vehicle |
+| `/vehicles/<kind>` | One kind, or one kind and condition: "used tractors for sale", "JCB for sale" | Brand or model names; the title never names a model |
+| `/vehicle/<listing>` | The exact brand, model, year and condition: "used Mahindra 605 Novo 2025 tractor" | The generic category phrase. Its breadcrumb links up to its category page |
+
+- **Filters stay on the inventory address.** `/inventory?category=tractor` and similar filtered views keep the canonical `/inventory`. The menu links to the category pages instead, so only one address competes per intent.
+- **Empty category pages stay out of Google** (noindex, not in the sitemap) until a vehicle of that kind is in stock. No thin pages.

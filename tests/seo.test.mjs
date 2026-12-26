@@ -8,6 +8,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { handle, vehicleState } from '../middleware.js';
+import { stripTypeScriptTypes } from 'node:module';
+import { VEHICLE_CATEGORIES, inCategory, vehiclePath, vehicleSlug } from '../src/lib/vehicle-url.js';
 
 const BASE = (process.env.BASE_URL || 'http://localhost:4173').replace(/\/$/, '');
 const SITE = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8')).site.url;
@@ -47,15 +49,25 @@ check(/noindex/.test(robots((await get('/service/track')).html) ?? ''), '/servic
 const robotsTxt = await (await fetch(BASE + '/robots.txt')).text();
 check(/Disallow: \/app\//.test(robotsTxt) && !/Disallow: \/login/.test(robotsTxt) && robotsTxt.includes(`Sitemap: ${SITE}/sitemap.xml`), 'robots.txt: blocks /app/, lets crawlers read the noindex on sign-in pages, points to the sitemap');
 
-// 4. vehicles: live → 200, deleted/unknown → 404 noindex, bad address → 404; database down → normal page
-const live = await (await fetch('https://hmvigwwbphxphrhbyjxn.supabase.co/rest/v1/vehicles?select=id&status=neq.sold&limit=1', { headers: { apikey: 'sb_publishable_A9CzMEGrafFX8fnUwbtlXA_xj1Q1z9W' } })).json();
-if (live[0]) {
-  for (const p of [`/vehicle/${live[0].id}`, `/hi/vehicle/${live[0].id}`]) {
-    const r = await get(p);
-    check(r.status === 200 && canon(r.html) === SITE + p && /"@type":"Product"/.test(r.html), `${p}: 200, self canonical, Product data`, `${r.status}`);
+// 4. vehicles: readable address 200 (+ Hindi), old id-only address → 301, deleted/unknown → 404, sold → 410; database down → normal page
+const live = await (await fetch('https://hmvigwwbphxphrhbyjxn.supabase.co/rest/v1/vehicles?select=id,brand,model,year,condition,category,price,photo_urls&status=neq.sold', { headers: { apikey: 'sb_publishable_A9CzMEGrafFX8fnUwbtlXA_xj1Q1z9W' } })).json();
+for (const v of live) {
+  const p = vehiclePath(v);
+  check(/^\/vehicle\/(new|used)-[a-z0-9-]+-[0-9a-f-]{36}$/.test(p), `${p}: readable address with condition, name and id`);
+  for (const q of [p, `/hi${p}`]) {
+    const r = await get(q);
+    const eligible = v.price > 0 && v.photo_urls?.length > 0;
+    check(r.status === 200 && canon(r.html) === SITE + q && (/"@type":"Product"/.test(r.html) === eligible), `${q}: 200, self canonical, Product data ${eligible ? 'present' : 'absent (not eligible)'}`, `${r.status}`);
+    check(/<h1>[^<]*for sale[^<]*<\/h1>|<h1>[^<]*बिक्री के लिए[^<]*<\/h1>/.test(r.html) && /tel:\+917697272905/.test(r.html), `${q}: summary heading and phone link in the raw HTML`);
+    check(/"@type":"BreadcrumbList"[\s\S]*\/vehicles\//.test(r.html), `${q}: breadcrumb goes through the vehicle's category page`);
+  }
+  for (const old of [`/vehicle/${v.id}`, `/vehicle/old-name-${v.id}`, `/hi/vehicle/${v.id}`]) {
+    const r = await fetch(BASE + old + '?ref=wa', { redirect: 'manual' });
+    const want = `${old.startsWith('/hi') ? '/hi' : ''}${p}?ref=wa`;
+    check(r.status === 301 && r.headers.get('location') === want, `${old}: 301 to the current address (query kept)`, `${r.status} ${r.headers.get('location')}`);
   }
 }
-for (const p of ['/vehicle/00000000-0000-0000-0000-000000000000', '/hi/vehicle/00000000-0000-0000-0000-000000000000', '/vehicle/not-a-real-id']) {
+for (const p of ['/vehicle/00000000-0000-0000-0000-000000000000', '/hi/vehicle/used-x-tractor-00000000-0000-0000-0000-000000000000', '/vehicle/not-a-real-id']) {
   const r = await fetch(BASE + p, { redirect: 'manual' });
   const html = await r.text();
   check(r.status === 404 && /noindex/.test(r.headers.get('x-robots-tag') ?? '') && /noindex/.test(robots(html) ?? '') && html.includes('<div id="root">'), `${p}: 404, noindex, still opens the website for people`, `${r.status}`);
@@ -63,14 +75,21 @@ for (const p of ['/vehicle/00000000-0000-0000-0000-000000000000', '/hi/vehicle/0
 // the decision logic with a fake database
 const fakeDb = (rows, ok = true) => async (u) => (String(u).includes('/rest/v1/') ? new Response(ok ? JSON.stringify(rows) : 'down', { status: ok ? 200 : 503 }) : new Response('<html lang="en"><meta name="robots" content="index" /><div id="root"></div></html>'));
 const id = '11111111-1111-4111-8111-111111111111';
-check((await vehicleState(id, fakeDb([{ id, status: 'sold' }]))) === 'sold', 'middleware: a sold vehicle is recognised');
-const sold = await handle(new Request(`https://x.test/vehicle/${id}`), fakeDb([{ id, status: 'sold' }]));
+const fake = { id, brand: 'Swaraj', model: '744 FE', year: 2019, condition: 'used', category: 'tractor' };
+const fakePath = vehiclePath(fake);
+check(fakePath === `/vehicle/used-swaraj-744-fe-2019-tractor-${id}`, 'vehicle address: built only from the listing fields', fakePath);
+check((await vehicleState(`x-${id}`, fakeDb([{ ...fake, status: 'sold' }]))).state === 'sold', 'middleware: a sold vehicle is recognised');
+const sold = await handle(new Request(`https://x.test${fakePath}`), fakeDb([{ ...fake, status: 'sold' }]));
 check(sold.status === 410 && /noindex/.test(await sold.text()), 'middleware: a sold vehicle answers 410 Gone, noindex');
-const avail = await handle(new Request(`https://x.test/vehicle/${id}`), fakeDb([{ id, status: 'available' }]));
-check(avail.headers.get('x-middleware-next') === '1', 'middleware: an available vehicle passes through unchanged');
-const down = await handle(new Request(`https://x.test/vehicle/${id}`), fakeDb([], false));
+const avail = await handle(new Request(`https://x.test${fakePath}`), fakeDb([{ ...fake, status: 'available' }]));
+check(avail.headers.get('x-middleware-next') === '1', 'middleware: an available vehicle at its current address passes through unchanged');
+const reserved = await handle(new Request(`https://x.test${fakePath}`), fakeDb([{ ...fake, status: 'reserved' }]));
+check(reserved.headers.get('x-middleware-next') === '1', 'middleware: a reserved vehicle stays a normal page (marked "limited availability" in its data)');
+const renamed = await handle(new Request(`https://x.test/vehicle/used-wrong-name-${id}`), fakeDb([{ ...fake, status: 'available' }]));
+check(renamed.status === 301 && renamed.headers.get('location') === fakePath, 'middleware: an out-of-date name moves permanently to the current address');
+const down = await handle(new Request(`https://x.test${fakePath}`), fakeDb([], false));
 check(down.headers.get('x-middleware-next') === '1', 'middleware: if the database is down, the page is served normally (never hidden by mistake)');
-const noShell = await handle(new Request(`https://x.test/vehicle/${id}`), async (u) => (String(u).includes('/rest/v1/') ? new Response('[]') : new Response('', { status: 401 })));
+const noShell = await handle(new Request(`https://x.test${fakePath}`), async (u) => (String(u).includes('/rest/v1/') ? new Response('[]') : new Response('', { status: 401 })));
 check(noShell.status === 404 && /no longer available/.test(await noShell.text()), 'middleware: if the app page cannot be read, a small 404 page with links is served');
 
 // 5. other pages: the home banner is preloaded on the home page only; dashboards get the plain shell
@@ -120,6 +139,32 @@ check(/Vehicle Loan Information/.test(sk) && !/Vehicle Finance Partner/.test(sk)
 const unv = await get('/finance-partners/baid-finance');
 check(unv.status === 200 && /noindex/.test(robots(unv.html) ?? ''), 'finance company with unconfirmed identity: noindex');
 for (const p of ['/', '/inventory']) { const { html } = await get(p); check(!/10,000\+|10 locations|certified/i.test(html), `${p}: no unverified claims (10,000+ customers, 10 locations, "certified") in the HTML`); }
+
+// 8. Stage D: vehicle category pages
+const stockAll = live;
+for (const c of VEHICLE_CATEGORIES) {
+  for (const q of [`/vehicles/${c.slug}`, `/hi/vehicles/${c.slug}`]) {
+    const r = await get(q);
+    const n = stockAll.filter((v) => inCategory(c, { ...v, status: 'available' })).length;
+    const ok = r.status === 200 && canon(r.html) === SITE + q && /"@type":"CollectionPage"/.test(r.html) && /<h1>[^<]+<\/h1>/.test(r.html);
+    check(ok, `${q}: 200, self canonical, CollectionPage data, heading (${n} in stock)`, `${r.status}`);
+    const links = [...r.html.matchAll(/<a href="([^"]*\/vehicle\/[^"]+)"/g)].map((m) => m[1]);
+    check(links.length === n, `${q}: links to each of its ${n} vehicles in the raw HTML`, `${links.length}`);
+  }
+}
+check((await fetch(BASE + '/vehicles/not-a-category', { redirect: 'manual' })).status === 404, '/vehicles/not-a-category: 404');
+const inv = (await get('/inventory')).html;
+check(VEHICLE_CATEGORIES.filter((c) => !c.condition).every((c) => inv.includes(`href="/vehicles/${c.slug}"`)), '/inventory: links to every category page in the raw HTML');
+// cannibalisation: category titles differ from each other and from vehicle titles
+const catTitles = VEHICLE_CATEGORIES.map((c) => c.en.title);
+check(new Set(catTitles).size === catTitles.length && VEHICLE_CATEGORIES.every((c) => c.en.title.length + 13 <= 75 && c.hi.title.length + 9 <= 80), 'category titles: unique and short enough');
+// the sitemap function's copy of the address builder gives the same addresses
+const fnSrc = readFileSync('supabase/functions/sitemap/index.ts', 'utf8');
+const block = fnSrc.slice(fnSrc.indexOf('const CATEGORY_WORD'), fnSrc.indexOf('const CATEGORY_PAGES'));
+const fnSlug = new Function(`${stripTypeScriptTypes(block).replace('export function', 'function')}; return vehicleSlug;`)();
+const samples = [...live, fake, { ...fake, brand: 'JCB', model: '3DX Plus', category: 'jcb', condition: 'new', year: 2024 }, { ...fake, brand: 'MAHINDRA 605 NOVO 4WILL', model: '2025', year: 2025 }];
+check(samples.every((v) => fnSlug(v) === vehicleSlug(v)), 'sitemap function and website build the same vehicle addresses');
+check(VEHICLE_CATEGORIES.every((c) => fnSrc.includes(`['${c.slug}', '${c.category}', ${c.condition ? `'${c.condition}'` : 'null'}]`)), 'sitemap function knows every category page');
 
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

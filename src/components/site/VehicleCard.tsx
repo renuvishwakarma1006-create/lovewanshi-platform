@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { vehiclePath } from '@/lib/vehicle-url.js';
 import { ArrowUpRight, Calendar, Fuel, Gauge, Heart, MapPin, Zap } from 'lucide-react';
 import type { Vehicle } from '@/types';
 import { VehicleArt, type Scene } from './VehicleArt';
@@ -17,8 +18,8 @@ export function VehicleCard({ v, onFinance, layout = 'grid', priority }: { v: Ve
   return (
     <article className={cn('group card overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lift', list && 'sm:flex')}>
       <div className={cn('relative overflow-hidden bg-navy-900', list ? 'aspect-[16/10] sm:aspect-auto sm:w-[320px] sm:shrink-0' : 'aspect-[16/10]')}>
-        <Link to={`/vehicle/${v.id}`} aria-label={`${v.brand} ${v.model}`}>
-          <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} priority={priority} scene={sceneFor(v)} className="transition duration-700 group-hover:scale-[1.04]" label={`${v.brand} ${v.model}`} />
+        <Link to={vehiclePath(v)} aria-label={`${v.brand} ${v.model}`}>
+          <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} priority={priority} scene={sceneFor(v)} className="transition duration-700 group-hover:scale-[1.04]" label={`${v.condition === 'new' ? 'New' : 'Used'} ${v.brand} ${v.model} ${v.category === 'jcb' ? 'JCB' : v.category}`} />
         </Link>
         <div className="absolute left-3 top-3 flex gap-1.5">
           <Badge tone={v.condition === 'new' ? 'gold' : 'navy'} className="shadow-sm">{v.condition === 'new' ? t('common.new') : t('common.used')}</Badge>
@@ -33,9 +34,9 @@ export function VehicleCard({ v, onFinance, layout = 'grid', priority }: { v: Ve
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="font-caps text-[10.5px] text-gold-700">{v.brand}</p>
-            <h3 className="mt-0.5 truncate font-display text-lg font-semibold text-ink"><Link to={`/vehicle/${v.id}`} className="hover:text-navy-600">{v.model}</Link></h3>
+            <h3 className="mt-0.5 truncate font-display text-lg font-semibold text-ink"><Link to={vehiclePath(v)} className="hover:text-navy-600">{v.model}</Link></h3>
           </div>
-          <Link to={`/vehicle/${v.id}`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4e7ee] text-navy-900 transition group-hover:border-navy-900 group-hover:bg-navy-900 group-hover:text-white" aria-label={t('common.viewDetails')}><ArrowUpRight size={16} /></Link>
+          <Link to={vehiclePath(v)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4e7ee] text-navy-900 transition group-hover:border-navy-900 group-hover:bg-navy-900 group-hover:text-white" aria-label={t('common.viewDetails')}><ArrowUpRight size={16} /></Link>
         </div>
         <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-faint"><MapPin size={13} />{v.location}, MP</p>
         <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12.5px] text-ink-soft">
@@ -51,7 +52,7 @@ export function VehicleCard({ v, onFinance, layout = 'grid', priority }: { v: Ve
           </div>
           <div className="flex gap-2">
             {onFinance && <button onClick={() => onFinance(v)} className="btn btn-sm btn-outline">{t('common.financeEnquiry')}</button>}
-            <Link to={`/vehicle/${v.id}`} className="btn btn-sm btn-navy">{t('common.viewDetails')}</Link>
+            <Link to={vehiclePath(v)} className="btn btn-sm btn-navy">{t('common.viewDetails')}</Link>
           </div>
         </div>
       </div>

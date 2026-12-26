@@ -57,7 +57,9 @@ need(last && last.source === '/(.*)', 'vercel.json: the app fallback must be the
 // 5. every address the app has is known to the server's status check (middleware.js), so it is never answered 404
 const { classify } = await import('../middleware.js');
 const app = readFileSync('src/App.tsx', 'utf8');
-const sample = (path) => `/${path.replace(/:[a-zA-Z]+/g, 'x').replace(/\*$/, 'x')}`;
+const { VEHICLE_CATEGORIES } = await import('../src/lib/vehicle-url.js');
+// category pages accept only the known category names; any other parameter is tested with a placeholder
+const sample = (path) => (path === 'vehicles/:slug' ? `/vehicles/${VEHICLE_CATEGORIES[0].slug}` : `/${path.replace(/:[a-zA-Z]+/g, 'x').replace(/\*$/, 'x')}`);
 for (const [, path] of app.matchAll(/^ {4}<Route path="([^"]+)"/gm)) if (path !== '*') {
   for (const p of [sample(path), `/hi${sample(path)}`]) need(classify(p).type !== 'unknown', `middleware.js does not know the website page ${p} (add it to ROUTES)`);
 }

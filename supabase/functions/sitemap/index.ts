@@ -9,6 +9,25 @@ const FIXED: [string, string][] = [
   ['/', '1.0'], ['/inventory', '0.9'], ['/finance', '0.8'], ['/finance-partners', '0.7'], ['/gold-loan', '0.7'], ['/service', '0.8'],
   ['/service/book', '0.7'], ['/service/track', '0.4'], ['/parts', '0.7'], ['/reviews', '0.6'], ['/contact', '0.8'], ['/privacy', '0.3'],
 ];
+// Copy of vehicleSlug() and the category pages from src/lib/vehicle-url.js (this function is deployed on its own);
+// tests/seo.test.mjs checks both give the same addresses.
+const CATEGORY_WORD: Record<string, string> = { tractor: 'tractor', car: 'car', pickup: 'pickup', jcb: 'jcb', harvester: 'harvester', matador: 'matador' };
+const words = (s: unknown) => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+type V = { id: string; brand: string; model: string; year: number; condition: string; category: string; listed_at: string | null };
+export function vehicleSlug(v: V) {
+  const year = String(v.year ?? '');
+  const parts = [v.condition === 'new' ? 'new' : 'used', v.brand, v.model, year && !String(v.model ?? '').includes(year) ? year : '', CATEGORY_WORD[v.category] ?? v.category];
+  const out: string[] = []; const seen = new Set<string>();
+  for (const w of parts.map(words).join('-').split('-')) {
+    if (!w || (/^[a-z]+$/.test(w) && seen.has(w))) continue;
+    seen.add(w); out.push(w);
+  }
+  return out.join('-').slice(0, 90).replace(/-+$/, '') || 'vehicle';
+}
+const CATEGORY_PAGES: [string, string, string | null][] = [
+  ['tractors', 'tractor', null], ['used-tractors', 'tractor', 'used'], ['new-tractors', 'tractor', 'new'], ['cars', 'car', null], ['used-cars', 'car', 'used'],
+  ['harvesters', 'harvester', null], ['jcb', 'jcb', null], ['matador', 'matador', null], ['pickups', 'pickup', null],
+];
 const day = (s?: string | null) => (s ?? new Date().toISOString()).slice(0, 10);
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -19,13 +38,19 @@ Deno.serve(async (req) => {
   const hiUrl = (path: string) => (hiPath ? `${SITE}${path === '/' ? '/hi' : `/hi${path}`}` : `${SITE}${path}?lang=hi`);
   const today = day();
   const [v, p, c, d] = await Promise.all([
-    db.from('vehicles').select('id, listed_at').neq('status', 'sold').order('listed_at', { ascending: false }).limit(5000),
+    db.from('vehicles').select('id, brand, model, year, condition, category, listed_at').neq('status', 'sold').order('listed_at', { ascending: false }).limit(5000),
     db.from('spare_parts').select('id, updated_at').eq('published', true).limit(5000),
     db.from('service_categories').select('slug, updated_at').eq('published', true),
     db.rpc('finance_directory', { p_slug: null }),
   ]);
   const rows: [string, string, string][] = FIXED.filter(([path]) => !(hiPath && path === '/service/track')).map(([path, pr]) => [path, today, pr]);
-  for (const x of v.data ?? []) rows.push([`/vehicle/${x.id}`, day(x.listed_at), '0.9']);
+  // with ?hi=path: readable vehicle addresses, and the category pages that have vehicles (empty ones are noindex)
+  const stock = (v.data ?? []) as V[];
+  for (const x of stock) rows.push([hiPath ? `/vehicle/${vehicleSlug(x)}-${x.id}` : `/vehicle/${x.id}`, day(x.listed_at), '0.9']);
+  if (hiPath) for (const [slug, cat, cond] of CATEGORY_PAGES) {
+    const items = stock.filter((x) => x.category === cat && (!cond || x.condition === cond));
+    if (items.length) rows.push([`/vehicles/${slug}`, day(items.map((x) => x.listed_at ?? '').sort().at(-1)), '0.8']);
+  }
   for (const x of c.data ?? []) rows.push([`/service/${x.slug}`, day(x.updated_at), '0.7']);
   // with ?hi=path, lenders whose identity is not confirmed (noindex pages) are left out
   for (const x of (d.data ?? []) as { slug: string; last_verified_at: string | null; official_partner?: boolean; company_type?: string }[]) {

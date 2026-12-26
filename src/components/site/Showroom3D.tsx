@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { vehiclePath } from '@/lib/vehicle-url.js';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Hand } from 'lucide-react';
 import type { Vehicle } from '@/types';
@@ -162,7 +163,7 @@ export function Showroom3D({ vehicles }: { vehicles: Vehicle[] }) {
         <div ref={ringRef} className="preserve-3d absolute left-1/2 top-[44%] h-0 w-0" style={{ willChange: 'transform' }}>
           {items.map((v, i) => (
             <button key={v.id} type="button" ref={(el) => { cardRefs.current[i] = el; }} draggable={false}
-              onClick={() => { if (moved.current) return; if (i === front) nav(`/vehicle/${v.id}`); else bringToFront(i); }}
+              onClick={() => { if (moved.current) return; if (i === front) nav(vehiclePath(v)); else bringToFront(i); }}
               className={cn('absolute block rounded-2xl border border-line bg-white p-3 text-left [backface-visibility:hidden]', mobile ? 'shadow-card' : 'shadow-lift')}
               style={{ width: card, left: -card / 2, top: -card * 0.5, transform: `rotateY(${i * step}deg) translateZ(${radius}px)` }}
               tabIndex={i === front ? 0 : -1} aria-hidden={i !== front} aria-label={i === front ? `${v.brand} ${v.model} — open details` : `Show ${v.brand} ${v.model}`}>

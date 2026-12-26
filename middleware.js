@@ -3,7 +3,8 @@
 // A single-page app answers "200 OK" for every address, so a deleted vehicle or a mistyped address used to look
 // like a real page to Google (a "soft 404"). Now:
 //   - known website pages (ROUTES below)                   → the normal page, unchanged
-//   - vehicle pages: available or reserved                 → normal page
+//   - vehicle pages: an old or out-of-date address         → 301 to the current address (/vehicle/<readable-name>-<id>)
+//                    available or reserved                 → normal page
 //                    sold                                  → 410 Gone (the page still opens for people and shows "sold")
 //                    deleted / never existed               → 404 Not Found
 //   - service category, finance company and spare-part pages: published → normal page; unknown → 404
@@ -15,6 +16,7 @@
 // If the database is slow or down, or anything here fails, the page is served normally (fail open): a real page is
 // never hidden by mistake. A 301 is used only where a genuine replacement exists; there is none in the data today.
 import { next } from '@vercel/functions';
+import { VEHICLE_CATEGORIES, vehicleIdFrom, vehiclePath } from './src/lib/vehicle-url.js';
 
 // every address except files (anything with a dot in the last part) and the asset folders
 export const config = { matcher: ['/((?!assets/|images/|brand/|fonts/|.*\\.[a-zA-Z0-9]{2,12}$).*)'] };
@@ -25,7 +27,7 @@ export const config = { matcher: ['/((?!assets/|images/|brand/|fonts/|.*\\.[a-zA
  * Website pages also exist under /hi (Hindi); sign-in, account and dashboard addresses do not.
  */
 export const ROUTES = {
-  pages: ['/', '/inventory', '/finance', '/finance-partners', '/privacy', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact'],
+  pages: ['/', '/inventory', '/finance', '/finance-partners', '/privacy', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', ...VEHICLE_CATEGORIES.map((c) => `/vehicles/${c.slug}`)],
   private: ['/login', '/signup', '/staff-login', '/verify', '/recover', '/reset-password', '/auth', '/welcome', '/app', '/demo'],
   dynamic: { '/vehicle': 'vehicle', '/service': 'service', '/finance-partners': 'partner', '/parts': 'part' },
 };
@@ -45,16 +47,20 @@ async function rest(path, fetchImpl, body) {
   return r.json();
 }
 
-/** 'live' | 'sold' | 'missing' | null (could not check) */
-export async function vehicleState(id, fetchImpl = fetch) {
-  if (!UUID.test(id)) return 'missing';
+/**
+ * 'live' | 'sold' | 'missing' | null (could not check). `param` is the address part after /vehicle/
+ * (readable name + id, or an old id-only address). For a live vehicle, `path` is its current address.
+ */
+export async function vehicleState(param, fetchImpl = fetch) {
+  const id = vehicleIdFrom(param);
+  if (!id || !UUID.test(id)) return { state: 'missing' };
   try {
-    const rows = await rest(`vehicles?select=id,status&id=eq.${id}`, fetchImpl);
-    if (!Array.isArray(rows)) return null;
-    if (!rows.length) return 'missing';
-    return rows[0].status === 'sold' ? 'sold' : 'live';
+    const rows = await rest(`vehicles?select=id,status,brand,model,year,condition,category&id=eq.${id}`, fetchImpl);
+    if (!Array.isArray(rows)) return { state: null };
+    if (!rows.length) return { state: 'missing' };
+    return { state: rows[0].status === 'sold' ? 'sold' : 'live', path: vehiclePath(rows[0]) };
   } catch {
-    return null;
+    return { state: null };
   }
 }
 
@@ -127,9 +133,14 @@ export async function handle(request, fetchImpl) {
     if (c.type === 'page' || c.type === 'private') return next();
     if (c.type === 'unknown') return errorResponse(request, 404, hi, fetchImpl);
     if (c.type === 'vehicle') {
-      const state = await vehicleState(c.key, fetchImpl);
+      const { state, path } = await vehicleState(c.key, fetchImpl);
       if (state === 'sold') return errorResponse(request, 410, hi, fetchImpl, true);
       if (state === 'missing') return errorResponse(request, 404, hi, fetchImpl, true);
+      // one address per vehicle: old id-only links and out-of-date names move permanently to the current one
+      if (state === 'live' && path && decodeURIComponent(new URL(request.url).pathname).replace(/\/+$/, '') !== `${hi ? '/hi' : ''}${path}`) {
+        const to = new URL(request.url); to.pathname = `${hi ? '/hi' : ''}${path}`;
+        return new Response(null, { status: 301, headers: { location: to.pathname + to.search, 'cache-control': 'public, max-age=0, s-maxage=300' } });
+      }
       return next();
     }
     const state = await catalogueState(c.type, c.key, fetchImpl);

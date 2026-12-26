@@ -1,8 +1,10 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { SiteLayout, ScrollToTop } from '@/components/site/SiteLayout';
-import { RouteSeo, useSeo } from '@/lib/seo';
+import { RouteSeo, useSeo, hasHindiPage, isHindiPath, toHindi } from '@/lib/seo';
+import { useI18n } from '@/i18n/I18nProvider';
+import { trackPageView } from '@/lib/track';
 import { ReviewInvite } from '@/components/shared/ReviewInvite';
 import { Toaster } from '@/components/ui';
 import type { Role } from '@/types';
@@ -82,6 +84,23 @@ const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loadin
 const DashboardLayoutLazy = lazy(() => import('@/components/dashboard/DashboardLayout').then((m) => ({ default: m.DashboardLayout })));
 const DashboardLayout = ({ role }: { role: Role }) => <S><DashboardLayoutLazy role={role} /></S>;
 
+/**
+ * Keeps the language and the address in step: a /hi/… address always shows Hindi, and a visitor who chose
+ * Hindi moves to the Hindi address of the website page they open. Also reports page views (only when
+ * Google Analytics is configured; see src/lib/track.ts).
+ */
+function LanguageAddress() {
+  const { pathname, search, hash } = useLocation();
+  const { lang, setLang } = useI18n();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (isHindiPath(pathname)) { if (lang !== 'hi') setLang('hi'); return; }
+    if (lang === 'hi' && hasHindiPage(pathname)) navigate(`${toHindi(pathname)}${search}${hash}`, { replace: true });
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { trackPageView(pathname, search); }, [pathname, search]);
+  return null;
+}
+
 function NotFound() {
   useSeo({ title: 'Page not found', description: 'This page does not exist on the LOVEWANSHI website.', path: '/404', noindex: true });
   return (
@@ -95,32 +114,38 @@ function NotFound() {
   );
 }
 
+const siteRoutes = (
+  <>
+    <Route index element={<Home />} />
+    <Route path="inventory" element={<S><Inventory /></S>} />
+    <Route path="vehicle/:id" element={<S><VehicleDetail /></S>} />
+    <Route path="finance" element={<S><Finance /></S>} />
+    <Route path="finance-partners" element={<S><FinancePartnersPage /></S>} />
+    <Route path="finance-partners/:slug" element={<S><FinancePartnerProfile /></S>} />
+    <Route path="privacy" element={<S><Privacy /></S>} />
+    <Route path="service" element={<S><ServiceHome /></S>} />
+    <Route path="service/book" element={<S><ServiceBook /></S>} />
+    <Route path="service/track" element={<S><ServiceTrack /></S>} />
+    <Route path="service/:slug" element={<S><ServiceCategory /></S>} />
+    <Route path="parts" element={<S><Parts /></S>} />
+    <Route path="parts/:id" element={<S><PartDetail /></S>} />
+    <Route path="gold-loan" element={<S><GoldLoan /></S>} />
+    <Route path="reviews" element={<S><Reviews /></S>} />
+    <Route path="contact" element={<S><Contact /></S>} />
+    <Route path="*" element={<NotFound />} />
+  </>
+);
+
 export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <LanguageAddress />
       <RouteSeo />
       <RecoveryRedirect />
       <Routes>
-        <Route element={<SiteLayout />}>
-          <Route index element={<Home />} />
-          <Route path="inventory" element={<S><Inventory /></S>} />
-          <Route path="vehicle/:id" element={<S><VehicleDetail /></S>} />
-          <Route path="finance" element={<S><Finance /></S>} />
-          <Route path="finance-partners" element={<S><FinancePartnersPage /></S>} />
-          <Route path="finance-partners/:slug" element={<S><FinancePartnerProfile /></S>} />
-          <Route path="privacy" element={<S><Privacy /></S>} />
-          <Route path="service" element={<S><ServiceHome /></S>} />
-          <Route path="service/book" element={<S><ServiceBook /></S>} />
-          <Route path="service/track" element={<S><ServiceTrack /></S>} />
-          <Route path="service/:slug" element={<S><ServiceCategory /></S>} />
-          <Route path="parts" element={<S><Parts /></S>} />
-          <Route path="parts/:id" element={<S><PartDetail /></S>} />
-          <Route path="gold-loan" element={<S><GoldLoan /></S>} />
-          <Route path="reviews" element={<S><Reviews /></S>} />
-          <Route path="contact" element={<S><Contact /></S>} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
+        {/* website pages, in English (/finance) and Hindi (/hi/finance); one layout, so switching does not reload it */}
+        <Route path="hi?" element={<SiteLayout />}>{siteRoutes}</Route>
         <Route path="login" element={<S><Login /></S>} />
         <Route path="signup" element={<S><Signup /></S>} />
         <Route path="staff-login" element={<S><StaffLogin /></S>} />

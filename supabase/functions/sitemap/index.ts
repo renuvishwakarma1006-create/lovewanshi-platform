@@ -12,7 +12,11 @@ const FIXED: [string, string][] = [
 const day = (s?: string | null) => (s ?? new Date().toISOString()).slice(0, 10);
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  // ?hi=path (used by the website since the Hindi pages moved to /hi/…): Hindi addresses are /hi/<page>, and
+  // pages hidden from Google (/service/track) are left out. Without it, the older ?lang=hi format is returned.
+  const hiPath = new URL(req.url).searchParams.get('hi') === 'path';
+  const hiUrl = (path: string) => (hiPath ? `${SITE}${path === '/' ? '/hi' : `/hi${path}`}` : `${SITE}${path}?lang=hi`);
   const today = day();
   const [v, p, c, d] = await Promise.all([
     db.from('vehicles').select('id, listed_at').neq('status', 'sold').order('listed_at', { ascending: false }).limit(5000),
@@ -20,15 +24,15 @@ Deno.serve(async () => {
     db.from('service_categories').select('slug, updated_at').eq('published', true),
     db.rpc('finance_directory', { p_slug: null }),
   ]);
-  const rows: [string, string, string][] = FIXED.map(([path, pr]) => [path, today, pr]);
+  const rows: [string, string, string][] = FIXED.filter(([path]) => !(hiPath && path === '/service/track')).map(([path, pr]) => [path, today, pr]);
   for (const x of v.data ?? []) rows.push([`/vehicle/${x.id}`, day(x.listed_at), '0.9']);
   for (const x of c.data ?? []) rows.push([`/service/${x.slug}`, day(x.updated_at), '0.7']);
   for (const x of (d.data ?? []) as { slug: string; last_verified_at: string | null }[]) if (x.slug) rows.push([`/finance-partners/${x.slug}`, day(x.last_verified_at), '0.6']);
   for (const x of p.data ?? []) rows.push([`/parts/${x.id}`, day(x.updated_at), '0.5']);
-  // every page exists in English and in Hindi (?lang=hi); both are listed with hreflang alternates
-  const alt = (path: string) => ['en', 'hi', 'x-default'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(SITE + path + (l === 'hi' ? '?lang=hi' : ''))}"/>`).join('');
+  // every page exists in English and in Hindi; both are listed with hreflang alternates
+  const alt = (path: string) => ['en', 'hi', 'x-default'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(l === 'hi' ? hiUrl(path) : SITE + path)}"/>`).join('');
   const entry = (loc: string, path: string, mod: string, pr: string) => `  <url><loc>${esc(loc)}</loc><lastmod>${mod}</lastmod><priority>${pr}</priority>${alt(path)}</url>`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows
-    .flatMap(([path, mod, pr]) => [entry(SITE + path, path, mod, pr), entry(`${SITE}${path}?lang=hi`, path, mod, pr)]).join('\n')}\n</urlset>\n`;
+    .flatMap(([path, mod, pr]) => [entry(SITE + path, path, mod, pr), entry(hiUrl(path), path, mod, pr)]).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 });

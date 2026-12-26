@@ -50,8 +50,21 @@ export default function VehicleDetail() {
       breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Vehicles', path: '/inventory' }, { name: vName, path: `/vehicle/${v.id}` }]),
     ] : null,
   });
-  if (!v && !publicReady) return <div className="container-x py-24 text-center text-ink-faint">Loading vehicle…</div>;
-  if (!v) return <div className="container-x py-24"><Card><EmptyState title="Vehicle not found" text="It may have been sold or removed." action={<Link to="/inventory" className="btn btn-md btn-navy">Back to inventory</Link>} /></Card></div>;
+  // a vehicle that no longer exists is hidden from Google (the server also answers 404 for it: see middleware.js)
+  useSeo({ skip: !!v || !publicReady, title: 'Vehicle no longer available', description: 'This vehicle has been sold or removed. See the vehicles available now at LOVEWANSHI, Bawdikheda (MP).', path: `/vehicle/${id}`, noindex: true });
+  // While the stock loads, the placeholder has the same shape as the page, so nothing jumps when it arrives (layout shift)
+  if (!v && !publicReady) return (
+    <div className="min-h-screen" aria-busy="true">
+      <div className="border-b border-[#eef0f4] bg-white"><div className="container-x py-3 text-[13px] text-ink-faint">Loading vehicle…</div></div>
+      <section className="bg-surface-muted py-8 md:py-12">
+        <div className="container-x grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+          <div className="card p-2"><div className="aspect-[16/10] animate-pulse rounded-xl bg-navy-900/10" /></div>
+          <div className="card h-[420px] animate-pulse bg-white" />
+        </div>
+      </section>
+    </div>
+  );
+  if (!v) return <div className="container-x min-h-[70vh] py-24"><Card><EmptyState title="This vehicle is no longer available" text="It has been sold or removed. See the vehicles we have now, or tell us what you are looking for." action={<div className="flex flex-wrap justify-center gap-3"><Link to="/inventory" className="btn btn-md btn-navy">See available vehicles</Link><Link to="/contact" className="btn btn-md btn-outline">Contact us</Link></div>} /></Card></div>;
   const saved = state.saved.includes(v.id);
   const related = state.vehicles.filter((x) => x.category === v.category && x.id !== v.id).slice(0, 3);
   const emi = Math.round((v.price * 0.8 * 0.0207) / 100) * 100;

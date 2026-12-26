@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { stripHindi } from '@/lib/seo';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppButton } from './WhatsAppButton';
@@ -26,20 +27,27 @@ export function SiteLayout() {
     <div className="flex min-h-screen flex-col bg-brand-ivory">
       <Navbar />
       {/* the home hero runs under the transparent header, as in the template */}
-      <main className={pathname === '/' ? 'relative -mt-[80px] flex-1' : 'flex-1'}><Outlet /></main>
+      <main className={stripHindi(pathname) === '/' ? 'relative -mt-[80px] flex-1' : 'flex-1'}><Outlet /></main>
       <Footer />
       <WhatsAppButton />
     </div>
   );
 }
 
+/** 1×1 transparent image: the placeholder a <picture> shows where its photo is not needed. */
+export const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden rounded-b-[28px] bg-[linear-gradient(180deg,#b6d4ec_0%,#dbe7ef_45%,#f6e6d2_85%,#faf3ea_100%)]">
       {/* banner photo on the right, fading into the sky like the home hero */}
-      <img src="/images/hero-banner.webp" alt="" aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[62%] object-cover object-right md:block"
-        style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 38%)', maskImage: 'linear-gradient(90deg, transparent, #000 38%)' }} />
+      {/* <picture>: phones (where it is hidden) do not download the 100 KB photo at all */}
+      <picture>
+        <source media="(min-width: 768px)" srcSet="/images/hero-banner.webp" />
+        <img src={BLANK} alt="" aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[62%] object-cover object-right md:block"
+          style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 38%)', maskImage: 'linear-gradient(90deg, transparent, #000 38%)' }} />
+      </picture>
       <div className="absolute inset-0 bg-gradient-to-r from-white/40 via-white/10 to-transparent md:via-transparent" />
       <div className="container-x relative pb-14 pt-10 md:pb-16 md:pt-14">
         <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />{eyebrow}</p>

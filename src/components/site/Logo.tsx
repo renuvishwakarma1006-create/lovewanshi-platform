@@ -3,7 +3,8 @@ import { cn } from '@/lib/format';
 
 /** The client's "LE" monogram (gold arc, green L, gold E) cut out from the brand logo. */
 export function LogoMark({ size = 36, className }: { size?: number; dark?: boolean; className?: string }) {
-  return <img src="/brand/lw-mark.webp" alt="" aria-hidden width={Math.round(size * 1.48)} height={size} className={cn('shrink-0 object-contain', className)} style={{ height: size, width: 'auto' }} />;
+  // a 222×150 copy (19 KB instead of 37 KB) is sharp up to 50 px tall on 3× phone screens
+  return <img src={size <= 50 ? '/brand/lw-mark-sm.webp' : '/brand/lw-mark.webp'} alt="" aria-hidden width={Math.round(size * 1.48)} height={size} className={cn('shrink-0 object-contain', className)} style={{ height: size, width: 'auto' }} />;
 }
 
 /**

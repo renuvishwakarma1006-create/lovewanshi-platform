@@ -23,6 +23,14 @@ const absolute = (src?: string | null) => (!src ? DEFAULT_IMAGE : /^https?:\/\//
 export const fullTitle = (title: string) => (title.includes('LOVEWANSHI') || title.includes('Lovewanshi') ? title : `${title} | ${SITE_NAME}`);
 const fullTitleHi = (title: string) => (title.includes('लववंशी') ? title : `${title} | ${SITE_NAME_HI}`);
 
+/** Hindi pages live under /hi (for example /hi/finance). These helpers convert between the two addresses. */
+export const isHindiPath = (pathname: string) => pathname === '/hi' || pathname.startsWith('/hi/');
+export const stripHindi = (pathname: string) => (isHindiPath(pathname) ? pathname.slice(3) || '/' : pathname);
+export const toHindi = (pathname: string) => (pathname === '/' ? '/hi' : `/hi${pathname}`);
+/** Public website pages that have a Hindi address (dashboards and sign-in pages do not). */
+const SITE_PREFIXES = ['/inventory', '/vehicle', '/finance', '/finance-partners', '/privacy', '/service', '/parts', '/gold-loan', '/reviews', '/contact'];
+export const hasHindiPage = (pathname: string) => pathname === '/' || SITE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
 /**
  * Page title, meta description, canonical URL, Open Graph / Twitter tags, robots and (optional) JSON-LD.
  * The static HTML for each page (written at build time by scripts/seo-build.mjs) already carries the
@@ -35,10 +43,12 @@ export function useSeo({ title, description, path, image, jsonLd, noindex, skip,
   useEffect(() => {
     if (skip) return;
     const prevTitle = document.title;
-    const base = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`;
-    // Hindi pages live at the same address with ?lang=hi, so Google can list both languages
+    const clean = stripHindi(path === '/' ? '/' : path.replace(/\/$/, ''));
+    const base = `${SITE_URL}${clean}`;
+    const hiUrl = `${SITE_URL}${toHindi(clean)}`;
+    // each language has its own address and points to itself: English /finance, Hindi /hi/finance
     const inHindi = lang === 'hi' && !!hiTitle;
-    const url = inHindi ? `${base}?lang=hi` : base;
+    const url = noindex ? null : inHindi ? hiUrl : base;
     const t = inHindi ? fullTitleHi(hiTitle!) : fullTitle(title);
     const d = inHindi ? (hiDesc ?? description) : description;
     document.title = t;
@@ -46,21 +56,25 @@ export function useSeo({ title, description, path, image, jsonLd, noindex, skip,
     setMeta('property', 'og:locale', inHindi ? 'hi_IN' : 'en_IN');
     document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((l) => l.remove());
     if (hiTitle && !noindex) {
-      for (const [hl, href] of [['en', base], ['hi', `${base}?lang=hi`], ['x-default', base]]) {
+      for (const [hl, href] of [['en', base], ['hi', hiUrl], ['x-default', base]]) {
         const l = document.createElement('link'); l.rel = 'alternate'; l.hreflang = hl; l.href = href; document.head.appendChild(l);
       }
     }
     setMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
     setMeta('property', 'og:title', t);
     setMeta('property', 'og:description', d);
-    setMeta('property', 'og:url', url);
+    setMeta('property', 'og:url', url ?? base);
     setMeta('property', 'og:image', absolute(image));
     setMeta('name', 'twitter:title', t);
     setMeta('name', 'twitter:description', d);
     setMeta('name', 'twitter:image', absolute(image));
+    // pages hidden from Google (sign-in, account, 404) get no canonical address
     let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
-    link.href = url;
+    if (!url) link?.remove();
+    else {
+      if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
+      link.href = url;
+    }
     let script: HTMLScriptElement | null = null;
     // the page's own HTML may already carry the same data (written at build time): do not add it twice
     const already = ld && [...document.head.querySelectorAll('script[type="application/ld+json"]')].some((x) => x.textContent === ld);
@@ -78,7 +92,7 @@ export function useSeo({ title, description, path, image, jsonLd, noindex, skip,
 /** Applies the shared title/description for fixed pages (see seo-routes.json). Pages with their own useSeo are not listed there. */
 export function RouteSeo() {
   const { pathname } = useLocation();
-  const path = pathname === '/' ? '/' : pathname.replace(/\/$/, '');
+  const path = stripHindi(pathname === '/' ? '/' : pathname.replace(/\/$/, ''));
   const meta = ROUTE_SEO[path];
   // pages that are not listed (vehicle, partner, part and service-category pages, privacy) set their own tags
   useSeo({ title: meta?.title ?? SITE_NAME, description: meta?.description ?? '', path, noindex: meta?.noindex, skip: !meta, hi: meta?.hi,

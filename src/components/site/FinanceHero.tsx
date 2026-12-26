@@ -1,4 +1,5 @@
 import { ArrowRight, Calculator, Handshake, IndianRupee, ShieldCheck, Zap } from 'lucide-react';
+import { BLANK } from '@/components/site/SiteLayout';
 import { useStore } from '@/store/AppStore';
 import { Link } from 'react-router-dom';
 import { hasRate, instalment, minRate } from '@/lib/emi';
@@ -62,7 +63,11 @@ export function FinanceHero() {
         </div>
 
         {/* photo (mobile / tablet) */}
-        <img src="/images/finance-hero-mobile.webp" alt="Lovewanshi showroom with a tractor, JCB, SUVs and a sedan" className="w-full rounded-2xl shadow-lift lg:hidden" />
+        {/* phones and tablets only: desktops (where it is hidden) do not download it; width/height reserve its space */}
+        <picture>
+          <source media="(max-width: 1023px)" srcSet="/images/finance-hero-mobile.webp" />
+          <img src={BLANK} width={1156} height={540} fetchPriority="high" alt="Lovewanshi showroom with a tractor, JCB, SUVs and a sedan" className="h-auto w-full rounded-2xl shadow-lift lg:hidden" />
+        </picture>
 
         {/* benefits panel */}
         <div className="lg:flex lg:justify-end">

@@ -2,6 +2,7 @@
 // Public pages read only published rows (RLS); staff/owner writes go through RLS-checked
 // table calls or the security-definer RPCs in migration 20261223000008_service_centre.sql.
 import { useCallback, useEffect, useState } from 'react';
+import { trackLead } from '@/lib/track';
 import { supabase } from '@/lib/supabase';
 
 // ---------------------------------------------------------------- types
@@ -274,7 +275,9 @@ export interface BookingInput {
   problem?: string; photos?: string[]; location?: string; source?: string;
 }
 export async function submitBooking(b: BookingInput): Promise<string> {
-  return ok(await supabase.rpc('submit_service_booking', { p: b })) as string;
+  const ref = ok(await supabase.rpc('submit_service_booking', { p: b })) as string;
+  trackLead('service_booking', b.category);
+  return ref;
 }
 export async function trackBooking(ref: string, phone?: string): Promise<TrackedBooking> {
   return ok(await supabase.rpc('track_service_booking', { p_ref: ref.trim().toUpperCase(), p_phone: phone ?? null })) as TrackedBooking;

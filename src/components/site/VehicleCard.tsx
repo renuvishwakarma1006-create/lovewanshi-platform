@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui';
 
 const sceneFor = (v: Vehicle): Scene => (v.category === 'tractor' || v.category === 'harvester' ? (v.condition === 'new' ? 'studio' : 'field') : v.condition === 'new' ? 'studio' : 'dusk');
 
-export function VehicleCard({ v, onFinance, layout = 'grid' }: { v: Vehicle; onFinance?: (v: Vehicle) => void; layout?: 'grid' | 'list' }) {
+export function VehicleCard({ v, onFinance, layout = 'grid', priority }: { v: Vehicle; onFinance?: (v: Vehicle) => void; layout?: 'grid' | 'list'; priority?: boolean }) {
   const { t } = useI18n();
   const { state, actions } = useStore();
   const saved = state.saved.includes(v.id);
@@ -18,7 +18,7 @@ export function VehicleCard({ v, onFinance, layout = 'grid' }: { v: Vehicle; onF
     <article className={cn('group card overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lift', list && 'sm:flex')}>
       <div className={cn('relative overflow-hidden bg-navy-900', list ? 'aspect-[16/10] sm:aspect-auto sm:w-[320px] sm:shrink-0' : 'aspect-[16/10]')}>
         <Link to={`/vehicle/${v.id}`} aria-label={`${v.brand} ${v.model}`}>
-          <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene={sceneFor(v)} className="transition duration-700 group-hover:scale-[1.04]" label={`${v.brand} ${v.model}`} />
+          <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} priority={priority} scene={sceneFor(v)} className="transition duration-700 group-hover:scale-[1.04]" label={`${v.brand} ${v.model}`} />
         </Link>
         <div className="absolute left-3 top-3 flex gap-1.5">
           <Badge tone={v.condition === 'new' ? 'gold' : 'navy'} className="shadow-sm">{v.condition === 'new' ? t('common.new') : t('common.used')}</Badge>

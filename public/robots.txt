@@ -1,8 +1,9 @@
+# LOVEWANSHI ENTERPRISES AND AUTO DEALER
+# Public pages are open to all search engines and AI answer engines.
+# Sign-in and account pages answer "noindex" (meta tag and X-Robots-Tag header), so they are not blocked here:
+# a crawler has to be able to read that instruction. Staff and customer dashboards need a login and are not crawled.
 User-agent: *
 Allow: /
 Disallow: /app/
-Disallow: /login
-Disallow: /signup
-Disallow: /auth/
 
 Sitemap: https://www.lovewanshienterprises.com/sitemap.xml

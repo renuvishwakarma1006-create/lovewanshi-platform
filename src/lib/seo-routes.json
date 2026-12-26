@@ -10,7 +10,34 @@
     "locality": "Bawdikheda",
     "region": "Madhya Pradesh",
     "country": "IN",
-    "nameHi": "लववंशी एंटरप्राइजेज एंड ऑटो डीलर"
+    "nameHi": "लववंशी एंटरप्राइजेज एंड ऑटो डीलर",
+    "hours": [
+      {
+        "days": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ],
+        "opens": "09:00",
+        "closes": "19:30"
+      },
+      {
+        "days": [
+          "Sunday"
+        ],
+        "opens": "10:00",
+        "closes": "14:00"
+      }
+    ],
+    "hoursText": "Mon–Sat 9:00 AM – 7:30 PM · Sun 10:00 AM – 2:00 PM",
+    "hoursTextHi": "सोम–शनि सुबह 9:00 – शाम 7:30 · रवि सुबह 10:00 – दोपहर 2:00",
+    "whatsapp": "917697272905",
+    "streetHi": "मेन पचोर रोड",
+    "localityHi": "बावड़ीखेड़ा",
+    "regionHi": "मध्य प्रदेश"
   },
   "routes": {
     "/": {
@@ -67,7 +94,8 @@
       "hi": {
         "title": "अपनी सर्विस बुकिंग ट्रैक करें",
         "description": "बुकिंग नंबर और फ़ोन नंबर से लववंशी सर्विस सेंटर में अपने वाहन की सर्विस का स्टेटस देखें।"
-      }
+      },
+      "noindex": true
     },
     "/parts": {
       "title": "Genuine Spare Parts for Tractors, Cars & Commercial Vehicles",
@@ -118,6 +146,51 @@
       "hi": {
         "title": "स्टाफ़ लॉगिन",
         "description": "अपनी लववंशी स्टाफ़ आईडी से लॉगिन करें।"
+      }
+    },
+    "/recover": {
+      "title": "Forgot password",
+      "description": "Reset the password of your LOVEWANSHI account.",
+      "noindex": true,
+      "hi": {
+        "title": "पासवर्ड भूल गए",
+        "description": "अपने लववंशी खाते का पासवर्ड बदलें।"
+      }
+    },
+    "/reset-password": {
+      "title": "Choose a new password",
+      "description": "Set a new password for your LOVEWANSHI account.",
+      "noindex": true,
+      "hi": {
+        "title": "नया पासवर्ड चुनें",
+        "description": "अपने लववंशी खाते के लिए नया पासवर्ड सेट करें।"
+      }
+    },
+    "/verify": {
+      "title": "Verify your account",
+      "description": "Confirm your LOVEWANSHI account.",
+      "noindex": true,
+      "hi": {
+        "title": "खाता सत्यापित करें",
+        "description": "अपना लववंशी खाता पक्का करें।"
+      }
+    },
+    "/welcome": {
+      "title": "Complete your profile",
+      "description": "Finish setting up your LOVEWANSHI account.",
+      "noindex": true,
+      "hi": {
+        "title": "प्रोफ़ाइल पूरी करें",
+        "description": "अपना लववंशी खाता सेट करना पूरा करें।"
+      }
+    },
+    "/auth/callback": {
+      "title": "Signing you in",
+      "description": "Signing you in to your LOVEWANSHI account.",
+      "noindex": true,
+      "hi": {
+        "title": "लॉगिन हो रहा है",
+        "description": "आपको लववंशी खाते में लॉगिन किया जा रहा है।"
       }
     }
   },

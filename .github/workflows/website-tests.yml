@@ -1,6 +1,7 @@
 # Runs on every push to main and on pull requests.
 # 1. Production build: TypeScript check, SEO page files and the build safety check (same as Vercel's build).
-# 2. The 30-check browser test (public pages, sign-in guards, dashboards protected) on the built site.
+# 2. The 30-check browser test (public pages, sign-in guards, dashboards protected).
+# 3. Technical SEO checks on the built site served like Vercel (tests/seo.test.mjs).
 # A failure turns the commit red on GitHub and GitHub emails the person who pushed it.
 name: Website tests
 
@@ -35,6 +36,12 @@ jobs:
           npx --yes wait-on http://localhost:5173 --timeout 60000
       - name: Browser test (30 checks)
         run: npm run test:smoke
+      - name: Serve the built site the way Vercel does (redirects, headers, middleware)
+        run: |
+          node tests/vercel-local.mjs > vercel-local.log 2>&1 &
+          npx --yes wait-on http://localhost:4173 --timeout 60000
+      - name: Technical SEO checks (canonicals, hreflang, noindex, vehicle 404/410, redirects)
+        run: npm run test:seo
       - name: Show the website log if something failed
         if: failure()
-        run: cat vite.log || true
+        run: cat vite.log vercel-local.log || true

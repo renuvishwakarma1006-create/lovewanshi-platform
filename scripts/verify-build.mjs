@@ -9,21 +9,36 @@ const SEO = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8'));
 const problems = [];
 const need = (ok, msg) => { if (!ok) problems.push(msg); };
 
-// 1. the app shell loads its scripts and styles, and they exist
-const shell = readFileSync(join(DIST, 'index.html'), 'utf8');
-need(shell.includes('<div id="root"></div>'), 'index.html has no <div id="root">');
+// 1. the app shell (dist/app.html) loads its scripts and styles, and they exist
+const shell = readFileSync(join(DIST, 'app.html'), 'utf8');
+need(shell.includes('<div id="root"></div>'), 'app.html has no empty <div id="root">');
 const assets = [...shell.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
 need(assets.some((a) => a.endsWith('.js')), 'index.html loads no JavaScript bundle');
 for (const a of assets) need(existsSync(join(DIST, a)), `missing file ${a}`);
 
-// 2. every fixed public page has its own HTML file with its own title and the same scripts
+// 2. every fixed public page has its own HTML file (English, and Hindi under /hi) with its own title, the same
+//    scripts, a self-referencing canonical (or none when hidden from Google) and the right robots rule
+const esc = (s) => s.replace(/&/g, '&amp;');
 for (const [path, meta] of Object.entries({ ...SEO.routes, ...SEO.extra })) {
-  if (path === '/') continue;
-  const file = join(DIST, path.slice(1), 'index.html');
-  if (!existsSync(file)) { problems.push(`missing page file for ${path}`); continue; }
-  const html = readFileSync(file, 'utf8');
-  need(html.includes(meta.title.replace(/&/g, '&amp;')), `${path}: page title not in its HTML`);
-  for (const a of assets) need(html.includes(a), `${path}: does not load ${a}`);
+  const versions = [[path, meta.title, 'en']];
+  if (meta.hi && !meta.noindex) versions.push([path === '/' ? '/hi' : `/hi${path}`, meta.hi.title, 'hi']);
+  for (const [p, title, lang] of versions) {
+    const file = p === '/' ? join(DIST, 'index.html') : join(DIST, p.slice(1), 'index.html');
+    if (!existsSync(file)) { problems.push(`missing page file for ${p}`); continue; }
+    const html = readFileSync(file, 'utf8');
+    need(html.includes(esc(title)), `${p}: page title not in its HTML`);
+    need(html.includes(`<html lang="${lang}">`), `${p}: <html lang> is not ${lang}`);
+    for (const a of assets) need(html.includes(a), `${p}: does not load ${a}`);
+    const canon = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+    if (meta.noindex) {
+      need(html.includes('content="noindex, nofollow"'), `${p}: should be noindex`);
+      need(!canon, `${p}: a noindex page should have no canonical`);
+    } else {
+      need(canon === `${SEO.site.url}${p}`, `${p}: canonical is ${canon}, expected ${SEO.site.url}${p}`);
+      need(html.includes('class="seo-static"') && /<div id="root">\s*<div class="seo-static">[\s\S]*<h1>/.test(html), `${p}: no page summary with a heading inside #root`);
+      need(!/hero-banner/.test(html) || p === '/' || p === '/hi', `${p}: preloads the home banner`);
+    }
+  }
 }
 
 // 3. files search engines and browsers ask for
@@ -33,7 +48,9 @@ need(readFileSync(join(DIST, 'robots.txt'), 'utf8').includes(`Sitemap: ${SEO.sit
 // 4. hosting rules: every address must still reach the app (this is what broke on 25 Dec 2026)
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
 need(!vercel.cleanUrls, 'vercel.json: cleanUrls breaks the app fallback — do not enable it');
-need((vercel.rewrites ?? []).some((r) => r.source === '/(.*)' && r.destination === '/index.html'), 'vercel.json: the "/(.*) → /index.html" fallback rewrite is missing');
+need((vercel.rewrites ?? []).some((r) => r.source === '/(.*)' && r.destination === '/app.html'), 'vercel.json: the "/(.*) → /app.html" fallback rewrite is missing');
+need(existsSync(join(DIST, 'app.html')) && readFileSync(join(DIST, 'app.html'), 'utf8').includes('<div id="root"></div>'), 'dist/app.html (the app fallback page) is missing or not an empty app shell');
+for (const a of assets) need(readFileSync(join(DIST, 'app.html'), 'utf8').includes(a), `app.html: does not load ${a}`);
 const last = (vercel.rewrites ?? []).at(-1);
 need(last && last.source === '/(.*)', 'vercel.json: the app fallback must be the last rewrite');
 

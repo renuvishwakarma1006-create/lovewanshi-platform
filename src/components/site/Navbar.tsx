@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { stripHindi } from '@/lib/seo';
 import { ArrowRight, ChevronDown, LayoutDashboard, LogOut, Menu, Search, User, X } from 'lucide-react';
 import { WaIcon, waLink } from './WhatsAppButton';
 import { Logo } from './Logo';
@@ -62,7 +63,8 @@ export function Navbar() {
   const [userMenu, setUserMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const loc = useLocation();
+  const location = useLocation();
+  const loc = { ...location, pathname: stripHindi(location.pathname) }; // Hindi pages (/hi/…) highlight the same menu
   const nav = useNavigate();
   useEffect(() => { setOpen(false); setDrop(null); setUserMenu(false); }, [loc.pathname, loc.search]);
   useEffect(() => {

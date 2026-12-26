@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { PageHero } from '@/components/site/SiteLayout';
 import { useSeo, EXTRA_SEO } from '@/lib/seo';
 import { useStore } from '@/store/AppStore';
+import { analyticsEnabled } from '@/lib/track';
 
 /** Plain-language privacy notice describing what this website actually collects. Owner to review with their adviser. */
 export default function Privacy() {
@@ -28,6 +29,9 @@ export default function Privacy() {
             <li>To keep a record of your enquiries, bookings and their status so you and our team can track them.</li>
           </ul>
         </section>
+        {analyticsEnabled && (
+          <section><h2 className="text-[24px] text-ink">Website statistics</h2><p className="mt-2">We use Google Analytics to count visits to our public pages and how many people tap the call or WhatsApp buttons or send a form, so we can improve the website. It does not receive your name, mobile number, email, messages or documents, it is not used on account or staff pages, and IP addresses are anonymised. You can block it with your browser’s privacy settings or an ad blocker; the website works the same.</p></section>
+        )}
         <section><h2 className="text-[24px] text-ink">Who can see it</h2><p className="mt-2">Only our authorised staff, and only the finance partner an enquiry is assigned to, can see your details. Partners cannot see other customers’ enquiries. Uploaded documents are kept in private storage and are visible only to authorised people.</p></section>
         <section><h2 className="text-[24px] text-ink">Your choices</h2><p className="mt-2">You can ask us to update or delete your information, or to stop contacting you, at any time{s.phone ? <> by calling <a className="text-navy-700 underline" href={`tel:${s.phone}`}>{s.phone}</a></> : ''}{s.email ? <> or emailing <a className="text-navy-700 underline" href={`mailto:${s.email}`}>{s.email}</a></> : ''}, or through our <Link to="/contact" className="text-navy-700 underline">contact page</Link>.</p></section>
         <p className="text-[12.5px] text-ink-faint">This notice describes how this website works. The business should review it with its legal adviser before relying on it.</p>

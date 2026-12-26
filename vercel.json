@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "https://hmvigwwbphxphrhbyjxn.supabase.co/functions/v1/sitemap"
+      "destination": "https://hmvigwwbphxphrhbyjxn.supabase.co/functions/v1/sitemap?hi=path"
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ],
   "headers": [
@@ -53,6 +53,59 @@
           "value": "SAMEORIGIN"
         }
       ]
+    },
+    {
+      "source": "/app/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(login|signup|staff-login|verify|recover|reset-password|welcome|app.html)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/auth/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "hi"
+        }
+      ],
+      "destination": "/hi",
+      "permanent": true
+    },
+    {
+      "source": "/:page(inventory|vehicle/[^/]+|finance|finance-partners|finance-partners/[^/]+|privacy|service|service/[^/]+|parts|parts/[^/]+|gold-loan|reviews|contact)",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "hi"
+        }
+      ],
+      "destination": "/hi/:page",
+      "permanent": true
     }
   ]
 }

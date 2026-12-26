@@ -209,7 +209,7 @@ export default function Inventory() {
             return (
               <button key={c.id} type="button" onClick={() => set('category', on ? '' : c.id)} aria-pressed={on} disabled={!on && n === 0}
                 className={cn('group overflow-hidden rounded-xl border text-center transition disabled:opacity-40', on ? 'border-navy-900 ring-2 ring-navy-900/15' : 'border-line hover:border-navy-300')}>
-                <img src={`/images/cat-${CAT_IMG[c.id]}.webp`} alt="" className="aspect-[3/2] w-full object-cover transition group-hover:scale-105" />
+                <img src={`/images/cat-${CAT_IMG[c.id]}.webp`} alt="" loading="lazy" decoding="async" width={318} height={208} className="aspect-[3/2] w-full object-cover transition group-hover:scale-105" />
                 <span className={cn('block px-1 py-1 text-[11px] font-semibold leading-tight', on ? 'bg-navy-900 text-white' : 'bg-white text-ink')}>{lang === 'hi' ? c.hi : c.en.split(' /')[0].replace(' Vehicles', '')}<span className={cn('ml-1 font-normal', on ? 'text-white/70' : 'text-ink-faint')}>{n}</span></span>
               </button>
             );
@@ -321,7 +321,7 @@ export default function Inventory() {
               <div className="card">{!publicReady ? <EmptyState title="Loading vehicles…" /> : state.vehicles.length === 0 ? <EmptyState title="New stock is being added" text="Tell us what you need and we will call you when it arrives." /> : <EmptyState title={t('inv.empty')} text="Try removing a filter or searching for another brand." action={<button onClick={clearAll} className="btn btn-md btn-navy">{t('common.reset')}</button>} />}</div>
             ) : (
               <div className={cn('grid gap-5', view === 'grid' ? 'sm:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1')}>
-                {results.map((v) => <VehicleCard key={v.id} v={v} layout={view} onFinance={setFinanceFor} />)}
+                {results.map((v, i) => <VehicleCard key={v.id} v={v} layout={view} onFinance={setFinanceFor} priority={i < 2} />)}
               </div>
             )}
           </div>

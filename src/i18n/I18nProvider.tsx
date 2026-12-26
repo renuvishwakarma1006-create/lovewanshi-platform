@@ -6,8 +6,10 @@ interface Ctx { lang: Lang; setLang: (l: Lang) => void; t: (k: DictKey) => strin
 const I18nCtx = createContext<Ctx | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  // ?lang=hi / ?lang=en in a link (used for the Hindi pages Google lists) wins over the saved choice
+  // a Hindi address (/hi/…) or ?lang=hi / ?lang=en in a link wins over the saved choice
   const [lang, setLang] = useState<Lang>(() => {
+    const p = window.location.pathname;
+    if (p === '/hi' || p.startsWith('/hi/')) return 'hi';
     const q = new URLSearchParams(window.location.search).get('lang');
     return q === 'hi' || q === 'en' ? q : ((localStorage.getItem('lw.lang') as Lang) || 'en');
   });

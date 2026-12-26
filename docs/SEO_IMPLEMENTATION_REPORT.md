@@ -342,6 +342,8 @@ Further rules:
 | Visual check, phone and desktop: Home, Finance, Finance companies, a lender page, Gold loan, Service | ✅ Layout unchanged; new headings fit. One fix applied: the home subtitle was shortened, because on desktop the longer version ran under the banner photo |
 | Lighthouse (local, median of 3) | Finance 84 (LCP 3.5 s, CLS 0.05), Vehicle 90 (LCP 3.1 s, CLS 0). SEO **100**, Best practices **100** and Accessibility 96–100 on all 5 pages checked |
 | Supabase security advisor | No new findings: Stage C changed no database objects. Existing items are listed below |
+| GitHub Actions on this branch, run 51971535335 (build, smoke, SEO checks) | ✅ passed |
+| Vercel preview build of commit `2729225` (includes the new middleware) | ✅ "Deployment has completed" (preview only, not production) |
 
 **Not tested:**
 - dashboards after sign-in (no staff passwords used)

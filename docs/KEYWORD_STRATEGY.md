@@ -25,10 +25,10 @@
 | **JCB / construction** | jcb for sale, used jcb, backhoe loader dealer, construction equipment madhya pradesh | जेसीबी, बैकहो लोडर | `/vehicles/jcb` | ✅ Stage D |
 | **Pickups / matador** | pickup for sale, used pickup, matador vehicle, commercial vehicle dealer | पिकअप, मेटाडोर | `/vehicles/pickups`, `/vehicles/matador` | ✅ Stage D |
 | **Buy and sell vehicles** | sell old tractor, sell used car, vehicle exchange, buy used vehicle | पुराना वाहन बेचें, एक्सचेंज | `/contact?topic=sell`, linked from every category page. A dedicated page needs owner content on how buying works (Stage F) | 🟡 Stage F |
-| **Tractor finance** | tractor loan, tractor finance madhya pradesh, tractor loan documents, tractor loan emi | ट्रैक्टर लोन, ट्रैक्टर फाइनेंस, ट्रैक्टर लोन कैसे मिलेगा | `/finance` now. Stage E: `/finance/tractor-loan` | 🟡 Stage E |
-| **JCB finance** | jcb loan, jcb finance, construction equipment loan | जेसीबी लोन, जेसीबी फाइनेंस | Stage E: `/finance/jcb-loan` | 🟡 Stage E |
-| **Commercial vehicle finance** | commercial vehicle loan, pickup loan, harvester loan, car loan madhya pradesh | कमर्शियल वाहन लोन, पिकअप लोन, कार लोन | `/finance` now. Stage E: one page per vehicle type | 🟡 Stage E |
-| **Finance companies** | vehicle loan banks, nbfc vehicle loan, *bank name* tractor loan | वाहन लोन बैंक | `/finance-partners` + one page per lender, worded honestly | ✅ Stage C |
+| **Tractor finance** | tractor loan, tractor finance madhya pradesh, tractor loan documents, tractor loan emi | ट्रैक्टर लोन, ट्रैक्टर फाइनेंस, ट्रैक्टर लोन कैसे मिलेगा | `/finance/tractor-loan` (+ `/finance` hub) | ✅ Stage E |
+| **JCB finance** | jcb loan, jcb finance, construction equipment loan | जेसीबी लोन, जेसीबी फाइनेंस | `/finance/jcb-loan` | ✅ Stage E |
+| **Commercial vehicle finance** | commercial vehicle loan, pickup loan, harvester loan, car loan madhya pradesh | कमर्शियल वाहन लोन, पिकअप लोन, कार लोन | `/finance/car-loan`, `/finance/used-vehicle-loan`; pickup, harvester and matador stay on the `/finance` hub (a separate page would be thin) | ✅ Stage E |
+| **Finance companies** | vehicle loan banks, nbfc vehicle loan, *bank name* tractor loan | वाहन लोन बैंक | `/finance-partners` and lender pages: **noindex until the owner confirms a partnership** (Stage E) | ⏸ Waiting for confirmed partners |
 | **Gold-loan assistance** | gold loan bawdikheda, loan against gold jewellery, gold loan help | गोल्ड लोन, सोने पर लोन | `/gold-loan` | ✅ Stage C |
 | **Service centre** | tractor service centre bawdikheda, tractor repair, jcb repair, car service near me | ट्रैक्टर सर्विस सेंटर, ट्रैक्टर रिपेयर | `/service` + `/service/<category>` | ✅ Stage C |
 | **Spare parts** | tractor spare parts, tractor parts price | ट्रैक्टर स्पेयर पार्ट्स | `/parts` (the catalogue is empty today) | ✅ Stage C |

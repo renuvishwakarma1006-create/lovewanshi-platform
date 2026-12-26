@@ -14,14 +14,16 @@ import { waText } from '@/services/serviceCentre';
 const inrInput = (v: string) => v.replace(/[^\d]/g, '').slice(0, 10);
 
 /** The common finance enquiry form. Nothing here implies approval; documents are requested later, securely. */
-export function FinanceEnquiryForm({ vehicle, partnerId, onDone }: { vehicle?: Vehicle; partnerId?: string; onDone?: () => void }) {
+/** `category` / `condition` pre-select the vehicle kind on the finance help pages (/finance/tractor-loan …). */
+export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condition }: { vehicle?: Vehicle; partnerId?: string; onDone?: () => void; category?: FinCategory; condition?: 'new' | 'used' }) {
   const { state } = useStore();
   const s = state.session;
   const [partners, setPartners] = useState<DirectoryPartner[]>([]);
-  useEffect(() => { void loadDirectory().then(setPartners).catch(() => setPartners([])); }, []);
+  // customers can pick only lenders the owner has confirmed as partners; otherwise LOVEWANSHI recommends one
+  useEffect(() => { void loadDirectory().then((all) => setPartners(all.filter((p) => p.official_partner || p.id === partnerId))).catch(() => setPartners([])); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [f, setF] = useState({
     name: s?.role === 'customer' ? s.name : '', phone: s?.role === 'customer' ? (s.phone ?? '').replace(/\D/g, '').slice(-10) : '', email: s?.role === 'customer' ? s.email ?? '' : '',
-    city: '', state: 'Madhya Pradesh', category: (vehicle ? inventoryToFin(vehicle.category) : 'tractor') as FinCategory, condition: (vehicle?.condition === 'used' ? 'used' : 'new') as 'new' | 'used',
+    city: '', state: 'Madhya Pradesh', category: (vehicle ? inventoryToFin(vehicle.category) : category ?? 'tractor') as FinCategory, condition: (vehicle ? (vehicle.condition === 'used' ? 'used' : 'new') : condition ?? 'new') as 'new' | 'used',
     vehicle: vehicle ? `${vehicle.brand} ${vehicle.model}` : '', price: vehicle ? String(vehicle.price) : '', loan: '', employment: '', requirements: '',
     partnerIds: partnerId ? [partnerId] : [] as string[], recommend: !partnerId, consent: false,
   });

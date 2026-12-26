@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FINANCE_PAGES } from '@/lib/finance-pages.js';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowRight, BadgeCheck, Building2, Bus, Car, ChevronRight, Clock, Construction, ExternalLink, FileText, Headset, Info, Landmark, Phone, Search, ShieldAlert, Tractor, Truck, Wheat,
@@ -64,6 +65,7 @@ export default function FinancePartnersDirectory() {
   const [type, setType] = useState<'' | 'bank' | 'nbfc' | 'other'>('');
   const [cat, setCat] = useState<'' | FinCategory>('');
   const [enquire, setEnquire] = useState<{ open: boolean; partner?: DirectoryPartner }>({ open: false });
+  const listHidden = !dir.data || dir.data.some((p) => !p.official_partner);
   const listLd = usePageLd({ path: '/finance-partners', title: EXTRA_SEO['/finance-partners'].title, description: EXTRA_SEO['/finance-partners'].description, type: 'CollectionPage',
     crumbs: [['Vehicle finance', '/finance'], ['Banks & finance companies']], hiCrumbs: [['वाहन लोन', '/finance'], ['बैंक और फाइनेंस कंपनियाँ']],
     hiTitle: EXTRA_SEO['/finance-partners'].hi?.title, hiDescription: EXTRA_SEO['/finance-partners'].hi?.description });
@@ -72,7 +74,9 @@ export default function FinancePartnersDirectory() {
     description: EXTRA_SEO['/finance-partners'].description,
     path: '/finance-partners',
     hi: EXTRA_SEO['/finance-partners'].hi,
-    jsonLd: listLd,
+    // this list names lenders; it is kept out of Google while any of them is not a confirmed partner
+    noindex: listHidden,
+    jsonLd: listHidden ? null : listLd,
   });
 
   const list = useMemo(() => {
@@ -214,9 +218,10 @@ export function FinancePartnerProfile() {
     path: `/finance-partners/${slug}`,
     image: p?.logo_url ?? null,
     // lenders whose identity is not confirmed yet are kept out of Google until the owner confirms them
-    noindex: !!p && !p.official_partner && p.company_type === 'unverified',
+    // a lender is shown in Google only when the owner has confirmed the partnership
+    noindex: !!p && !p.official_partner,
     hi: p ? { title: `${p.display_name} — ${p.official_partner ? 'वाहन लोन पार्टनर' : 'वाहन लोन जानकारी'}`, description: p.official_partner ? `${p.display_name} — लववंशी एंटरप्राइजेज एंड ऑटो डीलर के माध्यम से उपलब्ध लोन विकल्प। पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।` : `${p.display_name} — वाहन लोन की जानकारी और लववंशी, बावड़ीखेड़ा से पूछताछ में मदद। साझेदारी अभी पुष्ट नहीं; पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।` } : null,
-    jsonLd: profileLd,
+    jsonLd: p?.official_partner ? profileLd : null,
   });
 
   if (dir.loading) return <LoadingBlock className="py-32" />;
@@ -333,10 +338,14 @@ export function FinancePartnerProfile() {
 }
 
 /** Vehicle page block: only partners the owner confirmed and enabled for this vehicle's category. */
+/** The finance help page for each kind of vehicle (src/lib/finance-pages.js). */
+const FIN_LINK: Partial<Record<string, string>> = Object.fromEntries(FINANCE_PAGES.filter((f) => f.category).map((f) => [f.category, `/finance/${f.slug}`]));
+
 export function VehicleFinancePartners({ category, onEnquire }: { category: string; onEnquire: () => void }) {
   const dir = useAsync(() => loadDirectory(true), [category]);
   const fin = (['tractor', 'car', 'harvester', 'jcb', 'pickup', 'matador'].includes(category) ? category : 'commercial') as FinCategory;
-  const list = (dir.data ?? []).filter((p) => p.categories.includes(fin));
+  // only lenders the owner has confirmed as partners are named on vehicle pages
+  const list = (dir.data ?? []).filter((p) => p.official_partner && p.categories.includes(fin));
   const label = ({ tractor: 'Tractor', car: 'Car', harvester: 'Harvester', jcb: 'Construction Equipment', pickup: 'Pickup', matador: 'Commercial Vehicle', commercial: 'Commercial Vehicle' } as Record<FinCategory, string>)[fin];
   return (
     <section className="rounded-[22px] border border-line bg-white p-5 shadow-card">
@@ -347,8 +356,8 @@ export function VehicleFinancePartners({ category, onEnquire }: { category: stri
             <li key={p.id}><Link to={`/finance-partners/${p.slug}`} className="flex items-center gap-3 rounded-xl border border-line p-3 hover:border-gold-400"><PartnerLogo p={p} size={40} /><span className="min-w-0"><span className="block truncate font-medium">{p.display_name}</span><span className="text-[11.5px] text-ink-faint">{p.company_type === 'unverified' ? '' : typeLabel(p.company_type)}</span></span></Link></li>
           ))}
         </ul>
-      ) : <p className="mt-2 text-sm text-ink-soft">Our finance desk will find suitable partners for this vehicle.</p>}
-      <div className="mt-4 flex flex-wrap gap-2"><Button size="sm" variant="gold" onClick={onEnquire}>Enquire for finance</Button><Link to="/finance-partners" className="btn btn-sm btn-outline">All finance partners</Link></div>
+      ) : <p className="mt-2 text-sm text-ink-soft">After your enquiry, our finance desk suggests banks or finance companies that offer this type of loan.</p>}
+      <div className="mt-4 flex flex-wrap gap-2"><Button size="sm" variant="gold" onClick={onEnquire}>Enquire for finance</Button><Link to={FIN_LINK[fin] ?? '/finance'} className="btn btn-sm btn-outline">{label} finance help</Link></div>
       <p className="mt-3 text-[11.5px] text-ink-faint">Approval, rates and terms are decided by the lender.</p>
     </section>
   );

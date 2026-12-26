@@ -14,6 +14,7 @@ import { CATEGORIES } from '@/data/catalog';
 import { useSeo, usePageLd, SITE_URL, isHindiPath } from '@/lib/seo';
 import { categoryFor, photoSrcSet, vehicleIdFrom, vehiclePath } from '@/lib/vehicle-url.js';
 import { MobileCtaBar } from '@/components/site/MobileCtaBar';
+import { financePathFor } from '@/lib/finance-pages.js';
 
 const VIEWS: { scene: Scene; flip?: boolean; zoom?: boolean; label: string }[] = [
   { scene: 'studio', label: 'Studio view' }, { scene: 'day', flip: true, label: 'Left side' }, { scene: 'dusk', label: 'Evening' }, { scene: 'studio', zoom: true, label: 'Detail' }, { scene: 'field', flip: true, label: 'On site' },
@@ -215,7 +216,8 @@ export default function VehicleDetail() {
           <p className="mt-6 flex flex-wrap gap-2 text-sm">
             {catPage && <Link to={`/vehicles/${catPage.slug}`} className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">All {catPage.en.name.toLowerCase()}</Link>}
             <Link to="/inventory" className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">All vehicles for sale</Link>
-            <Link to="/finance" className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">Finance help</Link>
+            <Link to={financePathFor(v.category)} className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">Finance help</Link>
+            {v.condition === 'used' && <Link to="/finance/used-vehicle-loan" className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">Used vehicle loan help</Link>}
           </p>
         </div>
       </section>

@@ -10,6 +10,8 @@ import { readFileSync } from 'node:fs';
 import { handle, vehicleState } from '../middleware.js';
 import { stripTypeScriptTypes } from 'node:module';
 import { VEHICLE_CATEGORIES, inCategory, vehiclePath, vehicleSlug } from '../src/lib/vehicle-url.js';
+import { FINANCE_PAGES } from '../src/lib/finance-pages.js';
+import { readdirSync } from 'node:fs';
 
 const BASE = (process.env.BASE_URL || 'http://localhost:4173').replace(/\/$/, '');
 const SITE = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8')).site.url;
@@ -21,7 +23,7 @@ const robots = (html) => html.match(/<meta name="robots" content="([^"]*)"/)?.[1
 const hreflang = (html) => Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]));
 
 // 1. English and Hindi pages: own canonical, matching hreflang pair, language, page summary in the raw HTML
-for (const [en, hi] of [['/', '/hi'], ['/finance', '/hi/finance'], ['/inventory', '/hi/inventory'], ['/service', '/hi/service'], ['/contact', '/hi/contact'], ['/finance-partners', '/hi/finance-partners'], ['/service/tractors', '/hi/service/tractors']]) {
+for (const [en, hi] of [['/', '/hi'], ['/finance', '/hi/finance'], ['/inventory', '/hi/inventory'], ['/service', '/hi/service'], ['/contact', '/hi/contact'], ['/gold-loan', '/hi/gold-loan'], ['/service/tractors', '/hi/service/tractors']]) {
   const a = await get(en); const b = await get(hi);
   check(a.status === 200 && canon(a.html) === SITE + en, `${en}: 200 with self canonical`, `${a.status} ${canon(a.html)}`);
   check(b.status === 200 && canon(b.html) === SITE + hi, `${hi}: 200 with self canonical`, `${b.status} ${canon(b.html)}`);
@@ -112,7 +114,8 @@ for (const p of ['/finance/', '/service/book', '/service/tractors', '/hi/service
 }
 
 // 7. Stage C: titles unique and short enough, structured data valid and honest
-const PAGES = ['/', '/inventory', '/finance', '/finance-partners', '/gold-loan', '/service', '/service/book', '/parts', '/reviews', '/contact', '/privacy', '/service/tractors', '/finance-partners/sk-finance'];
+// (the lender list and lender pages are noindex while no partnership is confirmed: checked in section 9)
+const PAGES = ['/', '/inventory', '/finance', '/gold-loan', '/service', '/service/book', '/parts', '/reviews', '/contact', '/privacy', '/service/tractors', '/finance/tractor-loan', '/finance/car-loan', '/finance/jcb-loan', '/finance/used-vehicle-loan', '/vehicles/tractors'];
 const titles = new Map();
 for (const p of [...PAGES, ...PAGES.map((x) => (x === '/' ? '/hi' : `/hi${x}`))]) {
   const { html } = await get(p);
@@ -131,11 +134,11 @@ const homeGraph = JSON.parse((await get('/')).html.match(/<script type="applicat
 const biz = homeGraph.find((n) => n['@type'] === 'AutoDealer');
 check(biz && biz.address?.addressLocality === 'Bawdikheda' && biz.telephone && homeGraph.some((n) => n['@type'] === 'WebSite') && !biz.geo, 'home: AutoDealer (address, phone, no invented map position) and WebSite data');
 const uniq = new Set(titles.values());
-check(uniq.size === titles.size, `titles: all ${titles.size} pages (English and Hindi) have different titles`);
+check(uniq.size === titles.size, `titles: all ${titles.size} pages (English and Hindi) have different titles`, [...titles].filter(([, t], i, arr) => arr.findIndex(([, u]) => u === t) !== i).map(([p]) => p).join(', '));
 const long = [...titles].filter(([, t]) => t.length > 75);
 check(long.length === 0, 'titles: none longer than 75 characters', long.map(([p, t]) => `${p} (${t.length})`).join(', '));
 const sk = (await get('/finance-partners/sk-finance')).html;
-check(/Vehicle Loan Information/.test(sk) && !/Vehicle Finance Partner/.test(sk), 'finance company not confirmed as partner: not called a partner');
+check(/Vehicle Loan Information/.test(sk) && !/Vehicle Finance Partner/.test(sk) && /noindex/.test(robots(sk) ?? ''), 'finance company not confirmed as partner: not called a partner, and noindex');
 const unv = await get('/finance-partners/baid-finance');
 check(unv.status === 200 && /noindex/.test(robots(unv.html) ?? ''), 'finance company with unconfirmed identity: noindex');
 for (const p of ['/', '/inventory']) { const { html } = await get(p); check(!/10,000\+|10 locations|certified/i.test(html), `${p}: no unverified claims (10,000+ customers, 10 locations, "certified") in the HTML`); }
@@ -165,6 +168,41 @@ const fnSlug = new Function(`${stripTypeScriptTypes(block).replace('export funct
 const samples = [...live, fake, { ...fake, brand: 'JCB', model: '3DX Plus', category: 'jcb', condition: 'new', year: 2024 }, { ...fake, brand: 'MAHINDRA 605 NOVO 4WILL', model: '2025', year: 2025 }];
 check(samples.every((v) => fnSlug(v) === vehicleSlug(v)), 'sitemap function and website build the same vehicle addresses');
 check(VEHICLE_CATEGORIES.every((c) => fnSrc.includes(`['${c.slug}', '${c.category}', ${c.condition ? `'${c.condition}'` : 'null'}]`)), 'sitemap function knows every category page');
+
+// 9. Stage E: finance help pages, honest wording, confirmed lenders only
+const lenders = await (await fetch('https://hmvigwwbphxphrhbyjxn.supabase.co/rest/v1/rpc/finance_directory', { method: 'POST', headers: { apikey: 'sb_publishable_A9CzMEGrafFX8fnUwbtlXA_xj1Q1z9W', 'Content-Type': 'application/json' }, body: '{"p_slug":null}' })).json();
+const unconfirmed = lenders.filter((l) => !l.official_partner);
+const BANNED = /guaranteed|instant approval|quick approval|fast approval|attractive interest|lowest (interest|rate)|best rate|same-day finance|24[–-]72 hours|insured vaults|funds in hours|100% genuine/i;
+for (const f of FINANCE_PAGES) {
+  const en = `/finance/${f.slug}`; const hi = `/hi${en}`;
+  const a = await get(en); const b = await get(hi);
+  check(a.status === 200 && canon(a.html) === SITE + en && b.status === 200 && canon(b.html) === SITE + hi, `${en} / ${hi}: 200 with self canonicals`);
+  const ha = hreflang(a.html); const hb = hreflang(b.html);
+  check(ha.en === SITE + en && ha.hi === SITE + hi && JSON.stringify(ha) === JSON.stringify(hb), `${en}: reciprocal hreflang`);
+  check(/"@type":"Service"/.test(a.html) && /not a lender/.test(a.html) && /"@type":"BreadcrumbList"/.test(a.html) && !/FinancialProduct|LoanOrCredit|interestRate|aggregateRating/.test(a.html), `${en}: Service + breadcrumb data, no loan-product, rate or rating data`);
+  check(/<h1>[^<]+<\/h1>/.test(a.html) && /Step 4: The lender decides/.test(a.html) && /चरण 4/.test(b.html), `${en}: heading and the 4-step process (incl. "the lender decides") in the raw HTML, both languages`);
+  check(!BANNED.test(a.html) && !/\d+(\.\d+)?\s?% ?(p\.a\.|interest)/i.test(a.html), `${en}: no approval/speed/rate promises and no interest rates`);
+  check(!unconfirmed.some((l) => a.html.includes(l.display_name)), `${en}: names no unconfirmed lender`);
+}
+check((await fetch(BASE + '/finance/not-a-loan', { redirect: 'manual' })).status === 404, '/finance/not-a-loan: 404');
+const fpl = await get('/finance-partners');
+check(/noindex/.test(robots(fpl.html) ?? '') && !canon(fpl.html), '/finance-partners: noindex while it names lenders that are not confirmed partners');
+for (const l of lenders) {
+  const r = await get(`/finance-partners/${l.slug}`);
+  check(l.official_partner ? robots(r.html)?.startsWith('index') : /noindex/.test(robots(r.html) ?? ''), `/finance-partners/${l.slug}: ${l.official_partner ? 'indexable (confirmed partner)' : 'noindex (partnership not confirmed)'}`);
+  check(!/application\/ld\+json/.test(r.html) || l.official_partner, `/finance-partners/${l.slug}: no structured data unless a confirmed partner`);
+}
+for (const p of ['/', '/finance', '/gold-loan', '/inventory', '/vehicles/tractors', ...live.map(vehiclePath)]) {
+  const { html } = await get(p);
+  check(!unconfirmed.some((l) => html.includes(l.display_name)) && !BANNED.test(html), `${p}: no unconfirmed lender names and no unsupported finance claims in the HTML`);
+}
+// the app code itself (what visitors see after it starts) no longer contains the removed claims
+const bundle = readdirSync('dist/assets').filter((f) => f.endsWith('.js')).map((f) => readFileSync(`dist/assets/${f}`, 'utf8')).join('\n');
+const found = ['Quick Approval', 'Attractive Interest Rates', 'Attractive interest rates', 'Fast approval', 'Funds in hours', 'insured vaults', 'Same-day finance', '24–72 hours', 'instant financial support', 'instant assistance', 'instant loans', '100% Genuine'].filter((x) => bundle.includes(x));
+check(found.length === 0, 'app code: removed claims are gone', found.join(', '));
+const finHub = (await get('/finance')).html;
+check(FINANCE_PAGES.every((f) => finHub.includes(`href="/finance/${f.slug}"`)) && finHub.includes('href="/gold-loan"'), '/finance: links to every finance help page and gold loan in the raw HTML');
+check(FINANCE_PAGES.every((f) => fnSrc.includes(`'${f.slug}'`)), 'sitemap function lists every finance help page');
 
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

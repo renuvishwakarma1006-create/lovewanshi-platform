@@ -20,8 +20,13 @@ for (const a of assets) need(existsSync(join(DIST, a)), `missing file ${a}`);
 //    scripts, a self-referencing canonical (or none when hidden from Google) and the right robots rule
 const esc = (s) => s.replace(/&/g, '&amp;');
 for (const [path, meta] of Object.entries({ ...SEO.routes, ...SEO.extra })) {
+  // some pages are hidden from Google depending on live data (the lender list while it names unconfirmed lenders)
+  const enFile = path === '/' ? join(DIST, 'index.html') : join(DIST, path.slice(1), 'index.html');
+  const dynamicNoindex = !meta.noindex && existsSync(enFile) && readFileSync(enFile, 'utf8').includes('content="noindex, nofollow"');
+  if (dynamicNoindex && path !== '/finance-partners') problems.push(`${path}: unexpectedly noindex`);
+  const noindex = meta.noindex || dynamicNoindex;
   const versions = [[path, meta.title, 'en']];
-  if (meta.hi && !meta.noindex) versions.push([path === '/' ? '/hi' : `/hi${path}`, meta.hi.title, 'hi']);
+  if (meta.hi && !noindex) versions.push([path === '/' ? '/hi' : `/hi${path}`, meta.hi.title, 'hi']);
   for (const [p, title, lang] of versions) {
     const file = p === '/' ? join(DIST, 'index.html') : join(DIST, p.slice(1), 'index.html');
     if (!existsSync(file)) { problems.push(`missing page file for ${p}`); continue; }
@@ -30,7 +35,7 @@ for (const [path, meta] of Object.entries({ ...SEO.routes, ...SEO.extra })) {
     need(html.includes(`<html lang="${lang}">`), `${p}: <html lang> is not ${lang}`);
     for (const a of assets) need(html.includes(a), `${p}: does not load ${a}`);
     const canon = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
-    if (meta.noindex) {
+    if (noindex) {
       need(html.includes('content="noindex, nofollow"'), `${p}: should be noindex`);
       need(!canon, `${p}: a noindex page should have no canonical`);
     } else {
@@ -59,7 +64,8 @@ const { classify } = await import('../middleware.js');
 const app = readFileSync('src/App.tsx', 'utf8');
 const { VEHICLE_CATEGORIES } = await import('../src/lib/vehicle-url.js');
 // category pages accept only the known category names; any other parameter is tested with a placeholder
-const sample = (path) => (path === 'vehicles/:slug' ? `/vehicles/${VEHICLE_CATEGORIES[0].slug}` : `/${path.replace(/:[a-zA-Z]+/g, 'x').replace(/\*$/, 'x')}`);
+const { FINANCE_PAGES } = await import('../src/lib/finance-pages.js');
+const sample = (path) => (path === 'vehicles/:slug' ? `/vehicles/${VEHICLE_CATEGORIES[0].slug}` : path === 'finance/:slug' ? `/finance/${FINANCE_PAGES[0].slug}` : `/${path.replace(/:[a-zA-Z]+/g, 'x').replace(/\*$/, 'x')}`);
 for (const [, path] of app.matchAll(/^ {4}<Route path="([^"]+)"/gm)) if (path !== '*') {
   for (const p of [sample(path), `/hi${sample(path)}`]) need(classify(p).type !== 'unknown', `middleware.js does not know the website page ${p} (add it to ROUTES)`);
 }

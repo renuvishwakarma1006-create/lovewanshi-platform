@@ -17,6 +17,7 @@
 // never hidden by mistake. A 301 is used only where a genuine replacement exists; there is none in the data today.
 import { next } from '@vercel/functions';
 import { VEHICLE_CATEGORIES, vehicleIdFrom, vehiclePath } from './src/lib/vehicle-url.js';
+import { FINANCE_PAGES } from './src/lib/finance-pages.js';
 
 // every address except files (anything with a dot in the last part) and the asset folders
 export const config = { matcher: ['/((?!assets/|images/|brand/|fonts/|.*\\.[a-zA-Z0-9]{2,12}$).*)'] };
@@ -27,7 +28,7 @@ export const config = { matcher: ['/((?!assets/|images/|brand/|fonts/|.*\\.[a-zA
  * Website pages also exist under /hi (Hindi); sign-in, account and dashboard addresses do not.
  */
 export const ROUTES = {
-  pages: ['/', '/inventory', '/finance', '/finance-partners', '/privacy', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', ...VEHICLE_CATEGORIES.map((c) => `/vehicles/${c.slug}`)],
+  pages: ['/', '/inventory', '/finance', '/finance-partners', '/privacy', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', ...VEHICLE_CATEGORIES.map((c) => `/vehicles/${c.slug}`), ...FINANCE_PAGES.map((f) => `/finance/${f.slug}`)],
   private: ['/login', '/signup', '/staff-login', '/verify', '/recover', '/reset-password', '/auth', '/welcome', '/app', '/demo'],
   dynamic: { '/vehicle': 'vehicle', '/service': 'service', '/finance-partners': 'partner', '/parts': 'part' },
 };

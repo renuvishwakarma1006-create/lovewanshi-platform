@@ -39,7 +39,7 @@ const mapBank = (r: Row): Bank => {
   const avail = ((r.products ?? []) as Row[]).filter((p) => p.available_through_lovewanshi);
   const rates = avail.map((p) => p.interest_rate_min).filter((x) => x !== null && x !== undefined).map(Number);
   return {
-    id: r.id, name: r.display_name, short: r.display_name, branch: '', contactPerson: '', phone: '', color: '#073B32',
+    id: r.id, name: r.display_name, short: r.display_name, branch: '', contactPerson: '', phone: '', color: '#073B32', official: !!r.official_partner,
     rate: rates.length ? `from ${Math.min(...rates)}% p.a.` : '',
     products: avail.map((p) => (p.vehicle_category === 'gold' ? 'Gold loan' : String(p.product_name))),
   };

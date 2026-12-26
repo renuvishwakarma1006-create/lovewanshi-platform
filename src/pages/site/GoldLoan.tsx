@@ -1,4 +1,6 @@
 import { BadgeCheck, Coins, Handshake, HeartHandshake, Percent, ShieldCheck, Timer, Zap } from 'lucide-react';
+import { FINANCE_PAGES } from '@/lib/finance-pages.js';
+import { Link } from 'react-router-dom';
 import { GoldForm } from '@/components/shared/Forms';
 import { InfoNote } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
@@ -13,23 +15,25 @@ function Coin({ children, size = 'md' }: { children: React.ReactNode; size?: 'md
 }
 
 const HERO_POINTS = [
-  { icon: Zap, label: 'Quick Approval' },
-  { icon: ShieldCheck, label: 'Secure & Trusted' },
-  { icon: Percent, label: 'Attractive Interest Rates' },
-  { icon: Handshake, label: 'Easy Process' },
+  // facts about how the assistance works, not promises about approval or rates (the lender decides those)
+  { icon: Zap, label: 'Simple Enquiry' },
+  { icon: ShieldCheck, label: 'Lender Values Your Gold' },
+  { icon: Percent, label: 'Rates Set by the Lender' },
+  { icon: Handshake, label: 'Help at Every Step' },
 ];
 
 const WHY = [
-  { icon: Coins, title: 'Get the best value for your gold', sub: 'Valuation is done by the bank or finance company' },
-  { icon: Timer, title: 'Fast processing & disbursal', sub: 'Funds in hours, not days' },
-  { icon: BadgeCheck, title: '100% secure & transparent', sub: 'Gold kept in insured vaults' },
+  { icon: Coins, title: 'Valuation by the lender', sub: 'The bank or finance company weighs and values your gold' },
+  { icon: Timer, title: 'One enquiry, then a call', sub: 'Our team calls you to explain the next steps' },
+  { icon: BadgeCheck, title: 'Know the terms first', sub: 'The lender explains the amount, rate and terms before you agree' },
   { icon: HeartHandshake, title: 'Friendly support at every step', sub: 'We guide you from start to finish' },
 ];
 
 /** Gold loan page after the client's reference: emerald jewellery hero with the application card. */
 export default function GoldLoan() {
   const { state } = useStore();
-  const partners = state.banks.filter((b) => b.products.includes('Gold loan'));
+  // only lenders the owner has confirmed as partners are named on public pages
+  const partners = state.banks.filter((b) => b.official && b.products.includes('Gold loan'));
 
   return (
     <>
@@ -45,7 +49,7 @@ export default function GoldLoan() {
                 <span className="text-gradient-amber block whitespace-nowrap text-[58px] sm:text-[80px] xl:text-[78px] 2xl:text-[92px]">Gold Loan</span>
                 <span className="block text-[42px] text-white sm:text-[60px] xl:text-[58px] 2xl:text-[66px]">Assistance</span>
               </h1>
-              <p className="mt-4 text-[17px] text-white/90 sm:text-[19px]">Turn your gold into instant financial support</p>
+              <p className="mt-4 text-[17px] text-white/90 sm:text-[19px]">Get financial support against your gold jewellery</p>
               <span className="mt-5 block h-px w-full max-w-md bg-gradient-to-r from-gold-400 via-gold-300/60 to-transparent" aria-hidden />
               <ul className="mt-6 grid max-w-xl grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-0">
                 {HERO_POINTS.map(({ icon: Icon, label }, i) => (
@@ -69,7 +73,7 @@ export default function GoldLoan() {
                 <h2 className="text-[26px] text-white sm:text-[28px]">Apply for Gold Loan</h2>
                 <span className="mx-auto mt-2 block h-[3px] w-20 rounded-full bg-gradient-to-r from-gold-400 to-gold-200" aria-hidden />
               </div>
-              <p className="mb-4 mt-4 text-center text-[14.5px] text-ink">Complete the form and get instant assistance!</p>
+              <p className="mb-4 mt-4 text-center text-[14.5px] text-ink">Fill in the form and our team will call you.</p>
               <GoldForm hero />
             </div>
           </aside>
@@ -114,7 +118,11 @@ export default function GoldLoan() {
                 </ul>
               </div>
             )}
-            <div className="mt-5"><InfoNote>Lovewanshi provides lead assistance only. Loans are evaluated, sanctioned and disbursed by the partner bank / NBFC as per their policy.</InfoNote></div>
+            <nav aria-label="Vehicle loans" className="mt-6 flex flex-wrap gap-2 text-[13.5px]">
+              <span className="py-2 text-ink-soft">Buying a vehicle?</span>
+              {FINANCE_PAGES.map((p) => <Link key={p.slug} to={`/finance/${p.slug}`} className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">{p.en.h1}</Link>)}
+            </nav>
+            <div className="mt-5"><InfoNote>Lovewanshi provides lead assistance only. Loans are evaluated, sanctioned and disbursed by the bank or NBFC as per its own policy; the lender decides the amount, interest rate and terms.</InfoNote></div>
           </div>
           <div className="hidden lg:block" aria-hidden />
         </div>
@@ -129,9 +137,9 @@ export default function GoldLoan() {
               <span className="flex h-20 w-20 items-center justify-center rounded-[22px] bg-[radial-gradient(circle_at_30%_25%,#fdeaa8,#e5b54f_50%,#a8761f)] text-navy-950 shadow-gold"><ShieldCheck size={42} strokeWidth={2} /></span>
               <div>
                 <h2 className="text-[28px] text-white sm:text-[34px]">Your Trust, Our Priority</h2>
-                <p className="mt-1 text-[15px] text-white/85">Get the financial freedom you deserve with our gold loan service.</p>
+                <p className="mt-1 text-[15px] text-white/85">Ask us about a loan against your gold. The lender explains the amount, rate and terms before you decide.</p>
               </div>
-              <a href="#apply" className="font-soft-serif text-center text-[24px] leading-tight text-gold-200 transition hover:text-gold-100 md:text-right">Apply today —<br />meet your financial needs!</a>
+              <a href="#apply" className="font-soft-serif text-center text-[24px] leading-tight text-gold-200 transition hover:text-gold-100 md:text-right">Send an enquiry —<br />we will call you</a>
             </div>
           </div>
         </div>

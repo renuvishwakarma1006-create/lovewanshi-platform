@@ -10,6 +10,7 @@ import { Card, EmptyState, Modal } from '@/components/ui';
 import { EnquiryForm, FinanceForm } from '@/components/shared/Forms';
 import { usePageLd, useSeo, SITE_URL } from '@/lib/seo';
 import { VEHICLE_CATEGORIES, inCategory, vehiclePath } from '@/lib/vehicle-url.js';
+import { financePathFor } from '@/lib/finance-pages.js';
 import type { Vehicle } from '@/types';
 
 /**
@@ -62,7 +63,7 @@ export default function VehicleCategory() {
       <PageHero eyebrow="Bawdikheda, Madhya Pradesh" titleLines={t.h1.length > 24 ? 3 : 2} title={heading} sub={lang === 'hi' ? 'असली फोटो और कीमत के साथ, लोन सहायता उपलब्ध।' : 'Real photos and prices, with finance help.'}>
         <div className="mt-7 hidden flex-wrap gap-3 sm:flex">
           <button type="button" onClick={ask} className="btn btn-lg btn-navy">{lang === 'hi' ? 'पूछताछ भेजें' : 'Send an enquiry'} <ArrowRight size={16} /></button>
-          <Link to="/finance" className="btn btn-lg btn-outline">{lang === 'hi' ? 'लोन सहायता' : 'Finance help'}</Link>
+          <Link to={financePathFor(c.category)} className="btn btn-lg btn-outline">{lang === 'hi' ? 'लोन सहायता' : 'Finance help'}</Link>
         </div>
       </PageHero>
 
@@ -91,7 +92,7 @@ export default function VehicleCategory() {
       </section>
       <section className="container-x grid gap-5 py-10 md:grid-cols-3">
         {[
-          { icon: Banknote, to: '/finance', h: lang === 'hi' ? 'लोन सहायता' : 'Finance help', p: lang === 'hi' ? 'बैंकों और फाइनेंस कंपनियों से लोन के आवेदन और दस्तावेज़ों में मदद। मंज़ूरी और शर्तें लेंडर तय करता है।' : 'Help applying with banks and finance companies, and with the documents. The lender decides approval and terms.' },
+          { icon: Banknote, to: financePathFor(c.category), h: lang === 'hi' ? 'लोन सहायता' : 'Finance help', p: lang === 'hi' ? 'बैंकों और फाइनेंस कंपनियों से लोन के आवेदन और दस्तावेज़ों में मदद। मंज़ूरी और शर्तें लेंडर तय करता है।' : 'Help applying with banks and finance companies, and with the documents. The lender decides approval and terms.' },
           { icon: RefreshCcw, to: '/contact?topic=sell', h: lang === 'hi' ? 'पुराना वाहन बेचें या एक्सचेंज करें' : 'Sell or exchange your vehicle', p: lang === 'hi' ? 'अपने पुराने वाहन के बारे में बताइए, हमारी टीम आपको कॉल करेगी।' : 'Tell us about your current vehicle and our team will call you.' },
           { icon: Wrench, to: `/service/${c.service}`, h: lang === 'hi' ? 'सर्विस और रिपेयर' : 'Service and repair', p: lang === 'hi' ? 'हमारे बावड़ीखेड़ा सर्विस सेंटर में सर्विस बुक करें।' : 'Book servicing at our Bawdikheda service centre.' },
         ].map(({ icon: I, to, h, p }) => (

@@ -27,7 +27,8 @@ function GoldCoin({ children }: { children: React.ReactNode }) {
  */
 export function FinanceHero() {
   const { state } = useStore();
-  const banks = state.banks;
+  // only lenders the owner has confirmed as partners are named on public pages
+  const banks = state.banks.filter((b) => b.official);
   const rated = banks.filter((b) => hasRate(b) && b.products.some((p) => !/gold/i.test(p)));
   const best = rated.length ? Math.min(...rated.map(minRate)) : 0;
   const cheapest = state.vehicles.filter((v) => v.status !== 'sold' && v.financeAvailable).sort((a, b) => a.price - b.price)[0];
@@ -53,7 +54,7 @@ export function FinanceHero() {
               <svg viewBox="0 0 200 10" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-[8px] w-full" aria-hidden><path d="M2 7 C60 2 140 1 198 4 C140 5 70 7 4 9 Z" fill="#C5A052" /></svg>
             </span>
           </p>
-          <p className="mt-6 max-w-md text-[16.5px] leading-relaxed text-ink">Get the best financing options for your new or used vehicle — tractors, cars, pickups, JCB and harvesters — with minimal hassle.</p>
+          <p className="mt-6 max-w-md text-[16.5px] leading-relaxed text-ink">Help applying for a loan on your new or used vehicle — tractors, cars, pickups, JCB and harvesters — with banks and finance companies. The lender decides approval and terms.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <button type="button" onClick={() => scrollTo('apply')} className="btn group h-[54px] gap-3 bg-navy-900 pl-7 pr-2 text-[16px] text-white shadow-[0_16px_30px_-14px_rgba(7,59,50,.9)] hover:bg-navy-800">
               Apply for Finance <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(180deg,#F3CB62,#DBA73C)] text-navy-950 transition group-hover:translate-x-0.5"><ArrowRight size={18} /></span>
@@ -100,8 +101,9 @@ export function FinanceHero() {
         </svg>
         <div className="bg-navy-900 pb-5 text-white lg:pb-6">
           <div className="container-x flex flex-col items-center gap-4 lg:flex-row lg:gap-6">
-            <p className="flex shrink-0 items-center gap-2.5 text-[15px] text-gold-200"><Handshake size={26} className="text-gold-300" strokeWidth={1.6} /><span className="leading-tight">Our finance<br className="hidden lg:block" /> partners</span></p>
+            <p className="flex shrink-0 items-center gap-2.5 text-[15px] text-gold-200"><Handshake size={26} className="text-gold-300" strokeWidth={1.6} /><span className="leading-tight">{banks.length ? <>Our finance<br className="hidden lg:block" /> partners</> : <>Banks &amp;<br className="hidden lg:block" /> finance companies</>}</span></p>
             <span className="hidden h-10 w-px bg-white/20 lg:block" />
+            {banks.length === 0 ? <p className="min-w-0 flex-1 text-center text-[14px] leading-snug text-white/85 lg:text-left">We help you apply with banks and finance companies. Suitable lenders are suggested after your enquiry; the lender decides approval, rate and terms.</p> : (
             <div className="relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
               <div className="flex w-max animate-marquee gap-3 hover:[animation-play-state:paused]">
                 {[...banks, ...banks, ...banks].map((b, i) => (
@@ -111,7 +113,7 @@ export function FinanceHero() {
                   </Link>
                 ))}
               </div>
-            </div>
+            </div>)}
             <span className="hidden h-10 w-px bg-white/20 lg:block" />
             <p className="relative shrink-0 text-center text-[15px] leading-snug text-white lg:text-left">Your trusted partner<br className="hidden lg:block" /> for vehicle finance
               <svg viewBox="0 0 160 8" className="absolute -bottom-2 right-0 h-[6px] w-[150px]" aria-hidden><path d="M2 6 C50 1 110 1 158 3" fill="none" stroke="#C5A052" strokeWidth="2" strokeLinecap="round" /></svg>

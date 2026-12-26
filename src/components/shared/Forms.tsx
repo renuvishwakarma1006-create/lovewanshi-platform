@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import type { FinCategory } from '@/services/financePartners';
 import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Gem, IndianRupee, Loader2, Lock, Phone, Send, User } from 'lucide-react';
 import { Button, Field, Input, Select, Stars, Textarea } from '@/components/ui';
@@ -91,8 +92,8 @@ export function EnquiryForm({ vehicle, compact, onDone }: { vehicle?: Vehicle; c
 
 // ---------------- Finance ----------------
 /** The common finance enquiry: one or more partners, consent, no approval implied. */
-export function FinanceForm({ vehicle, onDone, partnerId }: { vehicle?: Vehicle; onDone?: () => void; partnerId?: string }) {
-  return <FinanceEnquiryForm vehicle={vehicle} onDone={onDone} partnerId={partnerId} />;
+export function FinanceForm({ vehicle, onDone, partnerId, category, condition }: { vehicle?: Vehicle; onDone?: () => void; partnerId?: string; category?: FinCategory; condition?: 'new' | 'used' }) {
+  return <FinanceEnquiryForm vehicle={vehicle} onDone={onDone} partnerId={partnerId} category={category} condition={condition} />;
 }
 
 // ---------------- Service ----------------
@@ -145,19 +146,23 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
     { name: d.name, phone: d.phone, grams: '', loan: '', bank: '', location: d.location },
     { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), grams: positive('Enter approximate grams'), loan: positive() },
   );
-  const goldBanks = state.banks.filter((b) => b.products.includes('Gold loan'));
+  const goldBanks = state.banks.filter((b) => b.official && b.products.includes('Gold loan'));
+  // the same contact consent as the vehicle finance enquiry (required before sending)
+  const [consent, setConsent] = useState(false);
+  const [consentErr, setConsentErr] = useState('');
   const bankId = goldBanks.some((b) => b.id === f.values.bank) ? f.values.bank : '';
   const sub = useSubmit();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!f.validate()) return;
+    const okConsent = consent; setConsentErr(okConsent ? '' : 'Please agree so we can contact you about this enquiry');
+    if (!f.validate() || !okConsent) return;
     void sub.run(async () => {
       const id = await actions.addGoldLead({ name: f.values.name, phone: f.values.phone, goldGrams: Number(f.values.grams), loanAmount: Number(f.values.loan), bankId, location: f.values.location });
       setDone(id);
       onDone?.();
     });
   };
-  if (done) return <SuccessPanel title="Gold loan enquiry received" id={done} text="Our finance desk will call you to schedule a valuation with the selected partner." />;
+  if (done) return <SuccessPanel title="Gold loan enquiry received" id={done} text="Our finance desk will call you to arrange a valuation with the bank or finance company." />;
   return (
     <form onSubmit={submit} className="grid gap-4" noValidate>
       <div className={cn('grid gap-4', hero ? 'grid-cols-1 gap-3' : 'sm:grid-cols-2')}>
@@ -170,6 +175,11 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
           <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
         </div>
       </div>
+      <label className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-ink-soft">
+        <input id="gold-consent" type="checkbox" className="mt-0.5 accent-[#C5A052]" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentErr(''); }} aria-invalid={!!consentErr} />
+        <span>I agree to be contacted by LOVEWANSHI ENTERPRISES AND AUTO DEALER and the bank or finance company handling this enquiry, by call, SMS or WhatsApp. LOVEWANSHI is not a lender; the lender values the gold and decides the loan. See our <Link to="/privacy" className="underline">privacy policy</Link>.</span>
+      </label>
+      {consentErr && <p role="alert" className="-mt-2 text-xs text-red-600">{consentErr}</p>}
       <SubmitError text={sub.error} />
       {hero ? (
         <>

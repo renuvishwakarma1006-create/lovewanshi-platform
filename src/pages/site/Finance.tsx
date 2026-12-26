@@ -9,6 +9,8 @@ import { useI18n } from '@/i18n/I18nProvider';
 import type { FinanceStatus } from '@/types';
 import { Link } from 'react-router-dom';
 import { DISCLAIMER, ENQUIRY_STATUSES, GENERAL_DOCUMENTS } from '@/services/financePartners';
+import { FinanceSteps } from '@/components/site/FinanceSteps';
+import { FINANCE_PAGES } from '@/lib/finance-pages.js';
 
 export const FIN_STEPS: { id: FinanceStatus; label: string; text: string }[] = [
   { id: 'submitted', label: 'Submitted', text: 'Application received by Lovewanshi finance desk' },
@@ -43,11 +45,30 @@ export function FinanceTracker({ status, compact }: { status: FinanceStatus; com
 }
 
 export default function Finance() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { state } = useStore();
+  // only lenders the owner has confirmed as partners are named here
+  const confirmed = state.banks.filter((b) => b.official);
   return (
     <>
       <FinanceHero />
+      <section className="container-x py-12">
+        <h2 className="font-display text-[26px] font-semibold">{lang === 'hi' ? 'किस वाहन के लिए लोन चाहिए?' : 'Which loan do you need help with?'}</h2>
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {FINANCE_PAGES.map((p) => (
+            <li key={p.slug}><Link to={`/finance/${p.slug}`} className="card group block h-full p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
+              <span className="block font-display text-[17px] font-semibold text-ink group-hover:text-navy-700">{lang === 'hi' ? p.hi.h1 : p.en.h1}</span>
+              <span className="mt-1.5 block text-[13.5px] leading-relaxed text-ink-soft">{(lang === 'hi' ? p.hi.description : p.en.description).split('. ')[0]}.</span>
+            </Link></li>
+          ))}
+          <li><Link to="/gold-loan" className="card group block h-full p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
+            <span className="block font-display text-[17px] font-semibold text-ink group-hover:text-navy-700">{lang === 'hi' ? 'गोल्ड लोन सहायता' : 'Gold loan assistance'}</span>
+            <span className="mt-1.5 block text-[13.5px] leading-relaxed text-ink-soft">{lang === 'hi' ? 'सोने के गहनों पर लोन की पूछताछ में मदद।' : 'Help with a loan enquiry against your gold jewellery.'}</span>
+          </Link></li>
+        </ul>
+        <h2 className="mt-12 font-display text-[26px] font-semibold">{lang === 'hi' ? 'लोन पूछताछ कैसे काम करती है' : 'How a finance enquiry works'}</h2>
+        <div className="mt-5"><FinanceSteps /></div>
+      </section>
       <section className="bg-surface-muted py-12">
         <div className="container-x mb-8"><EmiPlanner /></div>
         <div id="apply" className="container-x grid scroll-mt-28 gap-8 lg:grid-cols-[1.4fr_1fr]">
@@ -70,11 +91,12 @@ export default function Finance() {
         </div>
         <div className="container-x mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[26px]">Our banking & finance partners</h2>
-            <Link to="/finance-partners" className="btn btn-md btn-navy">View all partners</Link>
+            <h2 className="text-[26px]">{confirmed.length ? 'Our finance partners' : 'Banks & finance companies'}</h2>
+            <Link to="/finance-partners" className="btn btn-md btn-navy">Banks & finance companies</Link>
           </div>
+          {!confirmed.length && <p className="mt-3 max-w-3xl text-[14.5px] leading-relaxed text-ink-soft">We help you apply with banks and finance companies that offer the loan you need. After your enquiry, our finance desk suggests suitable lenders; each lender decides approval, rate and terms.</p>}
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-            {state.banks.map((b) => <Link key={b.id} to="/finance-partners" className="card p-4 text-sm font-semibold leading-tight hover:border-gold-400">{b.name}{b.rate && <span className="mt-1 block text-xs font-normal text-ink-faint">{b.rate}</span>}</Link>)}
+            {confirmed.map((b) => <Link key={b.id} to="/finance-partners" className="card p-4 text-sm font-semibold leading-tight hover:border-gold-400">{b.name}{b.rate && <span className="mt-1 block text-xs font-normal text-ink-faint">{b.rate}</span>}</Link>)}
           </div>
           <p className="mt-5 rounded-2xl border border-line bg-white p-4 text-[12.5px] leading-relaxed text-ink-soft">{DISCLAIMER}</p>
         </div>

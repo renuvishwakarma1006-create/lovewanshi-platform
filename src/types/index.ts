@@ -149,6 +149,8 @@ export interface Interaction {
 
 export interface Bank {
   id: string;
+  /** the owner has confirmed a partnership with this lender (only these are named on public pages) */
+  official?: boolean;
   name: string;
   short: string;
   branch: string;

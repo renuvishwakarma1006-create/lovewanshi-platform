@@ -4,8 +4,8 @@ import { stripHindi } from '@/lib/seo';
 
 export function WhatsAppButton() {
   const { state } = useStore();
-  // vehicle and vehicle-category pages have their own Call / WhatsApp / Enquire bar on phones
-  const withBar = /^\/vehicles?\//.test(stripHindi(useLocation().pathname));
+  // vehicle, vehicle-category and finance help pages have their own Call / WhatsApp / Enquire bar on phones
+  const withBar = /^\/(vehicles?|finance)\//.test(stripHindi(useLocation().pathname));
   return (
     <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
       className={`group fixed bottom-5 right-5 z-40 ${withBar ? 'hidden sm:flex' : 'flex'} items-center gap-2 rounded-full bg-[#25d366] p-3.5 text-white shadow-[0_10px_30px_-8px_rgba(37,211,102,.7)] transition hover:scale-105 sm:bottom-6 sm:right-6`}>

@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pageGraph } from '../src/lib/seo-schema.js';
 import { VEHICLE_CATEGORIES, categoryFor, inCategory, vehiclePath } from '../src/lib/vehicle-url.js';
+import { FINANCE_PAGES, FINANCE_STEPS } from '../src/lib/finance-pages.js';
 
 const SEO = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8'));
 const SITE = SEO.site.url;
@@ -161,11 +162,16 @@ for (const [path, m] of Object.entries(ALL)) {
   const parent = m.parent ? ALL[m.parent] : null;
   const crumbsFor = (lang) => (path === '/' ? null : [...(parent ? [[crumbName(parent, lang), m.parent]] : []), [crumbName(m, lang)]]);
   const inv = path === '/inventory';
+  const fin = path === '/finance' || path === '/gold-loan';
+  const finLinks = (lang) => [...FINANCE_PAGES.map((f) => [lang === 'hi' ? f.hi.h1 : f.en.h1, `${lang === 'hi' ? '/hi' : ''}/finance/${f.slug}`]),
+    [lang === 'hi' ? 'गोल्ड लोन सहायता' : 'Gold loan assistance', `${lang === 'hi' ? '/hi' : ''}/gold-loan`]];
   const invLinks = (lang) => [...VEHICLE_CATEGORIES.filter((c) => !c.condition).map((c) => [lang === 'hi' ? c.hi.name : c.en.name, `${lang === 'hi' ? '/hi' : ''}/vehicles/${c.slug}`]),
     ...vehicles.slice(0, 30).map((v) => [`${v.brand} ${v.model} — ${inr(v.price)}`, `${lang === 'hi' ? '/hi' : ''}${vehiclePath(v)}`])];
-  page({ path, title: m.title, description: m.description, noindex: m.noindex, crumbs: crumbsFor('en'), preload: PRELOAD[path], links: inv ? invLinks('en') : undefined,
+  // the lender list is kept out of Google while it names any lender that is not a confirmed partner
+  const hidden = m.noindex || (path === '/finance-partners' && (!partners.length || partners.some((p) => !p.official_partner)));
+  page({ path, title: m.title, description: m.description, noindex: hidden, crumbs: crumbsFor('en'), preload: PRELOAD[path], links: inv ? invLinks('en') : fin ? finLinks('en') : undefined,
     h1: path === '/' ? NAME : m.title.split(' – ')[0].split(' — ')[0],
-    hi: m.hi ? { ...m.hi, crumbs: crumbsFor('hi'), links: inv ? invLinks('hi') : undefined, h1: path === '/' ? NAME_HI : m.hi.title.split(' – ')[0].split(' — ')[0] } : null,
+    hi: m.hi ? { ...m.hi, crumbs: crumbsFor('hi'), links: inv ? invLinks('hi') : fin ? finLinks('hi') : undefined, h1: path === '/' ? NAME_HI : m.hi.title.split(' – ')[0].split(' — ')[0] } : null,
     jsonLd: (lang) => pageGraph({ site: S, path, lang, title: lang === 'hi' ? m.hi.title : m.title, description: lang === 'hi' ? m.hi.description : m.description, type: m.type, crumbs: crumbsFor(lang), service: m.service }) });
   written++;
 }
@@ -219,11 +225,24 @@ for (const c of VEHICLE_CATEGORIES) {
       nodes: items.length ? [{ '@type': 'ItemList', '@id': `${SITE}${path}#list`, numberOfItems: items.length, itemListElement: items.slice(0, 30).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${vehiclePath(v)}`, name: `${v.brand} ${v.model}` })) }] : [] }) });
   written++;
 }
+// finance help pages (/finance/tractor-loan …): what LOVEWANSHI does, the 4-step process, documents; no rates or lender names
+for (const f of FINANCE_PAGES) {
+  const path = `/finance/${f.slug}`;
+  const crumbs = [['Vehicle finance', '/finance'], [f.en.crumb]]; const crumbsHi = [['वाहन लोन', '/finance'], [f.hi.crumb]];
+  const stockLinks = (lang) => VEHICLE_CATEGORIES.filter((c) => f.vehicles.includes(c.slug)).map((c) => [lang === 'hi' ? c.hi.name : c.en.name, `${lang === 'hi' ? '/hi' : ''}/vehicles/${c.slug}`]);
+  page({ path, title: f.en.title, h1: f.en.h1, description: f.en.description, crumbs,
+    facts: [...f.en.points.map((x) => ['We help with', x]), ...FINANCE_STEPS.en.map(([h, d], i) => [`Step ${i + 1}: ${h}`, d])], links: stockLinks('en'),
+    hi: { title: f.hi.title, h1: f.hi.h1, description: f.hi.description, crumbs: crumbsHi,
+      facts: [...f.hi.points.map((x) => ['हम मदद करते हैं', x]), ...FINANCE_STEPS.hi.map(([h, d], i) => [`चरण ${i + 1}: ${h}`, d])], links: stockLinks('hi') },
+    jsonLd: graph(path, f.en.h1, f.en.description, crumbs, { hiTitle: f.hi.h1, hiDescription: f.hi.description, hiCrumbs: crumbsHi,
+      service: { name: `${f.en.name} assistance`, serviceType: 'Loan application assistance (LOVEWANSHI is not a lender)' } }) });
+  written++;
+}
 const TYPE = { private_bank: 'Private bank', public_bank: 'Public sector bank', small_finance_bank: 'Small finance bank', nbfc: 'NBFC' };
 for (const p of partners) {
   if (!p.slug) continue;
   // transparency: a lender is a "partner" only when the owner has confirmed it (official_partner);
-  // a lender whose identity is not confirmed yet is kept out of Google
+  // a lender that is not a confirmed partner is kept out of Google
   const official = !!p.official_partner;
   const type = TYPE[p.company_type] ? ` (${TYPE[p.company_type]})` : '';
   const desc = official
@@ -234,7 +253,7 @@ for (const p of partners) {
     : `${p.display_name} — वाहन लोन की जानकारी और लववंशी, बावड़ीखेड़ा से पूछताछ में मदद। साझेदारी अभी पुष्ट नहीं; पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।`;
   const crumbs = [['Banks & finance companies', '/finance-partners'], [p.display_name]]; const crumbsHi = [['बैंक और फाइनेंस कंपनियाँ', '/finance-partners'], [p.display_name]];
   page({ path: `/finance-partners/${p.slug}`, image: p.logo_url, title: `${p.display_name} — ${official ? 'Vehicle Finance Partner' : 'Vehicle Loan Information'}`, h1: p.display_name,
-    noindex: !official && p.company_type === 'unverified', description: desc, crumbs,
+    noindex: !official, description: desc, crumbs,
     hi: { title: `${p.display_name} — ${official ? 'वाहन लोन पार्टनर' : 'वाहन लोन जानकारी'}`, h1: p.display_name, description: descHi, crumbs: crumbsHi },
     jsonLd: graph(`/finance-partners/${p.slug}`, p.display_name, `Vehicle loan information: ${p.display_name}.`, crumbs, { hiTitle: p.display_name, hiCrumbs: crumbsHi }) });
   written++;

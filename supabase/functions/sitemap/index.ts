@@ -28,6 +28,7 @@ const CATEGORY_PAGES: [string, string, string | null][] = [
   ['tractors', 'tractor', null], ['used-tractors', 'tractor', 'used'], ['new-tractors', 'tractor', 'new'], ['cars', 'car', null], ['used-cars', 'car', 'used'],
   ['harvesters', 'harvester', null], ['jcb', 'jcb', null], ['matador', 'matador', null], ['pickups', 'pickup', null],
 ];
+const FINANCE_PAGES = ['tractor-loan', 'car-loan', 'jcb-loan', 'used-vehicle-loan'];
 const day = (s?: string | null) => (s ?? new Date().toISOString()).slice(0, 10);
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -43,7 +44,12 @@ Deno.serve(async (req) => {
     db.from('service_categories').select('slug, updated_at').eq('published', true),
     db.rpc('finance_directory', { p_slug: null }),
   ]);
-  const rows: [string, string, string][] = FIXED.filter(([path]) => !(hiPath && path === '/service/track')).map(([path, pr]) => [path, today, pr]);
+  const lenders = (d.data ?? []) as { official_partner?: boolean }[];
+  // ?hi=path: the lender list is left out while it names a lender that is not a confirmed partner (it is noindex then)
+  const listHidden = !lenders.length || lenders.some((x) => !x.official_partner);
+  const rows: [string, string, string][] = FIXED.filter(([path]) => !(hiPath && (path === '/service/track' || (path === '/finance-partners' && listHidden)))).map(([path, pr]) => [path, today, pr]);
+  // finance help pages (copy of the list in src/lib/finance-pages.js; tests/seo.test.mjs checks they match)
+  if (hiPath) for (const slug of FINANCE_PAGES) rows.push([`/finance/${slug}`, today, '0.8']);
   // with ?hi=path: readable vehicle addresses, and the category pages that have vehicles (empty ones are noindex)
   const stock = (v.data ?? []) as V[];
   for (const x of stock) rows.push([hiPath ? `/vehicle/${vehicleSlug(x)}-${x.id}` : `/vehicle/${x.id}`, day(x.listed_at), '0.9']);
@@ -52,9 +58,9 @@ Deno.serve(async (req) => {
     if (items.length) rows.push([`/vehicles/${slug}`, day(items.map((x) => x.listed_at ?? '').sort().at(-1)), '0.8']);
   }
   for (const x of c.data ?? []) rows.push([`/service/${x.slug}`, day(x.updated_at), '0.7']);
-  // with ?hi=path, lenders whose identity is not confirmed (noindex pages) are left out
+  // with ?hi=path, only lenders the owner has confirmed as partners are listed (the others are noindex)
   for (const x of (d.data ?? []) as { slug: string; last_verified_at: string | null; official_partner?: boolean; company_type?: string }[]) {
-    if (!x.slug || (hiPath && !x.official_partner && x.company_type === 'unverified')) continue;
+    if (!x.slug || (hiPath && !x.official_partner)) continue;
     rows.push([`/finance-partners/${x.slug}`, day(x.last_verified_at), '0.6']);
   }
   for (const x of p.data ?? []) rows.push([`/parts/${x.id}`, day(x.updated_at), '0.5']);

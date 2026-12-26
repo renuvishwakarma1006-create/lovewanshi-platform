@@ -39,8 +39,8 @@ const RANGE: { img: string; to: string; en: [string, string]; hi: [string, strin
 ];
 
 const FAQS = [
-  ['Do you sell both new and used vehicles?', 'Yes. We are a multi-brand dealer for new tractors, cars, pickups, JCB and harvesters, and every pre-owned vehicle goes through a 120-point inspection with document verification.'],
-  ['How quickly can I get vehicle finance?', 'Most applications get an in-principle decision from our partner banks within 24–72 hours once documents are complete. Our team collects documents at your village if required.'],
+  ['Do you sell both new and used vehicles?', 'Yes. We sell new and used tractors, cars, pickups, JCB, harvesters and matadors at our Bawdikheda showroom. Every listing shows real photos, the price and the condition, and you can inspect the vehicle before you decide.'],
+  ['How does vehicle finance work?', 'Send a finance enquiry. Our finance desk calls you, explains the documents the lender may ask for and sends your application to a bank or finance company. The lender checks eligibility and decides approval, the interest rate and the terms; how long that takes depends on the lender.'],
   ['Can I exchange my old tractor or car?', 'Yes. Our evaluators give a transparent valuation on the spot, adjusted directly against your new purchase.'],
   ['Do you service vehicles not bought from you?', 'Yes. The Lovewanshi Service Centre services all major tractor, car and commercial vehicle brands, with village pickup available.'],
 ];
@@ -230,6 +230,7 @@ function useFeatured(available: Vehicle[]) {
 export default function Home() {
   const { t } = useI18n();
   const { state, publicReady } = useStore();
+  const confirmedBanks = state.banks.filter((b) => b.official);
   const [financeFor, setFinanceFor] = useState<Vehicle | null>(null);
   const [enquireFor, setEnquireFor] = useState<Vehicle | null>(null);
   const [faq, setFaq] = useState(0);
@@ -286,19 +287,19 @@ export default function Home() {
         </div>
       </section>}
 
-      {/* ================= BANK PARTNERS ================= */}
-      <section className="border-b border-line bg-white py-9">
+      {/* ================= BANK PARTNERS (only lenders the owner has confirmed) ================= */}
+      {confirmedBanks.length > 0 && <section className="border-b border-line bg-white py-9">
         <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[.2em] text-gold-700">{t('sec.banks')}</p>
         <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
           <div className="flex w-max animate-marquee gap-12">
-            {[...state.banks, ...state.banks, ...state.banks, ...state.banks].map((b, i) => (
+            {[...confirmedBanks, ...confirmedBanks, ...confirmedBanks, ...confirmedBanks].map((b, i) => (
               <span key={i} className="flex items-center gap-3 text-[17px] font-semibold text-ink-soft">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl text-[10px] font-bold text-white shadow-card" style={{ background: b.color }}>{b.short.slice(0, 3)}</span>{b.name}
               </span>
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ================= TESTIMONIALS ================= */}
       <section className="bg-brand-ivory py-16">

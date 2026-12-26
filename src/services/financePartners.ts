@@ -59,7 +59,7 @@ export const INDIAN_STATES = ['Madhya Pradesh', 'Maharashtra', 'Chhattisgarh', '
   'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Sikkim', 'Tamil Nadu', 'Telangana',
   'Tripura', 'Uttarakhand', 'West Bengal', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Puducherry', 'Chandigarh', 'Other'];
 
-export const DISCLAIMER = 'LOVEWANSHI ENTERPRISES AND AUTO DEALER facilitates finance enquiries and customer assistance through its listed banking and financial partners. Loan approval, interest rates, eligibility, loan amount, tenure, fees and other conditions are determined independently by the respective lender. Displayed information is indicative and subject to confirmation from the lender. Submission of an enquiry does not constitute loan approval or a lending commitment.';
+export const DISCLAIMER = 'LOVEWANSHI ENTERPRISES AND AUTO DEALER helps customers make finance enquiries with banks and financial institutions; it is not a lender. A lender is a confirmed LOVEWANSHI partner only where it is marked “Official partner”. Loan approval, interest rates, eligibility, loan amount, tenure, fees and other conditions are determined independently by the respective lender. Displayed information is indicative and subject to confirmation from the lender. Submission of an enquiry does not constitute loan approval or a lending commitment.';
 export const GENERAL_DOCUMENTS = ['Identity proof', 'Address proof', 'PAN', 'Bank statements', 'Income or business proof', 'Vehicle quotation', 'Vehicle documents (for used vehicles)', 'Other lender-specific documents'];
 
 // ---------------------------------------------------------------- public directory

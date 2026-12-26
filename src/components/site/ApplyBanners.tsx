@@ -13,15 +13,15 @@ function Coin({ children, small }: { children: React.ReactNode; small?: boolean 
 }
 
 const FIN_POINTS = [
-  { icon: IndianRupee, label: 'Attractive interest rates' },
-  { icon: Zap, label: 'Fast approval' },
+  { icon: IndianRupee, label: 'Banks & finance companies' },
+  { icon: Zap, label: 'Help with documents' },
   { icon: Handshake, label: 'Multiple bank partners' },
   { icon: ShieldCheck, label: 'Flexible tenure' },
 ];
 const GOLD_POINTS = [
-  { icon: Zap, label: 'Quick Approval' },
-  { icon: ShieldCheck, label: 'Secure & Trusted' },
-  { icon: Percent, label: 'Attractive Interest Rates' },
+  { icon: Zap, label: 'Simple Enquiry' },
+  { icon: ShieldCheck, label: 'Lender Values Your Gold' },
+  { icon: Percent, label: 'Rates Set by the Lender' },
   { icon: Handshake, label: 'Easy Process' },
 ];
 
@@ -34,7 +34,8 @@ export function ApplyBanners() {
   const vehicleBanks = state.banks.filter((b) => b.products.some((p) => !/gold/i.test(p)));
   const rated = vehicleBanks.filter(hasRate);
   const best = rated.length ? Math.min(...rated.map(minRate)) : 0;
-  const partnerCount = state.banks.length;
+  // only lenders the owner has confirmed are counted as partners
+  const partnerCount = state.banks.filter((b) => b.official).length;
 
   return (
     <section className="py-10">
@@ -73,7 +74,7 @@ export function ApplyBanners() {
                   <path d="M0 30 L0 18 C160 2 480 0 700 12 L700 30 Z" fill="#073B32" /><path d="M0 18 C160 2 480 0 700 12" fill="none" stroke="#C5A052" strokeWidth="2" />
                 </svg>
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-navy-900 px-6 pb-4 pt-1 text-[13px] text-white/90 sm:px-8">
-                  <span className="flex items-center gap-2 text-gold-200"><Handshake size={18} className="text-gold-300" />{partnerCount || 'Multiple'} finance partners</span>
+                  <span className="flex items-center gap-2 text-gold-200"><Handshake size={18} className="text-gold-300" />{partnerCount ? `${partnerCount} finance partner${partnerCount > 1 ? 's' : ''}` : 'Banks & finance companies'}</span>
                   {best > 0 && <span>Rates from <b className="figure text-[17px] text-gold-200">{best}%</b> p.a.</span>}
                   <span className="hidden sm:inline">Your trusted partner for vehicle finance</span>
                 </div>
@@ -96,7 +97,7 @@ export function ApplyBanners() {
                   <span className="text-gradient-amber block text-[48px] sm:text-[58px]">Gold Loan</span>
                   <span className="block text-[34px] text-white sm:text-[42px]">Application</span>
                 </h2>
-                <p className="mt-3 max-w-[300px] text-[14.5px] text-white/85">Turn your gold into instant financial support</p>
+                <p className="mt-3 max-w-[300px] text-[14.5px] text-white/85">Get financial support against your gold jewellery</p>
                 <span className="mt-4 block h-px w-full max-w-[300px] bg-gradient-to-r from-gold-400 to-transparent" aria-hidden />
                 <ul className="mt-5 grid max-w-[300px] grid-cols-2 gap-x-3 gap-y-3 sm:max-w-[330px]">
                   {GOLD_POINTS.map(({ icon: Icon, label }) => (

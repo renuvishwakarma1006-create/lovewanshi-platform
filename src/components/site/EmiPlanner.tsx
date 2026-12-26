@@ -152,7 +152,7 @@ export function EmiPlanner() {
   const { state } = useStore();
   const [params] = useSearchParams();
   const vehicles = useMemo(() => state.vehicles.filter((v) => v.status !== 'sold' && v.financeAvailable), [state.vehicles]);
-  const banks = useMemo(() => state.banks.filter((b) => hasRate(b) && b.products.some((p) => !/gold/i.test(p))).sort((a, b) => minRate(a) - minRate(b)), [state.banks]);
+  const banks = useMemo(() => state.banks.filter((b) => b.official && hasRate(b) && b.products.some((p) => !/gold/i.test(p))).sort((a, b) => minRate(a) - minRate(b)), [state.banks]);
 
   const [vehicleId, setVehicleId] = useState(params.get('vehicle') ?? '');
   const picked = vehicles.find((v) => v.id === vehicleId);

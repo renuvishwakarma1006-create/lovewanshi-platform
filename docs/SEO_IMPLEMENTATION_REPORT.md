@@ -155,7 +155,7 @@ Measured on the live website during the audit, for reference:
 **Not tested, and why:**
 - **Signing in to dashboards:** this needs staff passwords, which I do not use. The dashboards' code was not changed except the language switch, which was tested on sign-in pages. The sign-in guards were tested.
 - **Real form submissions:** these would create real enquiries and send live automation emails to staff.
-- **The middleware on Vercel itself:** I have no access to the Vercel project or its preview deployments. It was tested with the local emulator using Vercel's own route matcher and Vercel's official helper (`@vercel/functions`). If middleware ever fails on Vercel, it is written to pass requests through unchanged.
+- **The middleware on Vercel itself:** I have no access to the Vercel project. The branch preview built successfully, but every page there is behind Vercel's login (Vercel Authentication answers 302 to sign-in), so its answers could not be read from here. It was tested with the local emulator using Vercel's own route matcher and Vercel's official helper (`@vercel/functions`). If middleware ever fails on Vercel, it is written to pass requests through unchanged.
 
 ### 5. Remaining problems
 
@@ -176,4 +176,5 @@ Measured on the live website during the audit, for reference:
 
    I need only the ID, which is not secret, never a password.
 3. **Google Search Console:** use a **Domain** property with the TXT record in Hostinger DNS (no code needed). An HTML-tag code also works: put it in the Vercel variable `GOOGLE_SITE_VERIFICATION`.
-4. **Approval to go live.** Merging `seo-enterprise` into `main` deploys this to production, and the sitemap function must be deployed at the same moment. I will not do either without your approval.
+4. **Optional, to test the preview before going live:** open `https://lovewanshi-platform-git-seo-enterprise-shrishti-creation-point.vercel.app/vehicle/00000000-0000-0000-0000-000000000000` while signed in to Vercel. It should show "This vehicle is no longer available", and the browser's network tab should show status 404.
+5. **Approval to go live.** Merging `seo-enterprise` into `main` deploys this to production, and the sitemap function must be deployed at the same moment. I will not do either without your approval.

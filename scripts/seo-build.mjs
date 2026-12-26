@@ -80,18 +80,20 @@ const SIZES_MAIN = '(min-width: 1024px) 760px, 100vw';
 const SIZES_CARD = '(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw';
 const IMG_STYLE = 'display:block;width:100%;height:auto;border-radius:16px;margin:14px 0 4px';
 function heroHtml(h) {
-  if (h.sources) return `<picture>${h.sources.map((x) => `<source${x.media ? ` media="${x.media}"` : ''}${x.type ? ` type="${x.type}"` : ''} srcset="${esc(x.srcset)}">`).join('')}<img src="${esc(h.src)}" alt="${esc(h.alt)}" width="${h.w}" height="${h.h}" fetchpriority="high" decoding="async" style="${IMG_STYLE}"></picture>`;
+  if (h.sources) return `<picture>${h.sources.map((x) => `<source${x.media ? ` media="${x.media}"` : ''}${x.type ? ` type="${x.type}"` : ''} srcset="${esc(x.srcset)}">`).join('')}<img src="${esc(h.src)}" alt="${esc(h.alt)}" width="${h.w}" height="${h.h}" fetchpriority="high" decoding="async" style="${IMG_STYLE}${h.max ? `;max-width:${h.max}px;margin-left:auto;margin-right:auto` : ''}"></picture>`;
   return `<img src="${esc(h.src)}"${h.srcset ? ` srcset="${esc(h.srcset)}" sizes="${esc(h.sizes)}"` : ''} alt="${esc(h.alt)}" fetchpriority="high" decoding="async" style="${IMG_STYLE};aspect-ratio:16/10;object-fit:cover">`;
 }
 const HOME_HERO = { src: '/images/hero-banner-mobile.webp', w: 976, h: 402, alt: 'Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB', sources: [
   { media: '(min-width: 1360px)', type: 'image/avif', srcset: '/images/hero-banner.avif' }, { media: '(min-width: 1360px)', srcset: '/images/hero-banner.webp' },
   { type: 'image/avif', srcset: '/images/hero-banner-mobile.avif' }] };
+const GOLD_HERO = { src: '/images/gold-jewellery.webp', w: 852, h: 1028, max: 300, alt: 'Gold necklace, earrings, bangles and a ring on an emerald display', sources: [{ type: 'image/avif', srcset: '/images/gold-jewellery.avif' }] };
 const FIN_HERO = { src: '/images/finance-hero-mobile.webp', w: 1156, h: 540, alt: 'Lovewanshi showroom with a tractor, JCB, SUVs and a sedan', sources: [
   { media: '(min-width: 1024px)', type: 'image/avif', srcset: '/images/finance-hero.avif' }, { media: '(min-width: 1024px)', srcset: '/images/finance-hero.webp' },
   { type: 'image/avif', srcset: '/images/finance-hero-mobile.avif' }] };
 // opening hours appear only once the owner has confirmed them (site.hoursConfirmed in seo-routes.json)
 // shown only until the app starts; colours of the site (emerald text on ivory)
-const STATIC_CSS = `<style>.seo-static{max-width:760px;margin:0 auto;padding:28px 20px 48px;font:16px/1.6 Georgia,'Times New Roman',serif;color:#1f2a26;background:#fbf8f1;min-height:100vh}.seo-static a{color:#073B32}.seo-static .seo-brand{font-weight:700;letter-spacing:.02em;text-decoration:none;font-size:18px}.seo-static h1{font-size:30px;line-height:1.15;color:#073B32;margin:22px 0 10px}.seo-static nav{font-size:14px;margin:10px 0}.seo-static address{font-style:normal;margin:14px 0}.seo-static ul{padding-left:20px;list-style:disc;margin:0 0 12px}.seo-static p{margin:0 0 12px}.seo-static h2{font-size:20px;color:#073B32;margin:18px 0 6px}.seo-static dt{font-weight:700;margin-top:8px}.seo-static dd{margin:0 0 6px}.seo-static .seo-loading{color:#6b726e;font-size:13px}</style>`;
+// side padding 16px = the app's own phone margin, so the main photo has the same size before and after the app starts
+const STATIC_CSS = `<style>.seo-static{max-width:760px;margin:0 auto;padding:28px 16px 48px;font:16px/1.6 Georgia,'Times New Roman',serif;color:#1f2a26;background:#fbf8f1;min-height:100vh}.seo-static a{color:#073B32}.seo-static .seo-brand{font-weight:700;letter-spacing:.02em;text-decoration:none;font-size:18px}.seo-static h1{font-size:30px;line-height:1.15;color:#073B32;margin:22px 0 10px}.seo-static nav{font-size:14px;margin:10px 0}.seo-static address{font-style:normal;margin:14px 0}.seo-static ul{padding-left:20px;list-style:disc;margin:0 0 12px}.seo-static p{margin:0 0 12px}.seo-static h2{font-size:20px;color:#073B32;margin:18px 0 6px}.seo-static dt{font-weight:700;margin-top:8px}.seo-static dd{margin:0 0 6px}.seo-static .seo-loading{color:#6b726e;font-size:13px}</style>`;
 
 // ---------------------------------------------------------------- one HTML file (English, plus Hindi when it has Hindi text)
 const HERO_PRELOADS = /\s*<link rel="preload" as="image"(?: type="image\/avif")? href="\/images\/hero-banner(?:-mobile)?\.(?:webp|avif)"[^>]*\/>/g;
@@ -218,7 +220,7 @@ for (const [path, m] of Object.entries(ALL)) {
   const hidden = m.noindex || (path === '/finance-partners' && (!partners.length || partners.some((p) => !p.official_partner)));
   page({ path, title: m.title, description: m.description, noindex: hidden, crumbs: crumbsFor('en'), faq: path === '/faq' ? FAQ_GROUPS.map((g) => g.id) : FAQ_FOR_PAGE[path], preload: PRELOAD[path],
     boot: path === '/' ? vehicles.slice(0, 8) : path === '/inventory' ? vehicles.slice(0, 24) : undefined,
-    hero: path === '/' ? HOME_HERO : path === '/finance' ? FIN_HERO : path === '/inventory' && firstPhoto ? { src: firstPhoto, srcset: photoSrcSet(firstPhoto), sizes: SIZES_CARD, alt: 'Vehicle for sale at LOVEWANSHI' } : undefined, links: inv ? invLinks('en') : fin ? finLinks('en') : undefined,
+    hero: path === '/' ? HOME_HERO : path === '/finance' ? FIN_HERO : path === '/gold-loan' ? GOLD_HERO : path === '/inventory' && firstPhoto ? { src: firstPhoto, srcset: photoSrcSet(firstPhoto), sizes: SIZES_CARD, alt: 'Vehicle for sale at LOVEWANSHI' } : undefined, links: inv ? invLinks('en') : fin ? finLinks('en') : undefined,
     h1: path === '/' ? NAME : m.title.split(' – ')[0].split(' — ')[0],
     hi: m.hi ? { ...m.hi, crumbs: crumbsFor('hi'), links: inv ? invLinks('hi') : fin ? finLinks('hi') : undefined, h1: path === '/' ? NAME_HI : m.hi.title.split(' – ')[0].split(' — ')[0] } : null,
     jsonLd: (lang) => pageGraph({ site: S, path, lang, title: lang === 'hi' ? m.hi.title : m.title, description: lang === 'hi' ? m.hi.description : m.description, type: m.type, crumbs: crumbsFor(lang), service: m.service }) });

@@ -1,17 +1,4 @@
 {
-  "redirects": [
-    {
-      "source": "/:path(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.lovewanmshienterprisescom.com"
-        }
-      ],
-      "destination": "https://lovewanmshienterprisescom.com/:path",
-      "permanent": true
-    }
-  ],
   "rewrites": [
     {
       "source": "/sitemap.xml",

@@ -70,7 +70,7 @@ Audit date: 24 Dec 2026. Everything below was read from the live Supabase projec
 | No finance partner contacts (0 rows) | Partners can only be notified in-app on their portal |
 | Only "new enquiry" and "finance status" WhatsApp templates exist | Reminders, assignment, document, RC and report messages need new templates approved by Meta |
 
-Note: the brief names the website as `lovewanmshienterprisescom.com`. The deployed site is `lovewanshi-platform.vercel.app`; please confirm the real public domain for links inside messages.
+Note: the public domain is `https://www.lovewanshienterprises.com` (set as `site_url` in automation settings, so links inside messages use it). The earlier misspelled domain is not used by this site.
 
 ---
 

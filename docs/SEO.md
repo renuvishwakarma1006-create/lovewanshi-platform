@@ -38,7 +38,7 @@ Before these changes, performance was 45–61.
 ## Steps only the owner can do (free, about 15 minutes)
 
 1. **Google Search Console:**
-   - Go to https://search.google.com/search-console and click **Add property** → **Domain** → `lovewanmshienterprisescom.com`.
+   - Go to https://search.google.com/search-console and click **Add property** → **Domain** → `lovewanshienterprises.com`.
    - Add the TXT record Google shows at your domain provider.
    - Then go to **Sitemaps** → submit `sitemap.xml`.
 2. **Google Business Profile:**

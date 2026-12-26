@@ -12,6 +12,7 @@
 // dist/app.html is the plain shell used for every other address (dashboards, new vehicles added after this build…).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { pageGraph } from '../src/lib/seo-schema.js';
 
 const SEO = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8'));
 const SITE = SEO.site.url;
@@ -27,7 +28,8 @@ const GSC = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
 if (/^[A-Za-z0-9_-]{20,80}$/.test(GSC)) shell = shell.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta name="google-site-verification" content="${GSC}" />`);
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const fullTitle = (t, hi) => (hi ? (t.includes('लववंशी') ? t : `${t} | ${NAME_HI}`) : (/lovewanshi/i.test(t) ? t : `${t} | ${NAME}`));
+// short brand suffix keeps titles inside what Google shows (about 60 characters)
+const fullTitle = (t, hi) => (hi ? (t.includes('लववंशी') ? t : `${t} | ${SEO.site.shortNameHi}`) : (/lovewanshi/i.test(t) ? t : `${t} | ${SEO.site.shortName}`));
 const abs = (src) => (!src ? `${SITE}${SEO.site.image}` : /^https?:\/\//.test(src) ? src : `${SITE}${src.startsWith('/') ? '' : '/'}${src}`);
 const inr = (n) => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 const clip = (s, n = 300) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
@@ -36,8 +38,8 @@ const S = SEO.site;
 
 // ---------------------------------------------------------------- the plain-HTML page summary
 const NAV = {
-  en: [['/inventory', 'Vehicles for sale'], ['/finance', 'Vehicle finance'], ['/service', 'Service centre'], ['/parts', 'Spare parts'], ['/gold-loan', 'Gold loan'], ['/finance-partners', 'Finance partners'], ['/reviews', 'Reviews'], ['/contact', 'Contact']],
-  hi: [['/inventory', 'बिक्री के लिए वाहन'], ['/finance', 'वाहन लोन'], ['/service', 'सर्विस सेंटर'], ['/parts', 'स्पेयर पार्ट्स'], ['/gold-loan', 'गोल्ड लोन'], ['/finance-partners', 'फाइनेंस पार्टनर'], ['/reviews', 'समीक्षाएँ'], ['/contact', 'संपर्क']],
+  en: [['/inventory', 'Vehicles for sale'], ['/finance', 'Vehicle finance'], ['/service', 'Service centre'], ['/parts', 'Spare parts'], ['/gold-loan', 'Gold loan'], ['/finance-partners', 'Banks & finance companies'], ['/reviews', 'Reviews'], ['/contact', 'Contact']],
+  hi: [['/inventory', 'बिक्री के लिए वाहन'], ['/finance', 'वाहन लोन'], ['/service', 'सर्विस सेंटर'], ['/parts', 'स्पेयर पार्ट्स'], ['/gold-loan', 'गोल्ड लोन'], ['/finance-partners', 'बैंक और फाइनेंस कंपनियाँ'], ['/reviews', 'समीक्षाएँ'], ['/contact', 'संपर्क']],
 };
 const ABOUT = {
   en: `${NAME} is a vehicle dealer on ${S.street}, ${S.locality}, ${S.region}. New and used tractors, cars, pickups, JCB and construction equipment, harvesters and matadors; vehicle finance assistance through banks and finance companies; a vehicle service centre, spare parts and gold-loan assistance.`,
@@ -58,12 +60,13 @@ function summary({ lang, h1, description, facts = [], crumbs }) {
         <h1>${esc(h1)}</h1>
         <p>${esc(description)}</p>${factHtml}
         <p>${esc(ABOUT[lang])}</p>
-        <address><b>${t.addr}:</b> ${esc(t.address)}<br><b>${t.phone}:</b> <a href="tel:${esc(tel)}">${esc(S.phone)}</a> · <a href="https://wa.me/${esc(S.whatsapp)}">WhatsApp</a> · <a href="mailto:${esc(S.email)}">${esc(S.email)}</a><br><b>${t.hours}:</b> ${esc(t.hoursText)}</address>
+        <address><b>${t.addr}:</b> ${esc(t.address)}<br><b>${t.phone}:</b> <a href="tel:${esc(tel)}">${esc(S.phone)}</a> · <a href="https://wa.me/${esc(S.whatsapp)}">WhatsApp</a> · <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>${S.hoursConfirmed ? `<br><b>${t.hours}:</b> ${esc(t.hoursText)}` : ''}</address>
         <nav aria-label="Website">${NAV[lang].map(([href, label]) => `<a href="${p(href)}">${esc(label)}</a>`).join(' · ')}</nav>
         <p class="seo-loading">${t.loading}</p>
       </main>
     </div>`;
 }
+// opening hours appear only once the owner has confirmed them (site.hoursConfirmed in seo-routes.json)
 // shown only until the app starts; colours of the site (emerald text on ivory)
 const STATIC_CSS = `<style>.seo-static{max-width:760px;margin:0 auto;padding:28px 20px 48px;font:16px/1.6 Georgia,'Times New Roman',serif;color:#1f2a26;background:#fbf8f1;min-height:100vh}.seo-static a{color:#073B32}.seo-static .seo-brand{font-weight:700;letter-spacing:.02em;text-decoration:none;font-size:18px}.seo-static h1{font-size:30px;line-height:1.15;color:#073B32;margin:22px 0 10px}.seo-static nav{font-size:14px;margin:10px 0}.seo-static address{font-style:normal;margin:14px 0}.seo-static ul{padding-left:20px;list-style:disc;margin:0 0 12px}.seo-static p{margin:0 0 12px}.seo-static .seo-loading{color:#6b726e;font-size:13px}</style>`;
 
@@ -101,7 +104,8 @@ function page({ path, title, description, image, noindex, jsonLd, hi, h1, facts,
     if (preload?.length) html = html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n${preload.map((x) => `    <link rel="preload" as="image" href="${esc(x.href)}" fetchpriority="high"${x.media ? ` media="${esc(x.media)}"` : ''} />`).join('\n')}`);
     if (image) html = html.replace(/\s*<meta property="og:image:(width|height)" content="[^"]*" \/>/g, ''); // not the 1200×630 default
     html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
-    if (jsonLd) html = html.replace('</head>', `    <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>\n  </head>`);
+    const ld = typeof jsonLd === 'function' ? jsonLd(lang) : jsonLd;
+    if (ld && !noindex) html = html.replace('</head>', `    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n  </head>`);
     if (!noindex) {
       html = html.replace('</head>', `    ${STATIC_CSS}\n  </head>`)
         .replace('<div id="root"></div>', `<div id="root">${summary({ lang, h1: (inHi ? hi.h1 : h1) || (inHi ? hi.title : title), description: dRaw, facts: inHi ? hi.facts : facts, crumbs: inHi ? hi.crumbs : crumbs })}</div>`);
@@ -131,16 +135,8 @@ async function get(pathAndQuery, body) {
 }
 const safe = async (label, fn) => { try { return await fn(); } catch (e) { console.warn(`[seo] ${label} not read (${e.message}) — continuing without it`); return []; } };
 
-const business = {
-  '@context': 'https://schema.org', '@type': 'AutoDealer', '@id': `${SITE}/#business`, name: NAME, url: `${SITE}/`,
-  image: abs(SEO.site.image), logo: `${SITE}/brand/icon-512.png`, telephone: SEO.site.phone, email: SEO.site.email,
-  address: { '@type': 'PostalAddress', streetAddress: SEO.site.street, addressLocality: SEO.site.locality, addressRegion: SEO.site.region, addressCountry: SEO.site.country },
-  areaServed: SEO.site.region,
-};
-const crumbsLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${p}` })) });
 const CAT = { tractor: 'Tractor', car: 'Car', pickup: 'Pickup', jcb: 'JCB / Backhoe loader', harvester: 'Harvester', matador: 'Matador' };
 const CAT_HI = { tractor: 'ट्रैक्टर', car: 'कार', pickup: 'पिकअप', jcb: 'जेसीबी', harvester: 'हार्वेस्टर', matador: 'मेटाडोर' };
-const FIXED_CRUMB = { '/service/book': [['Service centre', '/service'], ['Book a service']], '/service/track': [['Service centre', '/service'], ['Track a booking']] };
 
 // live catalogue (read first: the inventory page preloads its first photo)
 const [vehicles, partners, categories, parts] = await Promise.all([
@@ -157,12 +153,21 @@ const PRELOAD = {
   '/inventory': firstPhoto ? [{ href: firstPhoto }] : [],
 };
 let written = 0;
-for (const [path, m] of Object.entries({ ...SEO.routes, ...SEO.extra })) {
-  const crumbs = path === '/' ? null : FIXED_CRUMB[path] ?? [[m.title.split(' — ')[0]]];
-  page({ path, title: m.title, description: m.description, noindex: m.noindex, hi: m.hi ? { ...m.hi, crumbs: crumbs && [[m.hi.title.split(' — ')[0]]] } : null,
-    jsonLd: path === '/' ? business : null, h1: m.title.split(' — ')[0], crumbs, preload: PRELOAD[path] });
+const ALL = { ...SEO.routes, ...SEO.extra };
+const crumbName = (m, lang) => (lang === 'hi' ? m.hi?.crumb : null) ?? m.crumb ?? m.title.split(' — ')[0];
+for (const [path, m] of Object.entries(ALL)) {
+  const parent = m.parent ? ALL[m.parent] : null;
+  const crumbsFor = (lang) => (path === '/' ? null : [...(parent ? [[crumbName(parent, lang), m.parent]] : []), [crumbName(m, lang)]]);
+  page({ path, title: m.title, description: m.description, noindex: m.noindex, crumbs: crumbsFor('en'), preload: PRELOAD[path],
+    h1: path === '/' ? NAME : m.title.split(' – ')[0].split(' — ')[0],
+    hi: m.hi ? { ...m.hi, crumbs: crumbsFor('hi'), h1: path === '/' ? NAME_HI : m.hi.title.split(' – ')[0].split(' — ')[0] } : null,
+    jsonLd: (lang) => pageGraph({ site: S, path, lang, title: lang === 'hi' ? m.hi.title : m.title, description: lang === 'hi' ? m.hi.description : m.description, type: m.type, crumbs: crumbsFor(lang), service: m.service }) });
   written++;
 }
+
+const graph = (path, title, description, crumbs, extra = {}) => (lang) => pageGraph({ site: S, path, lang, title: lang === 'hi' ? extra.hiTitle ?? title : title,
+  description: lang === 'hi' ? extra.hiDescription ?? description : description, crumbs: lang === 'hi' ? extra.hiCrumbs ?? crumbs : crumbs, type: extra.type, image: extra.image,
+  service: extra.service, extra: extra.nodes ?? [] });
 
 for (const v of vehicles) {
   const kind = CAT[v.category] ?? v.category; const kindHi = CAT_HI[v.category] ?? kind;
@@ -170,49 +175,64 @@ for (const v of vehicles) {
   const name = String(v.model).includes(String(v.year)) ? `${v.brand} ${v.model}` : `${v.year} ${v.brand} ${v.model}`;
   const cond = v.condition === 'new' ? 'New' : 'Used'; const condHi = v.condition === 'new' ? 'नया' : 'पुराना';
   const photo = (v.photo_urls ?? [])[0] ?? null;
+  // listings saved before the wording fix carry an automatic "Certified pre-owned" text: not a verified claim
+  const desc = (v.description || '').replace(/^Certified pre-owned\b/i, 'Used') || `${cond} ${name} ${kind.toLowerCase()} in ${v.location}.`;
   const facts = [['Price', inr(v.price)], ['Condition', cond], ['Year', String(v.year)], ['Location', `${v.location}, Madhya Pradesh`], ...(v.fuel ? [['Fuel', v.fuel]] : []), ...(v.power ? [['Power', v.power]] : []), ...(v.usage && v.condition === 'used' ? [['Usage', v.usage]] : []), ['Status', v.status === 'reserved' ? 'Reserved' : 'Available']];
   const factsHi = [['कीमत', inr(v.price)], ['स्थिति', condHi], ['साल', String(v.year)], ['जगह', `${v.location}, मध्य प्रदेश`], ...(v.fuel ? [['ईंधन', v.fuel]] : []), ...(v.power ? [['पावर', v.power]] : []), ['उपलब्धता', v.status === 'reserved' ? 'रिज़र्व' : 'उपलब्ध']];
+  const product = { '@type': 'Product', '@id': `${SITE}/vehicle/${v.id}#product`, name, category: kind, brand: { '@type': 'Brand', name: v.brand }, model: v.model, description: desc,
+    ...(v.photo_urls?.length ? { image: v.photo_urls } : {}),
+    offers: { '@type': 'Offer', price: v.price, priceCurrency: 'INR', url: `${SITE}/vehicle/${v.id}`,
+      availability: v.status === 'reserved' ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock',
+      itemCondition: v.condition === 'new' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition', seller: { '@id': `${SITE}/#business` } } };
   page({
     path: `/vehicle/${v.id}`, image: photo, preload: photo ? [{ href: photo }] : null,
     title: `${name} — ${cond} ${kind} for Sale in ${v.location}`, h1: `${cond} ${name} ${kind.toLowerCase()} for sale`,
-    description: `${cond} ${name} ${kind.toLowerCase()} at ${inr(v.price)} in ${v.location}, Madhya Pradesh.${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}${v.usage && v.condition === 'used' ? `, ${v.usage}` : ''}. Photos, details and easy finance at LOVEWANSHI.`,
-    facts, crumbs: [['Vehicles', '/inventory'], [name]],
+    description: `${cond} ${name} ${kind.toLowerCase()} at ${inr(v.price)} in ${v.location}, Madhya Pradesh.${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}${v.usage && v.condition === 'used' ? `, ${v.usage}` : ''}. Photos, details and finance help at LOVEWANSHI.`,
+    facts, crumbs: [['Vehicles for sale', '/inventory'], [name]],
     hi: { title: `${name} — ${condHi} ${kindHi} बिक्री के लिए, ${v.location}`, h1: `${condHi} ${name} ${kindHi} बिक्री के लिए`,
-      description: `${v.location}, मध्य प्रदेश में ${inr(v.price)} में ${condHi} ${name} ${kindHi}।${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}। फोटो, पूरी जानकारी और आसान लोन — लववंशी।`,
-      facts: factsHi, crumbs: [['वाहन', '/inventory'], [name]] },
-    jsonLd: [{ '@context': 'https://schema.org', '@type': 'Product', name, category: kind, brand: { '@type': 'Brand', name: v.brand }, model: v.model,
-      description: v.description || `${cond} ${name} ${kind.toLowerCase()} in ${v.location}.`, ...(v.photo_urls?.length ? { image: v.photo_urls } : {}),
-      offers: { '@type': 'Offer', price: v.price, priceCurrency: 'INR', url: `${SITE}/vehicle/${v.id}`,
-        availability: v.status === 'reserved' ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock',
-        itemCondition: v.condition === 'new' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition', seller: { '@id': `${SITE}/#business` } } },
-      crumbsLd([['Home', '/'], ['Vehicles', '/inventory'], [name, `/vehicle/${v.id}`]])],
+      description: `${v.location}, मध्य प्रदेश में ${inr(v.price)} में ${condHi} ${name} ${kindHi}।${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}। फोटो, पूरी जानकारी और लोन सहायता — लववंशी।`,
+      facts: factsHi, crumbs: [['बिक्री के लिए वाहन', '/inventory'], [name]] },
+    jsonLd: graph(`/vehicle/${v.id}`, name, desc, [['Vehicles for sale', '/inventory'], [name]], { type: 'ItemPage', image: photo, hiTitle: name, hiCrumbs: [['बिक्री के लिए वाहन', '/inventory'], [name]], nodes: [product] }),
   });
   written++;
 }
+const TYPE = { private_bank: 'Private bank', public_bank: 'Public sector bank', small_finance_bank: 'Small finance bank', nbfc: 'NBFC' };
 for (const p of partners) {
   if (!p.slug) continue;
-  page({ path: `/finance-partners/${p.slug}`, image: p.logo_url, title: `${p.display_name} — Vehicle Finance Partner`, h1: p.display_name,
-    description: `${p.display_name} — finance options available through LOVEWANSHI ENTERPRISES AND AUTO DEALER. Eligibility, rates and terms are decided by the lender.`,
-    crumbs: [['Finance partners', '/finance-partners'], [p.display_name]],
-    hi: { title: `${p.display_name} — वाहन लोन पार्टनर`, h1: p.display_name, description: `${p.display_name} — लववंशी एंटरप्राइजेज एंड ऑटो डीलर के माध्यम से उपलब्ध लोन विकल्प। पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।`, crumbs: [['फाइनेंस पार्टनर', '/finance-partners'], [p.display_name]] },
-    jsonLd: crumbsLd([['Home', '/'], ['Finance partners', '/finance-partners'], [p.display_name, `/finance-partners/${p.slug}`]]) });
+  // transparency: a lender is a "partner" only when the owner has confirmed it (official_partner);
+  // a lender whose identity is not confirmed yet is kept out of Google
+  const official = !!p.official_partner;
+  const type = TYPE[p.company_type] ? ` (${TYPE[p.company_type]})` : '';
+  const desc = official
+    ? `${p.display_name}${type} — vehicle finance through LOVEWANSHI ENTERPRISES AND AUTO DEALER, Bawdikheda (MP). Eligibility, rates and terms are decided by the lender.`
+    : `${p.display_name}${type} — information about vehicle loans and how LOVEWANSHI, Bawdikheda (MP) can help you enquire. Partnership not yet confirmed; the lender decides eligibility, rates and terms.`;
+  const descHi = official
+    ? `${p.display_name} — लववंशी एंटरप्राइजेज एंड ऑटो डीलर के माध्यम से उपलब्ध लोन विकल्प। पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।`
+    : `${p.display_name} — वाहन लोन की जानकारी और लववंशी, बावड़ीखेड़ा से पूछताछ में मदद। साझेदारी अभी पुष्ट नहीं; पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।`;
+  const crumbs = [['Banks & finance companies', '/finance-partners'], [p.display_name]]; const crumbsHi = [['बैंक और फाइनेंस कंपनियाँ', '/finance-partners'], [p.display_name]];
+  page({ path: `/finance-partners/${p.slug}`, image: p.logo_url, title: `${p.display_name} — ${official ? 'Vehicle Finance Partner' : 'Vehicle Loan Information'}`, h1: p.display_name,
+    noindex: !official && p.company_type === 'unverified', description: desc, crumbs,
+    hi: { title: `${p.display_name} — ${official ? 'वाहन लोन पार्टनर' : 'वाहन लोन जानकारी'}`, h1: p.display_name, description: descHi, crumbs: crumbsHi },
+    jsonLd: graph(`/finance-partners/${p.slug}`, p.display_name, `Vehicle loan information: ${p.display_name}.`, crumbs, { hiTitle: p.display_name, hiCrumbs: crumbsHi }) });
   written++;
 }
 for (const c of categories) {
-  page({ path: `/service/${c.slug}`, image: c.image_url, title: `${c.name} Service & Repair`, h1: `${c.name} service & repair`,
-    description: (c.description || c.tagline || `Book ${c.name.toLowerCase()} servicing and repairs at the LOVEWANSHI service centre, Bawdikheda (MP).`).slice(0, 300),
-    crumbs: [['Service centre', '/service'], [c.name]],
-    hi: { title: `${c.name} सर्विस और रिपेयर`, h1: `${c.name} सर्विस और रिपेयर`, description: `लववंशी सर्विस सेंटर, बावड़ीखेड़ा (म.प्र.) में ${c.name} की सर्विस और रिपेयर बुक करें। साफ़ अनुमान, असली पार्ट्स और स्टेटस ट्रैकिंग।`, crumbs: [['सर्विस सेंटर', '/service'], [c.name]] },
-    jsonLd: crumbsLd([['Home', '/'], ['Service centre', '/service'], [c.name, `/service/${c.slug}`]]) });
+  // a very short text in the catalogue (e.g. "Tractors service") is replaced by a useful description
+  const own = c.description || c.tagline || '';
+  const desc = own.length >= 70 ? own.slice(0, 300) : `Servicing and repairs for ${c.name.toLowerCase()} at the LOVEWANSHI service centre, Bawdikheda (MP): periodic service, repairs and spare parts. Book online and track your booking.`;
+  const crumbs = [['Service centre', '/service'], [c.name]]; const crumbsHi = [['सर्विस सेंटर', '/service'], [c.name]];
+  page({ path: `/service/${c.slug}`, image: c.image_url, title: `${c.name} Service & Repair`, h1: `${c.name} service & repair`, description: desc, crumbs,
+    hi: { title: `${c.name} सर्विस और रिपेयर`, h1: `${c.name} सर्विस और रिपेयर`, description: `लववंशी सर्विस सेंटर, बावड़ीखेड़ा (म.प्र.) में ${c.name} की सर्विस और रिपेयर बुक करें। साफ़ अनुमान, असली पार्ट्स और स्टेटस ट्रैकिंग।`, crumbs: crumbsHi },
+    jsonLd: graph(`/service/${c.slug}`, `${c.name} service & repair`, desc, crumbs, { image: c.image_url, hiTitle: `${c.name} सर्विस और रिपेयर`, hiCrumbs: crumbsHi, service: { name: `${c.name} service and repair`, serviceType: 'Vehicle servicing and repair' } }) });
   written++;
 }
 for (const p of parts) {
   const nm = `${p.name}${p.brand ? ` (${p.brand})` : ''}`;
+  const crumbs = [['Spare parts', '/parts'], [p.name]]; const crumbsHi = [['स्पेयर पार्ट्स', '/parts'], [p.name]];
   page({ path: `/parts/${p.id}`, image: (p.images ?? [])[0] ?? null, title: `${nm} — Spare Part`, h1: nm,
     description: `${p.name}${p.brand ? ` by ${p.brand}` : ''}${p.sku ? `, part no. ${p.sku}` : ''}. ${p.stock_status === 'out-of-stock' ? 'Ask for availability' : 'Available'} at the LOVEWANSHI parts desk, Bawdikheda (MP).`,
-    crumbs: [['Spare parts', '/parts'], [p.name]],
-    hi: { title: `${nm} — स्पेयर पार्ट`, h1: nm, description: `${p.name}${p.brand ? `, ${p.brand}` : ''}${p.sku ? `, पार्ट नंबर ${p.sku}` : ''}। लववंशी पार्ट्स डेस्क, बावड़ीखेड़ा (म.प्र.) पर ${p.stock_status === 'out-of-stock' ? 'उपलब्धता पूछें' : 'उपलब्ध'}।`, crumbs: [['स्पेयर पार्ट्स', '/parts'], [p.name]] },
-    jsonLd: crumbsLd([['Home', '/'], ['Spare parts', '/parts'], [p.name, `/parts/${p.id}`]]) });
+    crumbs, hi: { title: `${nm} — स्पेयर पार्ट`, h1: nm, description: `${p.name}${p.brand ? `, ${p.brand}` : ''}${p.sku ? `, पार्ट नंबर ${p.sku}` : ''}। लववंशी पार्ट्स डेस्क, बावड़ीखेड़ा (म.प्र.) पर ${p.stock_status === 'out-of-stock' ? 'उपलब्धता पूछें' : 'उपलब्ध'}।`, crumbs: crumbsHi },
+    jsonLd: graph(`/parts/${p.id}`, p.name, `${p.name}${p.brand ? ` by ${p.brand}` : ''} at the LOVEWANSHI parts desk, Bawdikheda (MP).`, crumbs, { type: 'ItemPage', image: (p.images ?? [])[0] ?? null, hiTitle: p.name, hiCrumbs: crumbsHi }) });
   written++;
 }
 

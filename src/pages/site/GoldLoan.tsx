@@ -20,7 +20,7 @@ const HERO_POINTS = [
 ];
 
 const WHY = [
-  { icon: Coins, title: 'Get the best value for your gold', sub: 'Fair valuation at partner branches' },
+  { icon: Coins, title: 'Get the best value for your gold', sub: 'Valuation is done by the bank or finance company' },
   { icon: Timer, title: 'Fast processing & disbursal', sub: 'Funds in hours, not days' },
   { icon: BadgeCheck, title: '100% secure & transparent', sub: 'Gold kept in insured vaults' },
   { icon: HeartHandshake, title: 'Friendly support at every step', sub: 'We guide you from start to finish' },
@@ -43,7 +43,7 @@ export default function GoldLoan() {
               <p className="font-soft-serif text-[22px] text-gold-200 sm:text-[26px]">Unlock Your Financial Dreams</p>
               <h1 className="mt-2 leading-[0.95]">
                 <span className="text-gradient-amber block whitespace-nowrap text-[58px] sm:text-[80px] xl:text-[78px] 2xl:text-[92px]">Gold Loan</span>
-                <span className="block text-[42px] text-white sm:text-[60px] xl:text-[58px] 2xl:text-[66px]">Application</span>
+                <span className="block text-[42px] text-white sm:text-[60px] xl:text-[58px] 2xl:text-[66px]">Assistance</span>
               </h1>
               <p className="mt-4 text-[17px] text-white/90 sm:text-[19px]">Turn your gold into instant financial support</p>
               <span className="mt-5 block h-px w-full max-w-md bg-gradient-to-r from-gold-400 via-gold-300/60 to-transparent" aria-hidden />

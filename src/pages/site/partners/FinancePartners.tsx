@@ -11,7 +11,7 @@ import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
 import { fmtDate } from '@/lib/date';
 import { cn } from '@/lib/format';
-import { breadcrumbLd, useSeo, EXTRA_SEO } from '@/lib/seo';
+import { usePageLd, useSeo, EXTRA_SEO } from '@/lib/seo';
 import {
   DISCLAIMER, FIN_CATEGORIES, GENERAL_DOCUMENTS, catLabel, initials, isBankType, loadDirectory, money, rateText, tenureText, typeLabel, useAsync,
   type DirectoryPartner, type DirectoryProduct, type FinCategory,
@@ -64,12 +64,15 @@ export default function FinancePartnersDirectory() {
   const [type, setType] = useState<'' | 'bank' | 'nbfc' | 'other'>('');
   const [cat, setCat] = useState<'' | FinCategory>('');
   const [enquire, setEnquire] = useState<{ open: boolean; partner?: DirectoryPartner }>({ open: false });
+  const listLd = usePageLd({ path: '/finance-partners', title: EXTRA_SEO['/finance-partners'].title, description: EXTRA_SEO['/finance-partners'].description, type: 'CollectionPage',
+    crumbs: [['Vehicle finance', '/finance'], ['Banks & finance companies']], hiCrumbs: [['वाहन लोन', '/finance'], ['बैंक और फाइनेंस कंपनियाँ']],
+    hiTitle: EXTRA_SEO['/finance-partners'].hi?.title, hiDescription: EXTRA_SEO['/finance-partners'].hi?.description });
   useSeo({
-    title: 'Our Banking & Finance Partners',
-    description: 'Explore vehicle finance options through the banking and financial partners of LOVEWANSHI ENTERPRISES AND AUTO DEALER for tractors, cars, harvesters, JCB, pickups and commercial vehicles.',
+    title: EXTRA_SEO['/finance-partners'].title,
+    description: EXTRA_SEO['/finance-partners'].description,
     path: '/finance-partners',
     hi: EXTRA_SEO['/finance-partners'].hi,
-    jsonLd: breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Finance', path: '/finance' }, { name: 'Finance partners', path: '/finance-partners' }]),
+    jsonLd: listLd,
   });
 
   const list = useMemo(() => {
@@ -87,9 +90,11 @@ export default function FinancePartnersDirectory() {
         <div className="container-x relative grid gap-10 pb-14 pt-10 md:pb-20 md:pt-14 lg:grid-cols-[1.25fr_1fr] lg:items-center">
           <div className="animate-[fadeUp_.7s_ease-out_both]">
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-[13px] text-ink-faint"><Link to="/finance" className="hover:text-ink">Finance</Link><ChevronRight size={13} /><span className="text-ink">Finance partners</span></nav>
-            <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />Our banking & finance partners</p>
-            <h1 className="mt-3 max-w-2xl text-[40px] leading-[1.04] sm:text-[58px]">Drive Your Dreams. <span className="font-elegant italic text-navy-700">Finance Made Easier.</span></h1>
-            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-soft">Explore financing options through our banking and financial partners. Find suitable financing solutions for your next vehicle purchase with assistance from LOVEWANSHI ENTERPRISES AND AUTO DEALER.</p>
+            <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />Banks & finance companies</p>
+            <h1 className="mt-3 max-w-2xl text-[40px] leading-[1.04] sm:text-[58px]">Banks & finance companies <span className="font-elegant italic text-navy-700">for vehicle loans</span></h1>
+            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-soft">Compare banks and finance companies that offer tractor, car, pickup, JCB, harvester and commercial vehicle loans. LOVEWANSHI ENTERPRISES AND AUTO DEALER helps you send the enquiry and prepare documents; each lender decides eligibility, rates and approval.</p>
+            {/* transparency: a lender listed here is not a confirmed LOVEWANSHI partner unless it carries the "Official partner" badge */}
+            <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-ink-faint">Only lenders marked <b className="font-semibold text-ink-soft">“Official partner”</b> have a confirmed arrangement with LOVEWANSHI. Others are listed for information.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button variant="gold" size="lg" onClick={() => setEnquire({ open: true })}>Enquire for finance <ArrowRight size={16} /></Button>
               <Link to="/inventory" className="btn btn-lg btn-outline">Browse vehicles</Link>
@@ -199,13 +204,19 @@ export function FinancePartnerProfile() {
   const dir = useAsync(() => loadDirectory(true), [slug]);
   const [enquire, setEnquire] = useState<{ open: boolean; callback?: boolean }>({ open: false });
   const p = dir.data?.find((x) => x.slug === slug);
+  const profileLd = usePageLd(p ? { path: `/finance-partners/${p.slug}`, title: p.display_name, description: `Vehicle loan information: ${p.display_name}.`,
+    crumbs: [['Banks & finance companies', '/finance-partners'], [p.display_name]], hiCrumbs: [['बैंक और फाइनेंस कंपनियाँ', '/finance-partners'], [p.display_name]], hiTitle: p.display_name } : null);
   useSeo({
-    title: p ? `${p.display_name} — Vehicle Finance Partner` : 'Finance partner',
-    description: p ? `${p.display_name}${p.company_type !== 'unverified' ? ` (${typeLabel(p.company_type)})` : ''} — finance options available through LOVEWANSHI ENTERPRISES AND AUTO DEALER. Eligibility, rates and terms are decided by the lender.` : 'Finance partner of LOVEWANSHI ENTERPRISES AND AUTO DEALER.',
+    title: p ? `${p.display_name} — ${p.official_partner ? 'Vehicle Finance Partner' : 'Vehicle Loan Information'}` : 'Finance company',
+    description: p ? (p.official_partner
+      ? `${p.display_name}${p.company_type !== 'unverified' ? ` (${typeLabel(p.company_type)})` : ''} — vehicle finance through LOVEWANSHI ENTERPRISES AND AUTO DEALER, Bawdikheda (MP). Eligibility, rates and terms are decided by the lender.`
+      : `${p.display_name}${p.company_type !== 'unverified' ? ` (${typeLabel(p.company_type)})` : ''} — information about vehicle loans and how LOVEWANSHI, Bawdikheda (MP) can help you enquire. Partnership not yet confirmed; the lender decides eligibility, rates and terms.`) : 'Finance company information from LOVEWANSHI ENTERPRISES AND AUTO DEALER.',
     path: `/finance-partners/${slug}`,
     image: p?.logo_url ?? null,
-    hi: p ? { title: `${p.display_name} — वाहन लोन पार्टनर`, description: `${p.display_name} — लववंशी एंटरप्राइजेज एंड ऑटो डीलर के माध्यम से उपलब्ध लोन विकल्प। पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।` } : null,
-    jsonLd: p ? breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Finance partners', path: '/finance-partners' }, { name: p.display_name, path: `/finance-partners/${p.slug}` }]) : null,
+    // lenders whose identity is not confirmed yet are kept out of Google until the owner confirms them
+    noindex: !!p && !p.official_partner && p.company_type === 'unverified',
+    hi: p ? { title: `${p.display_name} — ${p.official_partner ? 'वाहन लोन पार्टनर' : 'वाहन लोन जानकारी'}`, description: p.official_partner ? `${p.display_name} — लववंशी एंटरप्राइजेज एंड ऑटो डीलर के माध्यम से उपलब्ध लोन विकल्प। पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।` : `${p.display_name} — वाहन लोन की जानकारी और लववंशी, बावड़ीखेड़ा से पूछताछ में मदद। साझेदारी अभी पुष्ट नहीं; पात्रता, ब्याज दर और शर्तें बैंक/कंपनी तय करती है।` } : null,
+    jsonLd: profileLd,
   });
 
   if (dir.loading) return <LoadingBlock className="py-32" />;
@@ -235,6 +246,7 @@ export function FinancePartnerProfile() {
               <h1 className="text-[36px] leading-tight sm:text-[48px]">{p.display_name}</h1>
               {p.legal_name && p.legal_name !== p.display_name && <p className="text-sm text-ink-soft">{p.legal_name}</p>}
               <div className="mt-2 flex flex-wrap gap-1.5"><TypeBadge type={p.company_type} />{p.official_partner && <Badge tone="green"><BadgeCheck size={12} />Official LOVEWANSHI partner</Badge>}</div>
+              {!p.official_partner && <p className="mt-3 max-w-2xl rounded-xl bg-white/70 px-3 py-2 text-[13px] leading-relaxed text-ink-soft">A partnership between LOVEWANSHI and {p.display_name} is not confirmed yet. This page is for information; {p.display_name} alone decides eligibility, interest rates, terms and approval.</p>}
             </div>
           </div>
           <div className="mt-6 flex flex-wrap gap-2">

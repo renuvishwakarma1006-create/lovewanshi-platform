@@ -63,7 +63,7 @@ export function OwnerVehicles() {
     if (!(Number(form.price) > 0)) e.price = 'Enter a price';
     setErr(e);
     if (Object.keys(e).length) return;
-    const payload = { ...form, year: Number(form.year), price: Number(form.price), owners: form.condition === 'new' ? 0 : 1, specs: { Fuel: form.fuel, Power: form.power, Transmission: form.transmission, Usage: form.usage }, description: `${form.condition === 'new' ? 'Brand-new' : 'Certified pre-owned'} ${form.brand} ${form.model} available at ${form.location}.`, featured: false, financeAvailable: true, status: 'available' as const };
+    const payload = { ...form, year: Number(form.year), price: Number(form.price), owners: form.condition === 'new' ? 0 : 1, specs: { Fuel: form.fuel, Power: form.power, Transmission: form.transmission, Usage: form.usage }, description: `${form.condition === 'new' ? 'New' : 'Used'} ${form.brand} ${form.model}${String(form.model).includes(String(form.year)) ? '' : ` (${form.year})`} available at ${form.location}.`, featured: false, financeAvailable: true, status: 'available' as const };
     if (editing) actions.updateVehicle(editing.id, payload); else actions.addVehicle(payload);
     setForm(null); setEditing(null);
   };
@@ -103,8 +103,8 @@ export function OwnerVehicles() {
         {form && (
           <div className="grid gap-5 md:grid-cols-[1fr_300px]">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Brand" error={err.brand}><Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} invalid={!!err.brand} /></Field>
-              <Field label="Model" error={err.model}><Input value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} invalid={!!err.model} /></Field>
+              <Field label="Brand" hint="Manufacturer only, e.g. Mahindra" error={err.brand}><Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} invalid={!!err.brand} placeholder="e.g. Mahindra" /></Field>
+              <Field label="Model" hint="Model name, e.g. 605 Novo (the year has its own box)" error={err.model}><Input value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} invalid={!!err.model} placeholder="e.g. 605 Novo" /></Field>
               <Field label="Category"><Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as VehicleCategory })}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.en}</option>)}</Select></Field>
               <Field label="Condition"><Select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value as 'new' })}><option value="new">New</option><option value="used">Used</option></Select></Field>
               <Field label="Year"><Input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} inputMode="numeric" /></Field>

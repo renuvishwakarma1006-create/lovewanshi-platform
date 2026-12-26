@@ -81,6 +81,46 @@ check(/rel="preload" as="image" href="\/images\/hero-banner-mobile\.webp"/.test(
 const app = await get('/app/owner');
 check(!/seo-static/.test(app.html) && !/hero-banner/.test(app.html) && !/application\/ld\+json/.test(app.html), '/app/…: plain app shell (no page summary, banner or business data)');
 
+// 6. Stage C: every unknown address answers 404 (the app still opens for people); real pages and files stay 200
+for (const p of ['/no-such-page', '/hi/no-such-page', '/inventory/extra', '/hi/login', '/service/not-a-service', '/finance-partners/not-a-lender', '/parts/not-a-part', '/hi/app/owner']) {
+  const r = await fetch(BASE + p, { redirect: 'manual' });
+  const html = await r.text();
+  check(r.status === 404 && /noindex/.test(r.headers.get('x-robots-tag') ?? '') && html.includes('<div id="root">'), `${p}: 404, noindex, website still opens`, `${r.status}`);
+}
+for (const p of ['/finance/', '/service/book', '/service/tractors', '/hi/service/tractors', '/finance-partners/sk-finance', '/app/owner/enquiries', '/auth/callback', '/demo/anything', '/robots.txt', '/og-image.jpg', '/brand/lw-mark-sm.webp', '/site.webmanifest']) {
+  const r = await fetch(BASE + p, { redirect: 'manual' });
+  check(r.status === 200, `${p}: 200`, `${r.status}`);
+}
+
+// 7. Stage C: titles unique and short enough, structured data valid and honest
+const PAGES = ['/', '/inventory', '/finance', '/finance-partners', '/gold-loan', '/service', '/service/book', '/parts', '/reviews', '/contact', '/privacy', '/service/tractors', '/finance-partners/sk-finance'];
+const titles = new Map();
+for (const p of [...PAGES, ...PAGES.map((x) => (x === '/' ? '/hi' : `/hi${x}`))]) {
+  const { html } = await get(p);
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1]?.replace(/&amp;/g, '&') ?? '';
+  titles.set(p, title);
+  const lds = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  let ok = lds.length === 1; let graph = [];
+  try { graph = JSON.parse(lds[0])['@graph'] ?? []; } catch { ok = false; }
+  const types = graph.map((n) => n['@type']);
+  check(ok && types.some((t) => /Page$/.test(t)), `${p}: one valid JSON-LD block with a page node (${types.join(', ')})`);
+  check(!/aggregateRating|"review"|openingHours/i.test(lds[0] ?? ''), `${p}: no ratings, reviews or unconfirmed opening hours in structured data`);
+  if (p !== '/' && p !== '/hi') check(types.includes('BreadcrumbList'), `${p}: breadcrumb data`);
+  check(!/Opening hours|खुलने का समय/.test(html), `${p}: unconfirmed opening hours not in the page summary`);
+}
+const homeGraph = JSON.parse((await get('/')).html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+const biz = homeGraph.find((n) => n['@type'] === 'AutoDealer');
+check(biz && biz.address?.addressLocality === 'Bawdikheda' && biz.telephone && homeGraph.some((n) => n['@type'] === 'WebSite') && !biz.geo, 'home: AutoDealer (address, phone, no invented map position) and WebSite data');
+const uniq = new Set(titles.values());
+check(uniq.size === titles.size, `titles: all ${titles.size} pages (English and Hindi) have different titles`);
+const long = [...titles].filter(([, t]) => t.length > 75);
+check(long.length === 0, 'titles: none longer than 75 characters', long.map(([p, t]) => `${p} (${t.length})`).join(', '));
+const sk = (await get('/finance-partners/sk-finance')).html;
+check(/Vehicle Loan Information/.test(sk) && !/Vehicle Finance Partner/.test(sk), 'finance company not confirmed as partner: not called a partner');
+const unv = await get('/finance-partners/baid-finance');
+check(unv.status === 200 && /noindex/.test(robots(unv.html) ?? ''), 'finance company with unconfirmed identity: noindex');
+for (const p of ['/', '/inventory']) { const { html } = await get(p); check(!/10,000\+|10 locations|certified/i.test(html), `${p}: no unverified claims (10,000+ customers, 10 locations, "certified") in the HTML`); }
+
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);

@@ -1,31 +1,55 @@
-// Vercel Routing Middleware: runs on the server, only for vehicle pages (/vehicle/<id> and /hi/vehicle/<id>).
+// Vercel Routing Middleware: decides the HTTP status of website addresses before the page is served.
 //
-// A single-page app answers "200 OK" for every address, so a deleted vehicle used to look like a real page to
-// Google (a "soft 404"). Before the page is served, this checks the vehicle in the database:
-//   - available or reserved      → the normal page (nothing changes)
-//   - sold                       → 410 Gone: the page still opens for people (it shows "sold"), Google drops it
-//   - deleted / never existed    → 404 Not Found, with the app's "no longer available" page and links to stock
-//   - database slow or down      → the normal page (fail open: a real vehicle is never hidden by mistake)
-// 404/410 answers are marked noindex and cached for 5 minutes. No vehicle is ever redirected to the home page.
-// A 301 is used only where a genuine replacement exists; the database has no "replaced by" link yet, so there is none.
+// A single-page app answers "200 OK" for every address, so a deleted vehicle or a mistyped address used to look
+// like a real page to Google (a "soft 404"). Now:
+//   - known website pages (ROUTES below)                   → the normal page, unchanged
+//   - vehicle pages: available or reserved                 → normal page
+//                    sold                                  → 410 Gone (the page still opens for people and shows "sold")
+//                    deleted / never existed               → 404 Not Found
+//   - service category, finance company and spare-part pages: published → normal page; unknown → 404
+//   - sign-in, account and dashboard addresses              → normal page (already noindex; dashboards need a login)
+//   - any other address                                     → 404 Not Found
+//   - files (images, scripts, robots.txt, sitemap…)          → not checked here at all
+// 404/410 answers still open the website for people (the app shows its "not found" or "no longer available" page),
+// are marked noindex and are cached for 5 minutes. Nothing is ever redirected to the home page.
+// If the database is slow or down, or anything here fails, the page is served normally (fail open): a real page is
+// never hidden by mistake. A 301 is used only where a genuine replacement exists; there is none in the data today.
 import { next } from '@vercel/functions';
 
-export const config = { matcher: ['/vehicle/:path*', '/hi/vehicle/:path*'] };
+// every address except files (anything with a dot in the last part) and the asset folders
+export const config = { matcher: ['/((?!assets/|images/|brand/|fonts/|.*\\.[a-zA-Z0-9]{2,12}$).*)'] };
+
+/**
+ * The addresses the app has (src/App.tsx). The build stops if App.tsx gains a route that is missing here
+ * (scripts/verify-build.mjs), so a new page can never be answered with 404 by mistake.
+ * Website pages also exist under /hi (Hindi); sign-in, account and dashboard addresses do not.
+ */
+export const ROUTES = {
+  pages: ['/', '/inventory', '/finance', '/finance-partners', '/privacy', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact'],
+  private: ['/login', '/signup', '/staff-login', '/verify', '/recover', '/reset-password', '/auth', '/welcome', '/app', '/demo'],
+  dynamic: { '/vehicle': 'vehicle', '/service': 'service', '/finance-partners': 'partner', '/parts': 'part' },
+};
 
 const SUPABASE_URL = 'https://hmvigwwbphxphrhbyjxn.supabase.co';
 // publishable key: the same read-only key the website uses in the browser (row-level security applies)
 const KEY = 'sb_publishable_A9CzMEGrafFX8fnUwbtlXA_xj1Q1z9W';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
+
+async function rest(path, fetchImpl, body) {
+  const r = await fetchImpl(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined,
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(2500),
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
 
 /** 'live' | 'sold' | 'missing' | null (could not check) */
 export async function vehicleState(id, fetchImpl = fetch) {
   if (!UUID.test(id)) return 'missing';
   try {
-    const r = await fetchImpl(`${SUPABASE_URL}/rest/v1/vehicles?select=id,status&id=eq.${id}`, {
-      headers: { apikey: KEY, Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(2500),
-    });
-    if (!r.ok) return null;
-    const rows = await r.json();
+    const rows = await rest(`vehicles?select=id,status&id=eq.${id}`, fetchImpl);
     if (!Array.isArray(rows)) return null;
     if (!rows.length) return 'missing';
     return rows[0].status === 'sold' ? 'sold' : 'live';
@@ -34,10 +58,49 @@ export async function vehicleState(id, fetchImpl = fetch) {
   }
 }
 
-const fallbackPage = (hi) => `<!doctype html><html lang="${hi ? 'hi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>${hi ? 'यह वाहन अब उपलब्ध नहीं है' : 'Vehicle no longer available'} | LOVEWANSHI ENTERPRISES AND AUTO DEALER</title></head><body style="font:16px/1.6 Georgia,serif;max-width:640px;margin:40px auto;padding:0 20px;color:#1f2a26"><h1 style="color:#073B32">${hi ? 'यह वाहन अब उपलब्ध नहीं है' : 'This vehicle is no longer available'}</h1><p>${hi ? 'यह बिक चुका है या हटा दिया गया है।' : 'It has been sold or removed.'}</p><p><a href="${hi ? '/hi/inventory' : '/inventory'}">${hi ? 'उपलब्ध वाहन देखें' : 'See the vehicles available now'}</a> · <a href="tel:+917697272905">+91 7697272905</a></p></body></html>`;
+/** 'live' | 'missing' | null for the other catalogue pages */
+export async function catalogueState(kind, key, fetchImpl = fetch) {
+  try {
+    if (kind === 'service') {
+      if (!SLUG.test(key)) return 'missing';
+      const rows = await rest(`service_categories?select=slug&published=eq.true&slug=eq.${key}`, fetchImpl);
+      return Array.isArray(rows) ? (rows.length ? 'live' : 'missing') : null;
+    }
+    if (kind === 'part') {
+      if (!UUID.test(key)) return 'missing';
+      const rows = await rest(`spare_parts?select=id&published=eq.true&id=eq.${key}`, fetchImpl);
+      return Array.isArray(rows) ? (rows.length ? 'live' : 'missing') : null;
+    }
+    if (kind === 'partner') {
+      if (!SLUG.test(key)) return 'missing';
+      const rows = await rest('rpc/finance_directory', fetchImpl, { p_slug: key });
+      return Array.isArray(rows) ? (rows.some((p) => p.slug === key) ? 'live' : 'missing') : null;
+    }
+  } catch { /* could not check */ }
+  return null;
+}
+
+/** What an address is, without the database: 'page' | 'private' | 'vehicle' | 'service' | 'part' | 'partner' | 'unknown' */
+export function classify(pathname) {
+  let p = pathname.replace(/\/+$/, '') || '/';
+  const hi = p === '/hi' || p.startsWith('/hi/');
+  if (hi) p = p.slice(3) || '/';
+  if (ROUTES.pages.includes(p)) return { type: 'page' };
+  if (ROUTES.private.some((x) => p === x || p.startsWith(`${x}/`))) return { type: hi ? 'unknown' : 'private' };
+  for (const [prefix, type] of Object.entries(ROUTES.dynamic)) {
+    const m = p.match(new RegExp(`^${prefix}/([^/]+)$`));
+    if (m) return { type, key: decodeURIComponent(m[1]) };
+  }
+  return { type: 'unknown' };
+}
+
+const fallbackPage = (hi, vehicle) => {
+  const t = vehicle ? (hi ? 'यह वाहन अब उपलब्ध नहीं है' : 'This vehicle is no longer available') : (hi ? 'पेज नहीं मिला' : 'Page not found');
+  return `<!doctype html><html lang="${hi ? 'hi' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>${t} | LOVEWANSHI ENTERPRISES AND AUTO DEALER</title></head><body style="font:16px/1.6 Georgia,serif;max-width:640px;margin:40px auto;padding:0 20px;color:#1f2a26"><h1 style="color:#073B32">${t}</h1><p><a href="${hi ? '/hi' : '/'}">${hi ? 'होम पेज' : 'Home page'}</a> · <a href="${hi ? '/hi/inventory' : '/inventory'}">${hi ? 'उपलब्ध वाहन देखें' : 'See the vehicles available now'}</a> · <a href="tel:+917697272905">+91 7697272905</a></p></body></html>`;
+};
 
 /** The app page (so people still get the full website), marked noindex, with the right status code. */
-async function goneResponse(request, status, hi, fetchImpl) {
+async function errorResponse(request, status, hi, fetchImpl, vehicle = false) {
   let html = null;
   try {
     const r = await fetchImpl(new URL('/app.html', request.url), { headers: { cookie: request.headers.get('cookie') ?? '' }, signal: AbortSignal.timeout(2500) });
@@ -49,21 +112,28 @@ async function goneResponse(request, status, hi, fetchImpl) {
       }
     }
   } catch { /* use the small page below */ }
-  return new Response(html ?? fallbackPage(hi), {
+  return new Response(html ?? fallbackPage(hi, vehicle), {
     status,
     headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'public, max-age=0, s-maxage=300' },
   });
 }
 
-/** The decision itself (exported for tests/middleware.test.mjs, which passes a fake fetch). */
+/** The decision itself (exported for tests/seo.test.mjs, which passes a fake fetch). */
 export async function handle(request, fetchImpl) {
   try {
     const { pathname } = new URL(request.url);
-    const m = pathname.match(/^(\/hi)?\/vehicle\/([^/]+)\/?$/);
-    if (!m) return next();
-    const state = await vehicleState(decodeURIComponent(m[2]), fetchImpl);
-    if (state === 'sold') return goneResponse(request, 410, !!m[1], fetchImpl);
-    if (state === 'missing') return goneResponse(request, 404, !!m[1], fetchImpl);
+    const hi = pathname === '/hi' || pathname.startsWith('/hi/');
+    const c = classify(pathname);
+    if (c.type === 'page' || c.type === 'private') return next();
+    if (c.type === 'unknown') return errorResponse(request, 404, hi, fetchImpl);
+    if (c.type === 'vehicle') {
+      const state = await vehicleState(c.key, fetchImpl);
+      if (state === 'sold') return errorResponse(request, 410, hi, fetchImpl, true);
+      if (state === 'missing') return errorResponse(request, 404, hi, fetchImpl, true);
+      return next();
+    }
+    const state = await catalogueState(c.type, c.key, fetchImpl);
+    if (state === 'missing') return errorResponse(request, 404, hi, fetchImpl);
     return next();
   } catch {
     return next();

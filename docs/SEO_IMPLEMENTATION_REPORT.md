@@ -178,3 +178,196 @@ Measured on the live website during the audit, for reference:
 3. **Google Search Console:** use a **Domain** property with the TXT record in Hostinger DNS (no code needed). An HTML-tag code also works: put it in the Vercel variable `GOOGLE_SITE_VERIFICATION`.
 4. **Optional, to test the preview before going live:** open `https://lovewanshi-platform-git-seo-enterprise-shrishti-creation-point.vercel.app/vehicle/00000000-0000-0000-0000-000000000000` while signed in to Vercel. It should show "This vehicle is no longer available", and the browser's network tab should show status 404.
 5. **Approval to go live.** Merging `seo-enterprise` into `main` deploys this to production, and the sitemap function must be deployed at the same moment. I will not do either without your approval.
+
+---
+
+## Stage C: On-page and local SEO (completed 26 December 2026, awaiting approval)
+
+### 1. Your additional requirements
+
+| # | Requirement | What was done |
+|---|---|---|
+| 1 | **Business hours:** do not assume, keep flagged | Hours are **removed** from everything Stage B added: page summaries and search data. They return only when `hoursConfirmed` is set to `true` in `src/lib/seo-routes.json` (a test checks this). The existing Contact page and footer still show their two different versions, unchanged. The conflict is flagged in `LOCAL_SEO_STRATEGY.md` §2 |
+| 2 | **Tractor listing "2025"** | Investigated; see §2 below. **Frontend fixed. Database not changed: a correction is proposed for your approval** |
+| 3 | **On-page SEO** | Every public page has a new unique title and description (English + Hindi), keyword-led headings where the old ones were slogans, breadcrumb data, and structured data. Details in §3 |
+| 4 | **Local SEO** | Bawdikheda is in the titles and headings where the service happens. Business data is limited to verified facts. Towns are **not** used until confirmed. Google Business Profile plan written. See `docs/LOCAL_SEO_STRATEGY.md` |
+| 5 | **Keyword strategy** | `docs/KEYWORD_STRATEGY.md`: 16 clusters covering all the topics you listed, the target page for each, and words we avoid. No invented search volumes |
+| 6 | **Finance companies** | No lender is called a partner unless confirmed; none is confirmed today. Details in §4 |
+| 7 | **Unknown addresses → 404** | Done. The server now answers **404** for every address the website does not have. Details in §5 |
+| 8 | **Testing** | All passed; see §7 |
+
+### 2. Tractor listing: investigation and proposed correction
+
+**What is stored in the database** (table `vehicles`, id `903f48f3-b882-4096-9e15-09eaefca7848`):
+
+| Field | Stored value | What it should hold |
+|---|---|---|
+| `brand` | `MAHINDRA 605 NOVO 4WILL` | Manufacturer only |
+| `model` | `2025` | Model name |
+| `year` | `2025` | Model year ✅ |
+| `description` | `Certified pre-owned MAHINDRA 605 NOVO 4WILL 2025 available at Bawdikheda.` | Neutral text, written automatically |
+
+**Why the heading showed "2025":**
+- The page heading displayed **only the `model` field**, and the model field contains the year.
+- The data was typed into the wrong boxes. The Owner → Vehicles form had no examples or hints for Brand and Model.
+
+**Fixed in code (no data changed):**
+- The vehicle heading now shows **brand + model**. Titles no longer repeat the year when the model text already contains it.
+- The Owner → Vehicles form now has hints and examples: Brand "e.g. Mahindra"; Model "e.g. 605 Novo (the year has its own box)". This prevents the mix-up in future.
+- The automatic description used to say "Certified pre-owned …" for every used vehicle. That is an unverified claim. It now says "Used … (year) available at …" for new saves. Old text is shown neutrally on the website and in search data.
+
+**Proposed database correction.** I have **not** applied it; I need your OK and one fact from you:
+
+| Field | Now | Proposed |
+|---|---|---|
+| `brand` | MAHINDRA 605 NOVO 4WILL | **Mahindra** |
+| `model` | 2025 | **605 NOVO 4WILL** (as you typed it). If "4WILL" means four-wheel drive, the usual spelling is "605 NOVO 4WD". **Please tell me which is correct** |
+| `year` | 2025 | 2025 (unchanged) |
+| `description` | Certified pre-owned … | "Used Mahindra 605 NOVO 4WILL (2025) available at Bawdikheda." |
+
+- Manufacturer "Mahindra" comes from your own text; the 605 NOVO is a Mahindra model. Nothing is invented.
+- Alternatively, you can make the change yourself in **Owner → Vehicles → Edit** on that tractor.
+
+### 3. On-page SEO
+
+**Titles and descriptions** (`src/lib/seo-routes.json`, the single source for the app, the build and the tests):
+- New keyword-led titles for all 11 public pages, in English and Hindi.
+- **Short brand suffix** "| Lovewanshi" instead of the 41-character full name, so titles fit Google's width. All titles are at most 75 characters, and all 26 English and Hindi titles are different (tested).
+- Descriptions are 139–169 characters, factual, and never promise approval.
+
+**Headings (H1)**, keeping the same design and size:
+- Inventory: "Vehicle inventory" → **"Vehicles for sale"**
+- Finance: "Auto Finance" → **"Vehicle Finance"**
+- Finance companies: "Drive Your Dreams. Finance Made Easier." → **"Banks & finance companies for vehicle loans"**
+- Gold loan: "Gold Loan Application" → **"Gold Loan Assistance"**
+- Service centre: "Expert care for every machine that works for you." → **"Tractor, car & JCB service centre in Bawdikheda"**
+- Service category: "Tractors service" → **"Tractors service & repair"**
+- Vehicle: model only → **brand + model**
+- Home: the slogan heading is kept. The subtitle now reads "New & Used Tractors, Cars & JCB | Service Centre | Finance & Gold Loan".
+- Hindi translations were added for every new heading.
+
+**Unverified claims removed from public pages.** These were published before and are now flagged for you to restore if they are true:
+
+| Was | Now |
+|---|---|
+| "Trusted by 10,000+ Happy Customers" (home) | "Serving customers across Madhya Pradesh" |
+| "1 vehicles · 10 locations" (inventory) | "1 vehicles · Bawdikheda, Madhya Pradesh" |
+| "certified pre-owned … across our Madhya Pradesh network" | "New and used … at our Bawdikheda showroom, with finance help" |
+| "Certified used" (menu), "Used (certified)" (vehicle specs), "New & certified used" | "Used vehicles", "Used", "New & used" |
+| "a trusted service centre" | "a service centre" |
+| Gold loan: "Fair valuation at partner branches" | "Valuation is done by the bank or finance company" |
+
+**Structured data:** one shared builder, `src/lib/seo-schema.js`, used by both the app and the build. This rules out duplicate or conflicting blocks.
+
+| Page type | Data |
+|---|---|
+| Home | `AutoDealer` (name, Hindi name, address, phone, email, logo, Instagram, area served: Madhya Pradesh; **no hours, no map position, no rating**) + `WebSite` + `WebPage` |
+| Inventory, parts, finance companies list | `CollectionPage` + `BreadcrumbList` |
+| Finance, gold loan, service centre, service category | `WebPage` + `BreadcrumbList` + `Service` provided by the business |
+| Contact | `ContactPage` + `BreadcrumbList` |
+| Vehicle | `ItemPage` + `BreadcrumbList` + `Product`/`Offer` (real price, condition, photos) |
+| Other pages | `WebPage` + `BreadcrumbList` |
+
+Further rules:
+- Each page has **exactly one** JSON-LD block in its HTML (tested).
+- When a visitor moves to another page inside the app, the previous page's block is removed.
+- Hindi pages carry Hindi names and `/hi` addresses.
+
+**Internal links:**
+- Every page's HTML summary links to all main sections and has a breadcrumb trail.
+- Breadcrumb names now match the menu, for example "Vehicles for sale" and "Banks & finance companies".
+- Topic landing pages (Stage D/E) will add more contextual links.
+
+### 4. Finance companies: transparency
+
+- The list page is now **"Banks & finance companies"**, not "Our banking & finance partners". It says plainly: *Only lenders marked "Official partner" have a confirmed arrangement with LOVEWANSHI. Others are listed for information.*
+- Lender pages:
+  - The title is "`<Lender>` — Vehicle Loan Information". "Vehicle Finance Partner" appears only when you have confirmed the partnership.
+  - A visible note reads: *A partnership between LOVEWANSHI and `<Lender>` is not confirmed yet. This page is for information; `<Lender>` alone decides eligibility, interest rates, terms and approval.* (also in Hindi)
+  - Descriptions say "Partnership not yet confirmed".
+- **The 5 lenders whose identity itself is unconfirmed are noindex** and left out of the new sitemap: IndoStar, Tiger Finance, Vastu Finance, Dugar Finance, Baid Finance.
+- The other 8 are indexable as information pages: SK Finance, Axis Bank, AU Small Finance Bank, Cholamandalam, Kogta, Kotak Mahindra Bank, TVS Credit, ICICI Bank.
+- The "Official partner" badge already depended on the database flag. No lender has it today.
+
+### 5. Unknown addresses now answer 404
+
+`middleware.js` now runs on every page address (not on files):
+
+| Address | Answer |
+|---|---|
+| Website pages (`/`, `/finance` … and the same under `/hi/…`) | Normal page |
+| `/service/<category>` | 404 if no such published category |
+| `/finance-partners/<lender>` | 404 if no such lender |
+| `/parts/<id>` | 404 if no such published part |
+| `/vehicle/<id>` | 404 if deleted or unknown, 410 if sold (Stage B) |
+| Sign-in, account and dashboard addresses | Unchanged (noindex, login required). `/hi/login` and similar are 404, since there are no Hindi sign-in pages |
+| **Anything else** (typos, old links, `/inventory/extra` …) | **404**, noindex. People still see the website's "page not found" page |
+| Database slow or down | Normal page (fail open) |
+
+**Safety:** the build now **stops** if `src/App.tsx` gains an address that the middleware does not know. A new page can never be answered with 404 by mistake.
+
+**Performance cost:**
+- Ordinary pages: none (under 1 ms of matching).
+- Vehicle, service-category, lender and part pages: one quick database check, about 0.25–0.35 s from this test machine. Usually less from Vercel's network.
+
+### 6. Files changed in Stage C
+
+| File | Change |
+|---|---|
+| `middleware.js` | All addresses: route list, catalogue checks, 404 for unknown |
+| `src/lib/seo-schema.js` + `.d.ts` (new) | Shared structured-data builder |
+| `src/lib/seo-routes.json` | New titles and descriptions (EN/HI), breadcrumb names, page types, services, short names, `hoursConfirmed: false`, Instagram |
+| `src/lib/seo.ts` | Short title suffix. Page structured data per route. `usePageLd`. Removes stale build-time data after navigation |
+| `scripts/seo-build.mjs` | Shared builder. Hours only when confirmed. Honest lender pages (noindex when identity unconfirmed). Better service descriptions. Neutral vehicle text |
+| `scripts/verify-build.mjs` | Build stops if an app address is unknown to the middleware |
+| `supabase/functions/sitemap/index.ts` | New format leaves out noindex lenders (still not deployed) |
+| `src/pages/site/VehicleDetail.tsx` | Heading brand + model, no repeated year, neutral description, "Used" instead of "Used (certified)" |
+| `src/pages/site/partners/FinancePartners.tsx` | Transparent wording, partnership note, noindex for unconfirmed identity |
+| `src/pages/site/service/ServiceCategory.tsx`, `Parts.tsx`, `Privacy.tsx` | Shared structured data. Better category description |
+| `src/components/site/FinanceHero.tsx`, `src/pages/site/GoldLoan.tsx`, `service/ServiceHome.tsx`, `Inventory.tsx`, `Navbar.tsx` | Headings and wording (§3) |
+| `src/i18n/dict.ts`, `src/i18n/hi.ts` | Wording without unverified claims. Hindi for new text |
+| `src/pages/owner/Pages.tsx` | Brand/Model hints. Automatic description without "Certified" |
+| `tests/seo.test.mjs` | Now 201 checks: 404s, titles, structured data, honesty checks |
+| `docs/KEYWORD_STRATEGY.md`, `docs/LOCAL_SEO_STRATEGY.md` (new) | Strategies |
+
+### 7. Tests
+
+| Test | Result |
+|---|---|
+| Production build (TypeScript, SEO pages, safety check including the new route check) | ✅ |
+| `tests/seo.test.mjs` | ✅ **201/201**. This includes 8 unknown addresses → 404, 12 real addresses and files → 200, one valid JSON-LD block per page (26 pages), no ratings or hours in data, unique titles at most 75 characters, honest lender wording, unconfirmed-identity lender noindex, and no "10,000+", "10 locations" or "certified" in the HTML |
+| `tests/smoke.mjs` on the build | ✅ **30/30** |
+| `tests/smoke.mjs` on the dev server | ✅ **30/30** |
+| Browser check of 13 pages (titles, H1, canonical, structured data), in-app navigation, and Hindi pages | ✅ No page errors. No leftover vehicle data after moving to Finance |
+| Visual check, phone and desktop: Home, Finance, Finance companies, a lender page, Gold loan, Service | ✅ Layout unchanged; new headings fit. One fix applied: the home subtitle was shortened, because on desktop the longer version ran under the banner photo |
+| Lighthouse (local, median of 3) | Finance 84 (LCP 3.5 s, CLS 0.05), Vehicle 90 (LCP 3.1 s, CLS 0). SEO **100**, Best practices **100** and Accessibility 96–100 on all 5 pages checked |
+| Supabase security advisor | No new findings: Stage C changed no database objects. Existing items are listed below |
+
+**Not tested:**
+- dashboards after sign-in (no staff passwords used)
+- real form submissions (would trigger live staff emails)
+- the preview on Vercel (behind Vercel login)
+
+### 8. Remaining issues
+
+1. **LCP is still 3.1–3.5 s** in the slow-4G simulation (target 2.5 s). This is planned for Stage G.
+2. **Finance page CLS is 0.05** (under the 0.1 limit). The new two-word heading can change line breaks when the web font arrives. A small fix is possible in Stage G.
+3. **Claims still on pages, for your review in Stage E:**
+   - Home strip: "Trusted Dealer — 100% Genuine", "Gold Loan — Quick Approval"
+   - Gold loan page: "Quick Approval", "Attractive Interest Rates"
+
+   Approval and rates are the lender's decision, so these should be reworded in Stage E (finance).
+4. **Existing security advisor items** (not caused by SEO work, listed for awareness):
+   - The database function `rls_auto_enable()` can be called by anyone. This should be locked down, which is a database change and needs your approval.
+   - "Leaked password protection" is off in Supabase Auth. You can switch it on: Authentication → Policies, or Security settings.
+   - The public form functions (`submit_*`) are public by design.
+5. **The sitemap function is still to be deployed** at go-live.
+
+### 9. Information needed from you
+
+1. **Opening hours:** the real hours, including Sunday. Then I'll publish them consistently: footer, contact page and search data.
+2. **Tractor data:** approve the correction in §2, and tell me whether the model is "605 NOVO 4WILL" or "605 NOVO 4WD".
+3. **Towns served:** which towns around Bawdikheda the business genuinely serves.
+4. **Pin code and district** of the showroom.
+5. **Claims:** are any of these true and provable? "10,000+ customers", "certified" used vehicles, other branches. If not, they stay removed.
+6. **Finance partners:** which lenders have a real arrangement with LOVEWANSHI. Mark them in Owner → Banks; the website then shows the "Official partner" badge and partner wording automatically.

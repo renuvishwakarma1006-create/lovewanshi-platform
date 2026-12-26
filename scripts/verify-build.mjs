@@ -54,6 +54,16 @@ for (const a of assets) need(readFileSync(join(DIST, 'app.html'), 'utf8').includ
 const last = (vercel.rewrites ?? []).at(-1);
 need(last && last.source === '/(.*)', 'vercel.json: the app fallback must be the last rewrite');
 
+// 5. every address the app has is known to the server's status check (middleware.js), so it is never answered 404
+const { classify } = await import('../middleware.js');
+const app = readFileSync('src/App.tsx', 'utf8');
+const sample = (path) => `/${path.replace(/:[a-zA-Z]+/g, 'x').replace(/\*$/, 'x')}`;
+for (const [, path] of app.matchAll(/^ {4}<Route path="([^"]+)"/gm)) if (path !== '*') {
+  for (const p of [sample(path), `/hi${sample(path)}`]) need(classify(p).type !== 'unknown', `middleware.js does not know the website page ${p} (add it to ROUTES)`);
+}
+for (const [, path] of app.matchAll(/^ {8}<Route path="([^"]+)"/gm)) if (path !== 'hi?') need(classify(sample(path)).type !== 'unknown', `middleware.js does not know the address /${path} (add it to ROUTES)`);
+need(existsSync('middleware.js'), 'middleware.js is missing');
+
 if (problems.length) {
   console.error(`\n[verify] BUILD STOPPED — ${problems.length} problem(s):\n  - ${problems.join('\n  - ')}\n`);
   process.exit(1);

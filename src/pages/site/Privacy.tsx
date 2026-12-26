@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom';
 import { PageHero } from '@/components/site/SiteLayout';
-import { useSeo, EXTRA_SEO } from '@/lib/seo';
+import { useSeo, usePageLd, EXTRA_SEO } from '@/lib/seo';
 import { useStore } from '@/store/AppStore';
 import { analyticsEnabled } from '@/lib/track';
 
 /** Plain-language privacy notice describing what this website actually collects. Owner to review with their adviser. */
 export default function Privacy() {
   const { state } = useStore();
-  useSeo({ title: 'Privacy policy', description: 'How LOVEWANSHI ENTERPRISES AND AUTO DEALER collects, uses and protects the information you share on this website.', path: '/privacy', hi: EXTRA_SEO['/privacy'].hi });
+  const m = EXTRA_SEO['/privacy'];
+  const ld = usePageLd({ path: '/privacy', title: m.title, description: m.description, crumbs: [['Privacy policy']], hiCrumbs: [['गोपनीयता नीति']], hiTitle: m.hi?.title, hiDescription: m.hi?.description });
+  useSeo({ title: m.title, description: m.description, path: '/privacy', hi: m.hi, jsonLd: ld });
   const s = state.settings;
   return (
     <>

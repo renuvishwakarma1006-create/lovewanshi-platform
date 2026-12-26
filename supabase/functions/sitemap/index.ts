@@ -27,7 +27,11 @@ Deno.serve(async (req) => {
   const rows: [string, string, string][] = FIXED.filter(([path]) => !(hiPath && path === '/service/track')).map(([path, pr]) => [path, today, pr]);
   for (const x of v.data ?? []) rows.push([`/vehicle/${x.id}`, day(x.listed_at), '0.9']);
   for (const x of c.data ?? []) rows.push([`/service/${x.slug}`, day(x.updated_at), '0.7']);
-  for (const x of (d.data ?? []) as { slug: string; last_verified_at: string | null }[]) if (x.slug) rows.push([`/finance-partners/${x.slug}`, day(x.last_verified_at), '0.6']);
+  // with ?hi=path, lenders whose identity is not confirmed (noindex pages) are left out
+  for (const x of (d.data ?? []) as { slug: string; last_verified_at: string | null; official_partner?: boolean; company_type?: string }[]) {
+    if (!x.slug || (hiPath && !x.official_partner && x.company_type === 'unverified')) continue;
+    rows.push([`/finance-partners/${x.slug}`, day(x.last_verified_at), '0.6']);
+  }
   for (const x of p.data ?? []) rows.push([`/parts/${x.id}`, day(x.updated_at), '0.5']);
   // every page exists in English and in Hindi; both are listed with hreflang alternates
   const alt = (path: string) => ['en', 'hi', 'x-default'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(l === 'hi' ? hiUrl(path) : SITE + path)}"/>`).join('');

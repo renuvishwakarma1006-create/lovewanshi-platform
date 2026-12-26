@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSeo, breadcrumbLd } from '@/lib/seo';
+import { useSeo, usePageLd } from '@/lib/seo';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck, Calculator, ChevronRight, PackageSearch } from 'lucide-react';
 import { Field, Select } from '@/components/ui';
@@ -20,14 +20,20 @@ export default function ServiceCategory() {
   const [request, setRequest] = useState<{ open: boolean; part: SparePart | null }>({ open: false, part: null });
 
   const category = cat?.categories.find((c) => c.slug === slug && c.published);
+  // a very short text in the catalogue (e.g. "Tractors service") is replaced by a useful description
+  const seoDesc = category ? ((category.description || category.tagline || '').length >= 70 ? (category.description || category.tagline)!.slice(0, 300)
+    : `Servicing and repairs for ${category.name.toLowerCase()} at the LOVEWANSHI service centre, Bawdikheda (MP): periodic service, repairs and spare parts. Book online and track your booking.`) : '';
+  const seoLd = usePageLd(category ? { path: `/service/${category.slug}`, title: `${category.name} service & repair`, description: seoDesc, image: category.image_url,
+    crumbs: [['Service centre', '/service'], [category.name]], hiCrumbs: [['सर्विस सेंटर', '/service'], [category.name]], hiTitle: `${category.name} सर्विस और रिपेयर`,
+    service: { name: `${category.name} service and repair`, serviceType: 'Vehicle servicing and repair' } } : null);
   useSeo({
     skip: !category,
     title: category ? `${category.name} Service & Repair` : 'Vehicle service',
-    description: category ? (category.description || category.tagline || `Book ${category.name.toLowerCase()} servicing and repairs at the LOVEWANSHI service centre, Bawdikheda (MP).`).slice(0, 300) : '',
+    description: seoDesc,
     path: `/service/${slug}`,
     image: category?.image_url ?? null,
     hi: category ? { title: `${category.name} सर्विस और रिपेयर`, description: `लववंशी सर्विस सेंटर, बावड़ीखेड़ा (म.प्र.) में ${category.name} की सर्विस और रिपेयर बुक करें। साफ़ अनुमान, असली पार्ट्स और स्टेटस ट्रैकिंग।` } : null,
-    jsonLd: category ? breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Service centre', path: '/service' }, { name: category.name, path: `/service/${category.slug}` }]) : null,
+    jsonLd: seoLd,
   });
   const brands = useMemo(() => (cat && category ? brandsFor(cat, category.id).filter((b) => b.published) : []), [cat, category]);
   const models = useMemo(() => (cat && category ? cat.models.filter((m) => m.category_id === category.id && m.published && (!brandId || m.brand_id === brandId)) : []), [cat, category, brandId]);
@@ -72,7 +78,7 @@ export default function ServiceCategory() {
         <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/80 to-navy-950/20" />
         <div className="container-x relative pb-14 pt-10 md:pb-20 md:pt-14">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-white/70"><Link to="/service" className="hover:text-white">Service centre</Link><ChevronRight size={13} /><span className="text-white">{category.name}</span></nav>
-          <h1 className="mt-4 max-w-2xl text-[40px] leading-[1.04] sm:text-[56px]">{category.name} <span className="font-elegant italic text-gold-300">service</span></h1>
+          <h1 className="mt-4 max-w-2xl text-[40px] leading-[1.04] sm:text-[56px]">{category.name} <span className="font-elegant italic text-gold-300">service &amp; repair</span></h1>
           <p className="mt-3 max-w-xl text-white/80">{category.description ?? category.tagline ?? 'Repairs, maintenance and spare parts.'}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to={bookHref()} className="btn btn-lg btn-gold"><CalendarCheck size={18} />Book an appointment</Link>

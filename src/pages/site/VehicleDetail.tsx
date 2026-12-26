@@ -11,7 +11,7 @@ import { VehicleFinancePartners } from '@/pages/site/partners/FinancePartners';
 import { inr, cn } from '@/lib/format';
 import { fmtDate } from '@/lib/date';
 import { CATEGORIES } from '@/data/catalog';
-import { useSeo, breadcrumbLd, SITE_URL } from '@/lib/seo';
+import { useSeo, usePageLd, SITE_URL } from '@/lib/seo';
 
 const VIEWS: { scene: Scene; flip?: boolean; zoom?: boolean; label: string }[] = [
   { scene: 'studio', label: 'Studio view' }, { scene: 'day', flip: true, label: 'Left side' }, { scene: 'dusk', label: 'Evening' }, { scene: 'studio', zoom: true, label: 'Detail' }, { scene: 'field', flip: true, label: 'On site' },
@@ -26,7 +26,21 @@ export default function VehicleDetail() {
   const [tab, setTab] = useState<'specs' | 'desc' | 'finance'>('specs');
   const [financeOpen, setFinanceOpen] = useState(false);
   const kind = v ? ({ tractor: 'Tractor', car: 'Car', pickup: 'Pickup', jcb: 'JCB / Backhoe loader', harvester: 'Harvester', matador: 'Matador' }[v.category] ?? v.category) : '';
-  const vName = v ? `${v.year} ${v.brand} ${v.model}` : '';
+  // the model text sometimes already contains the year ("605 NOVO 2025"): do not repeat it
+  const vName = v ? (String(v.model).includes(String(v.year)) ? `${v.brand} ${v.model}` : `${v.year} ${v.brand} ${v.model}`) : '';
+  // listings saved before the wording fix carry an automatic "Certified pre-owned" text: not a verified claim
+  const vDesc = v?.description ? v.description.replace(/^Certified pre-owned\b/i, 'Used') : '';
+  const ld = usePageLd(v ? {
+    path: `/vehicle/${v.id}`, title: vName, description: vDesc || vName, type: 'ItemPage', image: v.photos?.[0] ?? null,
+    crumbs: [['Vehicles for sale', '/inventory'], [vName]], hiCrumbs: [['बिक्री के लिए वाहन', '/inventory'], [vName]], hiTitle: vName,
+    extra: [{ '@type': 'Product', '@id': `${SITE_URL}/vehicle/${v.id}#product`, name: vName, category: kind, brand: { '@type': 'Brand', name: v.brand }, model: v.model,
+        description: vDesc || `${v.condition === 'new' ? 'New' : 'Used'} ${vName} ${kind.toLowerCase()} in ${v.location}.`,
+        ...(v.photos?.length ? { image: v.photos } : {}),
+        offers: { '@type': 'Offer', price: v.price, priceCurrency: 'INR', url: `${SITE_URL}/vehicle/${v.id}`,
+          availability: v.status === 'sold' ? 'https://schema.org/SoldOut' : v.status === 'reserved' ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock',
+          itemCondition: v.condition === 'new' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
+          seller: { '@id': `${SITE_URL}/#business` } } }],
+  } : null);
   useSeo({
     skip: !v,
     title: v ? `${vName} — ${v.condition === 'new' ? 'New' : 'Used'} ${kind} for Sale in ${v.location}` : 'Vehicle',
@@ -39,16 +53,7 @@ export default function VehicleDetail() {
       return { title: `${vName} — ${c} ${k} बिक्री के लिए, ${v.location}`, description: `${v.location}, मध्य प्रदेश में ${inr(v.price)} में ${c} ${vName} ${k}।${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}। फोटो, पूरी जानकारी और आसान लोन — लववंशी।` };
     })() : null,
     noindex: v?.status === 'sold',
-    jsonLd: v ? [
-      { '@context': 'https://schema.org', '@type': 'Product', name: vName, category: kind, brand: { '@type': 'Brand', name: v.brand }, model: v.model,
-        description: v.description || `${v.condition === 'new' ? 'New' : 'Used'} ${vName} ${kind.toLowerCase()} in ${v.location}.`,
-        ...(v.photos?.length ? { image: v.photos } : {}),
-        offers: { '@type': 'Offer', price: v.price, priceCurrency: 'INR', url: `${SITE_URL}/vehicle/${v.id}`,
-          availability: v.status === 'sold' ? 'https://schema.org/SoldOut' : v.status === 'reserved' ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock',
-          itemCondition: v.condition === 'new' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
-          seller: { '@id': `${SITE_URL}/#business` } } },
-      breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Vehicles', path: '/inventory' }, { name: vName, path: `/vehicle/${v.id}` }]),
-    ] : null,
+    jsonLd: ld,
   });
   // a vehicle that no longer exists is hidden from Google (the server also answers 404 for it: see middleware.js)
   useSeo({ skip: !!v || !publicReady, title: 'Vehicle no longer available', description: 'This vehicle has been sold or removed. See the vehicles available now at LOVEWANSHI, Bawdikheda (MP).', path: `/vehicle/${id}`, noindex: true });
@@ -117,14 +122,14 @@ export default function VehicleDetail() {
               <div className="mt-5">
                 {tab === 'specs' && (
                   <dl className="grid gap-x-8 sm:grid-cols-2">
-                    {Object.entries({ Brand: v.brand, Model: v.model, Category: cat.en, Condition: v.condition === 'new' ? 'New' : 'Used (certified)', ...v.specs, Location: `${v.location}, MP` }).map(([k, val]) => (
+                    {Object.entries({ Brand: v.brand, Model: v.model, Category: cat.en, Condition: v.condition === 'new' ? 'New' : 'Used', ...v.specs, Location: `${v.location}, MP` }).map(([k, val]) => (
                       <div key={k} className="flex justify-between gap-4 border-b border-[#eef0f4] py-3 text-sm"><dt className="text-ink-faint">{k}</dt><dd className="text-right font-medium">{val}</dd></div>
                     ))}
                   </dl>
                 )}
                 {tab === 'desc' && (
                   <div className="space-y-4 text-[15px] leading-relaxed text-ink-soft">
-                    <p>{v.description}</p>
+                    <p>{vDesc}</p>
                     <ul className="grid gap-2 sm:grid-cols-2">
                       {['RC & insurance verified', v.condition === 'new' ? 'Manufacturer warranty' : '120-point inspection', 'Free first service', 'Exchange accepted'].map((x) => <li key={x} className="flex items-center gap-2 text-sm"><BadgeCheck size={16} className="text-emerald-600" />{x}</li>)}
                     </ul>
@@ -151,7 +156,7 @@ export default function VehicleDetail() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-caps text-[11.5px] text-gold-700">{v.brand}</p>
-                  <h1 className="mt-1 font-display text-2xl font-semibold leading-tight">{v.model}</h1>
+                  <h1 className="mt-1 font-display text-2xl font-semibold leading-tight">{v.brand} {v.model}</h1>
                   <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-faint"><MapPin size={14} />{v.location}, Madhya Pradesh</p>
                 </div>
                 <div className="flex gap-1.5">

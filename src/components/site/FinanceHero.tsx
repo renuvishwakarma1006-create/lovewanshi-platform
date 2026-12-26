@@ -46,7 +46,7 @@ export function FinanceHero() {
         {/* headline */}
         <div className="max-w-[620px]">
           <p className="font-caps flex items-center gap-3 text-[11.5px] text-navy-900"><span className="h-px w-10 bg-navy-900/60" />Lovewanshi Enterprises<span className="h-px w-10 bg-navy-900/60" /></p>
-          <h1 className="mt-4 text-[54px] leading-[0.98] text-navy-900 sm:text-[72px] xl:text-[84px]">Auto Finance</h1>
+          <h1 className="mt-4 text-[54px] leading-[0.98] text-navy-900 sm:text-[72px] xl:text-[84px]">Vehicle Finance</h1>
           <p className="mt-3 text-[26px] leading-tight text-navy-900 sm:text-[34px]">
             <span className="font-soft-serif">Drive your dreams with </span>
             <span className="relative inline-block font-elegant text-gradient-amber">easy finance

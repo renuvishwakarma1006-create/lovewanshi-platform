@@ -2,7 +2,7 @@ export type Lang = 'en' | 'hi';
 
 const en = {
   'hero.badge': 'Your Trusted Auto Partner', 'hero.with': 'With Lovewanshi', 'hero.s1': 'Drive Your Dreams', 'hero.s2': 'Power Your Fields', 'hero.s3': 'Finance Made Easy', 'hero.s4': 'Built For Hard Work',
-  'hero.services': 'New & Used Vehicles | Service Centre | Finance & Gold Loan', 'hero.trustedBy': 'Trusted by 10,000+ Happy Customers',
+  'hero.services': 'New & Used Tractors, Cars & JCB | Service Centre | Finance & Gold Loan', 'hero.trustedBy': 'Serving customers across Madhya Pradesh',
   'range.eyebrow': 'Our Wide Range Of', 'range.title': 'Vehicles', 'range.sub': 'From new to used, we have everything you need!',
   'tr.dealer': 'Trusted Dealer', 'tr.dealerSub': '100% Genuine', 'tr.service': 'Service Centre', 'tr.serviceSub': 'Expert Care', 'tr.finance': 'Easy Finance', 'tr.financeSub': 'Multiple Banks',
   'tr.gold': 'Gold Loan', 'tr.goldSub': 'Quick Approval', 'tr.support': 'Customer Support', 'tr.supportSub': 'Always With You',
@@ -24,7 +24,7 @@ const en = {
   // hero
   'hero.eyebrow': 'Bawdikheda · Madhya Pradesh',
   'hero.title1': 'Drive home the', 'hero.title2': 'right vehicle.',
-  'hero.sub': 'New and certified pre-owned tractors, cars, pickups, JCBs and harvesters — with bank finance, a trusted service centre and gold-loan assistance, all under one roof.',
+  'hero.sub': 'New and used tractors, cars, pickups, JCBs and harvesters — with help for bank finance, a service centre and gold-loan assistance, all under one roof.',
   'hero.cta': 'Explore vehicles', 'hero.cta2': 'Apply for finance',
   'search.buy': 'Buy', 'search.sell': 'Sell', 'search.finance': 'Finance',
   'search.category': 'Vehicle type', 'search.budget': 'Budget', 'search.location': 'Location', 'search.go': 'Search',
@@ -33,7 +33,7 @@ const en = {
   // sections
   'sec.categories': 'Browse by category', 'sec.categories.sub': 'From the farm to the highway — find the machine that works as hard as you do.',
   'sec.featured': 'Featured vehicles', 'sec.featured.sub': 'Hand-picked by our team this week.', 'sec.viewAll': 'View all vehicles',
-  'sec.newUsed': 'New & certified used', 'sec.new': 'New vehicles', 'sec.used': 'Certified used',
+  'sec.newUsed': 'New & used', 'sec.new': 'New vehicles', 'sec.used': 'Used vehicles',
   'sec.why': 'Why choose Lovewanshi', 'sec.why.sub': 'A dealership built on relationships, not just transactions.',
   'why.1.t': 'Verified vehicles', 'why.1.d': '120-point inspection and clear documents on every pre-owned vehicle.',
   'why.2.t': 'Same-day finance', 'why.2.d': 'Loan options from leading banks and NBFCs, with doorstep documentation.',
@@ -52,7 +52,7 @@ const en = {
   'common.vehicles': 'vehicles', 'common.year': 'Year', 'common.price': 'Price', 'common.location': 'Location', 'common.reset': 'Reset filters',
   'common.name': 'Full name', 'common.mobile': 'Mobile number', 'common.message': 'Message', 'common.status': 'Status', 'common.all': 'All',
   // inventory
-  'inv.title': 'Vehicle inventory', 'inv.sub': 'Search new and certified pre-owned vehicles across our Madhya Pradesh network.',
+  'inv.title': 'Vehicles for sale', 'inv.sub': 'New and used tractors, cars, pickups, JCB, harvesters and matadors at our Bawdikheda showroom, with finance help.',
   'inv.searchPh': 'Search by brand or model…', 'inv.category': 'Category', 'inv.condition': 'Condition', 'inv.brand': 'Brand', 'inv.priceRange': 'Price range',
   'inv.sort': 'Sort by', 'inv.sort.newest': 'Newest first', 'inv.sort.priceAsc': 'Price: low to high', 'inv.sort.priceDesc': 'Price: high to low',
   'inv.results': 'vehicles found', 'inv.empty': 'No vehicles match your filters.', 'inv.filters': 'Filters',
@@ -81,7 +81,7 @@ export type DictKey = keyof typeof en;
 
 const hi: Partial<Record<DictKey, string>> = {
   'hero.badge': 'आपका भरोसेमंद ऑटो पार्टनर', 'hero.with': 'लववंशी के साथ', 'hero.s1': 'अपने सपनों की सवारी', 'hero.s2': 'खेतों को दें ताकत', 'hero.s3': 'आसान फाइनेंस', 'hero.s4': 'मेहनत के लिए बने',
-  'hero.services': 'नए और पुराने वाहन | सर्विस सेंटर | फाइनेंस और गोल्ड लोन', 'hero.trustedBy': '10,000+ खुश ग्राहकों का भरोसा',
+  'hero.services': 'नए और पुराने ट्रैक्टर, कार और जेसीबी | सर्विस सेंटर | फाइनेंस और गोल्ड लोन', 'hero.trustedBy': 'पूरे मध्य प्रदेश के ग्राहकों की सेवा में',
   'range.eyebrow': 'हमारी विस्तृत रेंज', 'range.title': 'वाहन', 'range.sub': 'नए से लेकर पुराने तक, आपकी हर ज़रूरत के लिए!',
   'tr.dealer': 'भरोसेमंद डीलर', 'tr.dealerSub': '100% असली', 'tr.service': 'सर्विस सेंटर', 'tr.serviceSub': 'विशेषज्ञ देखभाल', 'tr.finance': 'आसान फाइनेंस', 'tr.financeSub': 'कई बैंक',
   'tr.gold': 'गोल्ड लोन', 'tr.goldSub': 'जल्दी मंज़ूरी', 'tr.support': 'ग्राहक सहायता', 'tr.supportSub': 'हमेशा आपके साथ',
@@ -101,14 +101,14 @@ const hi: Partial<Record<DictKey, string>> = {
   'nav.reviews': 'समीक्षाएँ', 'nav.contact': 'संपर्क', 'nav.login': 'लॉगिन / साइन अप', 'nav.dashboard': 'मेरा डैशबोर्ड', 'nav.logout': 'लॉग आउट',
   'hero.eyebrow': 'बावड़ीखेड़ा · मध्य प्रदेश',
   'hero.title1': 'घर लाइए', 'hero.title2': 'सही वाहन।',
-  'hero.sub': 'नए और प्रमाणित पुराने ट्रैक्टर, कार, पिकअप, जेसीबी और हार्वेस्टर — बैंक फाइनेंस, भरोसेमंद सर्विस सेंटर और गोल्ड लोन सहायता के साथ, सब एक ही जगह।',
+  'hero.sub': 'नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी और हार्वेस्टर — बैंक फाइनेंस में मदद, सर्विस सेंटर और गोल्ड लोन सहायता के साथ, सब एक ही जगह।',
   'hero.cta': 'वाहन देखें', 'hero.cta2': 'फाइनेंस के लिए आवेदन',
   'search.buy': 'खरीदें', 'search.sell': 'बेचें', 'search.finance': 'फाइनेंस',
   'search.category': 'वाहन प्रकार', 'search.budget': 'बजट', 'search.location': 'स्थान', 'search.go': 'खोजें', 'search.any': 'कोई भी', 'search.all': 'सभी प्रकार',
   'stats.sold': 'वाहन डिलीवर', 'stats.customers': 'संतुष्ट ग्राहक', 'stats.banks': 'बैंक पार्टनर', 'stats.years': 'वर्षों का भरोसा',
   'sec.categories': 'श्रेणी के अनुसार देखें', 'sec.categories.sub': 'खेत से हाईवे तक — वह मशीन चुनें जो आपकी तरह मेहनत करे।',
   'sec.featured': 'विशेष वाहन', 'sec.featured.sub': 'इस सप्ताह हमारी टीम द्वारा चुने गए।', 'sec.viewAll': 'सभी वाहन देखें',
-  'sec.newUsed': 'नए और प्रमाणित पुराने', 'sec.new': 'नए वाहन', 'sec.used': 'प्रमाणित पुराने',
+  'sec.newUsed': 'नए और पुराने', 'sec.new': 'नए वाहन', 'sec.used': 'पुराने वाहन',
   'sec.why': 'लववंशी ही क्यों', 'sec.why.sub': 'रिश्तों पर बनी डीलरशिप, सिर्फ़ सौदों पर नहीं।',
   'why.1.t': 'जाँचे-परखे वाहन', 'why.1.d': 'हर पुराने वाहन की 120-पॉइंट जाँच और साफ़ दस्तावेज़।',
   'why.2.t': 'उसी दिन फाइनेंस', 'why.2.d': 'प्रमुख बैंकों और NBFC से लोन, घर पर दस्तावेज़ सहायता।',
@@ -125,7 +125,7 @@ const hi: Partial<Record<DictKey, string>> = {
   'common.new': 'नया', 'common.used': 'पुराना', 'common.learnMore': 'और जानें', 'common.applyNow': 'अभी आवेदन करें', 'common.bookService': 'सर्विस बुक करें',
   'common.vehicles': 'वाहन', 'common.year': 'वर्ष', 'common.price': 'कीमत', 'common.location': 'स्थान', 'common.reset': 'फ़िल्टर हटाएँ',
   'common.name': 'पूरा नाम', 'common.mobile': 'मोबाइल नंबर', 'common.message': 'संदेश', 'common.status': 'स्थिति', 'common.all': 'सभी',
-  'inv.title': 'वाहन सूची', 'inv.sub': 'मध्य प्रदेश में हमारे नेटवर्क पर नए और प्रमाणित पुराने वाहन खोजें।',
+  'inv.title': 'बिक्री के लिए वाहन', 'inv.sub': 'हमारे बावड़ीखेड़ा शोरूम पर नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी, हार्वेस्टर और मेटाडोर, लोन सहायता के साथ।',
   'inv.searchPh': 'ब्रांड या मॉडल से खोजें…', 'inv.category': 'श्रेणी', 'inv.condition': 'स्थिति', 'inv.brand': 'ब्रांड', 'inv.priceRange': 'कीमत सीमा',
   'inv.sort': 'क्रमबद्ध करें', 'inv.sort.newest': 'नवीनतम पहले', 'inv.sort.priceAsc': 'कीमत: कम से अधिक', 'inv.sort.priceDesc': 'कीमत: अधिक से कम',
   'inv.results': 'वाहन मिले', 'inv.empty': 'आपके फ़िल्टर से कोई वाहन नहीं मिला।', 'inv.filters': 'फ़िल्टर',

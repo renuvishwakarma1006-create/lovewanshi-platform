@@ -42,7 +42,7 @@ export default function ServiceHome() {
         <div className="container-x relative grid gap-10 pb-16 pt-14 md:pb-24 md:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-end">
           <div className="animate-[fadeUp_.7s_ease-out_both]">
             <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-300"><span className="h-px w-10 bg-gold-400" />Service centre & spare parts</p>
-            <h1 className="mt-4 max-w-2xl text-[42px] leading-[1.02] sm:text-[62px]">Expert care for every <span className="font-elegant italic text-gold-300">machine</span> that works for you.</h1>
+            <h1 className="mt-4 max-w-2xl text-[42px] leading-[1.02] sm:text-[62px]">Tractor, car &amp; JCB <span className="font-elegant italic text-gold-300">service</span> centre in Bawdikheda</h1>
             <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-white/80">Tractors, cars, harvesters, JCB and construction equipment, Matadors and pickups — book a service, see transparent charges, track the work and request spare parts in one place.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/service/book" className="btn btn-lg btn-gold"><CalendarCheck size={18} />Book a service</Link>

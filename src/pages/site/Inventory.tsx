@@ -278,7 +278,7 @@ export default function Inventory() {
 
   return (
     <>
-      <PageHero eyebrow={`${stock.length} vehicles · 10 locations`} title={t('inv.title')} sub={t('inv.sub')}>
+      <PageHero eyebrow={`${stock.length} vehicles · Bawdikheda, Madhya Pradesh`} title={t('inv.title')} sub={t('inv.sub')}>
         <div className="mt-8 max-w-xl"><SearchBox value={q} onChange={(v) => set('q', v)} placeholder={t('inv.searchPh')} /></div>
       </PageHero>
       <section className="bg-surface-muted py-10">

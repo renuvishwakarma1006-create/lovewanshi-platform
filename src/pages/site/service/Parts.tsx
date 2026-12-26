@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSeo, breadcrumbLd } from '@/lib/seo';
+import { useSeo, usePageLd } from '@/lib/seo';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BadgeCheck, ChevronRight, PackageSearch, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import { Button, SearchBox, Select } from '@/components/ui';
@@ -138,6 +138,8 @@ export function PartDetail() {
   const [img, setImg] = useState(0);
   const [requestOpen, setRequestOpen] = useState(false);
   const seoPart = parts.data?.parts.find((p) => p.id === id && p.published);
+  const partLd = usePageLd(seoPart ? { path: `/parts/${seoPart.id}`, title: seoPart.name, description: `${seoPart.name}${seoPart.brand ? ` by ${seoPart.brand}` : ''} at the LOVEWANSHI parts desk, Bawdikheda (MP).`, type: 'ItemPage', image: seoPart.images?.[0] ?? null,
+    crumbs: [['Spare parts', '/parts'], [seoPart.name]], hiCrumbs: [['स्पेयर पार्ट्स', '/parts'], [seoPart.name]], hiTitle: seoPart.name } : null);
   useSeo({
     skip: !seoPart,
     title: seoPart ? `${seoPart.name}${seoPart.brand ? ` (${seoPart.brand})` : ''} — Spare Part` : 'Spare part',
@@ -145,7 +147,7 @@ export function PartDetail() {
     path: `/parts/${id}`,
     image: seoPart?.images?.[0] ?? null,
     hi: seoPart ? { title: `${seoPart.name}${seoPart.brand ? ` (${seoPart.brand})` : ''} — स्पेयर पार्ट`, description: `${seoPart.name}${seoPart.brand ? `, ${seoPart.brand}` : ''}${seoPart.sku ? `, पार्ट नंबर ${seoPart.sku}` : ''}। लववंशी पार्ट्स डेस्क, बावड़ीखेड़ा (म.प्र.) पर ${seoPart.stock_status === 'out-of-stock' ? 'उपलब्धता पूछें' : 'उपलब्ध'}।` } : null,
-    jsonLd: seoPart ? breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Spare parts', path: '/parts' }, { name: seoPart.name, path: `/parts/${seoPart.id}` }]) : null,
+    jsonLd: partLd,
   });
   if (cat.loading || parts.loading) return <LoadingBlock className="py-32" />;
   if (cat.error || parts.error) return <div className="container-x py-24"><ErrorBlock message={cat.error || parts.error} onRetry={() => { void cat.reload(); void parts.reload(); }} /></div>;

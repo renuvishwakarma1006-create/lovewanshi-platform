@@ -1,17 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import SEO from './seo-routes.json';
 import { useI18n } from '@/i18n/I18nProvider';
+import { pageGraph } from './seo-schema.js';
 
 export const SITE_URL = SEO.site.url;
 const SITE_NAME = SEO.site.name;
 const DEFAULT_IMAGE = `${SITE_URL}${SEO.site.image}`;
 
-export type HiMeta = { title: string; description: string };
-type RouteMeta = { title: string; description: string; noindex?: boolean; hi?: HiMeta };
+export type HiMeta = { title: string; description: string; crumb?: string };
+type RouteMeta = { title: string; description: string; noindex?: boolean; hi?: HiMeta; crumb?: string; parent?: string; type?: string; service?: { name: string; serviceType: string } };
 export const ROUTE_SEO = SEO.routes as Record<string, RouteMeta>;
 export const EXTRA_SEO = SEO.extra as Record<string, RouteMeta>;
-const SITE_NAME_HI = SEO.site.nameHi;
 
 function setMeta(attr: 'name' | 'property', key: string, content: string | null) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -20,8 +20,9 @@ function setMeta(attr: 'name' | 'property', key: string, content: string | null)
   el.setAttribute('content', content);
 }
 const absolute = (src?: string | null) => (!src ? DEFAULT_IMAGE : /^https?:\/\//.test(src) ? src : `${SITE_URL}${src.startsWith('/') ? '' : '/'}${src}`);
-export const fullTitle = (title: string) => (title.includes('LOVEWANSHI') || title.includes('Lovewanshi') ? title : `${title} | ${SITE_NAME}`);
-const fullTitleHi = (title: string) => (title.includes('लववंशी') ? title : `${title} | ${SITE_NAME_HI}`);
+// short brand suffix keeps titles inside what Google shows (about 60 characters)
+export const fullTitle = (title: string) => (/lovewanshi/i.test(title) ? title : `${title} | ${SEO.site.shortName}`);
+const fullTitleHi = (title: string) => (title.includes('लववंशी') ? title : `${title} | ${SEO.site.shortNameHi}`);
 
 /** Hindi pages live under /hi (for example /hi/finance). These helpers convert between the two addresses. */
 export const isHindiPath = (pathname: string) => pathname === '/hi' || pathname.startsWith('/hi/');
@@ -78,6 +79,8 @@ export function useSeo({ title, description, path, image, jsonLd, noindex, skip,
     let script: HTMLScriptElement | null = null;
     // the page's own HTML may already carry the same data (written at build time): do not add it twice
     const already = ld && [...document.head.querySelectorAll('script[type="application/ld+json"]')].some((x) => x.textContent === ld);
+    // the page's own data replaces the build-time copy (which may belong to the page the visitor opened first)
+    if (ld && !already) document.head.querySelectorAll('script[type="application/ld+json"]:not([data-seo])').forEach((x) => x.remove());
     if (ld && !already) {
       script = document.createElement('script');
       script.type = 'application/ld+json';
@@ -94,10 +97,35 @@ export function RouteSeo() {
   const { pathname } = useLocation();
   const path = stripHindi(pathname === '/' ? '/' : pathname.replace(/\/$/, ''));
   const meta = ROUTE_SEO[path];
+  const { lang } = useI18n();
+  // after the first page, build-time structured data in the HTML no longer matches what is on screen
+  const first = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== first.current) document.head.querySelectorAll('script[type="application/ld+json"]:not([data-seo])').forEach((x) => x.remove());
+  }, [pathname]);
   // pages that are not listed (vehicle, partner, part and service-category pages, privacy) set their own tags
   useSeo({ title: meta?.title ?? SITE_NAME, description: meta?.description ?? '', path, noindex: meta?.noindex, skip: !meta, hi: meta?.hi,
-    jsonLd: path === '/' ? businessLd() : null });
+    jsonLd: meta && !meta.noindex ? routeLd(path, meta, lang) : null });
   return null;
+}
+
+/** Structured data for a fixed page (seo-routes.json): page, breadcrumb, and for service pages the service. */
+function routeLd(path: string, meta: RouteMeta, lang: string) {
+  const hi = lang === 'hi' && !!meta.hi;
+  const parent = meta.parent ? ROUTE_SEO[meta.parent] ?? EXTRA_SEO[meta.parent] : null;
+  const crumb = (m: RouteMeta) => (hi ? m.hi?.crumb : undefined) ?? m.crumb ?? m.title;
+  const crumbs: Array<[string, string?]> = [...(parent && meta.parent ? [[crumb(parent), meta.parent] as [string, string]] : []), [crumb(meta)]];
+  return pageGraph({ site: SEO.site, path, lang: hi ? 'hi' : 'en', title: hi ? meta.hi!.title : meta.title, description: hi ? meta.hi!.description : meta.description,
+    type: meta.type, crumbs, service: meta.service });
+}
+
+/** Structured data for any other page, in the visitor's language (see seo-schema.js). */
+export function usePageLd(o: { path: string; title: string; description: string; type?: string; crumbs: Array<[string, string?]>; hiCrumbs?: Array<[string, string?]>; hiTitle?: string; hiDescription?: string; extra?: object[]; image?: string | null; service?: { name: string; serviceType: string } } | null) {
+  const { lang } = useI18n();
+  if (!o) return null;
+  const hi = lang === 'hi' && !!o.hiTitle;
+  return pageGraph({ site: SEO.site, path: o.path, lang: hi ? 'hi' : 'en', title: hi ? o.hiTitle! : o.title, description: hi ? o.hiDescription ?? o.description : o.description,
+    type: o.type, crumbs: hi && o.hiCrumbs ? o.hiCrumbs : o.crumbs, extra: o.extra, image: o.image, service: o.service });
 }
 
 /** The business itself (shown on the home page). Details come from seo-routes.json — update them there if they change. */

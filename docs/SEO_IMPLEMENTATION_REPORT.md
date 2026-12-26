@@ -567,3 +567,175 @@ The vehicle breadcrumb links up to its category page. The cluster table now mark
 2. **Brands:** do you sell Mahindra, Swaraj and John Deere (the menu text)? Are you an authorised dealer for any brand?
 3. **Usage figure:** the tractor's "800 HRS". Is it engine hours as recorded by you? The category text says "engine hours as recorded by us".
 4. **Photos:** may I create 640-px copies of the 6 existing tractor photos in storage? This is new files only; nothing is overwritten.
+
+---
+
+## Stage E: Finance SEO (completed 26 December 2026, awaiting approval)
+
+**Starting point (reviewed before building):**
+- Stages A–D had already given `/finance`, `/gold-loan` and `/finance-partners` unique EN/HI titles, self canonicals, hreflang and breadcrumb/Service data.
+- Stage C had made lender pages honest ("partnership not confirmed").
+
+Stage E reuses all of that and adds only what was missing.
+
+### 1. Finance pages: what exists now
+
+| Address | Purpose | New in Stage E? |
+|---|---|---|
+| `/finance` | Hub: all loan types, the process, EMI example, enquiry form | Links to every loan page + gold loan, shared 4-step process, honest lender section |
+| `/finance/tractor-loan` | New and used tractor loans | ✅ new |
+| `/finance/car-loan` | New and used car / four-wheeler loans | ✅ new |
+| `/finance/jcb-loan` | JCB, backhoe loader and construction equipment loans | ✅ new |
+| `/finance/used-vehicle-loan` | Loans on any used vehicle in stock | ✅ new |
+| `/gold-loan` | Gold-loan assistance | Claims rewritten, consent added, links to loan pages |
+| `/finance-partners` and `/finance-partners/<lender>` | Lender information | **noindex** until a partnership is confirmed (see §4) |
+
+**Why only these pages:**
+- The existing finance enquiry form offers exactly these vehicle kinds and new/used, so each page matches a real option the business already handles.
+- Pickup, harvester, matador and commercial vehicles stay on the `/finance` hub. A separate page for each would repeat the same text (thin or duplicate pages).
+
+**Every new page has:**
+- English and Hindi versions with unique titles (at most 76 characters with the suffix) and descriptions
+- a keyword H1, a self canonical and reciprocal hreflang (`en` / `hi` / `x-default`, the same on both)
+- a visible breadcrumb (Home › Vehicle finance › `<loan>`) and the same in the data
+- a summary in the raw HTML, including the 4 steps
+
+### 2. The enquiry process, explained the same way everywhere
+
+This text is shared (`src/lib/finance-pages.js`, `FinanceSteps` component). It is on every loan page and the hub, in English and Hindi, and in the raw HTML:
+
+1. **Send an enquiry.** About 2 minutes; this is not a loan application.
+2. **We call you.** We explain the documents the lender usually asks for and agree which lender to approach. Documents are not sent with the enquiry; they are requested securely later.
+3. **The lender reviews.** It checks eligibility and may ask for more documents.
+4. **The lender decides.** The lender alone decides approval, the amount, the interest rate and the terms; if approved and accepted, the lender pays the loan.
+
+Also on every page:
+- **"Documents lenders usually ask for".** The existing list, with "the final list depends on the lender".
+- **A "Please note" box:**
+  - LOVEWANSHI is not a lender.
+  - Approval, amount, rate, fees and tenure are decided only by the lender.
+  - We do not promise approval, a fixed rate or a timeline.
+  - The EMI calculator is an example, not a quote.
+- **The full disclaimer**, which now states that LOVEWANSHI is not a lender and that a lender is a partner only where marked "Official partner".
+
+**Not stated anywhere** (never invented):
+- interest rates, processing fees, loan amounts or eligibility rules
+- turnaround times, bank logos or lender names
+- approval likelihood
+
+### 3. Unsupported claims removed or rewritten
+
+| Where | Was | Now |
+|---|---|---|
+| Gold loan page, hero points | Quick Approval · Secure & Trusted · Attractive Interest Rates · Easy Process | Simple Enquiry · Lender Values Your Gold · Rates Set by the Lender · Help at Every Step |
+| Gold loan page, "why" cards | "Get the best value for your gold" · "Fast processing & disbursal — Funds in hours, not days" · "100% secure & transparent — Gold kept in insured vaults" | "Valuation by the lender" · "One enquiry, then a call" · "Know the terms first — the lender explains the amount, rate and terms before you agree" |
+| Gold loan page | "Turn your gold into instant financial support", "get instant assistance!", "financial freedom you deserve", "Apply today — meet your financial needs!" | "Get financial support against your gold jewellery", "our team will call you", "The lender explains the amount, rate and terms before you decide", "Send an enquiry — we will call you" |
+| Home, finance and gold banners | Attractive interest rates · Fast approval · Quick Approval · "13 finance partners" | Banks & finance companies · Help with documents · Simple Enquiry · "Banks & finance companies" (the count shows only confirmed partners) |
+| Home trust strip | Trusted Dealer "100% Genuine" · Easy Finance "Multiple Banks" · Gold Loan "Quick Approval" | "New & Used Vehicles" · Finance Help "Banks & NBFCs" · Gold Loan "Enquiry Help" |
+| Home promo and "why us" | "attractive finance options from multiple leading banks" · "instant loans against your gold" · "Same-day finance … leading banks and NBFCs, with doorstep documentation" · "trusted gold-loan partners for fast disbursal" | Help applying with banks and finance companies · help with a loan enquiry against gold · "Finance help … The lender decides approval" · the lender values the gold and decides |
+| Home FAQ | "in-principle decision from our partner banks within 24–72 hours … collects documents at your village" · "every pre-owned vehicle goes through a 120-point inspection" | "How does vehicle finance work?" (the 4 steps; "how long depends on the lender") · "real photos, the price and the condition; you can inspect the vehicle before you decide" |
+| Finance hero | "Get the best financing options … with minimal hassle" | "Help applying for a loan … The lender decides approval and terms." |
+
+- Obsolete Hindi translations of the removed claims were deleted. A test checks that none of these phrases remain anywhere in the built app code.
+- **Kept as brand slogans** (not specific promises): "Drive your dreams with easy finance", "Finance Made Easy", "Your trusted partner for vehicle finance". Tell me if you want these reworded too.
+
+### 4. Lenders: confirmed partnerships only
+
+The database shows **0 confirmed partnerships** (all 13 lenders are `not_confirmed`). Therefore:
+
+| Place | Before | Now |
+|---|---|---|
+| Home lender strip, finance hero band, finance page lender grid, gold loan "partners", vehicle page "finance options", EMI planner bank comparison | All 13 lender names | Only confirmed partners. With none confirmed, the sections show "We help you apply with banks and finance companies; suitable lenders are suggested after your enquiry", or are hidden |
+| Finance enquiry form "Preferred finance company" | Checkboxes for all 13 | Only confirmed partners. Today only "Let LOVEWANSHI recommend" is shown. A lender pre-selected from its own page still works, and staff can assign any lender afterwards as before |
+| Gold enquiry form "Preferred bank / NBFC" | Lenders with a gold product (none) | Only confirmed partners with a gold product |
+| `/finance-partners` (list) | Indexable | **noindex**, no structured data, out of the sitemap, while it names any unconfirmed lender. It stays available to visitors as information |
+| `/finance-partners/<lender>` (13 pages) | 8 indexable | **All noindex**, no structured data, out of the sitemap. They become indexable automatically once confirmed |
+
+- **When you confirm a lender** in Owner → Banks (partnership confirmed), it is named, badged "Official partner", indexable and in the sitemap automatically.
+- **One exception:** the lender list page's noindex is also set at build time, so it needs a redeploy.
+
+### 5. Internal links added
+
+```
+Vehicle category pages ──► the matching loan page (tractors → tractor loan, cars → car loan, JCB → JCB loan)
+Vehicle pages ──► matching loan page (+ used vehicle loan for used vehicles)
+Lender pages ("finance options" box) ──► matching loan page
+Loan pages ──► stock of that kind (with live counts) · EMI example · gold loan · service page · the other loan pages · enquiry form
+/finance hub ──► every loan page + gold loan
+/gold-loan ──► every loan page ("Buying a vehicle?")
+```
+
+The raw HTML of `/finance`, `/gold-loan` and each loan page also contains these links, for crawlers that don't run JavaScript.
+
+### 6. Structured data
+
+| Page | Data |
+|---|---|
+| Loan pages | `WebPage` + `BreadcrumbList` + `Service` (provider: the business, `serviceType` "Loan application assistance (LOVEWANSHI is not a lender)", area: Madhya Pradesh) |
+| `/finance`, `/gold-loan` | `WebPage` + `BreadcrumbList` + `Service` (since Stage C) |
+
+**Not used:** `FinancialProduct`, `LoanOrCredit`, interest rates or ratings. LOVEWANSHI does not offer the loans, and no rates exist.
+
+Unconfirmed lender pages carry **no** structured data. Tests check all of this.
+
+### 7. Forms: mobile, consent, privacy
+
+- **Vehicle finance enquiry** (all finance pages):
+  - It already required consent, with a privacy-policy link.
+  - On loan pages it now starts with the right vehicle kind (and "used" on the used-vehicle page).
+  - The mobile Call / WhatsApp / Enquire bar scrolls to it.
+- **Gold-loan enquiry:**
+  - **Added a required consent checkbox** with a privacy link: *contact by LOVEWANSHI and the bank or finance company by call, SMS or WhatsApp; LOVEWANSHI is not a lender; the lender values the gold and decides the loan*.
+  - It is required before sending, as on the vehicle finance form.
+  - *Note:* the consent is enforced in the form. The gold-lead database function has no consent field, so it is not stored. Storing it needs a database change (your approval).
+- **Customer data is not exposed to search engines:**
+  - Forms send data only to the existing database functions (POST, never in the address).
+  - Success screens show only a reference number.
+  - Account and dashboard pages are noindex.
+  - GA4 (when enabled) never receives personal data (Stage B).
+
+### 8. Files changed in Stage E
+
+| File | Change |
+|---|---|
+| `src/lib/finance-pages.js` + `.d.ts` (new) | Loan pages (EN/HI), the 4 steps, `financePathFor()` |
+| `src/pages/site/FinanceTopic.tsx` (new), `src/components/site/FinanceSteps.tsx` (new) | Loan page; shared process and documents |
+| `src/pages/site/Finance.tsx`, `src/components/site/FinanceHero.tsx`, `EmiPlanner.tsx`, `ApplyBanners.tsx`, `src/pages/site/Home.tsx`, `GoldLoan.tsx` | Confirmed lenders only, claims rewritten, links |
+| `src/components/finance/EnquiryForm.tsx`, `src/components/shared/Forms.tsx` | Confirmed-lender picker, vehicle kind preset, gold consent, neutral success text |
+| `src/pages/site/partners/FinancePartners.tsx`, `src/services/financePartners.ts`, `src/services/live.ts`, `src/types` | noindex rules, links to loan pages, disclaimer, `official` flag on lenders |
+| `src/pages/site/VehicleCategory.tsx`, `VehicleDetail.tsx`, `src/components/site/WhatsAppButton.tsx`, `src/App.tsx` | Finance links, mobile bar, route |
+| `src/i18n/dict.ts`, `src/i18n/hi.ts` | Rewritten wording (EN/HI); obsolete claim translations removed |
+| `middleware.js`, `scripts/seo-build.mjs`, `scripts/verify-build.mjs`, `supabase/functions/sitemap/index.ts` | Loan pages known, built and in the sitemap; lender noindex rules; still not deployed |
+| `tests/seo.test.mjs`, `tests/smoke.mjs`, `docs/KEYWORD_STRATEGY.md` | Tests; statuses |
+
+### 9. Tests
+
+| Test | Result |
+|---|---|
+| Production build (TypeScript, 53 EN/HI pages, safety check) | ✅ |
+| `tests/seo.test.mjs` | ✅ **338/338**. This includes:<br>• 4 loan pages × 2 languages: 200, self canonical, reciprocal hreflang, Service + breadcrumb, the 4 steps in the raw HTML, **no rates, no approval/speed promises, no unconfirmed lender names**<br>• `/finance/not-a-loan` → 404<br>• lender list and all 13 lender pages noindex with no structured data<br>• home, finance, gold, inventory, category and vehicle pages free of unconfirmed lender names and banned claims<br>• **the built app code contains none of the removed claims**<br>• the hub links to every loan page<br>• the sitemap function knows every loan page |
+| `tests/smoke.mjs` on the build and on the dev server | ✅ **35/35** each (2 loan pages added) |
+| Forms on a phone (database calls intercepted: nothing saved, no emails) | ✅ Finance enquiry on `/finance/used-vehicle-loan`: blocked without consent; sent with consent as tractor / used / "let LOVEWANSHI recommend" with no lender pre-ticked. Gold-loan form: blocked without the new consent; sent with it. Vehicle and category enquiries still work |
+| Phone browser check | ✅ JCB loan page form pre-set to JCB, no lender checkboxes, mobile bar shown, round button hidden, `WebPage+BreadcrumbList+Service`. No page errors |
+| Lighthouse (local, mobile) | Loan pages: performance 90–93, **LCP 2.9 s**, CLS 0.005–0.04. `/gold-loan` 92–93, CLS 0.02. `/finance` 79–85, CLS 0.05. SEO **100**, Best practices **100**, Accessibility 96 |
+| Layout shift found and fixed during the stage | The used-vehicle loan heading re-wrapped when the font arrived (CLS 0.16). It now breaks before the last word on phones, giving CLS 0.005 |
+| GitHub Actions run 51980047552 (build, smoke, SEO) | ✅ passed |
+| Vercel preview build of commit `38b05da` | ✅ "Deployment has completed" (preview only, not production) |
+
+**Not tested:**
+- real submissions (they would create records and send staff emails)
+- owner screens (they need a login)
+- the Vercel preview (behind the Vercel login)
+
+### 10. Remaining issues and items for your approval
+
+1. **No lender partnership is confirmed.** Lenders therefore cannot be named on indexed pages, and the lender list is noindex. To change this, confirm real partnerships in Owner → Banks.
+2. **Gold-loan consent is not stored** in the database (enforced in the form only). Adding a consent field to the gold-lead function is a database change and needs your approval.
+3. **Brand slogans kept:** "Drive your dreams with easy finance", "Finance Made Easy", "Your trusted partner for vehicle finance". Shall these stay?
+4. **Other home FAQ answers make service claims** I could not verify: "services all major … brands, with village pickup", "evaluators give a transparent valuation on the spot". They are planned for Stage F (FAQ). Please confirm whether village pickup and on-the-spot valuation are offered.
+5. **Carried over:**
+   - tractor data correction
+   - opening hours
+   - towns served
+   - brands sold
+   - deploying the sitemap function at go-live

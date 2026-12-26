@@ -739,3 +739,154 @@ Unconfirmed lender pages carry **no** structured data. Tests check all of this.
    - towns served
    - brands sold
    - deploying the sitemap function at go-live
+
+---
+
+## Stage F: Structured data, FAQ and content (completed 26 December 2026, awaiting approval)
+
+**Not repeated:** Stages A–E already built the shared structured-data builder (C), Product eligibility (D), finance pages and honest lender rules (E), and EN/HI metadata and hreflang (B–E). Stage F audits and validates them, adds the FAQ, and improves thin pages.
+
+### 1. Structured data audit and validation
+
+**A new check runs over every built page (English and Hindi).**
+
+There are 54 page files; the indexable ones are validated and the noindex ones must carry no data at all. The check requires:
+
+| Rule | Status |
+|---|---|
+| **Exactly one** JSON-LD block, valid JSON, `@context` schema.org, no duplicate `@id` | ✅ |
+| A page node (`WebPage` / `CollectionPage` / `ContactPage` / `ItemPage`) with `url` = canonical, a name, `inLanguage` matching the page language (`en-IN` / `hi-IN`), and part of the website | ✅ |
+| `BreadcrumbList`: positions 1…n, names, links in the page's own language, last item = this page | ✅ |
+| `Product`: only for eligible listings, with name, price > 0, INR, availability, condition and image. **Never** for sold vehicles | ✅ (1 listing) |
+| `Service`: provider = the business, name, `serviceType` | ✅ |
+| `AutoDealer` (the business, a LocalBusiness / Organization type): **home page only**; name, phone, website and street/locality **identical to the verified details** in `seo-routes.json` | ✅ |
+| **Forbidden anywhere:** `FAQPage`, `Review`, `AggregateRating`, `Rating`, `LoanOrCredit`, `FinancialProduct`, opening hours, coordinates (`geo`) | ✅ none |
+| **noindex pages** (sign-in, lender pages, empty reviews/parts, empty categories): no structured data | ✅ fixed in this stage: an empty page's build-time data is now removed in the browser |
+
+The browser check (14 pages, phone) confirmed **one block per page after the app starts**. It matches the build-time block, with nothing left over after moving between pages.
+
+**Types in use (summary):**
+- Home: `AutoDealer` + `WebSite` + `WebPage`
+- Category and list pages: `CollectionPage` (+ `ItemList` on vehicle categories)
+- Finance, gold loan and service pages: `WebPage` + `Service`
+- Vehicle: `ItemPage` + `Product`
+- Contact: `ContactPage`
+- All pages except home: `BreadcrumbList`
+
+**Kept intentionally:**
+- The business node appears on the home page only; other pages reference it by `@id`. This is the usual pattern and avoids repeating the business on every page.
+- **`Organization` is not added separately:** `AutoDealer` already is one (schema.org LocalBusiness → Organization).
+
+### 2. FAQ (English and Hindi)
+
+- **23 questions in 7 topics:**
+  - buying and selling vehicles (4)
+  - new and used tractors (3)
+  - vehicle finance assistance (5)
+  - gold-loan assistance (3)
+  - service centre (3)
+  - documents (2)
+  - enquiries, callbacks and contact (3)
+- **One source:** `src/lib/faqs.js`, used by the app, the build and the tests.
+- **Where it appears:**
+  - the **new `/faq` page** (`/hi/faq`), with topic links and a contact box
+  - the matching topic on home (4 answers), inventory, finance, gold loan, service, contact and the tractor category pages
+  - answers are in the raw HTML from the start (`<details>` / `<dl>`)
+  - the footer links to the FAQ
+- **What the answers say:**
+  - LOVEWANSHI is **not a lender**; the lender decides approval, amount, rate, fees and terms, and values the gold.
+  - How long a loan takes "depends on the lender".
+  - The RTO handles ownership transfer.
+  - The service centre confirms each job, and extra work starts only after quotation approval (an existing feature).
+  - Documents are not sent with the enquiry forms (as the privacy policy says).
+- **What they never say:** approval or rate promises, timelines, "instant", village pickup, on-the-spot valuation, doorstep documents, brands or authorised dealership, customer numbers, lender names. A test checks this.
+- **No `FAQPage` markup.** Since August 2023 Google shows FAQ rich results only for well-known government and health websites, so this site does not qualify. The markup would add nothing, so it is not used and no FAQ rich results are promised.
+
+### 3. Helpful content: thin pages and claims
+
+| Page | Change |
+|---|---|
+| `/inventory` | "Browse by type" links (9 category pages, finance help, sell your vehicle) + buying and documents FAQ |
+| `/contact` | Removed "usually within 30 minutes during business hours". Added the contact FAQ |
+| `/finance`, `/gold-loan`, `/service` | Matching FAQ topic added |
+| `/reviews` | 0 published reviews. The intro no longer says "Real experiences from farmers, transporters and families…"; it explains how reviews work. The empty state invites the first review. **noindex while no review is published** |
+| `/parts` | Empty catalogue. Wording clarified ("the parts desk will tell you whether it can be supplied"). **noindex while no part is published** |
+| Home FAQ | Replaced: "every pre-owned vehicle goes through a 120-point inspection", "in-principle decision … within 24–72 hours … collects documents at your village", "evaluators give a transparent valuation on the spot", "services all major … brands, with village pickup" |
+| Shared text | "Genuine service: trained technicians, genuine parts and village pickup" → "Service centre: servicing and repairs in Bawdikheda; extra work only after you approve the quotation". "genuine spares and doorstep pickup" → "spare parts … with a quotation before extra work". Service form hint "or request village pickup" removed |
+| Enquiry success message | "will call you within 30 minutes during business hours" → "will call you back on the number you gave" |
+
+- Empty reviews and parts pages are also left out of the new sitemap format.
+- **Removed claims were not restored** ("13 finance partners", "Quick Approval", "100% Genuine", "10,000+ customers").
+
+**Bug fixed along the way:** WhatsApp links were `wa.me/7697272905`, without India's country code (the settings store 10 digits). That number format does not open the right WhatsApp chat. All website WhatsApp links now use `91` + the number.
+
+**Internal links added:**
+- inventory → every category page, finance and sell
+- topic FAQs → the matching pages
+- FAQ ↔ topic pages
+- footer → FAQ and gold loan (the noindex lender list was removed from the footer)
+
+### 4. Gold-loan consent: proposal only
+
+`docs/PROPOSAL_GOLD_LOAN_CONSENT.md` covers:
+- the fields to store (`consent`, `consent_text`, `consent_at`, `privacy_version`)
+- the timestamp, taken from the server clock
+- versioning of the privacy policy
+- server-side validation in a new `submit_gold_lead` version, with the old version kept working until go-live
+- unchanged RLS, triggers and existing rows
+- the exact migration SQL and a two-step rollback
+- tests
+
+**Nothing was applied.**
+
+### 5. Files changed in Stage F
+
+| File | Change |
+|---|---|
+| `src/lib/faqs.js` + `.d.ts` (new), `src/components/site/FaqList.tsx` (new), `src/pages/site/Faq.tsx` (new) | FAQ data, list and block components, FAQ page |
+| `src/pages/site/Home.tsx`, `Inventory.tsx`, `Finance.tsx`, `GoldLoan.tsx`, `service/ServiceHome.tsx`, `Contact.tsx`, `VehicleCategory.tsx`, `Reviews.tsx`, `service/Parts.tsx` | FAQ blocks, type links, honest wording, noindex when empty |
+| `src/lib/seo.ts` | `useFixedPageSeo` (pages that are noindex when empty); noindex pages carry no structured data; `/faq` has a Hindi address |
+| `src/lib/seo-routes.json`, `src/App.tsx`, `middleware.js`, `src/components/site/Footer.tsx` | `/faq` route, metadata (EN/HI) and footer link |
+| `src/components/site/WhatsAppButton.tsx`, `src/services/serviceCentre.ts`, `VehicleDetail.tsx`, `MobileCtaBar.tsx` | WhatsApp country code; readable button text |
+| `src/i18n/dict.ts`, `src/i18n/hi.ts`, `src/components/shared/Forms.tsx` | Claims removed (EN/HI), Hindi for new text, success message |
+| `scripts/seo-build.mjs`, `supabase/functions/sitemap/index.ts` | FAQ answers in the raw HTML; `/faq` in the new sitemap; empty reviews/parts left out (not deployed) |
+| `tests/seo.test.mjs`, `tests/smoke.mjs` | Structured-data validator, FAQ and internal-link checks; `/faq` smoke |
+| `docs/PROPOSAL_GOLD_LOAN_CONSENT.md`, `docs/CONTENT_STRATEGY.md` (new), `docs/KEYWORD_STRATEGY.md` | Proposal, content plan, statuses |
+
+### 6. Tests
+
+| Test | Result |
+|---|---|
+| Production build (TypeScript, 54 EN/HI pages, safety check incl. the route check) | ✅ |
+| `tests/seo.test.mjs` | ✅ **351/351**. This includes:<br>• EN/HI metadata, canonicals and reciprocal hreflang<br>• **structured-data validation on every built page**<br>• FAQ page EN/HI (all 23 questions in the raw HTML, no FAQPage)<br>• FAQ answers free of promises and unconfirmed services; every question in both languages<br>• each topic page's FAQ in its raw HTML<br>• **internal links: all distinct links in the raw HTML of all built pages answer 200/301** (no 404/410)<br>• earlier stages' checks |
+| `tests/smoke.mjs` on the build and on the dev server | ✅ **36/36** each (`/faq` added) |
+| Intercepted form tests (nothing saved, no emails) | ✅ Vehicle enquiry (vehicle page, empty category, category modal), finance enquiry (blocked without consent, sent with consent), gold loan (blocked without consent, sent with consent) |
+| Phone browser check, 14 pages | ✅ One structured-data block per page at runtime. noindex reviews/parts have none. One H1 per page. No page errors. WhatsApp links `wa.me/917697272905` |
+| Lighthouse accessibility (mobile) | `/faq` **100** (after fixing the new WhatsApp button's contrast), `/hi/faq` 100, `/contact` 100, home 100, inventory 98, finance 96, reviews 98 |
+| Lighthouse SEO | **100** on indexable pages. `/reviews` scores 63 **by design**: it is noindex while empty, which Lighthouse reports as "blocked from indexing" |
+| Lighthouse CLS | 0–0.08 on all pages checked (`/faq` 0.08: the heading re-wraps when the font arrives; under the 0.1 limit) |
+| GitHub Actions run 51983033199 (build, smoke, SEO) | ✅ passed |
+| Vercel preview build of commit `db3de70` | ✅ "Deployment has completed" (preview only, not production) |
+
+**Accessibility items not changed** (they existed before Stage F; listed for Stage G):
+- the white text on the existing WhatsApp-green buttons elsewhere has low contrast (1.98:1)
+- the logo link's accessible name differs from its visible text
+- heading order on inventory and reviews
+
+### 7. Unresolved facts (owner)
+
+1. Opening hours (Contact vs footer conflict).
+2. Towns served, pin code and district.
+3. Brands sold or authorised dealership; the menu text says "Mahindra, Swaraj, John Deere & more".
+4. **Village pickup and on-the-spot valuation:** all mentions are removed until confirmed.
+5. Confirmed lender partnerships (none today).
+6. Tractor listing correction (Brand/Model) and the model name ("4WILL" or "4WD").
+7. Gold-loan consent migration: approve `docs/PROPOSAL_GOLD_LOAN_CONSENT.md`.
+8. Guides: owner input needed before any article is published (`docs/CONTENT_STRATEGY.md` §3).
+
+### 8. Risks
+
+- **Pages that are noindex while empty** (empty categories, reviews, parts, lender pages): their noindex is set by the app in the browser and the raw HTML stays indexable, so new content is never hidden by an old build. This relies on Google running the page's JavaScript, which it does. The lender list is the exception: it is also noindex at build time.
+- **Sitemap function not yet deployed:** until go-live, the live sitemap is the old format. It must be deployed together with the merge.
+- **Home and other carousels** have content wider than the screen; this was already the case and `overflow-x: clip` prevents sideways scrolling.
+- **Dashboards and owner screens** were not tested signed-in (no staff passwords used).

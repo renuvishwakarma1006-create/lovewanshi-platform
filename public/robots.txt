@@ -5,4 +5,4 @@ Disallow: /login
 Disallow: /signup
 Disallow: /auth/
 
-Sitemap: https://www.lovewanmshienterprisescom.com/sitemap.xml
+Sitemap: https://www.lovewanshienterprises.com/sitemap.xml

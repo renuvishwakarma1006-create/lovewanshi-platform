@@ -75,7 +75,7 @@ async function forgot(req: Request) {
   // only accounts with a real email can receive a link; internal staff sign-in addresses cannot
   if (who && who.active && !who.email.endsWith('@staff.lovewanshi.internal')) {
     const client = createClient(URL_, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const safeRedirect = /^https:\/\/(www\.)?lovewanmshienterprisescom\.com\/|^https:\/\/lovewanshi-platform\.vercel\.app\/|^http:\/\/localhost:\d+\//.test(redirect) ? redirect : 'https://www.lovewanmshienterprisescom.com/reset-password';
+    const safeRedirect = /^https:\/\/(www\.)?lovewanshienterprises\.com\/|^https:\/\/(www\.)?lovewanmshienterprisescom\.com\/|^https:\/\/lovewanshi-platform\.vercel\.app\/|^http:\/\/localhost:\d+\//.test(redirect) ? redirect : 'https://www.lovewanshienterprises.com/reset-password';
     await client.auth.resetPasswordForEmail(who.email, { redirectTo: safeRedirect });
   }
   return json(generic);

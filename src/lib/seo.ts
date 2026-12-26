@@ -29,7 +29,7 @@ export const isHindiPath = (pathname: string) => pathname === '/hi' || pathname.
 export const stripHindi = (pathname: string) => (isHindiPath(pathname) ? pathname.slice(3) || '/' : pathname);
 export const toHindi = (pathname: string) => (pathname === '/' ? '/hi' : `/hi${pathname}`);
 /** Public website pages that have a Hindi address (dashboards and sign-in pages do not). */
-const SITE_PREFIXES = ['/inventory', '/vehicle', '/vehicles', '/finance', '/finance-partners', '/privacy', '/service', '/parts', '/gold-loan', '/reviews', '/contact'];
+const SITE_PREFIXES = ['/inventory', '/vehicle', '/vehicles', '/finance', '/finance-partners', '/privacy', '/service', '/parts', '/gold-loan', '/reviews', '/contact', '/faq'];
 export const hasHindiPage = (pathname: string) => pathname === '/' || SITE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 /**
@@ -79,9 +79,10 @@ export function useSeo({ title, description, path, image, jsonLd, noindex, skip,
     let script: HTMLScriptElement | null = null;
     // the page's own HTML may already carry the same data (written at build time): do not add it twice
     const already = ld && [...document.head.querySelectorAll('script[type="application/ld+json"]')].some((x) => x.textContent === ld);
-    // the page's own data replaces the build-time copy (which may belong to the page the visitor opened first)
-    if (ld && !already) document.head.querySelectorAll('script[type="application/ld+json"]:not([data-seo])').forEach((x) => x.remove());
-    if (ld && !already) {
+    // the page's own data replaces the build-time copy (which may belong to the page the visitor opened first);
+    // a page hidden from Google keeps no structured data at all
+    if ((ld && !already) || noindex) document.head.querySelectorAll('script[type="application/ld+json"]:not([data-seo])').forEach((x) => x.remove());
+    if (ld && !already && !noindex) {
       script = document.createElement('script');
       script.type = 'application/ld+json';
       script.dataset.seo = 'page';
@@ -103,10 +104,20 @@ export function RouteSeo() {
   useEffect(() => {
     if (pathname !== first.current) document.head.querySelectorAll('script[type="application/ld+json"]:not([data-seo])').forEach((x) => x.remove());
   }, [pathname]);
-  // pages that are not listed (vehicle, partner, part and service-category pages, privacy) set their own tags
-  useSeo({ title: meta?.title ?? SITE_NAME, description: meta?.description ?? '', path, noindex: meta?.noindex, skip: !meta, hi: meta?.hi,
+  // pages that are not listed (vehicle, partner, part and service-category pages, privacy) set their own tags;
+  // pages whose indexing depends on live content (reviews, spare parts) call useFixedPageSeo themselves
+  useSeo({ title: meta?.title ?? SITE_NAME, description: meta?.description ?? '', path, noindex: meta?.noindex, skip: !meta || OWN_SEO.includes(path), hi: meta?.hi,
     jsonLd: meta && !meta.noindex ? routeLd(path, meta, lang) : null });
   return null;
+}
+
+/** Fixed pages that decide their own robots rule: they are kept out of Google while they have no content to show. */
+const OWN_SEO = ['/reviews', '/parts'];
+/** The seo-routes.json tags of a fixed page, plus `empty` = noindex (no reviews / no parts published yet). */
+export function useFixedPageSeo(path: string, empty: boolean) {
+  const meta = ROUTE_SEO[path];
+  const { lang } = useI18n();
+  useSeo({ title: meta.title, description: meta.description, path, hi: meta.hi, noindex: empty || meta.noindex, jsonLd: empty ? null : routeLd(path, meta, lang) });
 }
 
 /** Structured data for a fixed page (seo-routes.json): page, breadcrumb, and for service pages the service. */

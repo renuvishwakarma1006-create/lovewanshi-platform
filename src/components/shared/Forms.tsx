@@ -72,7 +72,7 @@ export function EnquiryForm({ vehicle, compact, onDone }: { vehicle?: Vehicle; c
       inviteReview({ topic: 'purchase', reason: 'Thanks for your enquiry! How was your experience browsing our vehicles?' });
     });
   };
-  if (done) return <SuccessPanel title="Enquiry sent successfully" id={done} text="Our sales executive will call you within 30 minutes during business hours." />;
+  if (done) return <SuccessPanel title="Enquiry sent successfully" id={done} text="A member of our team will call you back on the number you gave." />;
   return (
     <form onSubmit={submit} className="grid gap-4" noValidate>
       <div className={compact ? 'grid gap-4' : 'grid gap-4 sm:grid-cols-2'}>
@@ -129,7 +129,7 @@ export function ServiceForm({ onDone }: { onDone?: () => void }) {
         <Field label="Preferred appointment date" error={f.errors.date} required><Input type="date" value={f.values.date} onChange={f.set('date')} invalid={!!f.errors.date} min={toInputDate(daysAhead(0))} /></Field>
         <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
       </div>
-      <Field label="Additional notes"><Textarea value={f.values.notes} onChange={f.set('notes')} rows={2} placeholder="Describe the issue, or request village pickup…" /></Field>
+      <Field label="Additional notes"><Textarea value={f.values.notes} onChange={f.set('notes')} rows={2} placeholder="Describe the issue…" /></Field>
       <SubmitError text={sub.error} />
       <Button type="submit" variant="gold" size="lg" disabled={sub.busy} icon={spin(sub.busy, <Send size={16} />)}>{t('common.bookService')}</Button>
     </form>

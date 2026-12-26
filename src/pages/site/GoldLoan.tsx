@@ -1,4 +1,5 @@
 import { BadgeCheck, Coins, Handshake, HeartHandshake, Percent, ShieldCheck, Timer, Zap } from 'lucide-react';
+import { FaqBlock } from '@/components/site/FaqList';
 import { FINANCE_PAGES } from '@/lib/finance-pages.js';
 import { Link } from 'react-router-dom';
 import { GoldForm } from '@/components/shared/Forms';
@@ -144,6 +145,7 @@ export default function GoldLoan() {
           </div>
         </div>
       </section>
+      <FaqBlock groups={['gold']} />
     </>
   );
 }

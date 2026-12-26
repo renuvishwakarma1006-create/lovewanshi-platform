@@ -241,6 +241,17 @@
         "title": "लॉगिन हो रहा है",
         "description": "आपको लववंशी खाते में लॉगिन किया जा रहा है।"
       }
+    },
+    "/faq": {
+      "title": "FAQ – Vehicles, Finance Help, Gold Loan & Service",
+      "description": "Answers about buying and selling vehicles, tractors, vehicle finance assistance, gold-loan assistance, the service centre, documents and how to contact LOVEWANSHI in Bawdikheda (MP).",
+      "type": "WebPage",
+      "crumb": "FAQ",
+      "hi": {
+        "title": "अक्सर पूछे जाने वाले प्रश्न – वाहन, लोन सहायता, गोल्ड लोन और सर्विस",
+        "description": "वाहन खरीदने-बेचने, ट्रैक्टर, वाहन लोन सहायता, गोल्ड लोन सहायता, सर्विस सेंटर, दस्तावेज़ और बावड़ीखेड़ा (म.प्र.) में लववंशी से संपर्क के बारे में जवाब।",
+        "crumb": "अक्सर पूछे जाने वाले प्रश्न"
+      }
     }
   },
   "extra": {

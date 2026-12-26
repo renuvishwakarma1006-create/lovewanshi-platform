@@ -23,7 +23,7 @@ export function Footer() {
       <div className="container-x relative grid items-center gap-8 py-12 lg:grid-cols-[auto_1fr_auto]">
         <Logo dark />
         <nav className="flex flex-wrap justify-center gap-x-1 gap-y-2 text-[14.5px]" aria-label="Footer">
-          {[['/', t('nav.home')], ['/inventory', t('nav.inventory')], ['/service', 'Services'], ['/finance', t('nav.finance')], ['/finance-partners', 'Finance partners'], ['/parts', 'Spare parts'], ['/reviews', 'About'], ['/contact', t('nav.contact')], ['/privacy', 'Privacy']].map(([to, l], i) => (
+          {[['/', t('nav.home')], ['/inventory', t('nav.inventory')], ['/service', 'Services'], ['/finance', t('nav.finance')], ['/gold-loan', 'Gold loan'], ['/parts', 'Spare parts'], ['/faq', 'FAQ'], ['/reviews', 'About'], ['/contact', t('nav.contact')], ['/privacy', 'Privacy']].map(([to, l], i) => (
             <span key={to} className="flex items-center">{i > 0 && <span className="mx-3 h-3.5 w-px bg-white/25" />}<Link to={to} className="transition hover:text-gold-300">{l}</Link></span>
           ))}
         </nav>

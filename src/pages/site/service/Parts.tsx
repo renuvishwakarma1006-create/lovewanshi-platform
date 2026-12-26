@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSeo, usePageLd } from '@/lib/seo';
+import { useSeo, usePageLd, useFixedPageSeo } from '@/lib/seo';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BadgeCheck, ChevronRight, PackageSearch, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import { Button, SearchBox, Select } from '@/components/ui';
@@ -28,6 +28,8 @@ export default function Parts() {
   const brandOpts = useMemo(() => (c ? c.brands.filter((b) => b.published && (!vehicleCat || c.models.some((m) => m.brand_id === b.id && m.category_id === vehicleCat.id))) : []), [c, vehicleCat]);
   const modelOpts = useMemo(() => (c ? c.models.filter((m) => m.published && (!vehicleCat || m.category_id === vehicleCat.id) && (!f.brand || m.brand_id === f.brand)) : []), [c, vehicleCat, f.brand]);
   const partBrands = useMemo(() => [...new Set((parts.data?.parts ?? []).filter((p) => p.published && p.brand).map((p) => p.brand!))].sort(), [parts.data]);
+  // kept out of Google while the catalogue has no published part (an empty catalogue is not useful in search)
+  useFixedPageSeo('/parts', !!parts.data && !parts.data.parts.some((p) => p.published));
 
   const list = useMemo(() => {
     if (!parts.data || !c) return [];
@@ -84,7 +86,7 @@ export default function Parts() {
         <div className="container-x relative pb-12 pt-10 md:pb-16 md:pt-14">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-white/70"><Link to="/service" className="hover:text-white">Service centre</Link><ChevronRight size={13} /><span className="text-white">Spare parts</span></nav>
           <h1 className="mt-4 text-[40px] leading-[1.04] sm:text-[56px]">Spare parts <span className="font-elegant italic text-gold-300">catalogue</span></h1>
-          <p className="mt-3 max-w-xl text-white/80">Search by part name, part number or vehicle. Prices shown are MRP-inclusive; request any part and we confirm availability.</p>
+          <p className="mt-3 max-w-xl text-white/80">Search by part name, part number or vehicle. Prices shown are MRP-inclusive. Can’t find a part? Send a request and the parts desk will tell you whether it can be supplied.</p>
           <div className="mt-6 max-w-xl"><SearchBox value={q} onChange={setQ} placeholder="Search e.g. oil filter, clutch plate, part number…" className="[&_input]:h-12 [&_input]:bg-white [&_input]:text-ink" /></div>
         </div>
       </section>

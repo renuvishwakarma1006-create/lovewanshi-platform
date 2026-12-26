@@ -5,17 +5,20 @@ import { ReviewForm } from '@/components/shared/Forms';
 import { Avatar, Card, Progress, Stars, Tabs } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
 import { fmtDate } from '@/lib/date';
+import { useFixedPageSeo } from '@/lib/seo';
 
 export default function Reviews() {
-  const { state } = useStore();
+  const { state, publicReady } = useStore();
   const [filter, setFilter] = useState<'all' | '5' | '4' | '3' | 'low'>('all');
   const approved = state.reviews.filter((r) => r.status === 'approved');
   const avg = approved.reduce((a, r) => a + r.rating, 0) / (approved.length || 1);
   const dist = [5, 4, 3, 2, 1].map((n) => approved.filter((r) => r.rating === n).length);
   const list = useMemo(() => approved.filter((r) => filter === 'all' || (filter === 'low' ? r.rating <= 2 : r.rating === Number(filter))), [approved, filter]);
+  // kept out of Google until there are published reviews (an empty review page is not useful in search)
+  useFixedPageSeo('/reviews', publicReady && approved.length === 0);
   return (
     <>
-      <PageHero eyebrow="Customer feedback" title="Reviews from our customers" sub="Real experiences from farmers, transporters and families across Madhya Pradesh. Every review is moderated before it appears here." />
+      <PageHero eyebrow="Customer feedback" title="Reviews from our customers" sub="Customers who bought a vehicle, arranged finance or had a vehicle serviced with us can share their experience here. Every review is checked before it is published; we do not edit what customers write." />
       <section className="bg-surface-muted py-12">
         <div className="container-x grid gap-8 lg:grid-cols-[1fr_1.4fr]">
           <div className="space-y-6 lg:sticky lg:top-28 lg:self-start">
@@ -45,7 +48,7 @@ export default function Reviews() {
                   </div>
                 </article>
               ))}
-              {list.length === 0 && <p className="card p-8 text-center text-sm text-ink-faint">No reviews for this rating yet.</p>}
+              {list.length === 0 && <p className="card p-8 text-center text-sm text-ink-faint">{approved.length === 0 ? 'No reviews have been published yet. If you have bought a vehicle, arranged finance or had a vehicle serviced with us, you can write the first one.' : 'No reviews for this rating yet.'}</p>}
             </div>
           </div>
         </div>

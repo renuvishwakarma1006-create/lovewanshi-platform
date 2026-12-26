@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
+import { FaqBlock } from '@/components/site/FaqList';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { PageHero } from '@/components/site/SiteLayout';
 import { EnquiryForm } from '@/components/shared/Forms';
@@ -13,7 +14,7 @@ export default function Contact() {
   const [p] = useSearchParams();
   return (
     <>
-      <PageHero eyebrow="Contact" title={p.get('topic') === 'sell' ? 'Sell or exchange your vehicle' : t('sec.contact')} sub="Send us a message and the right person from our team will call you back — usually within 30 minutes during business hours." />
+      <PageHero eyebrow="Contact" title={p.get('topic') === 'sell' ? 'Sell or exchange your vehicle' : t('sec.contact')} sub="Send us a message and the right person from our team will call you back." />
       <section className="bg-surface-muted py-12">
         <div className="container-x grid gap-8 lg:grid-cols-[1fr_1.4fr]">
           <div className="space-y-4">
@@ -38,6 +39,7 @@ export default function Contact() {
           <Card title="Send us a message"><EnquiryForm /></Card>
         </div>
       </section>
+      <FaqBlock groups={['contact']} />
     </>
   );
 }

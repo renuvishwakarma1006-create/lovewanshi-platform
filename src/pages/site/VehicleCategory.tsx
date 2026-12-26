@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
+import { FaqBlock } from '@/components/site/FaqList';
+import { FAQ_FOR_PAGE } from '@/lib/faqs.js';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Banknote, RefreshCcw, Wrench } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -111,6 +113,7 @@ export default function VehicleCategory() {
         </ul>
       </nav>
 
+      {FAQ_FOR_PAGE[`/vehicles/${c.slug}`] && <FaqBlock groups={FAQ_FOR_PAGE[`/vehicles/${c.slug}`]} />}
       <MobileCtaBar message={`Namaste, I am looking for ${t.name.toLowerCase()} at Lovewanshi Enterprises. ${SITE_URL}/vehicles/${c.slug}`} onEnquire={ask} />
       <Modal open={enquire} onClose={() => setEnquire(false)} title={lang === 'hi' ? 'पूछताछ भेजें' : 'Send an enquiry'} subtitle={t.name}><EnquiryForm compact onDone={() => undefined} /></Modal>
       <Modal open={!!financeFor} onClose={() => setFinanceFor(null)} title="Finance enquiry" subtitle={financeFor ? `${financeFor.brand} ${financeFor.model}` : ''} size="lg">{financeFor && <FinanceForm vehicle={financeFor} />}</Modal>

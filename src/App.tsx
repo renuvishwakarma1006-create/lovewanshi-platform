@@ -15,6 +15,7 @@ const Inventory = lazy(() => import('@/pages/site/Inventory'));
 const VehicleDetail = lazy(() => import('@/pages/site/VehicleDetail'));
 const VehicleCategory = lazy(() => import('@/pages/site/VehicleCategory'));
 const FinanceTopic = lazy(() => import('@/pages/site/FinanceTopic'));
+const Faq = lazy(() => import('@/pages/site/Faq'));
 const Finance = lazy(() => import('@/pages/site/Finance'));
 const ServiceHome = lazy(() => import('@/pages/site/service/ServiceHome'));
 const ServiceCategory = lazy(() => import('@/pages/site/service/ServiceCategory'));
@@ -136,6 +137,7 @@ const siteRoutes = (
     <Route path="gold-loan" element={<S><GoldLoan /></S>} />
     <Route path="reviews" element={<S><Reviews /></S>} />
     <Route path="contact" element={<S><Contact /></S>} />
+    <Route path="faq" element={<S><Faq /></S>} />
     <Route path="*" element={<NotFound />} />
   </>
 );

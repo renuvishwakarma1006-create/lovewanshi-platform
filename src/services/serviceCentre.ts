@@ -386,4 +386,4 @@ export async function savePricingSettings(p: { gst_registered: boolean; gstin: s
 }
 export const invalidateCatalog = () => { catalogPromise = null; };
 
-export const waText = (num: string, text: string) => `https://wa.me/${(num || '').replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+export const waText = (num: string, text: string) => { const d = (num || '').replace(/\D/g, ''); return `https://wa.me/${d.length === 10 ? `91${d}` : d}?text=${encodeURIComponent(text)}`; };

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
+import { FAQ_GROUPS } from '@/lib/faqs.js';
 import { vehiclePath } from '@/lib/vehicle-url.js';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleArrowRight, Clock, Crown, Handshake, Headset, MapPin, Navigation, Phone, Quote, ShieldCheck, Wrench } from 'lucide-react';
@@ -38,12 +39,9 @@ const RANGE: { img: string; to: string; en: [string, string]; hi: [string, strin
   { img: 'harvester', to: '/inventory?category=harvester', en: ['Harvester', 'Greater Productivity'], hi: ['हार्वेस्टर', 'ज़्यादा पैदावार'] },
 ];
 
-const FAQS = [
-  ['Do you sell both new and used vehicles?', 'Yes. We sell new and used tractors, cars, pickups, JCB, harvesters and matadors at our Bawdikheda showroom. Every listing shows real photos, the price and the condition, and you can inspect the vehicle before you decide.'],
-  ['How does vehicle finance work?', 'Send a finance enquiry. Our finance desk calls you, explains the documents the lender may ask for and sends your application to a bank or finance company. The lender checks eligibility and decides approval, the interest rate and the terms; how long that takes depends on the lender.'],
-  ['Can I exchange my old tractor or car?', 'Yes. Our evaluators give a transparent valuation on the spot, adjusted directly against your new purchase.'],
-  ['Do you service vehicles not bought from you?', 'Yes. The Lovewanshi Service Centre services all major tractor, car and commercial vehicle brands, with village pickup available.'],
-];
+/** Four common questions from the shared FAQ (src/lib/faqs.js); the full list is on /faq. */
+const HOME_FAQ: [string, number][] = [['buying', 0], ['buying', 3], ['finance', 1], ['service', 0]];
+const homeFaq = (lang: string) => HOME_FAQ.map(([g, n]) => { const it = FAQ_GROUPS.find((x) => x.id === g)!.items[n]; return lang === 'hi' ? it.hi : it.en; });
 
 const HAPPY = ['Ramesh Patel', 'Sunita Yadav', 'Mohan Lal', 'Kavita Sahu', 'Arjun Thakur'];
 
@@ -228,7 +226,7 @@ function useFeatured(available: Vehicle[]) {
 }
 
 export default function Home() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { state, publicReady } = useStore();
   const confirmedBanks = state.banks.filter((b) => b.official);
   const [financeFor, setFinanceFor] = useState<Vehicle | null>(null);
@@ -347,7 +345,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={120}>
             <div className="divide-y divide-line rounded-3xl border border-line bg-brand-ivory">
-              {FAQS.map(([q, a], i) => (
+              {homeFaq(lang).map(([q, a], i) => (
                 <div key={q}>
                   <button onClick={() => setFaq(faq === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[15.5px] font-semibold text-ink" aria-expanded={faq === i}>
                     {q}<ChevronDown size={18} className={cn('shrink-0 text-gold-600 transition', faq === i && 'rotate-180')} />
@@ -355,6 +353,7 @@ export default function Home() {
                   {faq === i && <p className="px-6 pb-5 text-[14px] leading-relaxed text-ink-soft animate-fadeUp">{a}</p>}
                 </div>
               ))}
+              <p className="px-6 py-4 text-[14px]"><Link to="/faq" className="font-semibold text-navy-700 hover:underline">{lang === 'hi' ? 'सभी प्रश्न देखें' : 'See all questions'} →</Link></p>
             </div>
           </Reveal>
         </div>

@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, FileText } from 'lucide-react';
+import { FaqBlock } from '@/components/site/FaqList';
 import { FinanceHero } from '@/components/site/FinanceHero';
 import { EmiPlanner } from '@/components/site/EmiPlanner';
 import { FinanceForm } from '@/components/shared/Forms';
@@ -101,6 +102,7 @@ export default function Finance() {
           <p className="mt-5 rounded-2xl border border-line bg-white p-4 text-[12.5px] leading-relaxed text-ink-soft">{DISCLAIMER}</p>
         </div>
       </section>
+      <FaqBlock groups={['finance', 'documents']} />
     </>
   );
 }

@@ -28,7 +28,7 @@ export const config = { matcher: ['/((?!assets/|images/|brand/|fonts/|.*\\.[a-zA
  * Website pages also exist under /hi (Hindi); sign-in, account and dashboard addresses do not.
  */
 export const ROUTES = {
-  pages: ['/', '/inventory', '/finance', '/finance-partners', '/privacy', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', ...VEHICLE_CATEGORIES.map((c) => `/vehicles/${c.slug}`), ...FINANCE_PAGES.map((f) => `/finance/${f.slug}`)],
+  pages: ['/', '/inventory', '/finance', '/finance-partners', '/privacy', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', '/faq', ...VEHICLE_CATEGORIES.map((c) => `/vehicles/${c.slug}`), ...FINANCE_PAGES.map((f) => `/finance/${f.slug}`)],
   private: ['/login', '/signup', '/staff-login', '/verify', '/recover', '/reset-password', '/auth', '/welcome', '/app', '/demo'],
   dynamic: { '/vehicle': 'vehicle', '/service': 'service', '/finance-partners': 'partner', '/parts': 'part' },
 };

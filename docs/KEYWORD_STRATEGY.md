@@ -32,7 +32,7 @@
 | **Gold-loan assistance** | gold loan bawdikheda, loan against gold jewellery, gold loan help | गोल्ड लोन, सोने पर लोन | `/gold-loan` | ✅ Stage C |
 | **Service centre** | tractor service centre bawdikheda, tractor repair, jcb repair, car service near me | ट्रैक्टर सर्विस सेंटर, ट्रैक्टर रिपेयर | `/service` + `/service/<category>` | ✅ Stage C |
 | **Spare parts** | tractor spare parts, tractor parts price | ट्रैक्टर स्पेयर पार्ट्स | `/parts` (the catalogue is empty today) | ✅ Stage C |
-| **Guides (information searches)** | how to buy a used tractor, documents for tractor loan, new vs used tractor | पुराना ट्रैक्टर कैसे खरीदें | Stage F: guides and FAQ | 🟡 Stage F |
+| **Guides (information searches)** | how to buy a used tractor, documents for tractor loan, new vs used tractor | पुराना ट्रैक्टर कैसे खरीदें | `/faq` (23 questions EN/HI) ✅ Stage F; guides planned in `CONTENT_STRATEGY.md` (owner review before publishing) | 🟡 Guides waiting |
 
 ## 2. What changed in Stage C (applied keywords)
 

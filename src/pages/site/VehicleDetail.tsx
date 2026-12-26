@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { waNumber } from '@/components/site/WhatsAppButton';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BadgeCheck, Banknote, Calendar, ChevronLeft, ChevronRight, Fuel, Gauge, Heart, MapPin, MessageCircle, Phone, Share2, ShieldCheck, Users, Zap } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
@@ -198,7 +199,7 @@ export default function VehicleDetail() {
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <a href={`tel:${state.settings.phone.replace(/\s/g, '')}`} className="btn btn-md btn-navy"><Phone size={15} />{t('common.call')}</a>
-                <a href={`https://wa.me/${state.settings.whatsapp}?text=${encodeURIComponent(`Hi, I'm interested in the ${vName} (${cond.toLowerCase()} ${kind.toLowerCase()}) listed at ${SITE_URL}${path}`)}`} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-white hover:bg-[#1fb857]"><MessageCircle size={15} />{t('common.whatsapp')}</a>
+                <a href={`https://wa.me/${waNumber(state.settings.whatsapp)}?text=${encodeURIComponent(`Hi, I'm interested in the ${vName} (${cond.toLowerCase()} ${kind.toLowerCase()}) listed at ${SITE_URL}${path}`)}`} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-white hover:bg-[#1fb857]"><MessageCircle size={15} />{t('common.whatsapp')}</a>
               </div>
             </div>
             <div ref={enquiryRef} className="card scroll-mt-24 p-6">

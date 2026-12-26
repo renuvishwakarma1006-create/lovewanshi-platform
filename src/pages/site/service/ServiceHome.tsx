@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { FaqBlock } from '@/components/site/FaqList';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarCheck, ClipboardCheck, FileSearch, PackageSearch, Search, ShieldCheck, Sparkles, Wrench } from 'lucide-react';
 import { Stars } from '@/components/ui';
@@ -211,6 +212,7 @@ export default function ServiceHome() {
         </section>
       </>)}
       <RequestPartModal open={requestOpen} onClose={() => setRequestOpen(false)} part={requesting} />
+      <FaqBlock groups={['service']} />
     </>
   );
 }

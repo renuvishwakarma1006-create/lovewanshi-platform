@@ -11,6 +11,8 @@ import { handle, vehicleState } from '../middleware.js';
 import { stripTypeScriptTypes } from 'node:module';
 import { VEHICLE_CATEGORIES, inCategory, vehiclePath, vehicleSlug } from '../src/lib/vehicle-url.js';
 import { FINANCE_PAGES } from '../src/lib/finance-pages.js';
+import { FAQ_GROUPS } from '../src/lib/faqs.js';
+import { join as pjoin } from 'node:path';
 import { readdirSync } from 'node:fs';
 
 const BASE = (process.env.BASE_URL || 'http://localhost:4173').replace(/\/$/, '');
@@ -203,6 +205,79 @@ check(found.length === 0, 'app code: removed claims are gone', found.join(', '))
 const finHub = (await get('/finance')).html;
 check(FINANCE_PAGES.every((f) => finHub.includes(`href="/finance/${f.slug}"`)) && finHub.includes('href="/gold-loan"'), '/finance: links to every finance help page and gold loan in the raw HTML');
 check(FINANCE_PAGES.every((f) => fnSrc.includes(`'${f.slug}'`)), 'sitemap function lists every finance help page');
+
+// 10. Stage F: structured data validation on every built page (English and Hindi)
+const SEOJ = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8'));
+const builtPages = [];
+const walk = (dir, base = '') => { for (const e of readdirSync(dir, { withFileTypes: true })) { if (e.isDirectory() && !['assets', 'images', 'brand', 'fonts'].includes(e.name)) walk(pjoin(dir, e.name), `${base}/${e.name}`); else if (e.name === 'index.html') builtPages.push(base || '/'); } };
+walk('dist');
+const FORBIDDEN = ['FAQPage', 'Review', 'AggregateRating', 'LoanOrCredit', 'FinancialProduct', 'Rating'];
+const AVAIL = /^https:\/\/schema\.org\/(InStock|LimitedAvailability|SoldOut)$/;
+let ldPages = 0; const ldProblems = [];
+for (const p of builtPages) {
+  const html = readFileSync(p === '/' ? 'dist/index.html' : `dist${p}/index.html`, 'utf8');
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const noindex = /content="noindex/.test(html);
+  if (noindex) { if (blocks.length) ldProblems.push(`${p}: noindex page carries structured data`); continue; }
+  ldPages++;
+  if (blocks.length !== 1) { ldProblems.push(`${p}: ${blocks.length} JSON-LD blocks`); continue; }
+  let g; try { g = JSON.parse(blocks[0]); } catch { ldProblems.push(`${p}: invalid JSON`); continue; }
+  const nodes = g['@graph'] ?? []; const ids = nodes.map((n) => n['@id']).filter(Boolean);
+  const lang = html.match(/<html lang="(\w+)"/)?.[1]; const url = canon(html);
+  if (g['@context'] !== 'https://schema.org') ldProblems.push(`${p}: @context`);
+  if (new Set(ids).size !== ids.length) ldProblems.push(`${p}: duplicate @id`);
+  const json = blocks[0];
+  for (const f of FORBIDDEN) if (new RegExp(`"@type":"${f}"`).test(json)) ldProblems.push(`${p}: forbidden type ${f}`);
+  if (/openingHours|"geo"|aggregateRating|"review"/.test(json)) ldProblems.push(`${p}: unconfirmed hours / coordinates / ratings`);
+  const page = nodes.find((n) => /Page$/.test(n['@type']));
+  if (!page || page.url !== url || !page.name || page.inLanguage !== (lang === 'hi' ? 'hi-IN' : 'en-IN') || page.isPartOf?.['@id'] !== `${SITE}/#website`) ldProblems.push(`${p}: page node (url/name/language/isPartOf)`);
+  for (const n of nodes) {
+    if (!n['@type']) ldProblems.push(`${p}: node without @type`);
+    if (n['@type'] === 'BreadcrumbList') {
+      const items = n.itemListElement;
+      if (!items.every((it, i) => it.position === i + 1 && it.name)) ldProblems.push(`${p}: breadcrumb positions/names`);
+      if (!items.slice(0, -1).every((it) => it.item?.startsWith(SITE + (lang === 'hi' ? '/hi' : '')))) ldProblems.push(`${p}: breadcrumb links not in the page's language`);
+      if (items.at(-1).item !== url) ldProblems.push(`${p}: last breadcrumb is not this page`);
+    }
+    if (n['@type'] === 'Product') {
+      const o = n.offers ?? {};
+      if (!n.name || !(o.price > 0) || o.priceCurrency !== 'INR' || !AVAIL.test(o.availability) || !/Condition$/.test(o.itemCondition ?? '') || !n.image?.length) ldProblems.push(`${p}: Product missing name/price/currency/availability/condition/image`);
+      if (o.availability === 'https://schema.org/SoldOut') ldProblems.push(`${p}: Product for a sold vehicle`);
+    }
+    if (n['@type'] === 'Service' && (n.provider?.['@id'] !== `${SITE}/#business` || !n.name || !n.serviceType)) ldProblems.push(`${p}: Service provider/name/type`);
+    if (n['@type'] === 'AutoDealer') {
+      if (p !== '/' && p !== '/hi') ldProblems.push(`${p}: business node outside the home page`);
+      if (n.name !== SEOJ.site.name || n.telephone !== SEOJ.site.phone || n.url !== `${SITE}/` || n.address?.addressLocality !== SEOJ.site.locality || n.address?.streetAddress !== SEOJ.site.street) ldProblems.push(`${p}: business name/phone/url/address differ from the verified details`);
+    }
+  }
+}
+check(ldProblems.length === 0, `structured data: ${ldPages} indexable built pages valid, one block each, consistent business details, no forbidden types`, ldProblems.slice(0, 6).join(' | '));
+
+// 11. Stage F: FAQ page and FAQ content
+for (const q of ['/faq', '/hi/faq']) {
+  const r = await get(q);
+  const qs = [...r.html.matchAll(/<dt>([^<]+)<\/dt>/g)].length;
+  const total = FAQ_GROUPS.reduce((a, g) => a + g.items.length, 0);
+  check(r.status === 200 && canon(r.html) === SITE + q && qs === total && !/"@type":"FAQPage"/.test(r.html), `${q}: 200, self canonical, all ${total} questions in the raw HTML, no FAQPage markup`, `${r.status} ${qs}`);
+}
+const faqText = JSON.stringify(FAQ_GROUPS);
+check(!/guarantee|instant|same[- ]day|within \d|\d+ ?(minutes|hours|days)|village pickup|doorstep|on the spot|on-the-spot|lowest|best rate|certified|authori[sz]ed dealer|10,000|partner banks/i.test(faqText), 'FAQ answers: no promises, timelines, unconfirmed services or claims');
+check(FAQ_GROUPS.every((g) => g.items.every((it) => it.en[0] && it.en[1] && it.hi[0] && it.hi[1] && /[\u0900-\u097F]/.test(it.hi[1]))), 'FAQ: every question has an English and a Hindi version');
+check(/LOVEWANSHI is not|not a lender|does not give the loan/i.test(faqText) && /lender decides|decides approval/i.test(faqText), 'FAQ: says LOVEWANSHI is not a lender and that the lender decides');
+for (const [p, gid] of [['/finance', 'finance'], ['/gold-loan', 'gold'], ['/service', 'service'], ['/contact', 'contact'], ['/inventory', 'buying'], ['/vehicles/tractors', 'tractors']]) {
+  const html = (await get(p)).html; const g = FAQ_GROUPS.find((x) => x.id === gid);
+  check(g.items.every((it) => html.includes(it.en[0].replace(/&/g, '&amp;').replace(/’/g, '’'))), `${p}: its "${g.en}" questions are in the raw HTML`);
+}
+
+// 12. Stage F: internal links in the raw HTML of every built page lead somewhere real (no 404/410)
+const targets = new Set();
+for (const p of builtPages) {
+  const html = readFileSync(p === '/' ? 'dist/index.html' : `dist${p}/index.html`, 'utf8');
+  for (const m of html.matchAll(/<a href="(\/[^"#]*)"/g)) targets.add(m[1].replace(/&amp;/g, '&'));
+}
+const broken = [];
+for (const t of targets) { const r = await fetch(BASE + t, { redirect: 'manual' }); if (![200, 301, 308].includes(r.status)) broken.push(`${t} → ${r.status}`); }
+check(broken.length === 0, `internal links: all ${targets.size} distinct links in the raw HTML of ${builtPages.length} pages work`, broken.join(', '));
 
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

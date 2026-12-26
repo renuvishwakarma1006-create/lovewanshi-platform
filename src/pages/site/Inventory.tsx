@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { FaqBlock } from '@/components/site/FaqList';
+import { Link, useSearchParams } from 'react-router-dom';
+import { VEHICLE_CATEGORIES } from '@/lib/vehicle-url.js';
 import { BadgeCheck, ChevronDown, Fuel, IndianRupee, LayoutGrid, List, MapPin, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Truck, User, X } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
@@ -330,6 +332,16 @@ export default function Inventory() {
       <Modal open={mobileFilters} onClose={() => setMobileFilters(false)} title={t('inv.filters')}
         footer={<div className="flex w-full gap-2">{chips.length > 0 && <button className="btn btn-md btn-outline" onClick={clearAll}>{t('common.reset')}</button>}<button className="btn btn-md btn-navy flex-1" onClick={() => setMobileFilters(false)}>Show {results.length} results</button></div>}>{filters}</Modal>
       <Modal open={!!financeFor} onClose={() => setFinanceFor(null)} title={t('form.finance.title')} subtitle={financeFor ? `${financeFor.brand} ${financeFor.model}` : ''} size="lg">{financeFor && <FinanceForm vehicle={financeFor} />}</Modal>
+      {/* links to each kind of vehicle and to the help pages a buyer needs next */}
+      <nav aria-label={lang === 'hi' ? 'वाहन के प्रकार' : 'Vehicles by type'} className="container-x pt-12">
+        <h2 className="font-display text-[22px] font-semibold">{lang === 'hi' ? 'प्रकार के अनुसार वाहन' : 'Browse by type'}</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {VEHICLE_CATEGORIES.map((c) => <li key={c.slug}><Link to={`/vehicles/${c.slug}`} className="inline-flex rounded-full border border-line bg-white px-4 py-2 text-[13.5px] font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? c.hi.name : c.en.name}</Link></li>)}
+          <li><Link to="/finance" className="inline-flex rounded-full border border-line bg-white px-4 py-2 text-[13.5px] font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? 'लोन सहायता' : 'Finance help'}</Link></li>
+          <li><Link to="/contact?topic=sell" className="inline-flex rounded-full border border-line bg-white px-4 py-2 text-[13.5px] font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? 'अपना वाहन बेचें' : 'Sell your vehicle'}</Link></li>
+        </ul>
+      </nav>
+      <FaqBlock groups={['buying', 'documents']} />
     </>
   );
 }

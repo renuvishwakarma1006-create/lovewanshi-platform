@@ -18,7 +18,7 @@ export function MobileCtaBar({ message, onEnquire, enquireLabel = 'Enquire' }: {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_24px_-12px_rgba(0,0,0,.25)] backdrop-blur sm:hidden" role="region" aria-label="Contact us">
         <div className="grid grid-cols-3 gap-2">
           <a href={`tel:${phone}`} className="btn h-12 flex-col gap-0.5 rounded-xl border border-navy-200 bg-white px-1 text-[12px] font-semibold text-navy-900"><Phone size={17} />Call</a>
-          <a href={waLink(wa, message)} target="_blank" rel="noreferrer" className="btn h-12 flex-col gap-0.5 rounded-xl bg-[#25d366] px-1 text-[12px] font-semibold text-white"><WaIcon size={17} />WhatsApp</a>
+          <a href={waLink(wa, message)} target="_blank" rel="noreferrer" className="btn h-12 flex-col gap-0.5 rounded-xl bg-[#25d366] px-1 text-[12px] font-semibold text-[#063b2b]"><WaIcon size={17} />WhatsApp</a>
           <button type="button" onClick={onEnquire} className="btn h-12 flex-col gap-0.5 rounded-xl bg-navy-900 px-1 text-[12px] font-semibold text-white"><MessageCircle size={17} />{enquireLabel}</button>
         </div>
       </div>

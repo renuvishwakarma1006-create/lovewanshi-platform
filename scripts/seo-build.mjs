@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path';
 import { pageGraph } from '../src/lib/seo-schema.js';
 import { VEHICLE_CATEGORIES, categoryFor, inCategory, vehiclePath } from '../src/lib/vehicle-url.js';
 import { FINANCE_PAGES, FINANCE_STEPS } from '../src/lib/finance-pages.js';
+import { FAQ_FOR_PAGE, FAQ_GROUPS } from '../src/lib/faqs.js';
 
 const SEO = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8'));
 const SITE = SEO.site.url;
@@ -51,12 +52,14 @@ const L = {
   en: { addr: 'Address', phone: 'Phone / WhatsApp', hours: 'Opening hours', home: 'Home', loading: 'The full page is loading…', hoursText: S.hoursText, address: `${S.street}, ${S.locality}, ${S.region}, India` },
   hi: { addr: 'पता', phone: 'फ़ोन / व्हाट्सऐप', hours: 'खुलने का समय', home: 'होम', loading: 'पूरा पेज लोड हो रहा है…', hoursText: S.hoursTextHi, address: `${S.streetHi}, ${S.localityHi}, ${S.regionHi}, भारत` },
 };
-function summary({ lang, h1, description, facts = [], crumbs, links = [] }) {
+function summary({ lang, h1, description, facts = [], crumbs, links = [], faq = [] }) {
   const t = L[lang]; const p = (x) => (lang === 'hi' ? hiPath(x) : x);
   const tel = S.phone.replace(/\s+/g, '');
   const crumbHtml = crumbs?.length ? `<nav aria-label="Breadcrumb"><a href="${p('/')}">${t.home}</a>${crumbs.map(([n, href]) => ` › ${href ? `<a href="${esc(p(href))}">${esc(n)}</a>` : esc(n)}`).join('')}</nav>` : '';
   const factHtml = (facts?.length ? `<ul>${facts.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>` : '')
-    + (links?.length ? `<ul>${links.map(([label, href]) => `<li><a href="${esc(href)}">${esc(label)}</a></li>`).join('')}</ul>` : '');
+    + (links?.length ? `<ul>${links.map(([label, href]) => `<li><a href="${esc(href)}">${esc(label)}</a></li>`).join('')}</ul>` : '')
+    // questions and answers (src/lib/faqs.js) in the page's language
+    + (faq?.length ? FAQ_GROUPS.filter((g) => faq.includes(g.id)).map((g) => `<h2>${esc(lang === 'hi' ? g.hi : g.en)}</h2><dl>${g.items.map((it) => { const [q, a] = lang === 'hi' ? it.hi : it.en; return `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`; }).join('')}</dl>`).join('') : '');
   return `<div class="seo-static">
       <header><a href="${p('/')}" class="seo-brand">${esc(lang === 'hi' ? NAME_HI : NAME)}</a></header>
       <main>${crumbHtml}
@@ -71,11 +74,11 @@ function summary({ lang, h1, description, facts = [], crumbs, links = [] }) {
 }
 // opening hours appear only once the owner has confirmed them (site.hoursConfirmed in seo-routes.json)
 // shown only until the app starts; colours of the site (emerald text on ivory)
-const STATIC_CSS = `<style>.seo-static{max-width:760px;margin:0 auto;padding:28px 20px 48px;font:16px/1.6 Georgia,'Times New Roman',serif;color:#1f2a26;background:#fbf8f1;min-height:100vh}.seo-static a{color:#073B32}.seo-static .seo-brand{font-weight:700;letter-spacing:.02em;text-decoration:none;font-size:18px}.seo-static h1{font-size:30px;line-height:1.15;color:#073B32;margin:22px 0 10px}.seo-static nav{font-size:14px;margin:10px 0}.seo-static address{font-style:normal;margin:14px 0}.seo-static ul{padding-left:20px;list-style:disc;margin:0 0 12px}.seo-static p{margin:0 0 12px}.seo-static .seo-loading{color:#6b726e;font-size:13px}</style>`;
+const STATIC_CSS = `<style>.seo-static{max-width:760px;margin:0 auto;padding:28px 20px 48px;font:16px/1.6 Georgia,'Times New Roman',serif;color:#1f2a26;background:#fbf8f1;min-height:100vh}.seo-static a{color:#073B32}.seo-static .seo-brand{font-weight:700;letter-spacing:.02em;text-decoration:none;font-size:18px}.seo-static h1{font-size:30px;line-height:1.15;color:#073B32;margin:22px 0 10px}.seo-static nav{font-size:14px;margin:10px 0}.seo-static address{font-style:normal;margin:14px 0}.seo-static ul{padding-left:20px;list-style:disc;margin:0 0 12px}.seo-static p{margin:0 0 12px}.seo-static h2{font-size:20px;color:#073B32;margin:18px 0 6px}.seo-static dt{font-weight:700;margin-top:8px}.seo-static dd{margin:0 0 6px}.seo-static .seo-loading{color:#6b726e;font-size:13px}</style>`;
 
 // ---------------------------------------------------------------- one HTML file (English, plus Hindi when it has Hindi text)
 const HERO_PRELOADS = /\s*<link rel="preload" as="image" href="\/images\/hero-banner(?:-mobile)?\.webp"[^>]*\/>/g;
-function page({ path, title, description, image, noindex, jsonLd, hi, h1, facts, crumbs, preload, links }) {
+function page({ path, title, description, image, noindex, jsonLd, hi, h1, facts, crumbs, preload, links, faq }) {
   const langs = hi && !noindex ? ['en', 'hi'] : ['en'];
   for (const lang of langs) {
     const inHi = lang === 'hi';
@@ -111,7 +114,7 @@ function page({ path, title, description, image, noindex, jsonLd, hi, h1, facts,
     if (ld && !noindex) html = html.replace('</head>', `    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n  </head>`);
     if (!noindex) {
       html = html.replace('</head>', `    ${STATIC_CSS}\n  </head>`)
-        .replace('<div id="root"></div>', `<div id="root">${summary({ lang, h1: (inHi ? hi.h1 : h1) || (inHi ? hi.title : title), description: dRaw, facts: inHi ? hi.facts : facts, crumbs: inHi ? hi.crumbs : crumbs, links: inHi ? hi.links : links })}</div>`);
+        .replace('<div id="root"></div>', `<div id="root">${summary({ lang, h1: (inHi ? hi.h1 : h1) || (inHi ? hi.title : title), description: dRaw, facts: inHi ? hi.facts : facts, crumbs: inHi ? hi.crumbs : crumbs, links: inHi ? hi.links : links, faq })}</div>`);
     }
     const file = ownPath === '/' ? join(DIST, 'index.html') : join(DIST, ownPath.slice(1), 'index.html');
     mkdirSync(dirname(file), { recursive: true });
@@ -169,7 +172,7 @@ for (const [path, m] of Object.entries(ALL)) {
     ...vehicles.slice(0, 30).map((v) => [`${v.brand} ${v.model} — ${inr(v.price)}`, `${lang === 'hi' ? '/hi' : ''}${vehiclePath(v)}`])];
   // the lender list is kept out of Google while it names any lender that is not a confirmed partner
   const hidden = m.noindex || (path === '/finance-partners' && (!partners.length || partners.some((p) => !p.official_partner)));
-  page({ path, title: m.title, description: m.description, noindex: hidden, crumbs: crumbsFor('en'), preload: PRELOAD[path], links: inv ? invLinks('en') : fin ? finLinks('en') : undefined,
+  page({ path, title: m.title, description: m.description, noindex: hidden, crumbs: crumbsFor('en'), faq: path === '/faq' ? FAQ_GROUPS.map((g) => g.id) : FAQ_FOR_PAGE[path], preload: PRELOAD[path], links: inv ? invLinks('en') : fin ? finLinks('en') : undefined,
     h1: path === '/' ? NAME : m.title.split(' – ')[0].split(' — ')[0],
     hi: m.hi ? { ...m.hi, crumbs: crumbsFor('hi'), links: inv ? invLinks('hi') : fin ? finLinks('hi') : undefined, h1: path === '/' ? NAME_HI : m.hi.title.split(' – ')[0].split(' — ')[0] } : null,
     jsonLd: (lang) => pageGraph({ site: S, path, lang, title: lang === 'hi' ? m.hi.title : m.title, description: lang === 'hi' ? m.hi.description : m.description, type: m.type, crumbs: crumbsFor(lang), service: m.service }) });
@@ -218,7 +221,7 @@ for (const c of VEHICLE_CATEGORIES) {
   const items = vehicles.filter((v) => inCategory(c, v));
   const path = `/vehicles/${c.slug}`;
   const list = (lang) => items.slice(0, 30).map((v) => [`${v.brand} ${v.model} — ${inr(v.price)}`, `${lang === 'hi' ? '/hi' : ''}${vehiclePath(v)}`]);
-  page({ path, title: c.en.title, h1: c.en.h1, description: c.en.description, crumbs: [['Vehicles for sale', '/inventory'], [c.en.crumb]],
+  page({ path, title: c.en.title, h1: c.en.h1, description: c.en.description, crumbs: [['Vehicles for sale', '/inventory'], [c.en.crumb]], faq: FAQ_FOR_PAGE[path],
     facts: [['In stock now', String(items.length)]], links: list('en'), preload: items[0]?.photo_urls?.[0] ? [{ href: items[0].photo_urls[0] }] : null,
     hi: { title: c.hi.title, h1: c.hi.h1, description: c.hi.description, crumbs: [['बिक्री के लिए वाहन', '/inventory'], [c.hi.crumb]], facts: [['अभी उपलब्ध', String(items.length)]], links: list('hi') },
     jsonLd: graph(path, c.en.h1, c.en.description, [['Vehicles for sale', '/inventory'], [c.en.crumb]], { type: 'CollectionPage', hiTitle: c.hi.h1, hiDescription: c.hi.description, hiCrumbs: [['बिक्री के लिए वाहन', '/inventory'], [c.hi.crumb]],

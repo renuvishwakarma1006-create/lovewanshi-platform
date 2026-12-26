@@ -7,7 +7,7 @@ const SITE = 'https://www.lovewanshienterprises.com';
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { persistSession: false } });
 const FIXED: [string, string][] = [
   ['/', '1.0'], ['/inventory', '0.9'], ['/finance', '0.8'], ['/finance-partners', '0.7'], ['/gold-loan', '0.7'], ['/service', '0.8'],
-  ['/service/book', '0.7'], ['/service/track', '0.4'], ['/parts', '0.7'], ['/reviews', '0.6'], ['/contact', '0.8'], ['/privacy', '0.3'],
+  ['/service/book', '0.7'], ['/service/track', '0.4'], ['/parts', '0.7'], ['/reviews', '0.6'], ['/contact', '0.8'], ['/faq', '0.7'], ['/privacy', '0.3'],
 ];
 // Copy of vehicleSlug() and the category pages from src/lib/vehicle-url.js (this function is deployed on its own);
 // tests/seo.test.mjs checks both give the same addresses.
@@ -47,7 +47,10 @@ Deno.serve(async (req) => {
   const lenders = (d.data ?? []) as { official_partner?: boolean }[];
   // ?hi=path: the lender list is left out while it names a lender that is not a confirmed partner (it is noindex then)
   const listHidden = !lenders.length || lenders.some((x) => !x.official_partner);
-  const rows: [string, string, string][] = FIXED.filter(([path]) => !(hiPath && (path === '/service/track' || (path === '/finance-partners' && listHidden)))).map(([path, pr]) => [path, today, pr]);
+  // ?hi=path: the reviews page and the parts catalogue are left out while empty (the website marks them noindex then)
+  const { count: reviewCount } = hiPath ? await db.from('reviews').select('id', { count: 'exact', head: true }).eq('status', 'approved') : { count: 1 };
+  const empty = (path: string) => (path === '/reviews' && !reviewCount) || (path === '/parts' && !(p.data ?? []).length);
+  const rows: [string, string, string][] = FIXED.filter(([path]) => !(!hiPath && path === '/faq') && !(hiPath && (path === '/service/track' || (path === '/finance-partners' && listHidden) || empty(path)))).map(([path, pr]) => [path, today, pr]);
   // finance help pages (copy of the list in src/lib/finance-pages.js; tests/seo.test.mjs checks they match)
   if (hiPath) for (const slug of FINANCE_PAGES) rows.push([`/finance/${slug}`, today, '0.8']);
   // with ?hi=path: readable vehicle addresses, and the category pages that have vehicles (empty ones are noindex)

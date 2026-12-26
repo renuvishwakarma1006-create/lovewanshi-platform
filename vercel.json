@@ -5,6 +5,10 @@
       "destination": "https://hmvigwwbphxphrhbyjxn.supabase.co/functions/v1/sitemap?hi=path"
     },
     {
+      "source": "/vimg/:width/:path*",
+      "destination": "https://hmvigwwbphxphrhbyjxn.supabase.co/storage/v1/object/public/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/app.html"
     }
@@ -25,6 +29,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/vimg/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
         }
       ]
     },

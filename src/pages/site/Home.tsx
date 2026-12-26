@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
+import { BLANK } from '@/components/site/SiteLayout';
 import { FAQ_GROUPS } from '@/lib/faqs.js';
 import { vehiclePath } from '@/lib/vehicle-url.js';
 import { Link } from 'react-router-dom';
@@ -18,8 +19,7 @@ import type { Vehicle, VehicleCategory } from '@/types';
 
 const CAT_NAME: Record<VehicleCategory, string> = { car: 'Car', tractor: 'Tractor', pickup: 'Pickup', jcb: 'JCB', harvester: 'Harvester', matador: 'Matador' };
 
-/** The banner photo (public/images/hero-banner.webp). Each slide drifts towards a different vehicle. */
-const BANNER = '/images/hero-banner.webp';
+/** The banner photo (public/images/hero-banner.webp / .avif, see .bg-hero-banner in index.css). Each slide drifts towards a different vehicle. */
 const SLIDES: { key: DictKey; origin: string }[] = [
   { key: 'hero.s1', origin: '62% 70%' },
   { key: 'hero.s2', origin: '42% 75%' },
@@ -89,8 +89,8 @@ function Hero() {
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel" aria-label="Highlights">
       {/* banner photo (desktop) with a slow Ken Burns drift that changes focus per slide */}
       <div className="absolute inset-0 hidden hd:block" aria-hidden>
-        <div key={slide} className="absolute inset-0 bg-cover bg-no-repeat"
-          style={{ backgroundImage: `url(${BANNER})`, backgroundPosition: 'right bottom', transformOrigin: SLIDES[slide].origin, animation: `heroFade .9s ease-out both, kenburns ${SLIDE_MS + 900}ms ease-out both` }} />
+        <div key={slide} className="bg-hero-banner absolute inset-0 bg-cover bg-no-repeat"
+          style={{ backgroundPosition: 'right bottom', transformOrigin: SLIDES[slide].origin, animation: `heroFade .9s ease-out both, kenburns ${SLIDE_MS + 900}ms ease-out both` }} />
       </div>
 
       <div className="relative mx-auto w-full px-4 pb-8 pt-[112px] sm:px-6 lg:px-10 hd:flex hd:flex-1 hd:flex-col hd:justify-between hd:px-[3.4vw] hd:pb-[1.7vw] hd:pt-[calc(76px+1.6vw)]">
@@ -111,7 +111,12 @@ function Hero() {
         </div>
 
         {/* banner photo (mobile / tablet) */}
-        <img src="/images/hero-banner-mobile.webp" alt="Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB" width={976} height={402} fetchPriority="high" decoding="async" className="mt-8 h-auto w-full rounded-2xl shadow-lift hd:hidden" />
+        {/* phones and tablets only (desktops show the banner above and do not download this one); AVIF where supported */}
+        <picture>
+          <source media="(max-width: 1359px)" type="image/avif" srcSet="/images/hero-banner-mobile.avif" />
+          <source media="(max-width: 1359px)" srcSet="/images/hero-banner-mobile.webp" />
+          <img src={BLANK} alt="Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB" width={976} height={402} fetchPriority="high" decoding="async" className="mt-8 h-auto w-full rounded-2xl shadow-lift hd:hidden" />
+        </picture>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 hd:mt-0">
           <div className="flex items-center gap-3">

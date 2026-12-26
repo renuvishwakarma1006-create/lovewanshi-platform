@@ -1,4 +1,5 @@
 import { BadgeCheck, Coins, Handshake, HeartHandshake, Percent, ShieldCheck, Timer, Zap } from 'lucide-react';
+import { Pic } from '@/components/site/Pic';
 import { FaqBlock } from '@/components/site/FaqList';
 import { FINANCE_PAGES } from '@/lib/finance-pages.js';
 import { Link } from 'react-router-dom';
@@ -63,7 +64,7 @@ export default function GoldLoan() {
             </div>
             <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[420px] lg:hidden xl:block">
               <div className="absolute inset-[8%] rounded-full bg-gold-300/25 blur-3xl" aria-hidden />
-              <img src="/images/gold-jewellery.webp" alt="Gold necklace, earrings, bangles and a ring on an emerald display" className="relative w-full animate-float [animation-duration:9s]"
+              <Pic src="/images/gold-jewellery.webp" width={852} height={1028} fetchPriority="high" alt="Gold necklace, earrings, bangles and a ring on an emerald display" className="relative h-auto w-full animate-float [animation-duration:9s]"
                 style={{ WebkitMaskImage: 'radial-gradient(ellipse 58% 56% at 50% 50%, #000 55%, transparent 100%)', maskImage: 'radial-gradient(ellipse 58% 56% at 50% 50%, #000 55%, transparent 100%)' }} />
             </div>
           </div>

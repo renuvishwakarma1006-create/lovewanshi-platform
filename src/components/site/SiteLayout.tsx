@@ -27,7 +27,9 @@ export function SiteLayout() {
     <div className="flex min-h-screen flex-col bg-brand-ivory">
       <Navbar />
       {/* the home hero runs under the transparent header, as in the template */}
-      <main className={stripHindi(pathname) === '/' ? 'relative -mt-[80px] flex-1' : 'flex-1'}><Outlet /></main>
+      {/* at least one screen tall: while a page is still loading its content, the footer stays below the fold
+          instead of showing and then being pushed down (layout shift) */}
+      <main className={stripHindi(pathname) === '/' ? 'relative -mt-[80px] min-h-[100svh] flex-1' : 'min-h-[100svh] flex-1'}><Outlet /></main>
       <Footer />
       <WhatsAppButton />
     </div>

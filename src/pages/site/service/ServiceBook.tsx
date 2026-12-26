@@ -118,7 +118,7 @@ export default function ServiceBook() {
           </div>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Link to={`/service/track?ref=${done.ref}`} className="btn btn-md btn-navy"><FileSearch size={16} />Track this booking</Link>
-            {wa && <a href={waText(wa, `Namaste, I booked a service at Lovewanshi. Booking ID: ${done.ref}`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-white"><WaIcon size={16} />Send on WhatsApp</a>}
+            {wa && <a href={waText(wa, `Namaste, I booked a service at Lovewanshi. Booking ID: ${done.ref}`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-[#063b2b]"><WaIcon size={16} />Send on WhatsApp</a>}
           </div>
           <Link to="/service" className="mt-5 inline-block text-sm text-ink-faint underline">Back to the service centre</Link>
         </div>

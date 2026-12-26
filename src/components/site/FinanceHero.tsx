@@ -39,7 +39,7 @@ export function FinanceHero() {
     <section className="relative overflow-hidden rounded-b-[30px] bg-[linear-gradient(180deg,#bcd6ec_0%,#e4ecef_40%,#f7e7cf_80%,#faf3ea_100%)]">
       {/* photo (desktop) */}
       <div className="absolute inset-0 hidden lg:block" aria-hidden>
-        <div className="absolute inset-0 bg-cover bg-[center_62%]" style={{ backgroundImage: 'url(/images/finance-hero.webp)', animation: 'kenburns 18s ease-out both' }} />
+        <div className="bg-finance-hero absolute inset-0 bg-cover bg-[center_62%]" style={{ animation: 'kenburns 18s ease-out both' }} />
         <div className="absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-[#faf6ee]/55 via-[#faf6ee]/20 to-transparent" />
       </div>
 
@@ -66,6 +66,7 @@ export function FinanceHero() {
         {/* photo (mobile / tablet) */}
         {/* phones and tablets only: desktops (where it is hidden) do not download it; width/height reserve its space */}
         <picture>
+          <source media="(max-width: 1023px)" type="image/avif" srcSet="/images/finance-hero-mobile.avif" />
           <source media="(max-width: 1023px)" srcSet="/images/finance-hero-mobile.webp" />
           <img src={BLANK} width={1156} height={540} fetchPriority="high" alt="Lovewanshi showroom with a tractor, JCB, SUVs and a sedan" className="h-auto w-full rounded-2xl shadow-lift lg:hidden" />
         </picture>

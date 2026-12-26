@@ -257,7 +257,7 @@ export function FinancePartnerProfile() {
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="gold" onClick={() => setEnquire({ open: true })}>Apply for finance</Button>
             <Button variant="outline" icon={<Phone size={15} />} onClick={() => setEnquire({ open: true, callback: true })}>Request a callback</Button>
-            {wa && <a href={waText(wa, `Namaste, I would like to know about finance through ${p.display_name}.`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-white"><WaIcon size={15} />Contact LOVEWANSHI</a>}
+            {wa && <a href={waText(wa, `Namaste, I would like to know about finance through ${p.display_name}.`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-[#063b2b]"><WaIcon size={15} />Contact LOVEWANSHI</a>}
             {p.official_website && <a href={p.official_website} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-md btn-outline"><ExternalLink size={15} />Official website</a>}
           </div>
         </div>

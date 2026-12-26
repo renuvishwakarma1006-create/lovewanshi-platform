@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { handle, vehicleState } from '../middleware.js';
 import { stripTypeScriptTypes } from 'node:module';
-import { VEHICLE_CATEGORIES, inCategory, vehiclePath, vehicleSlug } from '../src/lib/vehicle-url.js';
+import { VEHICLE_CATEGORIES, inCategory, vehiclePath, vehicleSlug, photoVariant, VARIANT_WIDTHS } from '../src/lib/vehicle-url.js';
 import { FINANCE_PAGES } from '../src/lib/finance-pages.js';
 import { FAQ_GROUPS } from '../src/lib/faqs.js';
 import { join as pjoin } from 'node:path';
@@ -98,9 +98,9 @@ check(noShell.status === 404 && /no longer available/.test(await noShell.text())
 
 // 5. other pages: the home banner is preloaded on the home page only; dashboards get the plain shell
 const fin = (await get('/finance')).html;
-check(!/hero-banner/.test(fin) && /rel="preload" as="image" href="\/images\/finance-hero-mobile\.webp"/.test(fin), '/finance: preloads its own photo, not the home banner');
+check(!/hero-banner/.test(fin) && /<source type="image\/avif" srcset="\/images\/finance-hero-mobile\.avif">/.test(fin), '/finance: shows its own photo at once (AVIF, WebP fallback), not the home banner');
 const home = (await get('/')).html;
-check(/rel="preload" as="image" href="\/images\/hero-banner-mobile\.webp"/.test(home), '/: preloads the home banner');
+check(/rel="preload" as="image" type="image\/avif" href="\/images\/hero-banner-mobile\.avif"/.test(home), '/: preloads the home banner (AVIF)');
 const app = await get('/app/owner');
 check(!/seo-static/.test(app.html) && !/hero-banner/.test(app.html) && !/application\/ld\+json/.test(app.html), '/app/…: plain app shell (no page summary, banner or business data)');
 
@@ -278,6 +278,39 @@ for (const p of builtPages) {
 const broken = [];
 for (const t of targets) { const r = await fetch(BASE + t, { redirect: 'manual' }); if (![200, 301, 308].includes(r.status)) broken.push(`${t} → ${r.status}`); }
 check(broken.length === 0, `internal links: all ${targets.size} distinct links in the raw HTML of ${builtPages.length} pages work`, broken.join(', '));
+
+// 13. Stage G: images — smaller copies, AVIF, every image address in the HTML works, originals untouched
+const photos = [...new Set(live.flatMap((v) => v.photo_urls ?? []))];
+let copiesOk = 0;
+for (const u of photos) for (const w of VARIANT_WIDTHS) {
+  const r = await fetch(BASE + photoVariant(u, w));
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (r.status === 200 && buf.subarray(8, 12).toString() === 'WEBP' && buf.length < 400 * 1024) copiesOk++;
+}
+check(copiesOk === photos.length * VARIANT_WIDTHS.length, `vehicle photos: ${copiesOk}/${photos.length * VARIANT_WIDTHS.length} smaller WebP copies served (${VARIANT_WIDTHS.join(' / ')} px)`);
+if (photos[0]) {
+  const fb = await fetch(BASE + photoVariant(photos[0], 999));
+  check(fb.status === 200 && /image\//.test(fb.headers.get('content-type') ?? ''), 'a copy that was not built falls back to the original photo (no broken image)');
+  const orig = await fetch(photos[0], { method: 'HEAD' });
+  check(orig.status === 200, 'original photos in storage are untouched and still load');
+}
+for (const f of ['hero-banner-mobile', 'hero-banner', 'finance-hero-mobile', 'finance-hero', 'gold-jewellery', 'showroom']) {
+  const a = await fetch(`${BASE}/images/${f}.avif`); const w = await fetch(`${BASE}/images/${f}.webp`);
+  check(a.status === 200 && /avif/.test(a.headers.get('content-type') ?? '') && w.status === 200, `/images/${f}: AVIF copy and original WebP both served`);
+}
+const imgUrls = new Set();
+for (const p of builtPages) {
+  const html = readFileSync(p === '/' ? 'dist/index.html' : `dist${p}/index.html`, 'utf8');
+  for (const m of html.matchAll(/<(?:img|source)[^>]+?(?:src|srcset)="([^"]+)"/g)) for (const part of m[1].split(',')) imgUrls.add(part.trim().split(/\s+/)[0]);
+  for (const m of html.matchAll(/<link rel="preload" as="image"[^>]*?href="([^"]+)"(?:[^>]*?imagesrcset="([^"]+)")?/g)) { imgUrls.add(m[1]); for (const part of (m[2] ?? '').split(',')) if (part.trim()) imgUrls.add(part.trim().split(/\s+/)[0]); }
+}
+const badImg = [];
+for (const u of imgUrls) { const r = await fetch(u.startsWith('http') ? u : BASE + u, { method: 'GET' }); if (r.status !== 200) badImg.push(`${u} → ${r.status}`); }
+check(badImg.length === 0, `image addresses: all ${imgUrls.size} images, sources and preloads in the raw HTML load`, badImg.join(', '));
+const homeHtml = readFileSync('dist/index.html', 'utf8');
+check(/rel="preload" as="image" type="image\/avif" href="\/images\/hero-banner-mobile\.avif"/.test(homeHtml) && /rel="preconnect" href="https:\/\/hmvigwwbphxphrhbyjxn\.supabase\.co"/.test(homeHtml), 'home: AVIF banner preload and early connection to the photo server');
+const vHtml = live[0] ? readFileSync(`dist${vehiclePath(live[0])}/index.html`, 'utf8') : '';
+check(!live[0] || (/<img src="https:[^"]+catalog-media[^"]+" srcset="\/vimg\/480\/[^"]+ 480w, \/vimg\/800\/[^"]+ 800w, https:[^"]+ 1600w"[^>]*fetchpriority="high"/.test(vHtml) && !/rel="preload" as="image"[^>]*catalog-media/.test(vHtml)), 'vehicle page: the main photo is shown at once in the raw HTML with its smaller copies (downloaded once, no duplicate preload)');
 
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

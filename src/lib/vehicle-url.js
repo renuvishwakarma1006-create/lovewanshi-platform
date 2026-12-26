@@ -115,11 +115,19 @@ export function categoryFor(v) {
 }
 
 /**
- * Photos uploaded since this update are stored under vehicles/v2/… with a 640-px copy next to them
- * (<name>-640.webp), so phones download a small file. Older photos have no small copy and are used as they are.
+ * Smaller copies of vehicle photos. Every build makes 480-px and 800-px WebP copies of the photos of vehicles on sale
+ * (scripts/vehicle-images.mjs) and serves them from this website at /vimg/<width>/<storage path>. The original photo in
+ * storage is never changed. If a copy does not exist yet (a vehicle added after the last build), vercel.json sends
+ * that address to the original photo, so an image can never be missing.
  */
+const STORAGE = /^https:\/\/hmvigwwbphxphrhbyjxn\.supabase\.co\/storage\/v1\/object\/public\/(catalog-media\/[^?#]+\.(?:webp|jpe?g|png))$/i;
+export const VARIANT_WIDTHS = [480, 800];
+/** /vimg/<width>/catalog-media/… for a stored photo, or null for any other address. */
+export function photoVariant(url, width) {
+  const m = String(url ?? '').match(STORAGE);
+  return m ? `/vimg/${width}/${m[1].replace(/\.(jpe?g|png)$/i, '.webp')}` : null;
+}
 export function photoSrcSet(url) {
-  if (!url || !/\/catalog-media\/vehicles\/v2\//.test(url)) return undefined;
-  const small = url.replace(/\.(webp|jpg)$/, '-640.$1');
-  return small === url ? undefined : `${small} 640w, ${url} 1600w`;
+  if (!url || !STORAGE.test(url)) return undefined;
+  return `${VARIANT_WIDTHS.map((w) => `${photoVariant(url, w)} ${w}w`).join(', ')}, ${url} 1600w`;
 }

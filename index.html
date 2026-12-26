@@ -3,8 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <!-- the large banner is used on wide screens (≥1360px, background image) and the smaller one on phones and tablets -->
-    <link rel="preload" as="image" href="/images/hero-banner.webp" fetchpriority="high" media="(min-width: 1360px)" />
-    <link rel="preload" as="image" href="/images/hero-banner-mobile.webp" fetchpriority="high" media="(max-width: 1359px)" />
+    <!-- AVIF copies (about half the size); browsers without AVIF skip these preloads and load the WebP from the page -->
+    <link rel="preload" as="image" type="image/avif" href="/images/hero-banner.avif" fetchpriority="high" media="(min-width: 1360px)" />
+    <link rel="preload" as="image" type="image/avif" href="/images/hero-banner-mobile.avif" fetchpriority="high" media="(max-width: 1359px)" />
+    <!-- vehicle photos and the website data come from here: connect early -->
+    <link rel="preconnect" href="https://hmvigwwbphxphrhbyjxn.supabase.co" />
+    <link rel="preconnect" href="https://hmvigwwbphxphrhbyjxn.supabase.co" crossorigin />
     <link rel="icon" type="image/png" sizes="64x64" href="/brand/favicon-64.png" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -32,9 +36,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- fonts load without blocking the first paint; text shows in Georgia for a moment, then switches -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Gloock&family=Marcellus&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Cinzel:wght@500;600;700&family=Noto+Serif+Devanagari:wght@300;400;600;700;800&display=swap" />
-    <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Marcellus&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Cinzel:wght@500;600;700&family=Noto+Serif+Devanagari:wght@300;400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Gloock&family=Marcellus&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Cinzel:wght@500;600;700&family=Noto+Serif+Devanagari:wght@300;400;600;700;800&display=swap" rel="stylesheet" /></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Gloock&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600&family=Cinzel:wght@500;600;700&family=Noto+Serif+Devanagari:wght@300;400;600;700;800&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600&family=Cinzel:wght@500;600;700&family=Noto+Serif+Devanagari:wght@300;400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Gloock&family=Marcellus&family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600&family=Cinzel:wght@500;600;700&family=Noto+Serif+Devanagari:wght@300;400;600;700;800&display=swap" rel="stylesheet" /></noscript>
     <title>Lovewanshi Enterprises &amp; Auto Dealer — Tractors, Cars, JCB &amp; Vehicle Finance in Bawdikheda, MP</title>
   </head>
   <body>

@@ -71,7 +71,7 @@ export default function VehicleCategory() {
 
       <section className="bg-surface-muted py-10">
         <div className="container-x">
-          {!publicReady ? (
+          {!publicReady && items.length === 0 ? (
             <div className="grid min-h-[420px] gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="card h-[380px] animate-pulse bg-white" />)}</div>
           ) : items.length === 0 ? (
             <div ref={formRef} className="grid gap-6 lg:grid-cols-[1fr_420px]">
@@ -82,6 +82,7 @@ export default function VehicleCategory() {
             </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <h2 className="sr-only">{lang === 'hi' ? 'उपलब्ध वाहन' : 'Vehicles in stock'}</h2>
               {items.map((v, i) => <VehicleCard key={v.id} v={v} onFinance={setFinanceFor} priority={i < 2} />)}
             </div>
           )}

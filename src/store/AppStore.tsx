@@ -11,7 +11,7 @@ import type {
 } from '@/types';
 import { now } from '@/lib/date';
 import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
-import { BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile } from '@/services/live';
+import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile } from '@/services/live';
 import { uid } from '@/lib/format';
 
 export interface DataState {
@@ -369,7 +369,8 @@ interface Ctx {
 const StoreCtx = createContext<Ctx | null>(null);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<DataState>(emptyState);
+  // vehicles shown on this page are already in its HTML (bootVehicles); the database refresh below replaces them
+  const [state, setState] = useState<DataState>(() => ({ ...emptyState(), vehicles: bootVehicles() }));
   const ref = useRef(state);
   ref.current = state;
   const [toasts, setToasts] = useState<Toast[]>([]);

@@ -250,7 +250,9 @@ const SKY: Record<Scene, [string, string, string]> = {
 export function VehicleArt({ category, color = '#c8262c', scene = 'studio', flip, zoom, className, label, src, bare, box, priority }: { category: VehicleCategory; color?: string; scene?: Scene; flip?: boolean; zoom?: boolean; className?: string; label?: string; src?: string; bare?: boolean; box?: { x: number; y: number; w: number; h: number }; priority?: boolean }) {
   const id = useId().replace(/:/g, '');
   // `priority`: the first photos a visitor sees load at once instead of lazily (faster main image, LCP)
-  if (src) return <img src={src} srcSet={photoSrcSet(src)} sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw" alt={label ?? category} className={cn('h-full w-full object-cover', className)} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async" />;
+  // srcSet and sizes come before src: React sets attributes in this order, and a browser that sees src first may
+  // start downloading the full-size photo before it knows a smaller one exists
+  if (src) return <img srcSet={photoSrcSet(src)} sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw" src={src} alt={label ?? category} className={cn('h-full w-full object-cover', className)} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async" />;
   const Shape = SHAPES[category];
   const [s0, s1, s2] = SKY[scene];
   const ground = 268;

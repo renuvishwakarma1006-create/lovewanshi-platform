@@ -155,3 +155,7 @@ html[lang='hi'] h1 .font-soft-serif, html[lang='hi'] h2 .font-soft-serif, html[l
 /* Marcellus has one weight; keep bold text crisp rather than smeared. */
 body { font-synthesis-weight: auto; }
 .figure .rupee { font-family: 'Marcellus', 'Noto Serif Devanagari', serif !important; margin-right: .04em; }
+
+/* Large banner photos as backgrounds: AVIF where supported (smaller), WebP otherwise (Stage G) */
+.bg-hero-banner { background-image: url(/images/hero-banner.webp); background-image: image-set(url(/images/hero-banner.avif) type('image/avif'), url(/images/hero-banner.webp) type('image/webp')); }
+.bg-finance-hero { background-image: url(/images/finance-hero.webp); background-image: image-set(url(/images/finance-hero.avif) type('image/avif'), url(/images/finance-hero.webp) type('image/webp')); }

@@ -20,7 +20,7 @@ import { handle as middleware, config as mwConfig } from '../middleware.js';
 const DIST = 'dist';
 const PORT = Number(process.env.PORT || 4173);
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.avif': 'image/avif', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.xml': 'application/xml' };
 
 function match(source, pathname) {
   const keys = []; const re = pathToRegexp(source, keys);
@@ -30,7 +30,12 @@ function match(source, pathname) {
   return params;
 }
 const hasOk = (rule, url) => (rule.has ?? []).every((h) => h.type === 'query' && (h.value === undefined ? url.searchParams.has(h.key) : url.searchParams.get(h.key) === h.value));
-const fill = (dest, params) => { try { return compile(dest, { validate: false })(params); } catch { return dest; } };
+const fill = (dest, params) => {
+  if (/^https?:/.test(dest)) { const u = new URL(dest); return u.origin + fill(u.pathname, params) + u.search; }
+  // repeating params (:path*) need their segments as a list; plain params take the value as it is
+  try { return compile(dest, { validate: false })(params); } catch { /* try segments */ }
+  try { return compile(dest, { validate: false })(Object.fromEntries(Object.entries(params).map(([k, v]) => [k, v && v.includes('/') ? v.split('/') : v]))); } catch { return dest; }
+};
 
 function fileFor(pathname) {
   const p = decodeURIComponent(pathname);
@@ -75,7 +80,7 @@ const server = createServer(async (req, res) => {
   for (const r of vercel.rewrites ?? []) {
     const params = match(r.source, url.pathname);
     if (!params) continue;
-    if (/^https?:/.test(r.destination)) { const up = await fetch(r.destination); return send(req, res, up.status, Buffer.from(await up.arrayBuffer()), up.headers.get('content-type') ?? 'text/plain'); }
+    if (/^https?:/.test(r.destination)) { const up = await fetch(fill(r.destination, params)); return send(req, res, up.status, Buffer.from(await up.arrayBuffer()), up.headers.get('content-type') ?? 'text/plain'); }
     const target = fileFor(fill(r.destination, params));
     if (target) return send(req, res, 200, readFileSync(target), TYPES[extname(target)] ?? 'text/html');
   }

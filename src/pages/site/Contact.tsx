@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
+import { Pic } from '@/components/site/Pic';
 import { FaqBlock } from '@/components/site/FaqList';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { PageHero } from '@/components/site/SiteLayout';
@@ -32,7 +33,7 @@ export default function Contact() {
               <span className="text-[13px] text-navy-700 group-hover:underline">Follow us →</span>
             </a>
             <a href="https://maps.google.com/?q=Bawdikheda,Madhya+Pradesh" target="_blank" rel="noreferrer" className="group relative block overflow-hidden rounded-[22px] shadow-lift">
-              <img src="/images/showroom.webp" alt="Lovewanshi showroom in Bawdikheda" className="aspect-[16/9] w-full object-cover transition duration-700 group-hover:scale-105" />
+              <Pic src="/images/showroom.webp" width={631} height={392} loading="lazy" decoding="async" alt="Lovewanshi showroom in Bawdikheda" className="aspect-[16/9] h-auto w-full object-cover transition duration-700 group-hover:scale-105" />
               <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 font-display text-[13.5px] font-semibold text-navy-900 shadow-card backdrop-blur"><MapPin size={15} />Get directions</span>
             </a>
           </div>

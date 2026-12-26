@@ -10,3 +10,5 @@ export const VEHICLE_CATEGORIES: VehicleCategoryPage[];
 export function inCategory(c: VehicleCategoryPage, v: VehicleLike): boolean;
 export function categoryFor(v: VehicleLike): VehicleCategoryPage | undefined;
 export function photoSrcSet(url: string | undefined | null): string | undefined;
+export const VARIANT_WIDTHS: number[];
+export function photoVariant(url: string | undefined | null, width: number): string | null;

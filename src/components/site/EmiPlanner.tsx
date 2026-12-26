@@ -277,7 +277,7 @@ export function EmiPlanner() {
 
           <div className="flex flex-wrap gap-2">
             <a href="#apply" className="btn btn-md btn-navy flex-1">Apply with this plan <ArrowRight size={15} /></a>
-            <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noreferrer" className="btn btn-md flex-1 bg-[#25d366] text-white hover:brightness-105"><WaIcon size={15} />Share plan</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noreferrer" className="btn btn-md flex-1 bg-[#25d366] text-[#063b2b] hover:brightness-105"><WaIcon size={15} />Share plan</a>
           </div>
         </div>
       </div>

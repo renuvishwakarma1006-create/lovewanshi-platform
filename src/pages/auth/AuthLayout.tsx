@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Pic } from '@/components/site/Pic';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BadgeCheck } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
@@ -8,7 +9,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-screen bg-white lg:grid-cols-[1fr_1.05fr]">
       <aside className="relative hidden overflow-hidden bg-navy-900 lg:block">
-        <img src="/images/showroom.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full scale-105 object-cover blur-[3px]" />
+        <Pic src="/images/showroom.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full scale-105 object-cover blur-[3px]" />
         <div className="absolute inset-0 bg-gradient-to-b from-navy-950/80 via-navy-900/75 to-navy-950/95" />
         <div className="relative flex h-full flex-col justify-between p-10 text-white">
           <Logo dark />

@@ -76,7 +76,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
         <p>Your enquiry number is <b className="font-serif text-[22px] text-navy-900" data-no-translate>{done}</b></p>
         <p className="mx-auto max-w-md text-sm text-ink-soft">Our finance desk will call you to discuss suitable options. This is an enquiry, not a loan approval — the lender decides eligibility, rates and terms.</p>
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
-          {wa && <a href={waText(wa, `Namaste, I sent finance enquiry ${done}.`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-white"><WaIcon size={16} />Follow up on WhatsApp</a>}
+          {wa && <a href={waText(wa, `Namaste, I sent finance enquiry ${done}.`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-[#063b2b]"><WaIcon size={16} />Follow up on WhatsApp</a>}
           <Link to="/finance-partners" className="btn btn-md btn-outline">View our finance partners</Link>
         </div>
       </div>

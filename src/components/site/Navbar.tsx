@@ -128,7 +128,7 @@ export function Navbar() {
               <Link to="/login" className="hidden h-10 w-10 items-center justify-center rounded-full border border-line bg-white/80 text-navy-900 transition hover:bg-white sm:flex" aria-label={t('nav.login')} title={t('nav.login')}><User size={18} /></Link>
             )}
             <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" className="btn hidden h-12 gap-2.5 bg-navy-900 pl-5 pr-2 font-display text-[14.5px] text-white shadow-[0_12px_26px_-12px_rgba(7,59,50,.9)] hover:bg-navy-800 lg:inline-flex">
-              {lang === 'hi' ? 'पूछताछ करें' : 'Enquiry Now'} <ArrowRight size={16} /><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#25d366] text-white"><WaIcon size={17} /></span>
+              {lang === 'hi' ? 'पूछताछ करें' : 'Enquiry Now'} <ArrowRight size={16} /><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#25d366] text-[#063b2b]"><WaIcon size={17} /></span>
             </a>
             <button className="rounded-full p-2 text-navy-900 hover:bg-gold-100 xl:hidden" onClick={() => setOpen((o) => !o)} aria-label="Open menu" aria-expanded={open}>{open ? <X size={24} /> : <Menu size={24} />}</button>
           </div>
@@ -146,7 +146,7 @@ export function Navbar() {
                 </details>
               ))}
               <div className="mt-2 flex items-center justify-between gap-3 px-1"><LanguageSwitch /></div>
-              <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" className="btn btn-md mt-2 bg-[#25d366] text-white"><WaIcon size={16} />{lang === 'hi' ? 'व्हाट्सऐप पर पूछताछ' : 'Enquire on WhatsApp'}</a>
+              <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" className="btn btn-md mt-2 bg-[#25d366] text-[#063b2b]"><WaIcon size={16} />{lang === 'hi' ? 'व्हाट्सऐप पर पूछताछ' : 'Enquire on WhatsApp'}</a>
               {!s && <Link to="/login" className="btn btn-md btn-navy">{t('nav.login')}</Link>}
             </nav>
           </div>

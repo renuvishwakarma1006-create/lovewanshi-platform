@@ -12,8 +12,10 @@
 // dist/app.html is the plain shell used for every other address (dashboards, new vehicles added after this build…).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { existsSync, rmSync } from 'node:fs';
 import { pageGraph } from '../src/lib/seo-schema.js';
-import { VEHICLE_CATEGORIES, categoryFor, inCategory, vehiclePath } from '../src/lib/vehicle-url.js';
+import { VEHICLE_CATEGORIES, categoryFor, inCategory, photoSrcSet, vehiclePath } from '../src/lib/vehicle-url.js';
+import { makeVehicleImages } from './vehicle-images.mjs';
 import { FINANCE_PAGES, FINANCE_STEPS } from '../src/lib/finance-pages.js';
 import { FAQ_FOR_PAGE, FAQ_GROUPS } from '../src/lib/faqs.js';
 
@@ -52,7 +54,7 @@ const L = {
   en: { addr: 'Address', phone: 'Phone / WhatsApp', hours: 'Opening hours', home: 'Home', loading: 'The full page is loading…', hoursText: S.hoursText, address: `${S.street}, ${S.locality}, ${S.region}, India` },
   hi: { addr: 'पता', phone: 'फ़ोन / व्हाट्सऐप', hours: 'खुलने का समय', home: 'होम', loading: 'पूरा पेज लोड हो रहा है…', hoursText: S.hoursTextHi, address: `${S.streetHi}, ${S.localityHi}, ${S.regionHi}, भारत` },
 };
-function summary({ lang, h1, description, facts = [], crumbs, links = [], faq = [] }) {
+function summary({ lang, h1, description, facts = [], crumbs, links = [], faq = [], hero }) {
   const t = L[lang]; const p = (x) => (lang === 'hi' ? hiPath(x) : x);
   const tel = S.phone.replace(/\s+/g, '');
   const crumbHtml = crumbs?.length ? `<nav aria-label="Breadcrumb"><a href="${p('/')}">${t.home}</a>${crumbs.map(([n, href]) => ` › ${href ? `<a href="${esc(p(href))}">${esc(n)}</a>` : esc(n)}`).join('')}</nav>` : '';
@@ -62,7 +64,7 @@ function summary({ lang, h1, description, facts = [], crumbs, links = [], faq = 
     + (faq?.length ? FAQ_GROUPS.filter((g) => faq.includes(g.id)).map((g) => `<h2>${esc(lang === 'hi' ? g.hi : g.en)}</h2><dl>${g.items.map((it) => { const [q, a] = lang === 'hi' ? it.hi : it.en; return `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`; }).join('')}</dl>`).join('') : '');
   return `<div class="seo-static">
       <header><a href="${p('/')}" class="seo-brand">${esc(lang === 'hi' ? NAME_HI : NAME)}</a></header>
-      <main>${crumbHtml}
+      <main>${crumbHtml}${hero ? heroHtml(hero) : ''}
         <h1>${esc(h1)}</h1>
         <p>${esc(description)}</p>${factHtml}
         <p>${esc(ABOUT[lang])}</p>
@@ -72,13 +74,51 @@ function summary({ lang, h1, description, facts = [], crumbs, links = [], faq = 
       </main>
     </div>`;
 }
+// the page's main photo, shown at once in the plain-HTML version (same file and sizes as the page's preload, so it is
+// downloaded only once and the app reuses it); the app replaces this version as soon as it starts
+const SIZES_MAIN = '(min-width: 1024px) 760px, 100vw';
+const SIZES_CARD = '(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw';
+const IMG_STYLE = 'display:block;width:100%;height:auto;border-radius:16px;margin:14px 0 4px';
+function heroHtml(h) {
+  if (h.sources) return `<picture>${h.sources.map((x) => `<source${x.media ? ` media="${x.media}"` : ''}${x.type ? ` type="${x.type}"` : ''} srcset="${esc(x.srcset)}">`).join('')}<img src="${esc(h.src)}" alt="${esc(h.alt)}" width="${h.w}" height="${h.h}" fetchpriority="high" decoding="async" style="${IMG_STYLE}"></picture>`;
+  return `<img src="${esc(h.src)}"${h.srcset ? ` srcset="${esc(h.srcset)}" sizes="${esc(h.sizes)}"` : ''} alt="${esc(h.alt)}" fetchpriority="high" decoding="async" style="${IMG_STYLE};aspect-ratio:16/10;object-fit:cover">`;
+}
+const HOME_HERO = { src: '/images/hero-banner-mobile.webp', w: 976, h: 402, alt: 'Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB', sources: [
+  { media: '(min-width: 1360px)', type: 'image/avif', srcset: '/images/hero-banner.avif' }, { media: '(min-width: 1360px)', srcset: '/images/hero-banner.webp' },
+  { type: 'image/avif', srcset: '/images/hero-banner-mobile.avif' }] };
+const FIN_HERO = { src: '/images/finance-hero-mobile.webp', w: 1156, h: 540, alt: 'Lovewanshi showroom with a tractor, JCB, SUVs and a sedan', sources: [
+  { media: '(min-width: 1024px)', type: 'image/avif', srcset: '/images/finance-hero.avif' }, { media: '(min-width: 1024px)', srcset: '/images/finance-hero.webp' },
+  { type: 'image/avif', srcset: '/images/finance-hero-mobile.avif' }] };
 // opening hours appear only once the owner has confirmed them (site.hoursConfirmed in seo-routes.json)
 // shown only until the app starts; colours of the site (emerald text on ivory)
 const STATIC_CSS = `<style>.seo-static{max-width:760px;margin:0 auto;padding:28px 20px 48px;font:16px/1.6 Georgia,'Times New Roman',serif;color:#1f2a26;background:#fbf8f1;min-height:100vh}.seo-static a{color:#073B32}.seo-static .seo-brand{font-weight:700;letter-spacing:.02em;text-decoration:none;font-size:18px}.seo-static h1{font-size:30px;line-height:1.15;color:#073B32;margin:22px 0 10px}.seo-static nav{font-size:14px;margin:10px 0}.seo-static address{font-style:normal;margin:14px 0}.seo-static ul{padding-left:20px;list-style:disc;margin:0 0 12px}.seo-static p{margin:0 0 12px}.seo-static h2{font-size:20px;color:#073B32;margin:18px 0 6px}.seo-static dt{font-weight:700;margin-top:8px}.seo-static dd{margin:0 0 6px}.seo-static .seo-loading{color:#6b726e;font-size:13px}</style>`;
 
 // ---------------------------------------------------------------- one HTML file (English, plus Hindi when it has Hindi text)
-const HERO_PRELOADS = /\s*<link rel="preload" as="image" href="\/images\/hero-banner(?:-mobile)?\.webp"[^>]*\/>/g;
-function page({ path, title, description, image, noindex, jsonLd, hi, h1, facts, crumbs, preload, links, faq }) {
+const HERO_PRELOADS = /\s*<link rel="preload" as="image"(?: type="image\/avif")? href="\/images\/hero-banner(?:-mobile)?\.(?:webp|avif)"[^>]*\/>/g;
+// each page's own code (its route file and what it imports), preloaded in its HTML so it downloads together with the
+// main code instead of after it (vite manifest; the manifest file is removed at the end of this script)
+const MANIFEST_FILE = join(DIST, '.vite', 'manifest.json');
+const manifest = existsSync(MANIFEST_FILE) ? JSON.parse(readFileSync(MANIFEST_FILE, 'utf8')) : {};
+const entryChunks = new Set();
+(function walk(key) { const c = manifest[key]; if (!c || entryChunks.has(c.file)) return; entryChunks.add(c.file); (c.imports ?? []).forEach(walk); })('index.html');
+function routeCode(src) {
+  const out = new Set();
+  (function walk(key) { const c = manifest[key]; if (!c || out.has(c.file) || entryChunks.has(c.file)) return; out.add(c.file); (c.imports ?? []).forEach(walk); })(src);
+  return [...out];
+}
+const ROUTE_SRC = (path) => (path === '/' ? null
+  : path.startsWith('/vehicle/') ? 'src/pages/site/VehicleDetail.tsx' : path.startsWith('/vehicles/') ? 'src/pages/site/VehicleCategory.tsx'
+  : path.startsWith('/finance/') ? 'src/pages/site/FinanceTopic.tsx' : path.startsWith('/finance-partners') ? 'src/pages/site/partners/FinancePartners.tsx'
+  : path.startsWith('/service/') && !['/service/book', '/service/track'].includes(path) ? 'src/pages/site/service/ServiceCategory.tsx'
+  : path.startsWith('/parts') ? 'src/pages/site/service/Parts.tsx'
+  : ({ '/inventory': 'src/pages/site/Inventory.tsx', '/finance': 'src/pages/site/Finance.tsx', '/gold-loan': 'src/pages/site/GoldLoan.tsx', '/service': 'src/pages/site/service/ServiceHome.tsx',
+    '/service/book': 'src/pages/site/service/ServiceBook.tsx', '/service/track': 'src/pages/site/service/ServiceTrack.tsx', '/contact': 'src/pages/site/Contact.tsx', '/faq': 'src/pages/site/Faq.tsx',
+    '/reviews': 'src/pages/site/Reviews.tsx', '/privacy': 'src/pages/site/Privacy.tsx' })[path] ?? null);
+
+// the vehicles a page shows, in its HTML, so the app can draw them before the database answers (src/services/live.ts bootVehicles)
+// list pages need no descriptions (cards do not show them; the live data brings them a moment later)
+const bootScript = (rows, full) => (rows?.length ? `<script id="lw-vehicles" type="application/json">${JSON.stringify(full ? rows : rows.map((r) => ({ ...r, description: '' }))).replace(/</g, '\\u003c')}</script>` : '');
+function page({ path, title, description, image, noindex, jsonLd, hi, h1, facts, crumbs, preload, links, faq, hero, boot }) {
   const langs = hi && !noindex ? ['en', 'hi'] : ['en'];
   for (const lang of langs) {
     const inHi = lang === 'hi';
@@ -107,15 +147,18 @@ function page({ path, title, description, image, noindex, jsonLd, hi, h1, facts,
     }
     // the home banner is preloaded on the home page only; other pages preload their own main image (if any)
     if (path !== '/') html = html.replace(HERO_PRELOADS, '');
-    if (preload?.length) html = html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n${preload.map((x) => `    <link rel="preload" as="image" href="${esc(x.href)}" fetchpriority="high"${x.media ? ` media="${esc(x.media)}"` : ''} />`).join('\n')}`);
+    if (preload?.length) html = html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n${preload.map((x) => `    <link rel="preload" as="image"${x.type ? ` type="${x.type}"` : ''} href="${esc(x.href)}"${x.srcset ? ` imagesrcset="${esc(x.srcset)}" imagesizes="${esc(x.sizes ?? '100vw')}"` : ''} fetchpriority="high"${x.media ? ` media="${esc(x.media)}"` : ''} />`).join('\n')}`);
     if (image) html = html.replace(/\s*<meta property="og:image:(width|height)" content="[^"]*" \/>/g, ''); // not the 1200×630 default
     html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
     const ld = typeof jsonLd === 'function' ? jsonLd(lang) : jsonLd;
     if (ld && !noindex) html = html.replace('</head>', `    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n  </head>`);
     if (!noindex) {
       html = html.replace('</head>', `    ${STATIC_CSS}\n  </head>`)
-        .replace('<div id="root"></div>', `<div id="root">${summary({ lang, h1: (inHi ? hi.h1 : h1) || (inHi ? hi.title : title), description: dRaw, facts: inHi ? hi.facts : facts, crumbs: inHi ? hi.crumbs : crumbs, links: inHi ? hi.links : links, faq })}</div>`);
+        .replace('<div id="root"></div>', `<div id="root">${summary({ lang, h1: (inHi ? hi.h1 : h1) || (inHi ? hi.title : title), description: dRaw, facts: inHi ? hi.facts : facts, crumbs: inHi ? hi.crumbs : crumbs, links: inHi ? hi.links : links, faq, hero })}</div>`);
     }
+    if (boot?.length && !noindex) html = html.replace('</body>', `  ${bootScript(boot, path.startsWith('/vehicle/'))}\n  </body>`);
+    const code = ROUTE_SRC(path) ? routeCode(ROUTE_SRC(path)) : [];
+    if (code.length) html = html.replace('</head>', `${code.map((f) => `    <link rel="modulepreload" crossorigin href="/${f}">`).join('\n')}\n  </head>`);
     const file = ownPath === '/' ? join(DIST, 'index.html') : join(DIST, ownPath.slice(1), 'index.html');
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, html);
@@ -146,17 +189,18 @@ const CAT_HI = { tractor: 'ट्रैक्टर', car: 'कार', pickup: 
 
 // live catalogue (read first: the inventory page preloads its first photo)
 const [vehicles, partners, categories, parts] = await Promise.all([
-  safe('vehicles', () => get('vehicles?select=id,brand,model,year,condition,category,price,location,status,photo_urls,fuel,power,usage,description,listed_at&status=neq.sold&order=listed_at.desc&limit=1000')),
+  safe('vehicles', () => get('vehicles?select=*&status=neq.sold&order=listed_at.desc&limit=1000')),
   safe('finance partners', () => get('rpc/finance_directory', { p_slug: null })),
   safe('service categories', () => get('service_categories?select=slug,name,tagline,description,image_url,updated_at&published=eq.true')),
   safe('spare parts', () => get('spare_parts?select=id,name,brand,sku,images,stock_status,updated_at&published=eq.true&limit=2000')),
 ]);
 const firstPhoto = vehicles.find((v) => v.photo_urls?.length)?.photo_urls[0];
+// smaller copies of the vehicle photos (dist/vimg/…); originals in storage are never changed
+await makeVehicleImages(vehicles);
 
 // fixed pages
 const PRELOAD = {
-  '/finance': [{ href: '/images/finance-hero-mobile.webp', media: '(max-width: 1023px)' }, { href: '/images/finance-hero.webp', media: '(min-width: 1024px)' }],
-  '/inventory': firstPhoto ? [{ href: firstPhoto }] : [],
+  // pages whose main photo is in their plain-HTML version need no separate preload (it would download the photo twice)
 };
 let written = 0;
 const ALL = { ...SEO.routes, ...SEO.extra };
@@ -172,7 +216,9 @@ for (const [path, m] of Object.entries(ALL)) {
     ...vehicles.slice(0, 30).map((v) => [`${v.brand} ${v.model} — ${inr(v.price)}`, `${lang === 'hi' ? '/hi' : ''}${vehiclePath(v)}`])];
   // the lender list is kept out of Google while it names any lender that is not a confirmed partner
   const hidden = m.noindex || (path === '/finance-partners' && (!partners.length || partners.some((p) => !p.official_partner)));
-  page({ path, title: m.title, description: m.description, noindex: hidden, crumbs: crumbsFor('en'), faq: path === '/faq' ? FAQ_GROUPS.map((g) => g.id) : FAQ_FOR_PAGE[path], preload: PRELOAD[path], links: inv ? invLinks('en') : fin ? finLinks('en') : undefined,
+  page({ path, title: m.title, description: m.description, noindex: hidden, crumbs: crumbsFor('en'), faq: path === '/faq' ? FAQ_GROUPS.map((g) => g.id) : FAQ_FOR_PAGE[path], preload: PRELOAD[path],
+    boot: path === '/' ? vehicles.slice(0, 8) : path === '/inventory' ? vehicles.slice(0, 24) : undefined,
+    hero: path === '/' ? HOME_HERO : path === '/finance' ? FIN_HERO : path === '/inventory' && firstPhoto ? { src: firstPhoto, srcset: photoSrcSet(firstPhoto), sizes: SIZES_CARD, alt: 'Vehicle for sale at LOVEWANSHI' } : undefined, links: inv ? invLinks('en') : fin ? finLinks('en') : undefined,
     h1: path === '/' ? NAME : m.title.split(' – ')[0].split(' — ')[0],
     hi: m.hi ? { ...m.hi, crumbs: crumbsFor('hi'), links: inv ? invLinks('hi') : fin ? finLinks('hi') : undefined, h1: path === '/' ? NAME_HI : m.hi.title.split(' – ')[0].split(' — ')[0] } : null,
     jsonLd: (lang) => pageGraph({ site: S, path, lang, title: lang === 'hi' ? m.hi.title : m.title, description: lang === 'hi' ? m.hi.description : m.description, type: m.type, crumbs: crumbsFor(lang), service: m.service }) });
@@ -204,7 +250,9 @@ for (const v of vehicles) {
       availability: v.status === 'reserved' ? 'https://schema.org/LimitedAvailability' : 'https://schema.org/InStock',
       itemCondition: v.condition === 'new' ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition', seller: { '@id': `${SITE}/#business` } } };
   page({
-    path, image: photo, preload: photo ? [{ href: photo }] : null,
+    path, image: photo,
+    boot: [v, ...vehicles.filter((x) => x.category === v.category && x.id !== v.id).slice(0, 3)],
+    hero: photo ? { src: photo, srcset: photoSrcSet(photo), sizes: SIZES_MAIN, alt: `${cond} ${name} ${kind.toLowerCase()} – photo 1 of ${v.photo_urls.length}` } : undefined,
     title: `${name} — ${cond} ${kind} for Sale in ${v.location}`, h1: `${cond} ${name} ${kind.toLowerCase()} for sale`,
     description: `${cond} ${name} ${kind.toLowerCase()} at ${inr(v.price)} in ${v.location}, Madhya Pradesh.${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}${v.usage && v.condition === 'used' ? `, ${v.usage}` : ''}. Photos, details and finance help at LOVEWANSHI.`,
     facts, crumbs,
@@ -222,7 +270,9 @@ for (const c of VEHICLE_CATEGORIES) {
   const path = `/vehicles/${c.slug}`;
   const list = (lang) => items.slice(0, 30).map((v) => [`${v.brand} ${v.model} — ${inr(v.price)}`, `${lang === 'hi' ? '/hi' : ''}${vehiclePath(v)}`]);
   page({ path, title: c.en.title, h1: c.en.h1, description: c.en.description, crumbs: [['Vehicles for sale', '/inventory'], [c.en.crumb]], faq: FAQ_FOR_PAGE[path],
-    facts: [['In stock now', String(items.length)]], links: list('en'), preload: items[0]?.photo_urls?.[0] ? [{ href: items[0].photo_urls[0] }] : null,
+    facts: [['In stock now', String(items.length)]], links: list('en'),
+    boot: items.slice(0, 24),
+    hero: items[0]?.photo_urls?.[0] ? { src: items[0].photo_urls[0], srcset: photoSrcSet(items[0].photo_urls[0]), sizes: SIZES_CARD, alt: `${items[0].brand} ${items[0].model}` } : undefined,
     hi: { title: c.hi.title, h1: c.hi.h1, description: c.hi.description, crumbs: [['बिक्री के लिए वाहन', '/inventory'], [c.hi.crumb]], facts: [['अभी उपलब्ध', String(items.length)]], links: list('hi') },
     jsonLd: graph(path, c.en.h1, c.en.description, [['Vehicles for sale', '/inventory'], [c.en.crumb]], { type: 'CollectionPage', hiTitle: c.hi.h1, hiDescription: c.hi.description, hiCrumbs: [['बिक्री के लिए वाहन', '/inventory'], [c.hi.crumb]],
       nodes: items.length ? [{ '@type': 'ItemList', '@id': `${SITE}${path}#list`, numberOfItems: items.length, itemListElement: items.slice(0, 30).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${vehiclePath(v)}`, name: `${v.brand} ${v.model}` })) }] : [] }) });
@@ -284,3 +334,6 @@ for (const p of parts) {
 // The sitemap itself is served live (Edge Function `sitemap`, proxied at /sitemap.xml by vercel.json),
 // so it includes vehicles added after this build.
 console.log(`[seo] ${written} pages written in English and Hindi · ${vehicles.length} vehicles · ${partners.length} partners · ${categories.length} service categories · ${parts.length} parts`);
+
+// the build manifest was only needed above
+if (existsSync(join(DIST, '.vite'))) rmSync(join(DIST, '.vite'), { recursive: true, force: true });

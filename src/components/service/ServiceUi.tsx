@@ -239,7 +239,7 @@ export function RequestPartModal({ open, onClose, part, prefill }: { open: boole
           <CheckCircle2 className="mx-auto text-navy-600" size={40} />
           <p>Your request number is <b className="font-serif text-[20px]" data-no-translate>{done}</b>.</p>
           <p className="text-sm text-ink-soft">Our parts desk will call or WhatsApp you with availability and price.</p>
-          {state.settings.whatsapp && <a href={waText(state.settings.whatsapp, `Namaste, I sent spare part request ${done}.`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-white"><WaIcon size={16} />Follow up on WhatsApp</a>}
+          {state.settings.whatsapp && <a href={waText(state.settings.whatsapp, `Namaste, I sent spare part request ${done}.`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-[#063b2b]"><WaIcon size={16} />Follow up on WhatsApp</a>}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -391,7 +391,7 @@ export function TrackedBookingView({ data, phone, onChanged }: { data: TrackedBo
       )}
 
       {state.settings.whatsapp && (
-        <a href={waText(state.settings.whatsapp, `Namaste, I have a question about my service booking ${data.ref}.`)} target="_blank" rel="noreferrer" className="btn btn-md w-full bg-[#25d366] text-white sm:w-auto"><WaIcon size={16} />Ask about this booking on WhatsApp</a>
+        <a href={waText(state.settings.whatsapp, `Namaste, I have a question about my service booking ${data.ref}.`)} target="_blank" rel="noreferrer" className="btn btn-md w-full bg-[#25d366] text-[#063b2b] sm:w-auto"><WaIcon size={16} />Ask about this booking on WhatsApp</a>
       )}
     </div>
   );

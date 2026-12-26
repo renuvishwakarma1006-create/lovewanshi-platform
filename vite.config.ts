@@ -27,12 +27,16 @@ export default defineConfig({
   plugins: [react(), seoPages()],
   build: {
     chunkSizeWarningLimit: 700,
+    // lets scripts/seo-build.mjs preload each page's own code in its HTML (the file is removed after the build)
+    manifest: true,
     rollupOptions: {
       output: {
         // libraries change rarely: separate files stay cached in visitors' browsers across website updates
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined;
           if (id.includes('@supabase')) return 'vendor-supabase';
+          // all icons in one file: otherwise every page that opens later fetches a dozen tiny icon files one after another
+          if (id.includes('lucide-react')) return 'vendor-icons';
           if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'vendor-react';
           return undefined;
         },

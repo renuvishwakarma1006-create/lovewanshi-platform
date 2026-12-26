@@ -43,7 +43,8 @@ export function Footer() {
         <span className="sm:text-right">Mon–Sat 9:00 AM – 7:30 PM</span>
       </div>
       <div className="relative border-t border-white/10">
-        <div className="container-x flex flex-col items-center justify-between gap-3 py-5 text-[13px] sm:flex-row">
+        {/* extra space at the very bottom on phones, so the WhatsApp button and the Call / WhatsApp / Enquire bar never cover this row */}
+        <div className="container-x flex flex-col items-center justify-between gap-3 pb-[96px] pt-5 text-[13px] sm:flex-row sm:pb-5">
           <span>© {new Date().getFullYear()} Lovewanshi Enterprises and Auto Dealer. All Rights Reserved.</span>
           <span className="flex items-center gap-5">
             <em className="font-editorial text-[16px] text-gold-300">{t('footer.tagline')}</em>

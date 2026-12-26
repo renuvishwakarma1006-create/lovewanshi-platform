@@ -13,7 +13,7 @@ import { inr, cn } from '@/lib/format';
 import { fmtDate } from '@/lib/date';
 import { CATEGORIES } from '@/data/catalog';
 import { useSeo, usePageLd, SITE_URL, isHindiPath } from '@/lib/seo';
-import { categoryFor, photoSrcSet, vehicleIdFrom, vehiclePath } from '@/lib/vehicle-url.js';
+import { categoryFor, photoSrcSet, photoVariant, vehicleIdFrom, vehiclePath } from '@/lib/vehicle-url.js';
 import { MobileCtaBar } from '@/components/site/MobileCtaBar';
 import { financePathFor } from '@/lib/finance-pages.js';
 
@@ -113,7 +113,7 @@ export default function VehicleDetail() {
             <div className="card overflow-hidden p-2">
               <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-navy-900">
                 {photos.length
-                  ? <img key={cur} src={photos[cur]} srcSet={photoSrcSet(photos[cur])} sizes="(min-width: 1024px) 760px, 100vw" alt={alt(cur)} fetchPriority={cur === 0 ? 'high' : 'auto'} decoding="async" className="h-full w-full animate-fadeUp object-cover" />
+                  ? <img key={cur} srcSet={photoSrcSet(photos[cur])} sizes="(min-width: 1024px) 760px, 100vw" src={photos[cur]} alt={alt(cur)} fetchPriority={cur === 0 ? 'high' : 'auto'} decoding="async" className="h-full w-full animate-fadeUp object-cover" />
                   : <VehicleArt key={cur} category={v.category} color={v.color} {...VIEWS[cur]} className="animate-fadeUp" label={`${v.brand} ${v.model} — ${VIEWS[cur].label}`} />}
                 <div className="absolute left-4 top-4 flex gap-2"><Badge tone={v.condition === 'new' ? 'gold' : 'navy'}>{v.condition === 'new' ? 'New' : `Used · ${v.year}`}</Badge>{v.financeAvailable && <Badge tone="green">Finance available</Badge>}</div>
                 <button onClick={() => setImg((cur - 1 + count) % count)} className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow" aria-label="Previous image"><ChevronLeft size={18} /></button>
@@ -123,7 +123,7 @@ export default function VehicleDetail() {
               <div className="mt-2 grid grid-cols-5 gap-2">
                 {photos.length ? photos.map((src, i) => (
                   <button key={src} onClick={() => setImg(i)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition', cur === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={`Photo ${i + 1}`}>
-                    <img src={photoSrcSet(src) ? src.replace(/\.(webp|jpg)$/, '-640.$1') : src} alt={alt(i)} className="h-full w-full object-cover" loading="lazy" decoding="async" />
+                    <img src={photoVariant(src, 480) ?? src} alt={alt(i)} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                   </button>
                 )) : VIEWS.map((vw, i) => (
                   <button key={i} onClick={() => setImg(i)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition', cur === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={vw.label}>
@@ -199,7 +199,7 @@ export default function VehicleDetail() {
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <a href={`tel:${state.settings.phone.replace(/\s/g, '')}`} className="btn btn-md btn-navy"><Phone size={15} />{t('common.call')}</a>
-                <a href={`https://wa.me/${waNumber(state.settings.whatsapp)}?text=${encodeURIComponent(`Hi, I'm interested in the ${vName} (${cond.toLowerCase()} ${kind.toLowerCase()}) listed at ${SITE_URL}${path}`)}`} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-white hover:bg-[#1fb857]"><MessageCircle size={15} />{t('common.whatsapp')}</a>
+                <a href={`https://wa.me/${waNumber(state.settings.whatsapp)}?text=${encodeURIComponent(`Hi, I'm interested in the ${vName} (${cond.toLowerCase()} ${kind.toLowerCase()}) listed at ${SITE_URL}${path}`)}`} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-[#063b2b] hover:bg-[#1fb857]"><MessageCircle size={15} />{t('common.whatsapp')}</a>
               </div>
             </div>
             <div ref={enquiryRef} className="card scroll-mt-24 p-6">

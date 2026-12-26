@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Pic } from '@/components/site/Pic';
 import { FaqBlock } from '@/components/site/FaqList';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarCheck, ClipboardCheck, FileSearch, PackageSearch, Search, ShieldCheck, Sparkles, Wrench } from 'lucide-react';
@@ -37,7 +38,7 @@ export default function ServiceHome() {
     <>
       {/* ---------- hero ---------- */}
       <section className="relative overflow-hidden rounded-b-[32px] bg-navy-950 text-white">
-        <img src="/images/showroom.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-45" />
+        <Pic src="/images/showroom.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-45" />
         <div className="absolute inset-0 bg-[linear-gradient(100deg,#04261f_10%,rgba(4,38,31,.82)_45%,rgba(4,38,31,.35)_100%)]" />
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold-500/20 blur-3xl" aria-hidden />
         <div className="container-x relative grid gap-10 pb-16 pt-14 md:pb-24 md:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-end">
@@ -48,7 +49,7 @@ export default function ServiceHome() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/service/book" className="btn btn-lg btn-gold"><CalendarCheck size={18} />Book a service</Link>
               <Link to="/service/track" className="btn btn-lg border border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white/20"><FileSearch size={18} />Track my booking</Link>
-              {wa && <a href={waText(wa, 'Namaste, I would like to book a vehicle service at Lovewanshi.')} target="_blank" rel="noreferrer" className="btn btn-lg bg-[#25d366] text-white"><WaIcon size={18} />WhatsApp</a>}
+              {wa && <a href={waText(wa, 'Namaste, I would like to book a vehicle service at Lovewanshi.')} target="_blank" rel="noreferrer" className="btn btn-lg bg-[#25d366] text-[#063b2b]"><WaIcon size={18} />WhatsApp</a>}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3 animate-[fadeUp_.9s_ease-out_both]">
@@ -204,7 +205,7 @@ export default function ServiceHome() {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Link to="/service/book" className="btn btn-lg btn-gold"><CalendarCheck size={18} />Book now</Link>
-                  {wa && <a href={waText(wa, 'Namaste, I have a question about vehicle service.')} target="_blank" rel="noreferrer" className={cn('btn btn-lg bg-[#25d366] text-white')}><WaIcon size={18} />Ask on WhatsApp</a>}
+                  {wa && <a href={waText(wa, 'Namaste, I have a question about vehicle service.')} target="_blank" rel="noreferrer" className={cn('btn btn-lg bg-[#25d366] text-[#063b2b]')}><WaIcon size={18} />Ask on WhatsApp</a>}
                 </div>
               </div>
             </div>
@@ -212,7 +213,8 @@ export default function ServiceHome() {
         </section>
       </>)}
       <RequestPartModal open={requestOpen} onClose={() => setRequestOpen(false)} part={requesting} />
-      <FaqBlock groups={['service']} />
+      {/* shown once the service catalogue above has loaded, so it is not pushed down the page while visible (layout shift) */}
+      {!loading && !parts.loading && <FaqBlock groups={['service']} />}
     </>
   );
 }

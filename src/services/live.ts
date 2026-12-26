@@ -64,6 +64,19 @@ const mapEmployee = (r: Row, metrics: Row[]): Employee => ({
   joinedAt: r.joined_at, hue: r.hue, designation: r.designation, metrics: metricsFor(metrics.filter((m) => m.employee_id === r.id)),
 });
 
+/**
+ * Vehicles written into the page's HTML at build time (scripts/seo-build.mjs, <script id="lw-vehicles">): the vehicles
+ * that page shows, so vehicle, category and inventory pages can draw their photos at once instead of waiting for the
+ * database. The live data replaces them a moment later (fetchPublic), so a vehicle sold since the build disappears then.
+ */
+export function bootVehicles(): Vehicle[] {
+  try {
+    const el = typeof document !== 'undefined' ? document.getElementById('lw-vehicles') : null;
+    const rows = el?.textContent ? (JSON.parse(el.textContent) as Row[]) : [];
+    return Array.isArray(rows) ? rows.filter((r) => r && r.id && r.status !== 'sold').map(mapVehicle) : [];
+  } catch { return []; }
+}
+
 export interface PublicData { vehicles: Vehicle[]; banks: Bank[]; reviews: Review[]; settings: Row | null }
 
 export async function fetchPublic(): Promise<PublicData> {

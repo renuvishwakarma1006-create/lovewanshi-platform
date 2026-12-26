@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Pic } from '@/components/site/Pic';
 import { ArrowRight, Calculator, Handshake, IndianRupee, Lock, Percent, ShieldCheck, Zap } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { hasRate, minRate } from '@/lib/emi';
@@ -44,7 +45,7 @@ export function ApplyBanners() {
         <Reveal>
           <Tilt className="h-full rounded-[28px]" max={3}>
             <article className="relative flex h-full min-h-[560px] flex-col overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#c9ddef_0%,#e9eef0_45%,#f6ead7_100%)] shadow-lift">
-              <div className="absolute inset-x-0 bottom-0 top-[44%] bg-cover bg-no-repeat transition duration-[1.5s] hover:scale-[1.03]" style={{ backgroundImage: 'url(/images/finance-hero.webp)', backgroundPosition: '60% 92%', WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)', maskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)' }} aria-hidden />
+              <div className="absolute inset-x-0 bottom-0 top-[44%] bg-finance-hero bg-cover bg-no-repeat transition duration-[1.5s] hover:scale-[1.03]" style={{ backgroundPosition: '60% 92%', WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)', maskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)' }} aria-hidden />
 
               <div className="relative flex-1 p-6 pb-[230px] sm:p-8 sm:pb-[250px]">
                 <p className="font-caps flex items-center gap-3 text-[10.5px] text-navy-900"><span className="h-px w-8 bg-navy-900/50" />Lovewanshi Enterprises</p>
@@ -88,7 +89,7 @@ export function ApplyBanners() {
           <Tilt className="h-full rounded-[28px]" max={3}>
             <article className="relative flex h-full min-h-[440px] flex-col overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_72%_42%,rgba(214,175,82,.45),transparent_45%),radial-gradient(circle_at_0%_0%,rgba(46,150,104,.35),transparent_45%),linear-gradient(135deg,#032a22,#073B32_50%,#0b4a3a)] text-white shadow-lift">
               <div className="pointer-events-none absolute inset-0 opacity-60 [background:radial-gradient(circle_at_85%_15%,rgba(246,220,147,.25)_0,transparent_9%),radial-gradient(circle_at_60%_85%,rgba(246,220,147,.18)_0,transparent_8%)]" aria-hidden />
-              <img src="/images/gold-jewellery.webp" alt="" aria-hidden className="pointer-events-none absolute bottom-6 right-0 hidden w-[48%] max-w-[360px] animate-float [animation-duration:9s] sm:block"
+              <Pic src="/images/gold-jewellery.webp" loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute bottom-6 right-0 hidden w-[48%] max-w-[360px] animate-float [animation-duration:9s] sm:block"
                 style={{ WebkitMaskImage: 'radial-gradient(ellipse 58% 56% at 50% 50%, #000 55%, transparent 100%)', maskImage: 'radial-gradient(ellipse 58% 56% at 50% 50%, #000 55%, transparent 100%)' }} />
 
               <div className="relative flex-1 p-6 sm:p-8">
@@ -109,7 +110,7 @@ export function ApplyBanners() {
                     Apply for Gold Loan <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy-900 text-gold-200 transition group-hover:translate-x-0.5"><ArrowRight size={17} /></span>
                   </Link>
                 </div>
-                <img src="/images/gold-jewellery.webp" alt="" aria-hidden className="mx-auto mt-4 w-[78%] max-w-[300px] sm:hidden" style={{ WebkitMaskImage: 'radial-gradient(ellipse 58% 56% at 50% 50%, #000 55%, transparent 100%)', maskImage: 'radial-gradient(ellipse 58% 56% at 50% 50%, #000 55%, transparent 100%)' }} />
+                <Pic src="/images/gold-jewellery.webp" loading="lazy" decoding="async" alt="" aria-hidden className="mx-auto mt-4 w-[78%] max-w-[300px] sm:hidden" style={{ WebkitMaskImage: 'radial-gradient(ellipse 58% 56% at 50% 50%, #000 55%, transparent 100%)', maskImage: 'radial-gradient(ellipse 58% 56% at 50% 50%, #000 55%, transparent 100%)' }} />
               </div>
 
               {/* cream band */}

@@ -1,7 +1,7 @@
 /**
  * Photo manager for a vehicle listing (owner and manager).
  *
- * Photos are resized in the browser (longest side 1600 px, WebP, plus a 640-px copy for phones) so they load quickly on
+ * Photos are resized in the browser (longest side 1600 px, WebP; each website build adds 480/800-px copies) so they load quickly on
  * mobile data, then uploaded to the public `catalog-media` bucket. Only the owner and
  * managers can upload there (storage policy). The first photo is the cover image.
  */
@@ -49,15 +49,12 @@ export function VehiclePhotos({ photos, onChange, nameHint }: { photos: string[]
       try {
         if (f.size > MAX_INPUT_BYTES) throw new Error(`${f.name} is larger than 15 MB.`);
         const blob = await shrink(f);
-        const small = await shrink(f, 640);
         const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
         const name = `${fileName(nameHint)}-${crypto.randomUUID().slice(0, 8)}`;
         const month = new Date().toISOString().slice(0, 7);
         const put = (key: string, data: Blob) => supabase.storage.from('catalog-media').upload(key, data, { contentType: data.type, cacheControl: '31536000', upsert: false });
-        // vehicles/v2/<month>/<readable-name>-<random>.webp with a 640-px copy (…-640.webp) that phones download instead.
-        // The small copy is uploaded first; if that is not possible the photo goes to vehicles/<month>/ and is used as it is.
-        const smallOk = small.type === blob.type && !(await put(`vehicles/v2/${month}/${name}-640.${ext}`, small)).error;
-        const path = smallOk ? `vehicles/v2/${month}/${name}.${ext}` : `vehicles/${month}/${name}.${ext}`;
+        // vehicles/v2/<month>/<readable-name>-<random>.webp (smaller copies are made by each website build: /vimg/…)
+        const path = `vehicles/v2/${month}/${name}.${ext}`;
         const { error } = await put(path, blob);
         if (error) throw new Error(/row-level security|not authorized|403/i.test(error.message) ? 'Only the owner or a manager can upload photos.' : 'Upload failed. Check your connection and try again.');
         added.push(supabase.storage.from('catalog-media').getPublicUrl(path).data.publicUrl);

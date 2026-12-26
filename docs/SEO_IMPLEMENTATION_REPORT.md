@@ -890,3 +890,159 @@ The browser check (14 pages, phone) confirmed **one block per page after the app
 - **Sitemap function not yet deployed:** until go-live, the live sitemap is the old format. It must be deployed together with the merge.
 - **Home and other carousels** have content wider than the screen; this was already the case and `overflow-x: clip` prevents sideways scrolling.
 - **Dashboards and owner screens** were not tested signed-in (no staff passwords used).
+
+---
+
+## Stage G: Performance and image optimisation (completed 26 December 2026, awaiting approval)
+
+Branch `seo-enterprise` only. Nothing was merged or deployed. DNS, production settings, the database, RLS and all records are unchanged. No existing image was overwritten, moved or deleted.
+
+### 1. How it was measured (read this first)
+
+- **These are lab tests, not real-user Core Web Vitals.** Every number below comes from Lighthouse 12 (headless Chromium) on this build, served by `tests/vercel-local.mjs`. That local server copies the Vercel rules: middleware, redirects, rewrites, headers and gzip.
+- The page data and photos came from the live Supabase project, over the internet.
+- **Before** means the Stage F commit `adc98bb`, built and served the same way on a second port at the same time, so both versions had the same network conditions.
+- Each figure is the **median of 3 runs**.
+- Two throttling methods were used:
+  - **A. Real throttling** (the browser is actually slowed down), set to an Indian-4G-like profile: 150 ms round trip, 1.6 Mbps down, 750 kbps up, CPU 4× slower. **This is the more trustworthy test for "slow Indian mobile networks".**
+  - **B. Lighthouse's default simulated mobile throttling** (what PageSpeed Insights shows). It estimates timings rather than measuring them, and it handles some of the techniques used here (an image shown in the plain HTML, responsive sources) poorly. So its LCP moves less, and on one page in the wrong direction.
+- **Real-user Core Web Vitals** (the Chrome UX Report / Search Console "Core Web Vitals" report) will only exist once real visitors use the deployed site for about 28 days. I cannot measure or claim them now.
+- **INP** (responsiveness) cannot be measured in a lab page load. **TBT** (total blocking time) is shown as the lab stand-in.
+- The local server is in the same data centre as the test browser. A real phone also has the distance to Vercel's edge (Mumbai) and to Supabase, so real timings will be somewhat longer than test A on most pages.
+- Only one vehicle is in stock, so the vehicle, category and inventory pages were tested with one vehicle and its 6 photos.
+
+### 2. Results
+
+**A. Real throttling, Indian-4G-like mobile profile**
+
+| Page | Perf before → after | LCP before → after | CLS before → after | TBT before → after | Page weight before → after |
+|---|---|---|---|---|---|
+| Home `/` | 80 → 77 | 3.38 s → 3.65 s | 0.002 → 0.002 | 345 → 378 ms | 1024 → 826 KB |
+| `/inventory` | 76 → **81** | 4.49 s → **3.96 s** | 0.014 → 0.002 | 201 → 194 ms | 559 → 530 KB |
+| Vehicle page | 67 → **78** | 6.42 s → **4.34 s** | 0 → 0.001 | 181 → 215 ms | **1744 → 712 KB** |
+| `/vehicles/used-tractors` | 78 → **83** | 4.34 s → **3.73 s** | 0 → 0 | 168 → 205 ms | 559 → 531 KB |
+| `/finance` | 59 → **74** | 5.44 s → **4.06 s** | 0 → 0 | 582 → 357 ms | 541 → 534 KB |
+| `/finance/tractor-loan` | 78 → **85** | 4.18 s → **3.25 s** | 0.002 → 0.007 | 234 → 247 ms | 430 → 437 KB |
+| `/gold-loan` | 66 → **76** | 5.19 s → 4.81 s | **0.143 → 0.015** | 254 → 225 ms | 569 → 520 KB |
+| `/service` | 74 → 74 | 4.99 s → 4.46 s | 0 → 0 | 187 → 320 ms | 516 → 494 KB |
+| `/faq` | 90 → **94** | 2.33 s → 2.26 s | **0.112 → 0.001** | 147 → 160 ms | 399 → 408 KB |
+
+**B. Lighthouse default (simulated) mobile**
+
+| Page | Perf before → after | LCP before → after | CLS before → after |
+|---|---|---|---|
+| Home | 87 → 87 | 3.6 s → 3.3 s | 0.003 → 0.003 |
+| `/inventory` | 79 → **87** | 5.0 s → **3.6 s** | 0.012 → 0.003 |
+| Vehicle page | 78 → 76 | 5.1 s → 5.3 s | 0 → 0 |
+| `/vehicles/used-tractors` | 79 → **88** | 4.8 s → **3.3 s** | 0 → 0 |
+| `/finance` | 86 → 82 | 3.6 s → 3.7 s | 0.051 → 0.051 |
+| `/finance/tractor-loan` | 92 → 91 | 2.8 s → 2.9 s | 0.008 → 0.009 |
+| `/gold-loan` | 92 → 89 | 2.8 s → 3.3 s | 0.015 → 0.018 |
+| `/service` | 92 → 92 | 3.1 s → 2.8 s | 0.018 → 0.012 |
+| `/faq` | 87 → **93** | 2.9 s → 2.8 s | **0.113 → 0.033** |
+
+**Desktop (Lighthouse desktop preset)**
+
+| Page | Perf before → after | LCP before → after | CLS before → after | Weight before → after |
+|---|---|---|---|---|
+| Home | 100 → 100 | 0.7 s → 0.7 s | 0.014 → 0.014 | — → 895 KB |
+| `/inventory` | 100 → 100 | 0.7 s → 0.7 s | — → 0.002 | — → 771 KB |
+| Vehicle page | 97 → 98 | 1.2 s → 1.1 s | 0 → 0.001 | 1868 → 837 KB |
+| `/vehicles/used-tractors` | 100 → 99 | 0.7 s → 1.0 s | 0.003 → 0.002 | 784 → 700 KB |
+| `/finance` | 99 → 99 | 0.8 s → 0.9 s | 0.012 → 0.020 | 750 → 672 KB |
+| `/finance/tractor-loan` | 100 → 100 | 0.6 s → 0.6 s | 0.003 → 0.003 | 655 → 662 KB |
+| `/gold-loan` | 100 → 99 | 0.7 s → 1.0 s | 0.019 → 0.019 | 694 → 644 KB |
+| `/service` | 94 → **99** | 1.0 s → 0.8 s | **0.136 → 0.012** | 640 → 618 KB |
+| `/faq` | 96 → **100** | 0.6 s → 0.7 s | **0.122 → 0.002** | 625 → 633 KB |
+
+**Against your targets (lab only):**
+- **CLS ≤ 0.1:** met on every page tested, on phone and desktop. Before, `/gold-loan` (0.143 in test A), `/faq` (0.11–0.12) and desktop `/service` (0.136) were over the limit.
+- **LCP < 2.5 s:**
+  - Met on desktop on every page (0.6–1.1 s).
+  - On slow mobile it is **not met** on most pages: test A gives 2.3–4.8 s. Only `/faq` is under 2.5 s.
+  - The main remaining cause is that the page waits for about 200 KB (gzipped) of shared JavaScript to download on a 1.6 Mbps link before the app takes over. Section 5 has the details.
+- **INP < 200 ms:** cannot be lab-tested. TBT (the lab stand-in) is 160–380 ms under 4× CPU slowdown, so slower phones may still feel some delay at first tap. This has to be confirmed with real-user data after launch.
+
+### 3. What changed
+
+**Vehicle photos: smaller copies**
+- New `scripts/vehicle-images.mjs`, run by every build. It reads each photo of each on-sale vehicle from storage (read only) and writes **new files**: 480-px and 800-px WebP copies in `dist/vimg/<width>/catalog-media/…`.
+- Storage and the database are not touched. Original photo addresses are unchanged and still used for the largest screens.
+- Copies made in this build: **12, from 6 photos.** The originals total 1,320 KB. The 480-px copies total 201 KB and the 800-px copies 506 KB.
+- **Safe fallback:** `vercel.json` rewrites any `/vimg/…` address that has no built copy (for example, a vehicle added after the last build) to the original photo in storage. A copy that is missing or fails to build never shows a broken image. Tests check both a built copy and the fallback.
+- `photoSrcSet()` (`src/lib/vehicle-url.js`) now offers the browser 480w, 800w and the original at 1600w. A phone downloads about a third of the bytes.
+- The thumbnail strip on vehicle pages uses the 480-px copy.
+- On the vehicle page, `srcset` is now set before `src`, so the browser does not start downloading the full-size photo first.
+- The owner's photo upload (`VehiclePhotos.tsx`) no longer uploads a separate 640-px copy. Copies are now made at build time. Upload names stay readable, and nothing already uploaded is touched.
+
+**Site images: AVIF versions with the WebP kept**
+- New files in `public/images/`: hero-banner, hero-banner-mobile, finance-hero, finance-hero-mobile, gold-jewellery and showroom, each as `.avif`. They are 35–55 % smaller and visually equivalent (PSNR 39–41 dB).
+- Browsers that support AVIF get it. All others get the unchanged WebP, through `<picture>`, CSS `image-set()` or a `type`-tagged preload.
+- Below-the-fold images now load lazily and have explicit sizes. The mobile home banner is no longer downloaded on desktops.
+
+**Main image shown sooner**
+- Home, `/finance`, `/inventory`, the category pages and every vehicle page now show their main image in the plain HTML, before the app's JavaScript runs. It uses the same file and sizes the app uses, so it is downloaded only once.
+- The plain-HTML version of the home page and other pages now has early connections to the photo/data server (`preconnect`).
+- Vehicle, category, home and inventory pages carry the vehicles they show inside their HTML. The app draws the cards and photos at once and then refreshes from the database a moment later. A vehicle sold since the build disappears at that refresh. Sold vehicles are never written in.
+- List pages carry no descriptions in this data.
+
+**JavaScript and fonts**
+- Each page's HTML now preloads that page's own code (`modulepreload`, from the build manifest). Before, the page code downloaded only after the main code. The manifest file is deleted after the build.
+- Icons are now one shared 14 KB (gzip) file instead of about 35 tiny files that pages fetched one after another. The number of JS files went from 91 to 56.
+  - Trade-off: the home page's first download grew from 207 KB to 215 KB (gzip). This is the likely reason for the small home-page change in test A, which is within run-to-run noise.
+- Google Fonts: the site loads only the Cormorant Garamond styles it uses (italic 400/500/600). Nothing displayed in upright Cormorant was found, and screenshots are unchanged.
+
+**Layout stability**
+- The FAQ heading has a fixed line break on phones and cannot wrap on larger screens.
+- The service-page FAQ appears only after the service list has loaded, so it is no longer pushed down while visible.
+- Page content is at least one screen tall, so the footer is not shown and then pushed away while a page loads.
+- The gold-loan photo has its dimensions set.
+
+**Phones: fixed bars**
+- The Call / WhatsApp / Enquire bar now slides away while a form field has focus, so it cannot cover a field while the keyboard is open. It comes back when the field loses focus.
+- The footer's last row has extra bottom space on phones. Before, the floating WhatsApp button (iPhone SE size, all pages) and the bottom bar (vehicle, category and finance-topic pages) covered the "Back to top" button.
+
+**Accessibility fixes listed in Stage F**
+- The text on WhatsApp-green buttons is now dark green `#063b2b` instead of white (11 public buttons; contrast 1.98:1 → about 7:1).
+- The logo link's accessible name now matches its visible text.
+- Hidden "Vehicles in stock" headings were added on inventory and category pages, and "Ratings and your review" on reviews (Hindi added), so heading levels go in order.
+
+### 4. Checks run
+
+| Check | Result |
+|---|---|
+| SEO test suite (`tests/seo.test.mjs`) | ✅ **363/363**. New this stage: all 12 photo copies served as WebP; a copy that was not built falls back to the original; originals still load from storage; all 6 AVIF files and their WebP originals served; every image, source and preload address in the raw HTML loads; AVIF home preload and preconnect present; vehicle page shows its main photo in the raw HTML with copies and no duplicate preload |
+| Browser smoke test, build and dev server | ✅ 36/36 on each |
+| Phone layout, 3 phones (Pixel 5, iPhone 12, iPhone SE) × 10 pages | ✅ 30/30: no button, link or field covered by a fixed bar at the page end; no sideways scrolling; the bottom bar hides while typing on every page that has a form and the bar |
+| Look unchanged: before/after screenshots (8 pages, phone and desktop, pixel comparison) | ✅ 0.00–0.18 % of pixels differ (anti-aliasing and WhatsApp button text) |
+| Lighthouse accessibility, mobile | 100 on home, inventory, category, finance, gold loan, contact and FAQ. Reviews 98. Service 96 (see section 5) |
+| Lighthouse SEO / best practices | 100 / 100 on indexable pages. Reviews SEO 63 **by design** (noindex while empty) |
+| TypeScript | ✅ no errors |
+
+### 5. Remaining slow pages and why
+
+1. **Every page on slow mobile: shared JavaScript.**
+   - About 200 KB gzipped (React, Supabase client, app shell) must download before the app replaces the plain HTML. On 1.6 Mbps that alone is about 1–1.5 s.
+   - The biggest piece is the Supabase client: only about 20 % of it is used on public pages.
+   - The real fix is to load public pages without the full Supabase client, or to render pages on the server. Both are larger, riskier changes to how the app loads data, sign-in included. I did not attempt them in this stage; they are a candidate for a later, separately approved stage.
+2. **`/gold-loan` (4.8 s in test A) and `/finance` (4.1 s):** their main photo is large on phones (65–90 KB AVIF) and decoding is slowed by the 4× CPU throttle. A smaller phone-only crop would help, but it would change the look, so I did not make one without your approval.
+3. **Vehicle page (4.3 s):** the photo now arrives early. The remaining time is the app taking over. In Lighthouse's simulated mode the vehicle page shows 5.1 → 5.3 s, but real throttling shows 6.4 → 4.3 s. See section 1 on why the simulation is less reliable here.
+4. **`/service` accessibility 96:** the gold step numbers ("01", "02"…) are brand gold on white (2.46:1). Fixing this would visibly change the brand colour, so it is left for your decision.
+
+### 6. Risks
+
+- **Photo copies are made at build time.**
+  - A vehicle added after a deploy uses its original photos (through the fallback) until the next build, so it is slower but never broken.
+  - If storage is unreachable during a build, the copies are skipped and the build still succeeds.
+  - The build now downloads each on-sale photo once, which adds a few seconds per build.
+- **Vehicles inside the HTML** reflect the build moment. Price or status changes show after the database refresh, normally within a second. Sold vehicles are excluded at build time and removed again at refresh.
+- **sharp** (image library) was added as a build-only dependency. If it is missing on the build machine, the build logs a warning and full-size photos are used.
+- **AVIF:** old browsers that do not support AVIF get the unchanged WebP files.
+- **The mobile bottom bar** now hides while any form field is focused, then returns.
+- **Owner data note (not changed):** the tractor's description in the database says "Certified pre-owned…". "Certified" is a claim removed elsewhere in Stage F. It is shown on the vehicle page because it is your listing text. I did not edit the record; please reword it in the dashboard if it is not an actual certification.
+
+### 7. Not done (needs approval, or out of scope for this stage)
+
+- Stage H was not started.
+- No deploy, merge, DNS or database change.
+- The sitemap function is still not deployed (planned for go-live).

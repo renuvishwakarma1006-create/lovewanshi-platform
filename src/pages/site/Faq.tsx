@@ -19,7 +19,9 @@ export default function Faq() {
           <Link to="/" className="hover:text-ink">{hi ? 'होम' : 'Home'}</Link>/<span className="text-ink">{hi ? 'अक्सर पूछे जाने वाले प्रश्न' : 'FAQ'}</span>
         </nav>
       </div>
-      <PageHero eyebrow={hi ? 'मदद' : 'Help'} title={hi ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Frequently asked questions'}
+      {/* fixed line break: the heading does not re-wrap when the web font arrives (layout shift) */}
+      {/* phones: two lines, space kept for both; larger screens: one line that cannot wrap */}
+      <PageHero eyebrow={hi ? 'मदद' : 'Help'} titleLines={typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches ? 2 : undefined} title={hi ? 'अक्सर पूछे जाने वाले प्रश्न' : <span data-no-translate className="sm:whitespace-nowrap"><span className="font-soft-serif text-navy-900/85">Frequently asked</span><br className="sm:hidden" /> <span className="relative inline-block font-elegant text-navy-900">questions</span></span>}
         sub={hi ? 'वाहन खरीदने-बेचने, लोन सहायता, गोल्ड लोन, सर्विस और दस्तावेज़ों के बारे में सीधे जवाब।' : 'Straight answers about buying and selling vehicles, finance help, gold loans, servicing and documents.'} />
       <section className="container-x grid gap-10 py-12 lg:grid-cols-[240px_1fr]">
         <nav aria-label={hi ? 'विषय' : 'Topics'} className="lg:sticky lg:top-28 lg:self-start">

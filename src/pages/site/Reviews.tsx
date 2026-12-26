@@ -22,6 +22,8 @@ export default function Reviews() {
       <section className="bg-surface-muted py-12">
         <div className="container-x grid gap-8 lg:grid-cols-[1fr_1.4fr]">
           <div className="space-y-6 lg:sticky lg:top-28 lg:self-start">
+            {/* for screen readers: keeps the heading levels in order (h1 → h2 → h3) */}
+            <h2 className="sr-only">Ratings and your review</h2>
             <Card>
               <div className="flex items-center gap-5">
                 <div className="text-center"><p className="font-display text-5xl font-semibold">{avg.toFixed(1)}</p><Stars value={Math.round(avg)} /><p className="mt-1 text-xs text-ink-faint">{approved.length} reviews</p></div>

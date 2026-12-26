@@ -3,7 +3,7 @@
 // visible finance partners), so it always includes listings added since the last deploy.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const SITE = 'https://lovewanmshienterprisescom.com';
+const SITE = 'https://www.lovewanmshienterprisescom.com';
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { persistSession: false } });
 const FIXED: [string, string][] = [
   ['/', '1.0'], ['/inventory', '0.9'], ['/finance', '0.8'], ['/finance-partners', '0.7'], ['/gold-loan', '0.7'], ['/service', '0.8'],

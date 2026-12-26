@@ -1,6 +1,6 @@
 # SEO — what is set up and how it works
 
-Domain: **https://lovewanmshienterprisescom.com**
+Domain: **https://www.lovewanmshienterprisescom.com**
 
 ## Built into the website
 
@@ -12,7 +12,7 @@ Domain: **https://lovewanmshienterprisescom.com**
 | `www.` → main domain (301) | `vercel.json` |
 | Sharing image 1200×630 | `public/og-image.jpg`; vehicle pages use the vehicle's first photo |
 | Structured data | Home: `AutoDealer` (name, address, phone). Vehicle: `Product` with price in ₹, condition, availability. Breadcrumbs on detail pages |
-| Live sitemap | `https://lovewanmshienterprisescom.com/sitemap.xml` is served by the Supabase Edge Function `sitemap`. It always lists vehicles, parts and partners added since the last deploy |
+| Live sitemap | `https://www.lovewanmshienterprisescom.com/sitemap.xml` is served by the Supabase Edge Function `sitemap`. It always lists vehicles, parts and partners added since the last deploy |
 | robots.txt | Allows the public site; blocks `/app/`, `/login`, `/signup`, `/auth/`. Login and 404 pages also carry `noindex` |
 | Speed | Fonts no longer block the first paint. The right banner is preloaded for phone or desktop. Hashed files are cached for a year. The page no longer jumps while loading |
 | App manifest + icons | `public/site.webmanifest` |

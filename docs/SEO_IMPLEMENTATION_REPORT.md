@@ -373,3 +373,197 @@ Further rules:
 4. **Pin code and district** of the showroom.
 5. **Claims:** are any of these true and provable? "10,000+ customers", "certified" used vehicles, other branches. If not, they stay removed.
 6. **Finance partners:** which lenders have a real arrangement with LOVEWANSHI. Mark them in Owner → Banks; the website then shows the "Official partner" badge and partner wording automatically.
+
+---
+
+## Stage D: Vehicle and inventory SEO (completed 26 December 2026, awaiting approval)
+
+### 1. Vehicle category landing pages
+
+| Address | Shows | Title (EN) |
+|---|---|---|
+| `/vehicles/tractors` | All tractors in stock | Tractors for Sale in Bawdikheda – New & Used |
+| `/vehicles/used-tractors` | Used tractors | Used Tractors for Sale – Second-Hand Tractors, Bawdikheda |
+| `/vehicles/new-tractors` | New tractors | New Tractors for Sale in Bawdikheda |
+| `/vehicles/cars` | Cars and four-wheelers | Cars & Four-Wheelers for Sale in Bawdikheda |
+| `/vehicles/used-cars` | Used cars | Used Cars for Sale – Second-Hand Cars, Bawdikheda |
+| `/vehicles/harvesters` | Harvesters | Harvesters for Sale – Combine Harvesters, Bawdikheda |
+| `/vehicles/jcb` | JCB and construction equipment | JCB, Backhoe Loaders & Construction Equipment for Sale |
+| `/vehicles/matador` | Matador vehicles | Matador Vehicles for Sale in Bawdikheda |
+| `/vehicles/pickups` | Pickup vehicles | Pickup Vehicles for Sale in Bawdikheda – New & Used |
+| `/inventory` *(existing)* | **All new and used vehicles** | New & Used Tractors, Cars & JCB for Sale, Bawdikheda |
+
+**Every category page has:**
+- Hindi version (`/hi/vehicles/…`)
+- unique title and description
+- keyword H1
+- breadcrumb (visible and in the data)
+- the matching stock
+- a factual introduction (no claims)
+- links to finance help, selling or exchanging a vehicle, and that kind's service page
+- links to the other categories and to all vehicles
+- the mobile action bar
+- structured data: `CollectionPage` + `BreadcrumbList` + `ItemList` (links to each vehicle)
+
+**Empty categories are not thin pages.**
+- A category with no vehicle in stock is **noindex** and is left out of the sitemap.
+- It shows "Tell us what you are looking for" with an enquiry form.
+- It becomes indexable automatically when stock arrives. The raw HTML is always indexable; only the app adds noindex, so an old build can never hide new stock.
+- **Today:** tractors and used tractors are indexable. The other 7 are noindex, because no stock of those kinds is listed.
+
+**The menu** (Vehicles) now links to these pages instead of filtered inventory addresses.
+
+### 2. Individual vehicle pages
+
+| Requirement | Done |
+|---|---|
+| **Search-friendly address** | `/vehicle/<condition>-<brand>-<model>-<year>-<kind>-<id>`, for example `/vehicle/used-mahindra-605-novo-4will-2025-tractor-903f48f3-…`. The id at the end keeps it unique and stable. It is built only from the listing's own fields |
+| **One address per vehicle (no duplicates)** | The old id-only address and any out-of-date name (after brand or model is corrected) answer **301** to the current address. The query string is kept, so WhatsApp shares still work. Inside the app the address is replaced too. Canonical = the readable address. *Note:* after the proposed tractor data correction, the address stays exactly the same |
+| **Unique title and description** | `<Brand Model> — Used/New <Kind> for Sale in <Location>`, with the year shown once |
+| **Manufacturer, model, year, condition** | Shown and used exactly as stored. **No data was changed.** The tractor still needs the correction proposed in Stage C |
+| **Specifications** | Only the stored fields: year, power, fuel, usage, transmission, owners, location |
+| **Alt text** | For example "Used MAHINDRA 605 NOVO 4WILL tractor (2025) – photo 2 of 6", on the main photo and the thumbnails. Cards say "Used `<brand> <model>` tractor" |
+| **Availability** | Badge "Available" or "Reserved" (was "Verified"). Product data: `InStock`, or `LimitedAvailability` when reserved |
+| **Location** | The listing's location field (always Bawdikheda today) |
+| **Enquiry, WhatsApp, call** | The existing buttons and form, plus the mobile bar. The WhatsApp message names the vehicle and links to its page |
+| **Breadcrumbs** | Home › Vehicles for sale › `<category page>` › `<vehicle>`, visible and in the data |
+| **Related inventory** | "More `<category>` for sale" (sold vehicles excluded), plus links to the category page, all vehicles and finance |
+
+**Unverified per-listing claims removed:**
+- Every vehicle showed "RC & insurance verified", "120-point inspection" (or "Manufacturer warranty"), "Free first service" and a "Verified" badge, whatever the vehicle.
+- These are now "Exchange of your old vehicle: ask us" and "Finance help with banks and finance companies".
+- The "Loan ready" badge is now "Finance help".
+- "Get the best price" is now "Ask for the price".
+
+### 3. Dynamic inventory: what happens in each state
+
+| Vehicle state | Page | Status | Sitemap | Category pages |
+|---|---|---|---|---|
+| Added (available) | Works immediately at its readable address | 200 | Included automatically (live sitemap) | Listed |
+| Reserved | Normal page, "Reserved" | 200 | Included | Listed |
+| Details edited (name changed) | New readable address | Old address → **301** | New address | Listed |
+| **Sold** | Still opens for people, showing "sold"; noindex | **410 Gone** | Removed | Removed |
+| **Deleted** | "No longer available" page with links | **404** | Removed | Removed |
+| Unknown or invalid address | Not-found page | **404** | — | — |
+
+- The database has no "unpublished" or "draft" state for vehicles; the only states are available, reserved and sold. If one is added later, it should be treated like sold.
+- **Duplicates prevented:**
+  - one canonical address per vehicle (301 for others)
+  - `?lang=hi` → `/hi/…`
+  - filtered inventory views keep the canonical `/inventory`
+
+### 4. Product structured data
+
+- `Product` + `Offer` is output **only when the listing is eligible**: a real price above 0, at least one real photo, and not sold. Otherwise the page keeps `ItemPage` + breadcrumb only.
+- Fields come only from the listing: name, brand, model, category, description (the automatic "Certified" text is neutralised), photos, price in INR, condition, availability, seller = the business.
+- **No ratings, reviews, warranty or invented specifications.**
+- Checked by the tests: Product present on the eligible listing, and absent when not eligible (logic), in both English and Hindi.
+
+### 5. Vehicle images
+
+| Item | Done |
+|---|---|
+| **Main photo** | Preloaded in the page HTML, high priority, explicit `sizes`. The gallery box has a fixed shape (no layout shift) |
+| **Responsive sizes** | Supabase image resizing is not available on the current plan (HTTP 403). New uploads now also store a **640-px copy**, and pages give phones the small file through `srcset`. Existing photos (1600 px, about 80–130 KB) are used as they are; re-uploading a photo creates the small copy |
+| **File names** | New uploads are named from the listing, for example `vehicles/v2/2026-12/used-mahindra-605-novo-tractor-1a2b3c4d.webp` (was a random code). Existing files are **not renamed**: that would change stored records |
+| **Fallback** | If the small copy cannot be uploaded, the photo is stored the old way and used without `srcset`, so it can never show a broken image |
+| **Loading** | The first two cards on listing pages load first; the rest are lazy |
+
+### 6. Search intent and cannibalisation
+
+See `docs/KEYWORD_STRATEGY.md` §5. In short:
+
+| Page | Targets |
+|---|---|
+| `/inventory` | All vehicles |
+| `/vehicles/<kind>` | One kind (its titles never name a model) |
+| `/vehicle/<listing>` | The exact model |
+
+The vehicle breadcrumb links up to its category page. The cluster table now marks the vehicle clusters ✅.
+
+### 7. Staff data entry (Owner / Manager → Vehicles)
+
+- **Blocks saving when Model is just a year**, with the message: *"This looks like a year. Put the model name here (e.g. 605 Novo) and the year in the Year box."*
+- The Year must be between 1950 and next year; the box accepts digits only.
+- Hints and examples on Brand, Model, Year and Usage (hours for tractors, JCB and harvesters; km for cars and pickups).
+- **Live preview:** "Your listing will show as" with the heading, condition, kind, year, location and the web address. A warning appears when Brand looks like it contains the model.
+- **No vehicle record was changed.**
+
+  Editing the tractor will now ask for the model to be fixed before saving. That is the intended guard: the correction proposed in Stage C still needs your OK and the exact model name.
+
+### 8. Mobile conversion
+
+- **Call / WhatsApp / Enquire bar** fixed to the bottom on phones, on vehicle and category pages:
+  - **Enquire** on a vehicle page scrolls to the form; on a category page it opens an enquiry form.
+  - **WhatsApp** is pre-filled with the vehicle or category and its link.
+  - The round floating WhatsApp button is hidden there on phones, so the two don't overlap.
+  - Tablets and desktops keep the existing buttons.
+- Category pages show an enquiry form directly when there is no stock.
+- **GA4 events** (once switched on) already count `phone_click`, `whatsapp_click` and `generate_lead` from these buttons.
+
+### 9. Files changed in Stage D
+
+| File | Change |
+|---|---|
+| `src/lib/vehicle-url.js` + `.d.ts` (new) | Readable addresses, id parsing, category page definitions (EN/HI), photo `srcset` |
+| `src/pages/site/VehicleCategory.tsx` (new) | Category landing page |
+| `src/components/site/MobileCtaBar.tsx` (new) | Mobile Call / WhatsApp / Enquire bar |
+| `src/pages/site/VehicleDetail.tsx` | Readable address and replacement, eligible-only Product, category breadcrumb, alt text, `srcset`, related links, honest badges, mobile bar |
+| `src/components/site/VehicleCard.tsx`, `VehicleArt.tsx`, `Home.tsx`, `Showroom3D.tsx`, `dashboard/modules/Enquiries.tsx` | Readable vehicle links, alt text, `srcset` |
+| `src/components/site/Navbar.tsx`, `WhatsAppButton.tsx`, `SiteLayout.tsx` (PageHero `titleLines`) | Menu links to category pages, hide the round button where the bar is, heading space |
+| `src/components/owner/VehiclePhotos.tsx`, `src/pages/owner/Pages.tsx` | Readable file names and 640-px copy; form checks, hints and preview |
+| `src/App.tsx`, `src/lib/seo.ts`, `src/i18n/hi.ts` | Route `/vehicles/:slug` (also `/hi/…`); Hindi text |
+| `middleware.js` | Category pages known; vehicle 301 to the current address; 404/410 as before |
+| `scripts/seo-build.mjs`, `scripts/verify-build.mjs` | Readable vehicle files, category pages with crawlable links, inventory links; route check knows category pages |
+| `supabase/functions/sitemap/index.ts` | New format: readable vehicle addresses and stocked category pages (still not deployed) |
+| `tests/seo.test.mjs`, `tests/smoke.mjs` | 253 SEO checks; 33 smoke checks (category pages added) |
+| `docs/KEYWORD_STRATEGY.md` | Statuses, cannibalisation rules |
+
+### 10. Tests
+
+| Test | Result |
+|---|---|
+| Production build (TypeScript, 49 English/Hindi pages, safety check) | ✅ |
+| `tests/seo.test.mjs` | ✅ **253/253**. This includes:<br>• readable address format<br>• 301 from id-only, out-of-date-name and Hindi old addresses (query kept)<br>• 404 for deleted, unknown and invalid addresses, and 410 for sold (fake database)<br>• reserved stays 200<br>• database down → normal page<br>• all 9 categories × 2 languages: 200, canonical, CollectionPage, heading, one link per vehicle<br>• unknown category → 404<br>• inventory links to every category<br>• unique short category titles<br>• **the sitemap function's copy of the address builder gives the same addresses as the website** |
+| `tests/smoke.mjs` on the build and on the dev server | ✅ **33/33** each (3 category pages added) |
+| Enquiry forms, with the database call intercepted (nothing saved, no emails) | ✅ Vehicle page via the mobile bar (vehicle id sent), empty category page form, category page modal: all three show "Enquiry sent successfully" |
+| Phone browser check | ✅ Bar shown and round button hidden on vehicle and category pages; normal elsewhere. Category card → readable vehicle address. Old id address → readable address. Alt texts present. No page errors |
+| GitHub Actions run 51976053192 (build, smoke, SEO) | ✅ passed |
+| Vercel preview build of commit `88f0d38` | ✅ "Deployment has completed" (preview only, not production) |
+
+**Lighthouse** (local, mobile, simulated slow 4G):
+
+| Page | Performance | LCP | CLS |
+|---|---|---|---|
+| `/vehicles/used-tractors`, `/vehicles/tractors` | 79–80 | 4.7–4.9 s | **0** |
+| `/vehicles/cars`, `/vehicles/jcb` (no stock) | 90–94 | 2.7–2.9 s | 0.03 |
+| Vehicle page | 78 | 4.8 s | **0** |
+| `/inventory` | 80 | 4.9 s | 0.015 |
+
+- SEO 100, Best practices 100, Accessibility 94–97.
+- **CLS fixed during this stage:** the first version of the category heading moved when the web font arrived (CLS 0.19). The words "for sale" now always start their own line on phones, giving CLS 0.
+
+**Not tested:**
+- **The owner form changes:** these need an owner or manager login. The code type-checks and builds; please try Owner → Vehicles → Add.
+- **Real photo uploads:** these write to storage.
+- **Real enquiries:** these send live staff emails.
+- **The Vercel preview:** it is behind the Vercel login.
+
+### 11. Remaining issues
+
+1. **LCP on pages with vehicle photos is about 4.7–4.9 s** in the slow-4G simulation (target 2.5 s). The vehicle page read 3.1 s in Stage B with the older, id-only address on the same local setup; part of the difference is the server-side vehicle check (about 0.3 s from this test machine) and simulation variation. The photo (about 125 KB at 1600 px) also loads alongside the app's code.
+
+   Stage G options:
+   - smaller copies of the existing photos (needs your OK, since it adds files to storage)
+   - an image service
+   - making the app start faster
+2. **The tractor listing data** still needs your approval and the exact model name (Stage C proposal).
+3. **Menu blurb claim:** "Mahindra, Swaraj, John Deere & more" under Tractors suggests those brands are sold. Please confirm, or I'll make it neutral in Stage E or F.
+4. **The sitemap function** must be deployed when this goes live; its new format includes readable vehicle addresses and category pages.
+
+### 12. Information needed from you
+
+1. **Tractor correction** (Stage C §2): approve it, and tell me the model ("605 NOVO 4WILL" or "605 NOVO 4WD").
+2. **Brands:** do you sell Mahindra, Swaraj and John Deere (the menu text)? Are you an authorised dealer for any brand?
+3. **Usage figure:** the tractor's "800 HRS". Is it engine hours as recorded by you? The category text says "engine hours as recorded by us".
+4. **Photos:** may I create 640-px copies of the 6 existing tractor photos in storage? This is new files only; nothing is overwritten.

@@ -1,5 +1,5 @@
 // n8n Workflow SDK source of "LOVEWANSHI - Email Notifications" (id 0FTDWRJleS3uOfwn).
-// Sub-workflow: Supabase claims each email once (test mode aware); Gmail sends the approved ones; result reported back.
+// Sub-workflow: Supabase claims each email once (test mode aware); Resend (SMTP) sends the approved ones; result reported back.
 const fromWorkflows = trigger({ type: 'n8n-nodes-base.executeWorkflowTrigger', version: 1.3, config: { name: 'From LOVEWANSHI Workflows', parameters: { inputSource: 'passthrough' } } });
 
 const claim = node({ type: 'n8n-nodes-base.httpRequest', version: 4.5, config: {
@@ -27,17 +27,19 @@ const approved = node({ type: 'n8n-nodes-base.filter', version: 2.4, config: {
   ] } }
 } });
 
-const sendEmail = node({ type: 'n8n-nodes-base.gmail', version: 2.3, config: {
+const sendEmail = node({ type: 'n8n-nodes-base.emailSend', version: 2.2, config: {
   name: 'Send Email',
+  retryOnFail: true, maxTries: 2, waitBetweenTries: 3000,
   parameters: {
-    resource: 'message', operation: 'send',
-    sendTo: expr('{{ $json.to }}'),
+    resource: 'email', operation: 'send',
+    fromEmail: 'LOVEWANSHI Enterprises <no-reply@lovewanshienterprises.com>',
+    toEmail: expr('{{ $json.to }}'),
     subject: expr('{{ ($json.is_test ? "[TEST] " : "") + $json.subject }}'),
-    emailType: 'html',
-    message: expr('{{ $json.html }}'),
-    options: { appendAttribution: false, senderName: 'LOVEWANSHI Enterprises' }
+    emailFormat: 'html',
+    html: expr('{{ $json.html }}'),
+    options: { appendAttribution: false, replyTo: 'lovewanshienterprises@gmail.com' }
   },
-  credentials: { gmailOAuth2: newCredential('LOVEWANSHI Gmail') }
+  credentials: { smtp: newCredential('LOVEWANSHI Resend') }   // Resend SMTP: smtp.resend.com:465, user "resend"
 } });
 
 const reportSent = node({ type: 'n8n-nodes-base.httpRequest', version: 4.5, config: {
@@ -48,7 +50,7 @@ const reportSent = node({ type: 'n8n-nodes-base.httpRequest', version: 4.5, conf
     url: 'https://hmvigwwbphxphrhbyjxn.supabase.co/functions/v1/automation/result',
     authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
     sendBody: true, contentType: 'json', specifyBody: 'json',
-    jsonBody: expr('{{ JSON.stringify({ delivery_id: $("Approved to Send").item.json.delivery_id, status: "sent", provider_id: $json.id || null }) }}')
+    jsonBody: expr('{{ JSON.stringify({ delivery_id: $("Approved to Send").item.json.delivery_id, status: "sent", provider_id: $json.messageId || $json.id || null }) }}')
   },
   credentials: { httpHeaderAuth: newCredential('LOVEWANSHI Automation') }
 } });

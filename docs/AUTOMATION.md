@@ -36,7 +36,7 @@ n8n Error Monitor: logs failures to automation_runs and alerts the owner
 | LOVEWANSHI - Master Event Router (published) | `AfWbIvQMl4oQu6mo` | Webhook `/webhook/lovewanshi-events` with header auth. Turns each event into messages and calls the two sub-workflows |
 | LOVEWANSHI - WhatsApp Notifications | `fhsyfIxfYovmqAxb` | Sub-workflow: WhatsApp + in-app delivery through Supabase |
 | LOVEWANSHI - Customer Follow-up Reminders | `uE7D2rbZE1pe1n9R` | See the reminder list below this table |
-| LOVEWANSHI - Email Notifications | `0FTDWRJleS3uOfwn` | Sub-workflow: claim → Gmail → report sent/failed |
+| LOVEWANSHI - Email Notifications | `0FTDWRJleS3uOfwn` | Sub-workflow: claim → Resend SMTP (from no-reply@lovewanshienterprises.com) → report sent/failed |
 | LOVEWANSHI - Daily Employee Performance Reports | `5ESkwYkzAJ7omR1C` | 8 PM. The owner gets all employees; each manager gets only their team (email + in-app) |
 | LOVEWANSHI - RC Limit Alerts | `zJwEqig8EWYyEpje` | 9:15 AM. See the alert list below this table |
 | LOVEWANSHI - Automation Error Monitor | `TM9XUbTkc9JwVzjM` | Error workflow for all of the above: records the failure and alerts the owner |

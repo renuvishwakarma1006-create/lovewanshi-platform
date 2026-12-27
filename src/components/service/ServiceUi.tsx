@@ -1,3 +1,4 @@
+import { RoadLoader } from '@/motion/RoadLoader';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, BadgeCheck, CalendarDays, Check, CheckCircle2, Clock, FileText, Info, Loader2, Package, PackageSearch, RefreshCw, ShieldCheck, Star, Wrench, X } from 'lucide-react';
@@ -13,7 +14,7 @@ import {
 
 // ---------------------------------------------------------------- states
 export function LoadingBlock({ label = 'Loading…', className }: { label?: string; className?: string }) {
-  return <div role="status" className={cn('flex items-center justify-center gap-2 py-16 text-sm text-ink-soft', className)}><Loader2 size={18} className="animate-spin text-gold-600" />{label}</div>;
+  return <div role="status" className={cn('flex flex-col items-center justify-center gap-4 py-16 text-sm text-ink-soft', className)}><RoadLoader />{label}</div>;
 }
 export function ErrorBlock({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
@@ -41,7 +42,7 @@ export function SectionHead({ eyebrow, title, sub, action, light }: { eyebrow: s
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl" data-m="up">
         <p className={cn('text-sm font-medium', light ? 'text-gold-300' : 'text-gold-700')}>{eyebrow}</p>
-        <h2 className={cn('mt-1 text-3xl sm:text-4xl', light && 'text-white')}>{title}</h2>
+        <h2 className={cn('m-dash mt-1 text-3xl sm:text-4xl', light && 'text-white')}>{title}</h2>
         {sub && <p className={cn('mt-3 text-base leading-relaxed', light ? 'text-white/75' : 'text-ink-soft')}>{sub}</p>}
       </div>
       {action}

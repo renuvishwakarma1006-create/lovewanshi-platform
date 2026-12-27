@@ -25,13 +25,13 @@ export default function Faq() {
         sub={hi ? 'वाहन खरीदने-बेचने, लोन सहायता, गोल्ड लोन, सर्विस और दस्तावेज़ों के बारे में सीधे जवाब।' : 'Straight answers about buying and selling vehicles, finance help, gold loans, servicing and documents.'} />
       <section className="container-x grid gap-10 py-12 lg:grid-cols-[240px_1fr]">
         <nav aria-label={hi ? 'विषय' : 'Topics'} className="lg:sticky lg:top-28 lg:self-start">
-          <ul className="flex flex-wrap gap-2 lg:flex-col">
+          <ul data-m="list" className="flex flex-wrap gap-2 lg:flex-col">
             {FAQ_GROUPS.map((g) => <li key={g.id}><a href={`#${g.id}`} className="inline-flex rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-navy-900 hover:border-gold-400 lg:w-full lg:rounded-xl">{hi ? g.hi : g.en}</a></li>)}
           </ul>
         </nav>
         <div>
           <FaqList />
-          <div className="mt-10 rounded-xl border border-line bg-surface-muted p-6">
+          <div data-m="up" className="mt-10 rounded-xl border border-line bg-surface-muted p-6">
             <h2 className="font-display text-xl font-semibold">{hi ? 'आपका प्रश्न यहाँ नहीं है?' : 'Didn’t find your question?'}</h2>
             <p className="mt-1.5 text-sm text-ink-soft">{hi ? 'हमें कॉल या व्हाट्सऐप करें, या संदेश भेजें।' : 'Call or WhatsApp us, or send a message.'}</p>
             <div className="mt-4 flex flex-wrap gap-2">

@@ -95,13 +95,13 @@ export function Navbar() {
                 <NavLink to={m.to} end={m.to === '/'}
                   className={cn('flex h-11 items-center gap-1 whitespace-nowrap px-3 text-sm transition-colors tight:px-2 2xl:text-base', isActive(m) ? 'font-semibold text-navy-900' : 'font-medium text-ink hover:text-navy-600')}
                   aria-haspopup={m.items ? 'menu' : undefined} aria-expanded={m.items ? drop === m.label : undefined}>
-                  {m.label}{m.items && <ChevronDown size={15} className={cn('transition', drop === m.label && 'rotate-180')} />}
+                  {m.label}{m.items && <ChevronDown size={15} className={cn('transition-transform duration-300', drop === m.label && 'rotate-180')} />}
                 </NavLink>
                 {m.items && drop === m.label && (
                   <div className="absolute left-1/2 top-full z-50 w-[300px] -translate-x-1/2 pt-3">
                     <Pop kind="menu"><div className="m-stagger overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-lift" role="menu">
                       {m.items.map((it) => (
-                        <Link key={it.to + it.label} to={it.to} role="menuitem" className="group flex flex-col rounded-xl px-3.5 py-2.5 transition hover:bg-brand-ivory">
+                        <Link key={it.to + it.label} to={it.to} role="menuitem" className="menu-row group flex flex-col rounded-xl px-3.5 py-2.5 transition-colors hover:bg-brand-ivory">
                           <span className="text-sm font-semibold text-ink group-hover:text-navy-700">{it.label}</span>
                           {it.sub && <span className="text-xs text-ink-faint">{it.sub}</span>}
                         </Link>
@@ -114,7 +114,7 @@ export function Navbar() {
             <span ref={bar} className="glide" aria-hidden />
           </nav>
           <div className="flex items-center gap-2 phone:gap-1">
-            <button onClick={() => setSearch(true)} className="flex h-11 w-11 items-center justify-center rounded-md text-ink transition hover:bg-brand-cream" aria-label="Search vehicles"><Search size={21} /></button>
+            <button onClick={() => setSearch(true)} className="tap flex h-11 w-11 items-center justify-center rounded-md text-ink hover:bg-brand-cream" aria-label="Search vehicles"><Search size={21} /></button>
             <span className="hidden md:block"><LanguageSwitch /></span>
             {s ? (
               <div className="relative">
@@ -131,12 +131,12 @@ export function Navbar() {
                 )}
               </div>
             ) : (
-              <Link to="/login" className="hidden h-11 w-11 items-center justify-center rounded-md border border-line bg-white text-navy-900 transition hover:bg-white sm:flex" aria-label={t('nav.login')} title={t('nav.login')}><User size={18} /></Link>
+              <Link to="/login" className="hidden h-11 w-11 items-center justify-center rounded-md border border-line bg-white text-navy-900 tap hover:border-gold-500 sm:flex" aria-label={t('nav.login')} title={t('nav.login')}><User size={18} /></Link>
             )}
             <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" className="btn btn-md btn-navy hidden lg:inline-flex">
               <WaIcon size={17} />{lang === 'hi' ? 'पूछताछ करें' : 'Enquiry Now'}
             </a>
-            <button className="flex h-11 w-11 items-center justify-center rounded-md text-navy-900 hover:bg-brand-cream xl:hidden" onClick={() => setOpen((o) => !o)} aria-label="Open menu" aria-expanded={open}>{open ? <X size={24} /> : <Menu size={24} />}</button>
+            <button className="tap burger flex h-11 w-11 items-center justify-center rounded-md text-navy-900 hover:bg-brand-cream xl:hidden" onClick={() => setOpen((o) => !o)} aria-label="Open menu" aria-expanded={open}>{open ? <X size={24} /> : <Menu size={24} />}</button>
           </div>
         </div>
         {open && (

@@ -18,7 +18,7 @@ export function SplitHero({ eyebrow, title, lead, actions, note, media, points }
           <div className="m-seq relative flex h-full flex-col justify-center px-4 pb-8 pt-7 sm:px-6 lg:py-12 lg:pl-[max(2.5rem,calc((100vw-1480px)/2+2.5rem))] lg:pr-10">
           {eyebrow && <p className="mb-2 text-sm font-medium text-gold-300">{eyebrow}</p>}
           <h1 className="text-4xl sm:text-5xl">{title}</h1>
-          {lead && <p className="mt-4 max-w-[52ch] text-base text-white/85 sm:text-lg">{lead}</p>}
+          {lead && <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-white/85 sm:text-lg">{lead}</p>}
           {actions && <div className="mt-6 flex flex-wrap gap-3">{actions}</div>}
           {note && <div className="mt-5 text-sm text-white/80">{note}</div>}
           </div>

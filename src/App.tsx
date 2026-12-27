@@ -1,6 +1,6 @@
+import { RoadLoader } from '@/motion/RoadLoader';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 import { SiteLayout, ScrollToTop } from '@/components/site/SiteLayout';
 import { RouteSeo, useSeo, hasHindiPage, isHindiPath, toHindi } from '@/lib/seo';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -80,7 +80,7 @@ const Cus = {
 
 function Loading() {
   // full height, so the footer does not jump down when the page arrives (layout shift)
-  return <div className="flex min-h-screen items-center justify-center text-ink-faint"><Loader2 className="animate-spin" size={26} /></div>;
+  return <div className="flex min-h-screen items-center justify-center text-ink-faint" role="status" aria-label="Loading"><RoadLoader wide /></div>;
 }
 const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loading />}>{children}</Suspense>;
 /** Dashboards load only when someone opens one, keeping the public website quick. */

@@ -1,7 +1,8 @@
+import { RoadLoader } from '@/motion/RoadLoader';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MixTitle } from '@/components/ui/MixTitle';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, ExternalLink, Loader2, LogOut, Menu, Search, ShieldAlert, X } from 'lucide-react';
+import { Bell, ChevronDown, ExternalLink, LogOut, Menu, Search, ShieldAlert, X } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { LanguageSwitch } from '@/components/site/LanguageSwitch';
 import { Avatar } from '@/components/ui';
@@ -152,7 +153,7 @@ export function DashboardLayout({ role }: { role: Role }) {
   const loc = useLocation();
   useEffect(() => { setMobile(false); setUserMenu(false); window.scrollTo(0, 0); }, [loc.pathname]);
 
-  if (!authReady) return <div className="flex min-h-screen items-center justify-center bg-surface-muted text-ink-faint"><Loader2 className="animate-spin" size={28} /></div>;
+  if (!authReady) return <div className="flex min-h-screen items-center justify-center bg-surface-muted text-ink-faint" role="status" aria-label="Loading"><RoadLoader wide /></div>;
   const loginPath = role === 'owner' || role === 'manager' || role === 'employee' ? '/staff-login' : '/login';
   if (!state.session) return <Navigate to={loginPath} state={{ from: loc.pathname }} replace />;
   if (state.session.role !== role) return <AccessRestricted role={role} />;

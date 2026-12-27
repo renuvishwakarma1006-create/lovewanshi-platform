@@ -24,7 +24,7 @@ export function ScrollToTop() {
   return null;
 }
 
-/** Opening another page: the new page fades in and a thin gold line crosses the top. The routing itself is untouched. */
+/** Opening another page: the new page fades in, its parts settle one after the other, and a thin gold line crosses the top. The routing itself is untouched. */
 function usePageEntrance() {
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
@@ -35,8 +35,12 @@ function usePageEntrance() {
     last.current = pathname;
     if (!motionOk()) return;
     // opacity only: a transform here would move the fixed Call / WhatsApp / Enquire bar
-    main.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
-    line.current?.animate([{ transform: 'translate3d(-100%,0,0)' }, { transform: 'translate3d(100%,0,0)' }], { duration: 900, easing: 'cubic-bezier(.62,.02,.12,1)' });
+    main.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
+    [...(main.current?.children ?? [])].slice(0, 4).forEach((el, i) => {
+      if (el.querySelector('.fixed') || el.classList.contains('fixed')) return;
+      el.animate([{ transform: 'translate3d(0,14px,0)' }, { transform: 'none' }], { duration: 520, delay: i * 45, easing: 'cubic-bezier(.16,.84,.28,1)', fill: 'backwards' });
+    });
+    line.current?.animate([{ transform: 'translate3d(-100%,0,0)' }, { transform: 'translate3d(100%,0,0)' }], { duration: 760, easing: 'cubic-bezier(.62,.02,.12,1)' });
   }, [pathname]);
   return { main, line };
 }
@@ -67,7 +71,7 @@ export function PageHero({ eyebrow, title, sub, children, titleLines }: { eyebro
       <div className="m-seq container-x py-8 md:py-12">
         <p className="text-sm font-medium text-gold-700">{eyebrow}</p>
         <h1 className="mt-2 max-w-3xl text-4xl sm:text-5xl" style={titleLines ? { minHeight: `${titleLines * 1.1}em` } : undefined}><MixTitle>{title}</MixTitle></h1>
-        {sub && <p className="mt-3 max-w-2xl text-base text-ink-soft sm:text-lg">{sub}</p>}
+        {sub && <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">{sub}</p>}
         {children}
       </div>
     </section>

@@ -23,6 +23,8 @@ One look for the website and all dashboards. The values live in `tailwind.config
 - *Scroll-tied:* homepage showroom, the tractor on the service steps, picture drift. Browsers without scroll timelines show the finished state.
 - *Dashboards:* short only (0.25-0.45s). Figures may roll in, but the text is the real value from the first moment; never count through invented amounts.
 - *Closing windows and menus:* `Pop` / `useGhostExit` fades a lifeless copy; the real one is already gone.
+- *Small touches:* `RoadLoader` is the one loading picture (light on a road line); `m-dash` draws the short gold rule by a heading; `tap` gives a press reaction; `menu-row`, `burger` and `foot-link` belong to the menu and footer. Page changes are a short fade, then the first sections settle.
+- *Phones:* the same entrances, with smaller distances and shorter times. No hover effects, a light press instead.
 - *Reduced motion:* nothing waits, nothing moves, slides stand still. `html.m-on` is not set, so every page is complete at once.
 
 **Words.** The visible English text is the key for the Hindi text (`src/i18n/hi.ts`). If you change a sentence, change its key there too.

@@ -63,7 +63,7 @@ export default function FinanceTopic() {
         <div>
           <h2 className="font-display text-2xl font-semibold">{hi ? 'हम किसमें मदद करते हैं' : 'What we help with'}</h2>
           <p className="mt-3 text-base leading-relaxed text-ink-soft">{t.intro}</p>
-          <ul className="mt-5 space-y-2.5">
+          <ul data-m="list" className="mt-5 space-y-2.5">
             {t.points.map((p) => <li key={p} className="flex items-start gap-2.5 text-base"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" />{p}</li>)}
           </ul>
         </div>
@@ -108,7 +108,7 @@ export default function FinanceTopic() {
           </Card>
         </div>
       </section>
-      <div className="container-x pb-14"><p className="rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed text-ink-soft">{DISCLAIMER}</p></div>
+      <div className="container-x pb-14"><p data-m="fade" className="rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed text-ink-soft">{DISCLAIMER}</p></div>
 
       <MobileCtaBar message={`Namaste, I would like help with a ${t.name.toLowerCase()} enquiry. ${SITE_URL}/finance/${pg.slug}`} onEnquire={toForm} />
     </>

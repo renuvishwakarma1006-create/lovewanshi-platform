@@ -88,7 +88,7 @@
 html[lang='hi'] .m-words .w { padding-block: .3em; margin-block: -.3em; }
 .m-words i, .m-lit i { display: inline-block; font-style: inherit; }
 .m-on .m-words i { animation: mWord .85s var(--e-out) calc(var(--i, 0) * 85ms + 120ms) backwards; }
-@keyframes mWord { from { transform: translate3d(0, 115%, 0) rotate(3deg); } }
+@keyframes mWord { from { transform: translate3d(0, 115%, 0) rotate(1.5deg); } }
 
 /* ---------- Homepage opening ---------- */
 .hero-panel { position: relative; isolation: isolate; }
@@ -334,5 +334,57 @@ button:active > .knob { width: 24px; }
 .m-on .m-check { animation: beat .5s var(--e-spring) backwards; }
 .m-on .m-check svg *, .m-on svg.m-check * { stroke-dasharray: 70; animation: mTick .9s var(--e-drive) .12s backwards; }
 @keyframes mTick { from { stroke-dashoffset: 70; } to { stroke-dashoffset: 0; } }
+
+/* ---------- Finishing touches ---------- */
+/* a short gold rule under section headings; it is drawn when the heading arrives */
+.m-dash::after { content: ''; display: block; width: 44px; height: 2px; margin-top: .55rem; background: linear-gradient(90deg, #C5A052, #D6C49A); transform-origin: 0 50%; }
+.m-dash.mid::after { margin-inline: auto; transform-origin: 50% 50%; }
+.m-on [data-m]:not([data-in]) .m-dash::after, .m-on .m-dash[data-m]:not([data-in])::after { transform: scaleX(0); }
+.m-on [data-m][data-in] .m-dash::after, .m-on .m-dash[data-in]::after { animation: mLine .7s var(--e-drive) calc(var(--d, 0ms) + 260ms) backwards; }
+
+/* waiting: a light runs along a road line */
+.road-loader { position: relative; display: block; width: 88px; height: 2px; overflow: hidden; border-radius: 2px; background: rgba(197, 160, 82, .28); }
+.road-loader.wide { width: 132px; }
+.road-loader i { position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, #C5A052); animation: roadLoad 1.15s cubic-bezier(.5, .1, .3, 1) infinite; }
+@keyframes roadLoad { from { transform: translate3d(-110%, 0, 0); } to { transform: translate3d(330%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .road-loader i { width: 100%; } .road-loader i { transform: none; animation: none !important; } }
+/* a button that is working stays readable */
+.btn:disabled:has(.animate-spin) { opacity: .82; cursor: progress; }
+
+/* icon buttons, menu rows, footer links */
+.tap { transition: background-color .2s, border-color .2s, color .2s, transform .25s var(--e-out); }
+.tap:active { transform: scale(.92); transition-duration: .08s; }
+.m-on .burger svg { animation: burger .32s var(--e-out); }
+.m-on .burger[aria-expanded='true'] svg { animation-name: burgerX; }
+@keyframes burger { from { opacity: 0; transform: rotate(45deg) scale(.8); } }
+@keyframes burgerX { from { opacity: 0; transform: rotate(-90deg) scale(.8); } }
+.menu-row { position: relative; }
+.menu-row::before { content: ''; position: absolute; left: 0; top: 24%; bottom: 24%; width: 2px; background: #C5A052; transform: scaleY(0); transition: transform .28s var(--e-out); }
+.menu-row > span { transition: transform .28s var(--e-out), color .2s; }
+.menu-row:focus-visible::before { transform: none; }
+.foot-link { background: linear-gradient(#C5A052, #C5A052) no-repeat 0 calc(50% + 13px) / 0 1px; transition: color .2s, background-size .35s var(--e-out); }
+@media (hover: hover) and (pointer: fine) {
+  .menu-row:hover::before { transform: none; }
+  .m-on .menu-row:hover > span { transform: translate3d(5px, 0, 0); }
+  .foot-link:hover { background-size: 28px 1px; }
+  /* buttons rise by a hair and cast a soft shadow in their own colour */
+  .m-on .btn:hover:not(:disabled):not(:active) { transform: translate3d(0, -1px, 0); }
+  .btn-navy:hover:not(:disabled) { box-shadow: 0 10px 20px -12px rgba(7, 59, 50, .7); }
+  .btn-gold:hover:not(:disabled), .btn-amber:hover:not(:disabled) { box-shadow: 0 10px 22px -12px rgba(138, 107, 43, .75); }
+  .btn-outline:hover:not(:disabled) { box-shadow: 0 8px 18px -14px rgba(7, 59, 50, .55); }
+  a.card:hover, button.card:hover { border-color: #C5A052; }
+}
+
+/* phones: shorter ways and shorter waits, so nothing lags behind the thumb; cards answer to a touch */
+@media (max-width: 767px) {
+  .m-on [data-m][data-in] { animation-duration: .5s; }
+  .m-on [data-m^='wipe'][data-in] > * { animation-duration: .8s; }
+  .m-on .hero-layer.next { animation-duration: .9s; }
+  .m-on [data-m='card'][data-in] { animation-name: mCardS; }
+  .m-on [data-m='up'][data-in] { animation-name: mUpM; }
+  @keyframes mCardS { from { opacity: 0; transform: translate3d(0, 22px, 0); } }
+  @keyframes mUpM { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+}
+@media (hover: none) { a.card:active, button.card:active, .m-on .lift:active { transform: scale(.985); transition-duration: .1s; } }
 
 @media print { .m-on [data-m] , .m-on [data-m] > * { opacity: 1 !important; visibility: visible !important; } }

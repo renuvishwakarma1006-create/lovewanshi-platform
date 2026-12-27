@@ -49,7 +49,7 @@ const homeFaq = (lang: string) => HOME_FAQ.map(([g, n]) => { const it = FAQ_GROU
 function SectionTitle({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8">
-      <h2 className="text-3xl sm:text-4xl" data-m="title"><span className="block"><MixTitle>{title}</MixTitle></span></h2>
+      <h2 className="m-dash text-3xl sm:text-4xl" data-m="title"><span className="block"><MixTitle>{title}</MixTitle></span></h2>
       {action && <Reveal kind="fade" delay={260}>{action}</Reveal>}
     </div>
   );
@@ -98,7 +98,7 @@ function Hero() {
                 <span className="block" data-no-translate>{lang === 'hi' ? 'लववंशी के साथ' : 'With Lovewanshi'}</span>
               </h1>
             </div>
-            <p className="mt-4 max-w-[44ch] text-lg text-white/85">{t('hero.lead')}</p>
+            <p className="mt-5 max-w-[44ch] text-lg leading-relaxed text-white/85">{t('hero.lead')}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/inventory" className="btn btn-lg btn-gold flex-1 sm:flex-none">{t('hero.explore')}</Link>
               <Link to="/finance#emi" className="btn btn-lg btn-outline-dark flex-1 sm:flex-none">EMI calculator</Link>
@@ -325,7 +325,7 @@ export default function Home() {
       <section className="border-t border-line bg-white py-12 lg:py-16">
         <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <Reveal>
-            <h2 className="text-3xl sm:text-4xl">{t('sec.visit')}</h2>
+            <h2 className="m-dash text-3xl sm:text-4xl">{t('sec.visit')}</h2>
             <div className="mt-6 space-y-4" data-m="list">
               {[[MapPin, state.settings.address], [Phone, state.settings.phone], [Clock, 'Mon – Sat 9:00 AM – 7:30 PM · Sun 10:00 AM – 2:00 PM']].map(([I, d], i) => {
                 const Icon = I as typeof MapPin;

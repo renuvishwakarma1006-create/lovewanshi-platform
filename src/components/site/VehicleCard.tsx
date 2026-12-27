@@ -14,7 +14,7 @@ export function VehicleCard({ v, onFinance, layout = 'grid', priority }: { v: Ve
   const saved = state.saved.includes(v.id);
   const list = layout === 'list';
   return (
-    <article data-m="card" data-flip={v.id} className={cn('lift group card flex h-full flex-col overflow-hidden hover:border-navy-700', list && 'sm:h-auto sm:flex-row')}>
+    <article data-m="card" data-flip={v.id} data-tilt className={cn('lift group card flex h-full flex-col overflow-hidden hover:border-navy-700', list && 'sm:h-auto sm:flex-row')}>
       <div className={cn('lift-edge relative overflow-hidden bg-brand-cream', list ? 'aspect-[16/10] sm:aspect-auto sm:w-[320px] sm:shrink-0' : 'aspect-[16/10]')}>
         <Link to={vehiclePath(v)} aria-label={`${v.brand} ${v.model}`}>
           <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} priority={priority} scene="white" className="lift-img" label={`${v.condition === 'new' ? 'New' : 'Used'} ${v.brand} ${v.model} ${v.category === 'jcb' ? 'JCB' : v.category}`} />

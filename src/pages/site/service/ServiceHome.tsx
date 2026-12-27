@@ -12,6 +12,7 @@ import {
 } from '@/components/service/ServiceUi';
 import { fetchParts, fetchTestimonials, useAsync, useCatalog, waText, type SparePart, type Testimonial } from '@/services/serviceCentre';
 import { RoadLines } from '@/components/site/RoadLines';
+import { LineArt, lineKind } from '@/components/site/LineArt';
 import { SplitHero } from '@/components/site/SplitHero';
 
 export default function ServiceHome() {
@@ -67,9 +68,10 @@ export default function ServiceHome() {
               sub="Pick your vehicle type to see the services, packages, spare parts and estimated charges that apply to it." />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {cat.categories.filter((c) => c.published).map((c) => (
-                <Link key={c.id} to={`/service/${c.slug}`} data-m="card" className="card group block overflow-hidden hover:border-gold-500">
+                <Link key={c.id} to={`/service/${c.slug}`} data-m="card" data-tilt className="tilt card group block overflow-hidden hover:border-gold-500">
                   {c.image_url && <span className="lift-edge block overflow-hidden"><img src={c.image_url} alt={c.name} loading="lazy" className="lift-img aspect-[16/9] w-full object-cover" /></span>}
-                  <div className="p-5">
+                  <div className="relative p-5 pr-28">
+                    {lineKind(c.vehicle_category) && <LineArt kind={lineKind(c.vehicle_category)!} className="absolute bottom-4 right-4 h-12 w-auto text-gold-700" />}
                     <p className="font-display text-xl text-ink">{c.name}</p>
                     {c.tagline && <p className="mt-1 text-sm text-ink-faint">{c.tagline}</p>}
                     <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900 group-hover:underline">See services <ArrowRight size={14} /></span>
@@ -148,6 +150,8 @@ export default function ServiceHome() {
         <section className="bg-surface-muted py-16">
           <div className="container-x">
             <SectionHead eyebrow="How it works" title={<>From booking to <span>handover</span></>} />
+            {/* a tractor drives along the four steps while the page scrolls */}
+            <div className="job-road mb-6 hidden md:block" aria-hidden><span /><i><LineArt still kind="tractor" className="h-16 w-auto text-navy-900" /></i></div>
             <ol data-m="steps" className="grid gap-4 md:grid-cols-4">
               {[['Book online', 'Choose your vehicle, the service and a preferred date. You get a booking ID straight away.'],
                 ['We confirm', 'Our team confirms the slot by phone or WhatsApp.'],

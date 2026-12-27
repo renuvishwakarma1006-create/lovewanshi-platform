@@ -5,9 +5,9 @@ import { cn } from '@/lib/format';
 const canAnimate = () =>
   typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Card wrapper. The 3D tilt was removed: cards stay still and only their picture and border react. */
+/** Card wrapper that leans a few degrees towards the mouse (src/motion/motion.ts moves it; phones and reduced motion: flat). */
 export function Tilt({ children, className }: { children: ReactNode; className?: string; max?: number; scale?: number }) {
-  return <div className={cn('relative', className)}>{children}</div>;
+  return <div data-tilt className={cn('tilt relative', className)}>{children}</div>;
 }
 
 /** Plays an entrance once when it scrolls into view. `kind` picks the movement (see src/styles/motion.css); `delay` in ms. */
@@ -17,7 +17,7 @@ export function Reveal({ children, className, delay, kind = 'up' }: { children: 
 
 /** A picture that is uncovered when it comes into view and then drifts slightly while the page scrolls. */
 export function Frame({ children, className, kind = 'wipe' }: { children: ReactNode; className?: string; kind?: 'wipe' | 'wipe-right' | 'wipe-up' }) {
-  return <div data-m={kind} className={cn('overflow-hidden', className)}><div className="par"><div className="h-full">{children}</div></div></div>;
+  return <div data-m={kind} data-loop={className?.includes('glint') ? '' : undefined} className={cn('overflow-hidden', className)}><div className="par"><div className="h-full">{children}</div></div></div>;
 }
 
 /** Tracks the pointer over an area and exposes --mx / --my (−1 … 1) for depth-layer parallax. */

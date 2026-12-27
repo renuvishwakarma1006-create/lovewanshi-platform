@@ -73,6 +73,11 @@ function Hero() {
   // visitors who ask for reduced motion start with the slides standing still
   const [stopped, setStopped] = useState(() => !motionOk());
   const still = paused || stopped;
+  // the pause button also stops the slow lights and lines behind the words
+  useEffect(() => {
+    document.documentElement.classList.toggle('m-still', stopped);
+    return () => document.documentElement.classList.remove('m-still');
+  }, [stopped]);
   useEffect(() => {
     if (still) return;
     const id = window.setTimeout(() => show((s) => s + 1), SLIDE_MS);

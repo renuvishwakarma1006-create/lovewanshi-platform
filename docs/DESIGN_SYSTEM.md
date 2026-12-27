@@ -16,6 +16,13 @@ One look for the website and all dashboards. The values live in `tailwind.config
 
 **Dashboards.** Up to four main cards (`StatCard`), other figures together in `StatStrip`. RC limits: one bar for the whole limit; the striped part is recovery waiting for verification. Status is always a word and a colour.
 
-**Movement.** Short and only once: hover 0.2–0.25s, page parts 0.4s, RC bar 0.6s. All of it stops for visitors who ask for reduced motion.
+**Movement.** One system, no animation library: `src/motion/motion.ts` decides *when*, `src/styles/motion.css` does the moving (transform, opacity, clip-path). Do not add Motion, GSAP or a second system next to it.
+- *Entrances:* put `data-m` on an element; it plays once when it scrolls into view. Kinds: `up`, `fade`, `card`, `turn`, `title`, `wipe` / `wipe-right` / `wipe-up` (pictures), `draw` (icons), `art` (vehicle line drawings, `LineArt`), `list`, `logos`, `drive`, `steps`, `chart`. Give neighbouring sections different kinds.
+- *Loops* (`data-loop`: warm light and glass panes on emerald, light on the road lines, glint on gold) run only while on screen. The pause button on the homepage stops them there (`html.m-still`).
+- *Mouse:* `data-tilt` leans a card a few degrees, `data-spot` moves a soft light. Never on phones.
+- *Scroll-tied:* homepage showroom, the tractor on the service steps, picture drift. Browsers without scroll timelines show the finished state.
+- *Dashboards:* short only (0.25-0.45s). Figures may roll in, but the text is the real value from the first moment; never count through invented amounts.
+- *Closing windows and menus:* `Pop` / `useGhostExit` fades a lifeless copy; the real one is already gone.
+- *Reduced motion:* nothing waits, nothing moves, slides stand still. `html.m-on` is not set, so every page is complete at once.
 
 **Words.** The visible English text is the key for the Hindi text (`src/i18n/hi.ts`). If you change a sentence, change its key there too.

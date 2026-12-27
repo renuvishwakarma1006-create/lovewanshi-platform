@@ -43,6 +43,16 @@
 .m-on [data-m='draw'][data-in] svg * { animation: mDraw 1.3s var(--e-drive) var(--d, 0ms) backwards; }
 @keyframes mDraw { from { stroke-dashoffset: 90; } to { stroke-dashoffset: 0; } }
 
+/* line drawings of vehicles (LineArt): drawn in one go; on hover they pull away a little and the wheels roll */
+.line-art .fine { stroke-width: 1; opacity: .7; }
+.line-art { overflow: visible; }
+.m-on [data-m='art'] :is(path, circle, ellipse) { stroke-dasharray: 260; }
+.m-on [data-m='art']:not([data-in]) { opacity: 0; }
+.m-on [data-m='art'][data-in] :is(path, circle, ellipse) { animation: artDraw 1.9s var(--e-drive) var(--d, 0ms) backwards; }
+@keyframes artDraw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+.la-body, .la-wheel { transition: transform .9s var(--e-out); }
+@media (hover: hover) and (pointer: fine) { .m-on .group:hover .la-body { transform: translate3d(5px, 0, 0); } .m-on .group:hover .la-wheel { transform: rotate(200deg); } }
+
 /* children follow each other: lists, steps, chips, logos */
 .m-on [data-m='list']:not([data-in]) > *, .m-on [data-m='logos']:not([data-in]) > *, .m-on [data-m='drive']:not([data-in]) > * { opacity: 0; }
 .m-on [data-m='list'][data-in] > * { animation: mSlide .6s var(--e-out) calc(var(--n, 0) * 70ms) backwards; }
@@ -112,6 +122,27 @@ html[lang='hi'] .m-words .w { padding-block: .3em; margin-block: -.3em; }
 @keyframes roadDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes roadCar { from { stroke-dashoffset: .06; } 60%, to { stroke-dashoffset: -1.05; } }
 
+/* warm light and thin panes of glass that hang in it: slow, faint, only while on screen, stopped by the pause button */
+.lights { position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
+.lights i { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; }
+.lights i:nth-of-type(1) { left: -30%; top: -45%; background: radial-gradient(closest-side, rgba(35, 135, 103, .5), transparent); }
+.lights i:nth-of-type(2) { right: -10%; bottom: -60%; background: radial-gradient(closest-side, rgba(197, 160, 82, .2), transparent); }
+.lights b { position: absolute; border: 1px solid rgba(214, 196, 154, .26); background: linear-gradient(120deg, rgba(214, 196, 154, .08), transparent 60%); rotate: 9deg; }
+.lights b:nth-of-type(1) { width: 64px; height: 150px; right: 20%; top: -34px; }
+.lights b:nth-of-type(2) { width: 38px; height: 92px; right: 35%; top: 12%; opacity: .7; }
+.lights b:nth-of-type(3) { width: 84px; height: 190px; right: 27%; bottom: -110px; opacity: .8; }
+.m-on .lights > * { animation: drift 17s ease-in-out infinite alternate paused; }
+.m-on .lights i:nth-of-type(1) { --x: 34%; --y: 26%; }
+.m-on .lights i:nth-of-type(2) { --x: -40%; --y: -22%; animation-duration: 23s; }
+.m-on .lights b:nth-of-type(1) { --x: 10px; --y: 30px; animation-duration: 11s; }
+.m-on .lights b:nth-of-type(2) { --x: -12px; --y: -20px; animation-duration: 14s; }
+.m-on .lights b:nth-of-type(3) { --x: 14px; --y: -34px; animation-duration: 19s; }
+.m-on:not(.m-still) .lights[data-run] > * { animation-play-state: running; }
+.m-still .road .car { animation-play-state: paused !important; }
+/* phones: one light only, and the road is travelled twice instead of for ever (kinder to the battery) */
+@media (max-width: 767px) { .lights i:nth-of-type(2), .lights b { display: none; } .m-on .road[data-run] .car { animation-iteration-count: 2; } }
+@keyframes drift { to { transform: translate3d(var(--x), var(--y), 0); } }
+
 /* soft light that follows the mouse on emerald areas */
 [data-spot] { position: relative; }
 .spot-light { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; background: radial-gradient(340px circle at var(--px, 50%) var(--py, 50%), rgba(214, 196, 154, .17), transparent 70%); }
@@ -122,7 +153,7 @@ html[lang='hi'] .m-words .w { padding-block: .3em; margin-block: -.3em; }
 /* ---------- Tied to scrolling (browsers without scroll timelines simply show the finished state) ---------- */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .par > * { animation: par linear both; animation-timeline: view(); scale: 1.1; }
+    @media (min-width: 768px) { .par > * { animation: par linear both; animation-timeline: view(); scale: 1.1; } }
     @keyframes par { from { translate: 0 -5%; } to { translate: 0 5%; } }
     /* the showroom opens up from a framed picture to the full width, then the sentence lights up word by word */
     .story { view-timeline: --story block; }
@@ -130,12 +161,24 @@ html[lang='hi'] .m-words .w { padding-block: .3em; margin-block: -.3em; }
     .story-pic img { animation: storyPush linear both; animation-timeline: --story; animation-range: cover 0% cover 100%; }
     .story-line { animation: storyLine linear both; animation-timeline: --story; animation-range: cover 40% cover 62%; }
     .m-lit .w { animation: storyLit linear both; animation-timeline: --story; animation-range: cover calc(34% + var(--i) * 1.5%) cover calc(40% + var(--i) * 1.5%); }
+    /* service centre: the tractor drives from the first step to the last */
+    .job-road { view-timeline: --job block; }
+    .job-road i, .job-road span::after { animation: jobDrive linear both; animation-timeline: --job; animation-range: entry 100% exit -20%; }
+    .job-road span::after { animation-name: jobLine; }
+    .job-road .la-wheel { animation: jobWheel linear both; animation-timeline: --job; animation-range: entry 100% exit -20%; }
+    @keyframes jobDrive { from { transform: none; } to { transform: translate3d(100%, 0, 0); } }
+    @keyframes jobLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes jobWheel { to { transform: rotate(1500deg); } }
     @keyframes storyOpen { from { clip-path: polygon(24% 16%, 88% 16%, 76% 84%, 12% 84%); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
     @keyframes storyPush { from { transform: scale(1.28); } to { transform: scale(1); } }
     @keyframes storyLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     @keyframes storyLit { from { opacity: .28; } to { opacity: 1; } }
   }
 }
+.job-road { position: relative; overflow: clip; height: 66px; --la-bg: #FBF9F4; }
+.job-road span { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #e3d8bd; }
+.job-road span::after { content: ''; position: absolute; inset: 0; background: #C5A052; transform-origin: 0 50%; }
+.job-road i { position: absolute; bottom: 0; left: 0; width: calc(100% - 113px); transform: translate3d(100%, 0, 0); }
 .story-line { display: block; height: 2px; background: #C5A052; transform-origin: 0 50%; }
 
 /* ---------- Header and menus ---------- */
@@ -197,9 +240,15 @@ html[lang='hi'] .m-words .w { padding-block: .3em; margin-block: -.3em; }
 @media (hover: hover) and (pointer: fine) {
   .m-on .lift:hover { transform: translate3d(0, -6px, 0); box-shadow: 0 2px 4px rgba(7, 59, 50, .05), 0 26px 44px -24px rgba(7, 59, 50, .42); }
   .m-on .group:hover .lift-img { transform: scale(1.07); }
+  /* cards lean a few degrees towards the mouse, and a light moves over the picture */
+  .m-on .tilt:hover, .m-on .lift[data-tilt]:hover { transform: perspective(1000px) translate3d(0, -6px, 0) rotateX(calc(var(--my, 0) * -3deg)) rotateY(calc(var(--mx, 0) * 4deg)); }
+  .m-on .tilt .lift:hover { transform: none; }
+  .m-on [data-tilt] .lift-edge::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(240px circle at var(--px, 50%) var(--py, 30%), rgba(255, 246, 222, .42), transparent 70%); }
+  .m-on [data-tilt]:hover .lift-edge::before { opacity: 1; }
   /* illustrated vehicles (no photo yet) roll forward a little */
   .m-on .group:hover .lift-img .wheel { transform-box: fill-box; transform-origin: center; animation: wheelspin .9s var(--e-out) 1; }
 }
+.tilt { transition: transform .35s var(--e-out), box-shadow .45s, border-color .25s; }
 .lift:active { transform: scale(.99); }
 .lift-edge { position: relative; }
 .lift-edge::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #C5A052; transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--e-out); }
@@ -234,6 +283,15 @@ html[lang='hi'] .m-words .w { padding-block: .3em; margin-block: -.3em; }
 .m-on .c-ring { animation: cRing 1.2s var(--e-drive) backwards; }
 @keyframes cBar { from { transform: scaleY(0); } }
 @keyframes cRing { from { stroke-dashoffset: var(--c); } to { stroke-dashoffset: 0; } }
+
+/* service booking progress: the line runs to the real status, one step after the other */
+.m-on .step-line { transform-origin: 0 50%; animation: mLine .4s var(--e-out) calc(var(--i) * 170ms) backwards; }
+.m-on .step-dot { animation: mLogo .4s var(--e-out) calc(var(--i) * 170ms + 120ms) backwards; }
+
+/* the chosen vehicle type: its picture leans in */
+.pick { transition: transform .5s var(--e-out); }
+[aria-pressed='true'] > .pick { transform: scale(1.12); }
+@media (hover: hover) and (pointer: fine) { .m-on .group:hover > .pick { transform: scale(1.12) translate3d(3%, 0, 0); } }
 
 /* ---------- Dashboards: quick and quiet, people work here all day ---------- */
 .m-on .dash > div > *:not(svg) { animation: mUpS .42s var(--e-out) backwards; }

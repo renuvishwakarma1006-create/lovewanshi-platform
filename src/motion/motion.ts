@@ -56,7 +56,7 @@ export function startMotion() {
     }
   }).observe(document.body, { childList: true, subtree: true });
 
-  // a soft light that follows the mouse on emerald areas marked data-spot, and depth for data-depth pictures inside them
+  // a soft light that follows the mouse on emerald areas (data-spot), and cards that lean towards it (data-tilt)
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let frame = 0;
     document.addEventListener('pointermove', (ev) => {
@@ -64,7 +64,7 @@ export function startMotion() {
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (!motionOk()) return;
-        const el = (ev.target as Element | null)?.closest?.<HTMLElement>('[data-spot]');
+        const el = (ev.target as Element | null)?.closest?.<HTMLElement>('[data-tilt],[data-spot]');
         if (!el) return;
         const r = el.getBoundingClientRect();
         const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;

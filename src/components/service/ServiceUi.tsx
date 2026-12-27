@@ -65,8 +65,8 @@ export function StatusSteps({ status }: { status: string }) {
         const current = s === status || (status === 'under-review' && s === 'new') || (status === 'waiting-parts' && s === 'in-progress');
         return (
           <li key={s} className="relative flex flex-col items-center text-center">
-            {i > 0 && <span className={cn('absolute right-1/2 top-4 hidden h-0.5 w-full sm:block', done ? 'bg-navy-900' : 'bg-line')} aria-hidden />}
-            <span className={cn('relative z-[1] flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs', done ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-faint', current && 'ring-4 ring-gold-200')}>
+            {i > 0 && <span className={cn('absolute right-1/2 top-4 hidden h-0.5 w-full sm:block', done ? 'step-line bg-navy-900' : 'bg-line')} style={{ ['--i' as string]: i }} aria-hidden />}
+            <span className={cn('relative z-[1] flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs', done ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-faint', current && 'ring-4 ring-gold-200', done && 'step-dot')} style={{ ['--i' as string]: i }}>
               {done ? <Check size={15} /> : i + 1}
             </span>
             <span className={cn('mt-1.5 text-xs leading-tight', done ? 'text-ink' : 'text-ink-faint')}>{statusLabel(s)}</span>

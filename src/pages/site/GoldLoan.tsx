@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { GoldForm } from '@/components/shared/Forms';
 import { InfoNote } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
+import { RoadLines } from '@/components/site/RoadLines';
 
 const HERO_POINTS = [
   // facts about how the assistance works, not promises about approval or rates (the lender decides those)
@@ -32,7 +33,7 @@ export default function GoldLoan() {
     <>
       {/* ================= HERO: words, picture and the application card side by side ================= */}
       <section className="relative overflow-hidden bg-navy-900 text-white" data-spot>
-        <span className="spot-light" aria-hidden />
+        <span className="spot-light" aria-hidden /><RoadLines />
         <div className="container-x relative grid gap-8 py-8 lg:grid-cols-[1fr_400px] lg:py-12 xl:grid-cols-[1fr_420px] xl:gap-12">
           <div className="grid content-center items-center gap-6 xl:grid-cols-[1.15fr_.85fr] xl:gap-10">
             <div className="m-seq order-2 xl:order-none">

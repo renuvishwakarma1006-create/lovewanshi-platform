@@ -12,6 +12,9 @@ import { Link } from 'react-router-dom';
 import { DISCLAIMER, ENQUIRY_STATUSES, GENERAL_DOCUMENTS } from '@/services/financePartners';
 import { FinanceSteps } from '@/components/site/FinanceSteps';
 import { FINANCE_PAGES } from '@/lib/finance-pages.js';
+import { LineArt, type LineKind } from '@/components/site/LineArt';
+
+const LOAN_ART: Record<string, LineKind> = { 'tractor-loan': 'tractor', 'car-loan': 'car', 'jcb-loan': 'jcb', 'used-vehicle-loan': 'pickup' };
 
 export const FIN_STEPS: { id: FinanceStatus; label: string; text: string }[] = [
   { id: 'submitted', label: 'Submitted', text: 'Application received by Lovewanshi finance desk' },
@@ -57,12 +60,14 @@ export default function Finance() {
         <h2 className="font-display text-2xl font-semibold">{lang === 'hi' ? 'किस वाहन के लिए लोन चाहिए?' : 'Which loan do you need help with?'}</h2>
         <ul data-m="list" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {FINANCE_PAGES.map((p) => (
-            <li key={p.slug}><Link to={`/finance/${p.slug}`} className="card group block h-full p-5 transition">
+            <li key={p.slug}><Link to={`/finance/${p.slug}`} className="card group block h-full p-5">
+              <LineArt kind={LOAN_ART[p.slug] ?? 'car'} className="mb-4 h-14 w-auto text-gold-700" />
               <span className="block font-display text-lg font-semibold text-ink group-hover:text-navy-700">{lang === 'hi' ? p.hi.h1 : p.en.h1}</span>
               <span className="mt-1.5 block text-sm leading-relaxed text-ink-soft">{(lang === 'hi' ? p.hi.description : p.en.description).split('. ')[0]}.</span>
             </Link></li>
           ))}
-          <li><Link to="/gold-loan" className="card group block h-full p-5 transition">
+          <li><Link to="/gold-loan" className="card group block h-full p-5">
+            <LineArt kind="gold" className="mb-4 h-14 w-auto text-gold-700" />
             <span className="block font-display text-lg font-semibold text-ink group-hover:text-navy-700">{lang === 'hi' ? 'गोल्ड लोन सहायता' : 'Gold loan assistance'}</span>
             <span className="mt-1.5 block text-sm leading-relaxed text-ink-soft">{lang === 'hi' ? 'सोने के गहनों पर लोन की पूछताछ में मदद।' : 'Help with a loan enquiry against your gold jewellery.'}</span>
           </Link></li>

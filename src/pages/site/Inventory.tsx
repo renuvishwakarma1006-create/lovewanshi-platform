@@ -31,7 +31,7 @@ function Section({ title, icon, count, children, open: initial = true }: { title
   return (
     <div className="border-t border-line pt-4 first:border-t-0 first:pt-0">
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-2 text-left" aria-expanded={open}>
-        <span className="font-elegant flex items-center gap-2 text-base text-ink"><span className="text-navy-600">{icon}</span>{title}
+        <span className="flex items-center gap-2 text-base font-semibold text-ink"><span className="text-navy-600">{icon}</span>{title}
           {!!count && <span className="rounded-md bg-gold-300 px-1.5 text-xs font-bold text-navy-900">{count}</span>}</span>
         <ChevronDown size={16} className={cn('text-ink-faint transition', open && 'rotate-180')} />
       </button>

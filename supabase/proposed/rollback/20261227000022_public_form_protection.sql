@@ -391,7 +391,7 @@ end $function$;
 grant execute on function public.respond_service_quotation(text, text, uuid, boolean), public.submit_service_feedback(text, text, integer, text) to anon, authenticated, service_role;
 grant execute on function public.submit_finance_application(text, text, public.vehicle_category, text, integer, integer, uuid, text, text, text) to anon, authenticated;
 
-drop function private.track_check(text, text), private.answer_error(text), public.issue_form_pass(text), public.set_form_bot_check(text), public.form_protection_status(),
+drop function private.track_check(text, text), private.answer_error(text), public.issue_form_pass(text), public.set_form_bot_check(text), public.set_form_ip_limit(text), public.form_protection_status(),
   private.form_gate(text, text, text, jsonb), private.form_done(text), private.form_messages_ok(), private.request_ip_hash(), private.request_header(text), private.form_hash(text);
 drop index public.service_track_attempts_phone_idx, public.service_track_attempts_ip_idx;
 alter table public.service_track_attempts drop column phone_hash, drop column ip_hash;

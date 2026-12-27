@@ -9,6 +9,7 @@ import type {
   ActivityLog, AppNotification, Bank, Customer, DailyActivity, Employee, Enquiry, EnquiryStatus, FinanceApplication, FinanceStatus, FollowUp,
   GoldLead, Interaction, Manager, Review, Role, ServiceRequest, Session, Vehicle,
 } from '@/types';
+import { publicError } from '@/lib/errors';
 import { now } from '@/lib/date';
 import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
 import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile } from '@/services/live';
@@ -61,7 +62,7 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
   const stamp = () => now().toISOString();
   const me = () => get().session?.name ?? 'Team';
   const myRole = () => get().session?.role ?? 'system';
-  const errText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong');
+  const errText = (e: unknown) => publicError(e, 'Something went wrong');
   /** Live mode: run the database write, then refresh from the server. */
   const remote = (fn: () => Promise<unknown>, ok?: string, logAction?: [string, string]) => {
     void (async () => {

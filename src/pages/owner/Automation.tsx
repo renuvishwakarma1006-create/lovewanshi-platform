@@ -10,6 +10,7 @@ import { TableWrap } from '@/components/dashboard/modules/common';
 import { ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
 import { useAsync } from '@/services/serviceCentre';
 import { useStore } from '@/store/AppStore';
+import { publicError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { fmtDateTime } from '@/lib/date';
 
@@ -69,7 +70,7 @@ export default function OwnerAutomation() {
     setBusy(true);
     const { data: k, error } = await supabase.rpc('automation_rotate_secret');
     setBusy(false);
-    if (error) { toast(error.message, 'error'); return; }
+    if (error) { toast(publicError(error), 'error'); return; }
     setKey(k as string); void data.reload();
   };
 

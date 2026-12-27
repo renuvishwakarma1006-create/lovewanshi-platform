@@ -25,13 +25,14 @@ Migration files are in `supabase/proposed/` and rollbacks in `supabase/proposed/
 
 | Step | What | Who |
 |---|---|---|
-| 1 | Take and check a private export of the database (section 7) | Owner |
-| 2 | Try everything on a **separate, empty Supabase test project**. This is required for fix 3: see "Must be checked first" there | Developer, with approval |
+| 1 | Take and check a private, encrypted copy of the database. A free way: [FREE_BACKUP_GUIDE.md](FREE_BACKUP_GUIDE.md) | Owner |
+| 2 | Optional: try everything on a separate, empty Supabase test project. No longer required, because the connection limit now starts by counting only (section 5) | Developer, with approval |
 | 3 | Release the website. It works with today's database and with the new one | Developer, with approval |
 | 4 | Apply migration `…20`, then deploy the updated `whatsapp` function straight away | Developer, with approval |
-| 5 | Apply `…21`, `…22`, `…23`, `…24`, `…25`, one at a time, with a short check after each | Developer, with approval |
+| 5 | Apply `…21`, `…22`, `…23`, `…24`, `…25`, `…27`, one at a time, with a short check after each. Then deploy the updated `staff-auth` function | Developer, with approval |
 | 6 | Apply `…26` when a gold-loan enquiry from the live site shows its consent | Developer, with approval |
 | 7 | Create the Cloudflare keys, deploy `form-pass`, watch in "monitor" mode, then set "require" | Owner and developer |
+| 8 | After about a week, look at `form_protection_status()`. If the requests come from many different connections, turn on the connection limit with `set_form_ip_limit('on')` | Owner and developer |
 
 - **Dependencies:** `…20` before `…22` before `…25` before `…26`. The others are independent.
 - **Rollback order:** the reverse.
@@ -100,7 +101,8 @@ Migration files are in `supabase/proposed/` and rollbacks in `supabase/proposed/
 | Per mobile number | 6 an hour, 15 a day |
 | Per email address | 5 a day |
 | Per signed-in account | 10 an hour |
-| Per internet connection | 30 an hour, 120 a day. Wide, because many mobile customers share one address |
+| Per internet connection | **Starts by counting only.** Once turned on: 30 an hour, 120 a day. Wide, because many mobile customers share one address |
+| Reviews without an account | 20 an hour for all visitors together, while the connection limit is only counting |
 | Same request again within 30 minutes | Returns the first reference; nothing new is created |
 | Automatic messages started by forms | Budget of 60 requests an hour, 300 a day |
 | Wrong booking-tracking attempts | 8 an hour per booking and per number, 30 per connection |
@@ -119,12 +121,12 @@ Migration files are in `supabase/proposed/` and rollbacks in `supabase/proposed/
 
 **Testing.** 51 database checks with mocked submissions, 22 checks of the bot-check service and 10 browser checks with a mocked Cloudflare.
 
-**Must be checked first.** The connection limit relies on the visitor address that Supabase passes on. If it passed one shared address, all visitors would share one limit. This cannot be proven locally. Check it on the test project before applying the migration to production.
+**Why the connection limit starts by counting only.** It relies on the visitor address that Supabase passes on. If that were one shared address, all visitors would share one limit. This cannot be proven locally. While it only counts, it cannot block anybody, so no paid test project is needed first. The real counts then show whether it can be turned on.
 
 **Known limits.**
 - Someone who types another person's number can use up that number's hourly limit. The message then asks the customer to call.
 - A flood can use up the message budget, so real customers would get no automatic message for a while. Their requests are still saved.
-- Photo uploads for service bookings are not covered by these limits.
+- Photo uploads for service bookings have their own limits (migration `…27`).
 
 **Rollback.** Script provided. Undo `…26` and `…25` first. To switch off only the bot check, the owner can set it to "off"; no rollback is needed.
 
@@ -143,6 +145,7 @@ Migration files are in `supabase/proposed/` and rollbacks in `supabase/proposed/
 - Dates must be real dates from 2000 to 2100.
 - Both the functions and the tables check this. An invalid request saves nothing.
 - The calculations are unchanged.
+- A renewal remembers the validity date it replaces. Reversing the renewal brings that date back (M4).
 
 **Files and objects.** Migration `…23`: 3 functions and 2 tables.
 
@@ -154,7 +157,7 @@ Migration files are in `supabase/proposed/` and rollbacks in `supabase/proposed/
 
 **Rollback.** Script provided. It brings the weaker checks back.
 
-**Manual action.** None. The renewal-date and limit-correction points (M3, M4) in the readiness report are not part of this change.
+**Manual action.** None. Who may reverse a limit change (M3 in the readiness report) is still the owner's decision.
 
 ## 7. Fix 5 (High): backups
 
@@ -245,11 +248,26 @@ Edge Functions and their secrets, sign-in settings and email templates, uploaded
 
 **Rollback.** Script provided. **Manual action.** None.
 
+## 8a. Smaller points from the readiness report
+
+| Point | Change on this branch |
+|---|---|
+| M5 activity log | Migration `…27`: the database fills in name, role and time |
+| M6 booking photos | Migration `…27`: 6 per booking folder; at most 100 a day that belong to no booking |
+| M7 staff sign-in | `staff-auth`: strangers cannot keep a staff member out of the address they normally use. All earlier limits stay |
+| M8 browser security rules | `vercel.json`: a small set is active. The full set only reports for now |
+| M11 sign-in page | The promise of price-drop alerts is replaced by "Save the vehicles you like" |
+| L7 partner staff | Migration `…27`: only accounts with a confirmed email can be linked |
+| L8 error text | Technical database text is replaced by a general sentence, on the screens and in `whatsapp` |
+| L11 Reports | No sideways scrolling on a phone |
+
+Not changed, because they need a decision or are not needed yet: M3, L4, L5, L6, L9, L10. The error text of the `automation` function is seen only by the owner's own n8n.
+
 ## 9. `sharp` 0.34.5 → 0.35.6
 
 **Existing problem.** The installed version has [known weaknesses](https://github.com/advisories/GHSA-f88m-g3jw-g9cj) in its image libraries. The real risk here is low: it runs only while the site is built, on your own photos.
 
-**Proposed correction.** Apply `docs/proposed/sharp-0.35.6.patch`, which changes only `package.json` and `package-lock.json`. **It is not applied.**
+**Correction.** Version 0.35.6. Only `package.json` and `package-lock.json` change. **It is applied on this branch** (27 December 2026).
 
 | Check | Result |
 |---|---|
@@ -266,7 +284,7 @@ Edge Functions and their secrets, sign-in settings and email templates, uploaded
 
 **Rollback.** Go back to the earlier `package.json` and `package-lock.json`.
 
-**Manual action.** Check that Vercel → Settings → Node.js Version is 20.x (20.9 or newer) or higher, then approve the update.
+**Manual action.** Check that Vercel → Settings → Node.js Version is 20.x (20.9 or newer) or higher before the release. Vercel currently offers 22, 24 and 26.
 
 ## 10. Gold-loan consent
 
@@ -297,8 +315,7 @@ Edge Functions and their secrets, sign-in settings and email templates, uploaded
 ## 11. Decisions needed from the owner
 
 1. Approve or refuse each fix.
-2. Approve a separate Supabase test project for the final check.
+2. Decide who may reverse an RC limit change: today anyone with the "verify" right (M3).
 3. Confirm the privacy-policy date.
 4. Confirm the starting limits in section 5.
-5. Decide on Supabase Pro and name the people in section 7.
-6. Approve the `sharp` update.
+5. Decide on Supabase Pro or the free backup, and name the people in section 7.

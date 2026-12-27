@@ -8,7 +8,9 @@
 --   * Checked twice: in the three write functions (clear message, nothing is saved) and by the
 --     tables themselves (nothing can store such a value, whatever writes it).
 --   * The calculations are unchanged: utilisation, availability, settlement, restoration,
---     reversal and renewal work exactly as before.
+--     reversal and renewal give the same amounts as before.
+--   * A renewal now remembers the validity date it replaces, and reversing that renewal brings
+--     the date back together with the amount.
 --   * Existing rows: none is changed. If an existing row did not fit, the migration would stop.
 --
 -- Rollback: supabase/proposed/rollback/20261227000023_rc_amount_validation.sql
@@ -27,6 +29,9 @@ language sql immutable set search_path = '' as $$
   select p is null or p between date '2000-01-01' and date '2100-12-31'
 $$;
 revoke all on function private.rc_amount_ok(numeric), private.rc_date_ok(date) from public, anon, authenticated;
+
+-- the validity date a renewal replaced; 'infinity' means the account had no end date; empty for older entries
+alter table public.rc_ledger add column valid_to_before date;
 
 -- the tables refuse what the functions should never send
 alter table public.rc_ledger
@@ -97,6 +102,7 @@ declare
   v_reason text := nullif(trim(coalesce(p_exception_reason, '')), '');
   v_ref text := nullif(trim(coalesce(p_reference, '')), '');
   v_verified boolean := false;
+  v_restore_date boolean := false;
   v_label text; v_aud text := 'all';
 begin
   if p_client_key is not null then
@@ -208,6 +214,7 @@ begin
         raise exception 'Only the most recent limit change can be reversed';
       end if;
       v_before := acc.sanctioned_limit; v_after := par.limit_before; v_new_sanctioned := v_after;
+      v_restore_date := par.kind = 'limit_renewal' and par.valid_to_before is not null;
     end if;
     v_label := 'Correction / reversal of ' || par.txn_no;
   end if;
@@ -231,13 +238,17 @@ begin
   elsif p_kind = 'limit_renewal' then
     update public.rc_accounts set valid_to = p_valid_to, expiry_alert_stage = null where id = p_account;
   end if;
+  if v_restore_date then
+    update public.rc_accounts set valid_to = nullif(par.valid_to_before, 'infinity'), expiry_alert_stage = null where id = p_account;
+  end if;
   insert into public.rc_ledger (account_id, partner_id, kind, amount, txn_date, reference, customer_ref, vehicle_ref, remarks, document_path, parent_id,
-    limit_before, limit_after, valid_to_after, exception_reason, client_key, created_by, created_by_name, verified_by, verified_by_name, verified_at)
+    limit_before, limit_after, valid_to_after, valid_to_before, exception_reason, client_key, created_by, created_by_name, verified_by, verified_by_name, verified_at)
   values (p_account, acc.partner_id, p_kind, v_amount, p_txn_date, v_ref, nullif(trim(coalesce(p_customer_ref, '')), ''), nullif(trim(coalesce(p_vehicle_ref, '')), ''),
     v_remarks, nullif(p_document, ''), p_parent,
     case when p_kind in ('limit_enhancement', 'limit_reduction', 'limit_renewal') or (p_kind = 'reversal' and par.kind in ('initial_limit', 'limit_enhancement', 'limit_reduction', 'limit_renewal')) then v_before end,
     case when p_kind in ('limit_enhancement', 'limit_reduction', 'limit_renewal') or (p_kind = 'reversal' and par.kind in ('initial_limit', 'limit_enhancement', 'limit_reduction', 'limit_renewal')) then v_after end,
     case when p_kind = 'limit_renewal' then p_valid_to end,
+    case when p_kind = 'limit_renewal' then coalesce(acc.valid_to, 'infinity') end,
     v_reason, p_client_key, (select auth.uid()), private.actor_name(),
     case when v_verified then (select auth.uid()) end, case when v_verified then private.actor_name() end, case when v_verified then now() end)
   returning id into v_id;

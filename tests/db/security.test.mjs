@@ -93,7 +93,7 @@ section('Existing data and rules');
 ok('no existing customer, enquiry, finance, gold, notification or RC row changed', admin(SNAP) === rowsBefore);
 const polAfter = admin(POLICIES).split('\n');
 const changedPol = polAfter.filter((p) => !polBefore.includes(p)).map((p) => p.split('|').slice(0, 2).join('|'));
-ok('only the two notification write policies are different', polAfter.length === polBefore.length && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages', changedPol.join());
+ok('only the two notification write policies and the booking photo upload are different', polAfter.length === polBefore.length && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload', changedPol.join());
 ok('row level security is on for every public table', admin(`select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`) === '0');
 
 // ================================================================= 1. customer ownership
@@ -243,6 +243,24 @@ const MSG = /Too many requests in a short time\. Please try again later or call 
 ok('the message names no number, person or limit', f.slice(6).every((x) => MSG.test(x.err)), f[8].err);
 f = await flood(8, (i) => [finance(`94000001${String(i).padStart(2, '0')}`, { email: 'same@test.invalid' }), { ip: nextIp() }]);
 ok('one email address: 5 requests a day', f.filter((x) => x.ok).length === 5 && MSG.test(f[7].err), f.filter((x) => x.ok).length);
+// the connection limit starts by counting only: if the server passed one address for everybody, nobody would be blocked
+admin('truncate private.form_submissions');
+const same = nextIp();
+f = await flood(34, (i) => [enquiry(`94000007${String(i).padStart(2, '0')}`), { ip: same }]);
+ok('at the start one shared address blocks nobody', f.every((x) => x.ok), f.find((x) => !x.ok)?.err);
+f = await flood(33, (i) => [`select public.track_service_booking('SRV-77${i}', '90000002${String(i).padStart(2, '0')}')`, { ip: same }]);
+ok('nor does it block booking tracking', /No booking matches/.test(f[32].out), f[32].out);
+f = await flood(22, (i) => [`select public.submit_review('Ramesh', 'X', 5, 'Another long enough review text number ${i}')`, { ip: same }]);
+ok('reviews without an account have one common limit meanwhile: 20 an hour', f.filter((x) => x.ok).length === 20 && MSG.test(f[21].err), f.filter((x) => x.ok).length);
+ok('other forms are not affected by it', (await as('anon', enquiry('9400000799'), { ip: same })).ok);
+{
+  await as('anon', enquiry('9400000798'));
+  const st = JSON.parse((await as(1, 'select public.form_protection_status()')).out);
+  ok('the owner sees how many different connections there are', st.ip_limit === 'monitor' && st.connections_8d === 2 && st.busiest_connection_8d === 55 && st.requests_8d === 56 && st.requests_without_connection_8d === 0, JSON.stringify(st));
+}
+ok('only the owner can turn the connection limit on', !(await as(2, `select public.set_form_ip_limit('on')`)).ok && !(await as(8, `select public.set_form_ip_limit('on')`)).ok && !(await as('anon', `select public.set_form_ip_limit('on')`)).ok && !(await as(1, `select public.set_form_ip_limit('x')`)).ok);
+ok('the owner can turn it on', (await as(1, `select public.set_form_ip_limit('on')`)).ok);
+admin('truncate private.form_submissions');
 const shared = nextIp();
 f = await flood(34, (i) => [enquiry(`94000002${String(i).padStart(2, '0')}`), { ip: shared }]);
 ok('one connection: 30 requests an hour (many customers can share one)', f.filter((x) => x.ok).length === 30, f.filter((x) => x.ok).length);
@@ -334,13 +352,27 @@ await step('reversal restores the availability', 2, rec('reversal', 'null', { pa
 await step('limit increase', 2, rec('limit_enhancement', '500000'), '1500000.00/199000.00/1301000.00/1000.00/0');
 await step('limit reduction', 2, rec('limit_reduction', '300000.50'), '1199999.50/199000.00/1000999.50/1000.00/0');
 await step('renewal', 1, rec('limit_renewal', '1200000', { to: 'current_date + 365' }), '1200000.00/199000.00/1001000.00/1000.00/0');
+// a renewal reversed by mistake or on purpose: the earlier validity date comes back with the amount
+{
+  const val = () => admin(`select coalesce(valid_to::text, 'none') from public.rc_accounts where id = '${RC}'`), v0 = val();
+  const again = await step('a second renewal', 1, rec('limit_renewal', '1300000', { to: 'current_date + 700' }), '1300000.00/199000.00/1101000.00/1000.00/0');
+  ok('the second renewal sets its own date', val() !== v0);
+  await step('reversing it restores the amount', 1, rec('reversal', 'null', { parent: again }), '1200000.00/199000.00/1001000.00/1000.00/0');
+  ok('and the earlier validity date', val() === v0, val() + ' ' + v0);
+  const inc = await step('a limit increase', 1, rec('limit_enhancement', '1'), '1200001.00/199000.00/1001001.00/1000.00/0');
+  await step('reversing another limit change', 1, rec('reversal', 'null', { parent: inc }), '1200000.00/199000.00/1001000.00/1000.00/0');
+  ok('leaves the validity date alone', val() === v0, val());
+  const open = (await as(1, `select public.rc_create_account('${P1}', 'ZZ TEST RC 3', 1000, current_date)`)).out;
+  const first = (await as(1, rec('limit_renewal', '2000', { acc: open, to: 'current_date + 30' }))).out;
+  ok('an account without an end date gets it back too', (await as(1, rec('reversal', 'null', { acc: open, parent: first }))).ok && admin(`select sanctioned_limit || '/' || coalesce(valid_to::text, 'none') from public.rc_accounts where id = '${open}'`) === '1000.00/none');
+}
 const rcv = await step('recovery without a pending entry', 1, rec('confirmed_recovery', '99000'), '1200000.00/100000.00/1100000.00/100000.00/0');
 await step('reversal of a recovery', 1, rec('reversal', '99000', { parent: rcv }), '1200000.00/199000.00/1001000.00/1000.00/0');
 ok('more than the available limit needs an owner exception', !(await as(2, rec('utilization', '1001000.01'))).ok && (await as(2, rec('utilization', '1001000.00', { ref: `'full'` }))).ok);
 const KEY = 'f0000000-0000-0000-0000-000000000001', bef = admin('select count(*) from public.rc_ledger');
 const two = await Promise.all([as(1, rec('utilization', '5', { key: KEY, reason: `'exception'` })), as(1, rec('utilization', '5', { key: KEY, reason: `'exception'` }))]);
 ok('a form sent twice at the same moment records one entry', two[0].out === two[1].out && Number(admin('select count(*) from public.rc_ledger')) === Number(bef) + 1, two.map((x) => x.err || x.out).join(' '));
-ok('a finance partner still sees only its own account', (await as(6, 'select string_agg(account_name, \',\') from public.rc_overview()')).out === 'ZZ TEST RC' && (await as(7, 'select string_agg(account_name, \',\') from public.rc_overview()')).out === 'ZZ TEST RC 2');
+ok('a finance partner still sees only its own account', (await as(6, 'select string_agg(account_name, \',\' order by account_name) from public.rc_overview()')).out === 'ZZ TEST RC,ZZ TEST RC 3' && (await as(7, 'select string_agg(account_name, \',\') from public.rc_overview()')).out === 'ZZ TEST RC 2');
 
 // ================================================================= 5. rls_auto_enable
 section('5. rls_auto_enable()');
@@ -368,9 +400,36 @@ for (const c of [`consent = false`, `consent_text = 'x'`, `consent_at = now()`, 
 ok('staff can still move a lead forward', (await as(1, `update public.gold_leads set status = 'contacted' where ref = ${q(r.out)} returning 1`)).out === '1');
 ok('visitors cannot read gold leads', !(await as('anon', 'select * from public.gold_leads')).out);
 
-// ================================================================= 7. rollback
+// ================================================================= 7. smaller rules
+section('7. Activity log, booking photos, partner staff');
 {
-  section('7. Rollback and second application');
+  const last = () => admin(`select actor || '|' || actor_role || '|' || (created_at > now() - interval '1 minute') || '|' || action from public.activity_logs order by ctid desc limit 1`);
+  for (const [who, want] of [[4, 'employee'], [6, 'bank'], [1, 'owner']]) {
+    const name = admin(`select full_name from public.profiles where id = '${uid(who)}'`);
+    r = await as(who, `insert into public.activity_logs (actor, actor_role, action, target, created_at) values ('Someone Else', 'owner', 'made a test entry', 'x', '2020-01-01')`);
+    ok(`activity log: ${want} entries carry the real name, role and time`, r.ok && last() === `${name}|${want}|true|made a test entry`, r.err || last());
+  }
+  ok('customers and visitors still cannot write to it', !(await as(8, `insert into public.activity_logs (actor, actor_role, action, target) values ('x', 'x', 'x', 'x')`)).ok && !(await as('anon', `insert into public.activity_logs (actor, actor_role, action, target) values ('x', 'x', 'x', 'x')`)).ok);
+  const put = (n) => `insert into storage.objects (bucket_id, name) values ('booking-photos', '${n}')`, id = (i) => `uploads/00000000-0000-0000-0000-${String(i).padStart(12, '0')}`;
+  f = []; for (let i = 1; i <= 8; i++) f.push(await as('anon', put(`${id(1)}/photo-${i}.jpg`)));
+  ok('booking photos: 6 in one folder', f.filter((x) => x.ok).length === 6, f.filter((x) => x.ok).length + (f[0].err || ''));
+  ok('another booking can still add photos', (await as(8, put(`${id(2)}/photo-1.jpg`))).ok);
+  ok('other places and names are refused', !(await as('anon', put('uploads/x/photo-1.jpg'))).ok && !(await as('anon', put('photo.jpg'))).ok && !(await as('anon', put(`${id(3)}/a/b.jpg`))).ok);
+  admin(`insert into storage.objects (bucket_id, name) select 'booking-photos', 'uploads/11111111-0000-0000-0000-' || lpad(n::text, 12, '0') || '/photo-1.jpg' from generate_series(1, 93) n`);
+  ok('100 photos a day without a booking, then a pause', !(await as('anon', put(`${id(4)}/photo-1.jpg`))).ok);
+  await as(1, booking('9400000901', { photos: Array.from({ length: 6 }, (_, i) => `${id(1)}/photo-${i + 1}.jpg`), source: 'walk-in' }));
+  ok('photos that belong to a booking do not count', (await as('anon', put(`${id(4)}/photo-1.jpg`))).ok);
+  const link = (n) => `select public.link_partner_member('${P2}', 'u${n}@test.invalid')`;
+  admin(`update auth.users set email_confirmed_at = null where id = '${uid(9)}'`);
+  r = await as(1, link(9)); ok('partner staff: an unconfirmed email is refused', !r.ok && /not confirmed yet/.test(r.err) && admin(`select role from public.profiles where id = '${uid(9)}'`) === 'customer', r.err);
+  ok('only the owner links partner staff', !(await as(2, link(9))).ok);
+  ok('a confirmed one is linked as before', (await as(1, link(7))).ok);
+  admin(`update auth.users set email_confirmed_at = now() where id = '${uid(9)}'`);
+}
+
+// ================================================================= 8. rollback
+{
+  section('8. Rollback and second application');
   const snap = admin(SNAP); const undo = [...proposed].reverse();
   let refusedOrder = false; try { file(join(SB, 'proposed/rollback', proposed[2])); } catch { refusedOrder = true; }
   ok('a rollback in the wrong order stops without changes', refusedOrder);

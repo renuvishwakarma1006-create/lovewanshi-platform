@@ -1,6 +1,6 @@
 # Database migration review
 
-**Status:** 7 migrations proposed, **0 applied**. Prepared on 27 December 2026 for project `lovewanshi-platform` (PostgreSQL 17).
+**Status:** 8 migrations proposed, **0 applied**. Prepared on 27 December 2026 for project `lovewanshi-platform` (PostgreSQL 17).
 
 The reasons and the release order are in [SECURITY_FIX_IMPLEMENTATION_PLAN.md](SECURITY_FIX_IMPLEMENTATION_PLAN.md). Test results are in [SECURITY_FIX_TEST_REPORT.md](SECURITY_FIX_TEST_REPORT.md).
 
@@ -17,6 +17,7 @@ All in `supabase/proposed/`. Each has a rollback with the same name in `supabase
 | `20261227000024_rls_auto_enable_execute.sql` | One function's rights | – |
 | `20261227000025_gold_loan_consent.sql` | Consent, step 1 | `…22` |
 | `20261227000026_gold_loan_consent_required.sql` | Consent, step 2 | `…25` and the new website live |
+| `20261227000027_smaller_rules.sql` | Activity log, booking photos, partner staff | – |
 
 Each file runs as one transaction: it applies completely or not at all. It waits at most a few seconds for a table and then gives up. A file that depends on another one stops if the other is missing.
 
@@ -31,6 +32,7 @@ Each file runs as one transaction: it applies completely or not at all. It waits
 | `…24` | 0 | 0 | Visitors and signed-in users lose one unneeded right |
 | `…25` | 0 | 0 | Same |
 | `…26` | 0 | 0 | Old function without consent removed |
+| `…27` | 0 | 1, stricter | Same rights, with limits |
 
 No migration deletes or edits a customer, enquiry, vehicle, lender or financial row.
 
@@ -75,7 +77,7 @@ The reading policy is unchanged.
 | `track_service_booking`, `respond_service_quotation`, `submit_service_feedback` | Wrong attempts are counted reliably |
 | `private.automation_enqueue()`, `private.queue_whatsapp()` | Respect the message budget |
 | `issue_form_pass()` | New, service role only |
-| `set_form_bot_check()`, `form_protection_status()` | New, owner only |
+| `set_form_bot_check()`, `set_form_ip_limit()`, `form_protection_status()` | New, owner only. The limit per internet connection starts by counting only |
 | `submit_finance_application()` | Right to run it removed. The website no longer uses it |
 | Scheduled job `form-guard-cleanup` | New: deletes counters after 8 days |
 
@@ -85,6 +87,7 @@ The reading policy is unchanged.
 |---|---|
 | `private.rc_amount_ok()`, `private.rc_date_ok()` | New: the rules |
 | `rc_ledger`, `rc_accounts` | Checks added. The migration stops if an existing row does not fit |
+| `rc_ledger.valid_to_before` | New column: the validity date a renewal replaced, so a reversal can bring it back |
 | `rc_create_account()`, `rc_record()`, `rc_update_account()` | The same rules, with clear messages |
 
 `private.rc_figures()`, which calculates the balances, is not touched.
@@ -103,9 +106,17 @@ Removes the right to run the function from `public`, `anon` and `authenticated`.
 | `submit_gold_lead()` with 9 inputs | New: requires consent, sentence and a known policy version |
 | `submit_gold_lead()` with 6 inputs | Stays in step 1, removed in step 2 |
 
+### `…27` smaller rules
+
+| Object | Change |
+|---|---|
+| `activity_log_stamp` (trigger) | Fills in name, role and time for entries sent by the website |
+| `private.booking_photo_ok()` and policy "booking photos: upload" | Same places as before, now with a number limit |
+| `link_partner_member()` | Refuses an account whose email is not confirmed |
+
 ## 4. Rollback
 
-Run in reverse order: `…26`, `…25`, `…24`, `…23`, `…22`, `…21`, `…20`.
+Run in reverse order: `…27`, `…26`, `…25`, `…24`, `…23`, `…22`, `…21`, `…20`.
 
 | File | Safe? | Note |
 |---|---|---|
@@ -116,6 +127,7 @@ Run in reverse order: `…26`, `…25`, `…24`, `…23`, `…22`, `…21`, `…
 | `…24` | Yes | – |
 | `…25` | Yes | Consent columns and their protection stay, so no evidence is lost |
 | `…26` | Yes | – |
+| `…27` | Yes | Brings weaker rules back |
 
 A rollback brings the original problem back. Use it only if something important stops working.
 
@@ -123,7 +135,7 @@ A rollback brings the original problem back. Use it only if something important 
 
 - [ ] Owner's approval for each file, by name
 - [ ] Export made and opened (plan, section 7)
-- [ ] Tried on a separate Supabase test project, including the visitor-address check for `…22`
+- [x] Tried on a private copy of the Supabase software (a hosted test project is optional)
 - [ ] The website that works with both versions is live
 - [ ] Row counts written down
 

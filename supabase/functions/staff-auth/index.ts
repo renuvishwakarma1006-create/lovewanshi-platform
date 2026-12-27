@@ -34,6 +34,20 @@ async function recent(col: 'staff_code' | 'ip_hash', val: string, kind: 'login' 
   const { count } = await q;
   return count ?? 0;
 }
+/**
+ * Is this Staff ID paused for this address? Wrong attempts from anywhere pause the ID for 15 minutes, as before.
+ * An address where this person signed in during the last 30 days counts only its own wrong attempts,
+ * so a stranger cannot keep a staff member out.
+ */
+async function paused(code: string, ip: string) {
+  if (await recent('staff_code', code, 'login', 15, false) < MAX_PER_ID) return false;
+  const { data: known } = await admin.from('staff_login_attempts').select('id').eq('staff_code', code).eq('ip_hash', ip).eq('kind', 'login').eq('ok', true)
+    .gte('created_at', new Date(Date.now() - 30 * 86400000).toISOString()).limit(1);
+  if (!known?.length) return true;
+  const { count, error } = await admin.from('staff_login_attempts').select('id', { count: 'exact', head: true }).eq('staff_code', code).eq('ip_hash', ip).eq('kind', 'login').eq('ok', false)
+    .gte('created_at', new Date(Date.now() - 15 * 60000).toISOString());
+  return !!error || (count ?? 0) >= MAX_PER_ID;
+}
 const record = (staff_code: string, ip_hash: string, kind: 'login' | 'forgot', ok: boolean) => admin.from('staff_login_attempts').insert({ staff_code, ip_hash, kind, ok });
 
 async function staffEmail(code: string): Promise<{ email: string; role: string; active: boolean } | null> {
@@ -50,7 +64,7 @@ async function login(req: Request) {
   const password = String(body.password ?? '');
   if (!CODE_RE.test(code) || password.length < 1 || password.length > 200) return json({ error: WRONG }, 400);
   const ip = await ipHash(req);
-  if (await recent('staff_code', code, 'login', 15, false) >= MAX_PER_ID || await recent('ip_hash', ip, 'login', 15, false) >= MAX_PER_IP) {
+  if (await paused(code, ip) || await recent('ip_hash', ip, 'login', 15, false) >= MAX_PER_IP) {
     return json({ error: 'Too many unsuccessful attempts. Please wait 15 minutes and try again.' }, 429);
   }
   const who = await staffEmail(code);

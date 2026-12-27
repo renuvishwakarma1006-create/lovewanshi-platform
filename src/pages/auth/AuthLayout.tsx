@@ -16,7 +16,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <div>
             <h2 className="max-w-md font-hero text-[44px] leading-[1.05]">Your vehicles, enquiries and loans, <span className="font-soft-serif text-gold-200">in one place.</span></h2>
             <ul className="mt-6 space-y-3 text-sm text-white/75">
-              {['Track finance applications step by step', 'Save vehicles and get price-drop alerts', 'Book service and view history', 'Talk to your dedicated sales executive'].map((x) => <li key={x} className="flex items-center gap-2.5"><BadgeCheck size={17} className="text-gold-400" />{x}</li>)}
+              {['Track finance applications step by step', 'Save the vehicles you like', 'Book service and view history', 'Talk to your dedicated sales executive'].map((x) => <li key={x} className="flex items-center gap-2.5"><BadgeCheck size={17} className="text-gold-400" />{x}</li>)}
             </ul>
           </div>
           <span />

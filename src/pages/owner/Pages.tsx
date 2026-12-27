@@ -247,7 +247,7 @@ export function OwnerReports() {
         <StatCard label="Service requests" value={state.serviceRequests.filter((s) => inRange(s.createdAt, range)).length} tone="violet" />
         <StatCard label="Active customers" value={custActive} hint="with an interaction" />
       </div>
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card title="Daily enquiries" subtitle={`Last ${Math.min(range, 30)} days`}><BarChart labels={daily.map((d) => d.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }))} series={[{ name: 'Enquiries', values: daily.map((d) => d.count) }]} height={220} /></Card>
         <Card title="Weekly enquiries" subtitle="Last 12 weeks"><LineChart labels={weekly.map((w) => w.label)} series={[{ name: 'Enquiries', values: weekly.map((w) => w.count) }, { name: 'Converted', values: weekly.map((w) => w.converted) }]} height={220} /></Card>
         <Card title="Monthly enquiries & conversion" subtitle="Last 6 months"><BarChart labels={monthly.map((m) => monthLabel(m.month))} series={[{ name: 'Enquiries', values: monthly.map((m) => m.total) }, { name: 'Converted', values: monthly.map((m) => m.converted) }]} height={220} /></Card>
@@ -257,7 +257,7 @@ export function OwnerReports() {
         <Card title="Manager performance" subtitle="Cases vs converted in range"><BarChart labels={managerPerf.map((x) => x.m.name.split(' ')[0])} series={[{ name: 'Cases', values: managerPerf.map((x) => x.total) }, { name: 'Converted', values: managerPerf.map((x) => x.conv) }]} height={220} /></Card>
         <Card title="Employee performance" subtitle="Top converters in range"><HBarChart items={empPerf.slice(0, 8).map((x) => ({ label: x.e.name, value: x.conv, sub: `of ${x.total}` }))} color={SERIES[1]} /></Card>
         <Card title="Finance application statistics"><BarChart labels={FIN_STATUSES.map((s) => title(s).replace('Documents ', 'Docs '))} series={[{ name: 'Applications', values: FIN_STATUSES.map((s) => fin.filter((f) => f.status === s).length) }]} height={220} /></Card>
-        <Card title="Bank partner performance" bodyClass="p-0">
+        <Card title="Bank partner performance" bodyClass="p-0 overflow-x-auto">
           <table className="table-x"><thead><tr><th>Bank</th><th className="text-right">Leads</th><th className="text-right">Approved</th><th className="text-right">Rejected</th><th className="text-right">Value</th></tr></thead>
             <tbody>{state.banks.map((b) => { const x = state.financeApps.filter((f) => f.bankId === b.id); return <tr key={b.id}><td className="font-medium">{b.short}</td><td className="text-right tabular-nums">{x.length}</td><td className="text-right tabular-nums">{x.filter((f) => ['approved', 'completed'].includes(f.status)).length}</td><td className="text-right tabular-nums">{x.filter((f) => f.status === 'rejected').length}</td><td className="text-right tabular-nums">{inr(x.reduce((s, f) => s + f.loanAmount, 0), true)}</td></tr>; })}</tbody>
           </table>

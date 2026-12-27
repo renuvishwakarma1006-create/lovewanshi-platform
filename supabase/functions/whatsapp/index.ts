@@ -250,6 +250,6 @@ Deno.serve(async (req) => {
     return json({ error: 'not found' }, 404);
   } catch (e) {
     console.error(e);
-    return json({ error: (e as Error).message }, 500);
+    return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 });

@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Loader2, PhoneCall } from 'lucide-react';
 import { Button, Field, Modal, Textarea } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
+import { publicError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { rowId } from '@/services/live';
 import { cn } from '@/lib/format';
@@ -39,7 +40,7 @@ export function LogCallButton({ customerId, customerName, enquiryId, size = 'sm'
     setBusy(true); setErr('');
     const { error } = await supabase.rpc('log_call', { p_customer: customerId, p_outcome: outcome, p_note: note.trim() || null, p_enquiry: enquiryId ? rowId(enquiryId) : null });
     setBusy(false);
-    if (error) return setErr(error.message);
+    if (error) return setErr(publicError(error));
     toast(`Call with ${customerName} logged`);
     close();
     void reload();

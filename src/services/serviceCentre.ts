@@ -3,6 +3,7 @@
 // table calls or the security-definer RPCs in migration 20261223000008_service_centre.sql.
 import { useCallback, useEffect, useState } from 'react';
 import { trackLead } from '@/lib/track';
+import { publicError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { guarded } from '@/lib/formPass';
 
@@ -102,7 +103,7 @@ export function errMessage(e: unknown): string {
   if (/violates foreign key.*spare_part_categories|restrict/i.test(m)) return 'This item is still in use and cannot be deleted.';
   if (/selling_price.*mrp|spare_parts_check/i.test(m)) return 'Selling price cannot be more than the MRP.';
   if (/offer_price/i.test(m)) return 'Offer price cannot be more than the package price.';
-  return m.replace(/^.*?ERROR:\s*/, '') || 'Something went wrong. Please try again.';
+  return publicError(m);
 }
 const ok = <T,>(r: { data: T | null; error: unknown }): T => { if (r.error) throw r.error; return r.data as T; };
 
@@ -265,7 +266,7 @@ export async function uploadBookingPhotos(files: File[]): Promise<string[]> {
     const ext = f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `uploads/${folder}/photo-${out.length + 1}.${ext}`;
     const { error } = await supabase.storage.from('booking-photos').upload(path, f, { contentType: f.type, upsert: false });
-    if (error) throw error;
+    if (error) throw new Error(/row-level security|403/i.test(error.message) ? 'Photos cannot be uploaded right now. Please remove them and send the booking, then share the photos on WhatsApp.' : error.message);
     out.push(path);
   }
   return out;

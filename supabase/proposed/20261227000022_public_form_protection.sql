@@ -4,7 +4,10 @@
 --
 -- Protection for the public forms.
 --
---   * Limits per mobile number, email address, account and internet connection.
+--   * Limits per mobile number, email address and account.
+--   * The limit per internet connection starts in "monitor" mode: connections are only counted.
+--     The owner turns it on after the counts show that each visitor has an address of their own.
+--     Until then, forms without a number, email or account (reviews) have one common hourly limit.
 --   * The same request sent twice returns the first reference and creates nothing new.
 --   * A form pass from the bot check (Cloudflare Turnstile, verified by the form-pass Edge
 --     Function). Starts in "monitor" mode: passes are recorded but not required, so nothing
@@ -33,6 +36,8 @@ create table private.form_guard (
   phone_day int not null default 15 check (phone_day > 0),
   email_day int not null default 5 check (email_day > 0),
   account_hour int not null default 10 check (account_hour > 0),
+  ip_limit text not null default 'monitor' check (ip_limit in ('monitor', 'on')),
+  anonymous_hour int not null default 20 check (anonymous_hour > 0),
   -- one mobile network address can be shared by many customers, so this limit is wide
   ip_hour int not null default 30 check (ip_hour > 0),
   ip_day int not null default 120 check (ip_day > 0),
@@ -143,7 +148,9 @@ begin
      or (select count(*) from private.form_submissions s where s.phone_hash = v_phone and s.created_at > now() - interval '1 day') >= g.phone_day))
   or (v_email is not null and (select count(*) from private.form_submissions s where s.email_hash = v_email and s.created_at > now() - interval '1 day') >= g.email_day)
   or (v_uid is not null and (select count(*) from private.form_submissions s where s.account_id = v_uid and s.created_at > now() - interval '1 hour') >= g.account_hour)
-  or (v_ip is not null and (
+  or (g.ip_limit = 'monitor' and v_phone is null and v_email is null and v_uid is null
+      and (select count(*) from private.form_submissions s where s.form = p_form and s.phone_hash is null and s.email_hash is null and s.account_id is null and s.created_at > now() - interval '1 hour') >= g.anonymous_hour)
+  or (g.ip_limit = 'on' and v_ip is not null and (
         (select count(*) from private.form_submissions s where s.ip_hash = v_ip and s.created_at > now() - interval '1 hour') >= g.ip_hour
      or (select count(*) from private.form_submissions s where s.ip_hash = v_ip and s.created_at > now() - interval '1 day') >= g.ip_day)) then
     raise exception 'Too many requests in a short time. Please try again later or call us.' using errcode = 'PT429';
@@ -215,12 +222,29 @@ end $$;
 revoke all on function public.set_form_bot_check(text) from public, anon;
 grant execute on function public.set_form_bot_check(text) to authenticated;
 
+/** The limit per internet connection. Turn it on only when form_protection_status() shows many different connections. */
+create function public.set_form_ip_limit(p_mode text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.is_owner() then raise exception 'Only the owner can do this' using errcode = '42501'; end if;
+  if p_mode is null or p_mode not in ('monitor', 'on') then raise exception 'Choose monitor or on' using errcode = '22023'; end if;
+  update private.form_guard set ip_limit = p_mode where id;
+  insert into public.activity_logs (actor, actor_role, action, target) values (private.actor_name(), 'owner', 'set the connection limit to', p_mode);
+end $$;
+revoke all on function public.set_form_ip_limit(text) from public, anon;
+grant execute on function public.set_form_ip_limit(text) to authenticated;
+
 /** Counts only, for the owner: how many requests, how many passed the bot check, how many messages were held back. */
 create function public.form_protection_status() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not private.is_owner() then raise exception 'Only the owner can see this' using errcode = '42501'; end if;
-  return (select jsonb_build_object('bot_check', g.bot_check,
+  return (select jsonb_build_object('bot_check', g.bot_check, 'ip_limit', g.ip_limit,
+    -- requests and the different connections they came from, over the 8 days that are kept
+    'requests_8d', (select count(*) from private.form_submissions),
+    'requests_without_connection_8d', (select count(*) from private.form_submissions where ip_hash is null),
+    'connections_8d', (select count(distinct ip_hash) from private.form_submissions),
+    'busiest_connection_8d', (select coalesce(max(n), 0) from (select count(*) n from private.form_submissions where ip_hash is not null group by ip_hash) x),
     'requests_24h', (select count(*) from private.form_submissions where created_at > now() - interval '1 day'),
     'bot_check_passed_24h', (select count(*) from private.form_submissions where created_at > now() - interval '1 day' and bot_check_ok),
     'messages_held_24h', (select count(*) from public.automation_events where status = 'skipped' and last_error like 'Held back%' and created_at > now() - interval '1 day'))
@@ -254,7 +278,8 @@ begin
   end if;
   if (select count(*) from public.service_track_attempts a where a.ref = v_ref and not a.ok and a.created_at > now() - interval '1 hour') >= 8
   or (v_phone is not null and (select count(*) from public.service_track_attempts a where a.phone_hash = v_phone and not a.ok and a.created_at > now() - interval '1 hour') >= 8)
-  or (v_ip is not null and (select count(*) from public.service_track_attempts a where a.ip_hash = v_ip and not a.ok and a.created_at > now() - interval '1 hour') >= 30) then
+  or (v_ip is not null and exists (select 1 from private.form_guard g where g.id and g.ip_limit = 'on')
+      and (select count(*) from public.service_track_attempts a where a.ip_hash = v_ip and not a.ok and a.created_at > now() - interval '1 hour') >= 30) then
     problem := 'Too many attempts. Please try again in an hour or call us.'; return;
   end if;
   if b.id is not null and v_number <> '' and b.phone = v_number then booking := b.id;

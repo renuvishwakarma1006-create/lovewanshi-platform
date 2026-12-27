@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Copy, ExternalLink, KeyRound, Loader2, MessageCircle, RefreshCw, Send, ShieldCheck, XCircle } from 'lucide-react';
+import { publicError } from '@/lib/errors';
 import { supabase, SUPABASE_URL } from '@/lib/supabase';
 import { useStore } from '@/store/AppStore';
 import { Badge, Button, Card, Field, Input, Select, Toggle } from '@/components/ui';
@@ -54,7 +55,7 @@ async function callFn(path: string, body?: unknown) {
     // the function answers JSON even on errors; surface its message when possible
     const ctx = (error as { context?: Response }).context;
     try { const j = await ctx?.json(); if (j?.error || j?.message) return j; } catch { /* not JSON */ }
-    return { ok: false, error: error.message };
+    return { ok: false, error: publicError(error) };
   }
   return data;
 }
@@ -116,7 +117,7 @@ export function WhatsAppSettings() {
       templates: next.templates,
     }).eq('id', true);
     setBusy('');
-    if (error) { toast(error.message, 'error'); return false; }
+    if (error) { toast(publicError(error), 'error'); return false; }
     await load();
     return true;
   };
@@ -127,7 +128,7 @@ export function WhatsAppSettings() {
     setBusy('token');
     const { error } = await supabase.rpc('set_whatsapp_token', { p_token: v });
     setBusy('');
-    if (error) { toast(error.message, 'error'); return; }
+    if (error) { toast(publicError(error), 'error'); return; }
     setToken(''); toast('Access token saved securely'); await load();
     if (form.phone_number_id) void check();
   };
@@ -135,14 +136,14 @@ export function WhatsAppSettings() {
   const removeToken = async () => {
     if (!confirm('Remove the WhatsApp access token? Automatic messages will stop.')) return;
     const { error } = await supabase.rpc('set_whatsapp_token', { p_token: '' });
-    if (error) toast(error.message, 'error'); else { toast('Access token removed', 'info'); await load(); }
+    if (error) toast(publicError(error), 'error'); else { toast('Access token removed', 'info'); await load(); }
   };
 
   const saveAppSecret = async (clear = false) => {
     const v = clear ? '' : appSecret.trim().toLowerCase();
     if (!clear && !/^[0-9a-f]{32}$/.test(v)) { toast('The app secret is a 32-character code from Meta → App settings → Basic', 'error'); return; }
     const { error } = await supabase.rpc('set_whatsapp_app_secret', { p_secret: v });
-    if (error) { toast(error.message, 'error'); return; }
+    if (error) { toast(publicError(error), 'error'); return; }
     setAppSecret(''); toast(clear ? 'App secret removed' : 'App secret saved securely'); await load();
   };
 

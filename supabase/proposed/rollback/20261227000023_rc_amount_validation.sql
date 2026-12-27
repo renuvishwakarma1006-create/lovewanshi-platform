@@ -242,6 +242,7 @@ end $function$;
 
 alter table public.rc_ledger drop constraint rc_ledger_amounts_real, drop constraint rc_ledger_dates_real;
 alter table public.rc_accounts drop constraint rc_accounts_limit_real, drop constraint rc_accounts_dates_real;
+alter table public.rc_ledger drop column valid_to_before;
 drop function private.rc_amount_ok(numeric), private.rc_date_ok(date);
 
 commit;

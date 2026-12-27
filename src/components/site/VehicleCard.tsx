@@ -14,17 +14,17 @@ export function VehicleCard({ v, onFinance, layout = 'grid', priority }: { v: Ve
   const saved = state.saved.includes(v.id);
   const list = layout === 'list';
   return (
-    <article className={cn('group card flex h-full flex-col overflow-hidden transition-colors duration-200 hover:border-navy-700', list && 'sm:h-auto sm:flex-row')}>
-      <div className={cn('relative overflow-hidden bg-brand-cream', list ? 'aspect-[16/10] sm:aspect-auto sm:w-[320px] sm:shrink-0' : 'aspect-[16/10]')}>
+    <article data-m="card" data-flip={v.id} className={cn('lift group card flex h-full flex-col overflow-hidden hover:border-navy-700', list && 'sm:h-auto sm:flex-row')}>
+      <div className={cn('lift-edge relative overflow-hidden bg-brand-cream', list ? 'aspect-[16/10] sm:aspect-auto sm:w-[320px] sm:shrink-0' : 'aspect-[16/10]')}>
         <Link to={vehiclePath(v)} aria-label={`${v.brand} ${v.model}`}>
-          <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} priority={priority} scene="white" className="transition duration-300 group-hover:scale-[1.03]" label={`${v.condition === 'new' ? 'New' : 'Used'} ${v.brand} ${v.model} ${v.category === 'jcb' ? 'JCB' : v.category}`} />
+          <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} priority={priority} scene="white" className="lift-img" label={`${v.condition === 'new' ? 'New' : 'Used'} ${v.brand} ${v.model} ${v.category === 'jcb' ? 'JCB' : v.category}`} />
         </Link>
         <div className="absolute left-3 top-3 flex gap-1.5">
           <Badge tone={v.condition === 'new' ? 'gold' : 'navy'}>{v.condition === 'new' ? t('common.new') : t('common.used')}</Badge>
           {v.status === 'reserved' && <Badge tone="amber">Reserved</Badge>}
         </div>
         <button onClick={() => actions.toggleSaved(v.id)} aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save vehicle'}
-          className={cn('absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full border border-line transition-colors', saved ? 'bg-gold-400 text-navy-900' : 'bg-white text-navy-900 hover:bg-white')}>
+          className={cn('beat absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full border border-line transition-colors', saved ? 'bg-gold-400 text-navy-900' : 'bg-white text-navy-900 hover:bg-white')}>
           <Heart size={16} className={saved ? 'fill-current' : ''} />
         </button>
       </div>

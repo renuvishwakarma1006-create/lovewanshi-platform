@@ -1,8 +1,5 @@
-/**
- * Lightweight 3D / motion primitives (CSS transforms only — no extra libraries).
- * All effects switch off for touch devices and for visitors who prefer reduced motion.
- */
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+/** Small helpers for movement. The timing and the movements themselves are in src/motion/motion.ts and src/styles/motion.css. */
+import { useCallback, useRef, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/format';
 
 const canAnimate = () =>
@@ -13,20 +10,14 @@ export function Tilt({ children, className }: { children: ReactNode; className?:
   return <div className={cn('relative', className)}>{children}</div>;
 }
 
-/** Fades content in with a small upward move when it scrolls into view. */
-export function Reveal({ children, className, delay = 0, as: Tag = 'div' }: { children: ReactNode; className?: string; delay?: number; as?: 'div' | 'section' | 'li' }) {
-  const ref = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!('IntersectionObserver' in window)) { setInView(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); io.disconnect(); } }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  const El = Tag as 'div';
-  return <El ref={ref as React.RefObject<HTMLDivElement>} className={cn('reveal', inView && 'in', className)} style={{ transitionDelay: `${delay}ms` }}>{children}</El>;
+/** Plays an entrance once when it scrolls into view. `kind` picks the movement (see src/styles/motion.css); `delay` in ms. */
+export function Reveal({ children, className, delay, kind = 'up' }: { children: ReactNode; className?: string; delay?: number; kind?: 'up' | 'card' | 'turn' | 'fade' | 'title' | 'draw' }) {
+  return <div data-m={kind} className={className} style={delay === undefined ? undefined : { ['--d' as string]: `${delay}ms` }}>{children}</div>;
+}
+
+/** A picture that is uncovered when it comes into view and then drifts slightly while the page scrolls. */
+export function Frame({ children, className, kind = 'wipe' }: { children: ReactNode; className?: string; kind?: 'wipe' | 'wipe-right' | 'wipe-up' }) {
+  return <div data-m={kind} className={cn('overflow-hidden', className)}><div className="par"><div className="h-full">{children}</div></div></div>;
 }
 
 /** Tracks the pointer over an area and exposes --mx / --my (−1 … 1) for depth-layer parallax. */

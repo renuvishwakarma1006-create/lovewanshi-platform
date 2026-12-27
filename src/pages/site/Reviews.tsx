@@ -38,7 +38,7 @@ export default function Reviews() {
             <Tabs className="mb-5 w-fit" value={filter} onChange={setFilter} tabs={[{ id: 'all', label: 'All' }, { id: '5', label: '5 ★' }, { id: '4', label: '4 ★' }, { id: '3', label: '3 ★' }, { id: 'low', label: '1–2 ★' }]} />
             <div className="space-y-4">
               {list.map((r) => (
-                <article key={r.id} className="card p-5">
+                <article key={r.id} data-m="up" className="card p-5">
                   <div className="flex items-start gap-3">
                     <Avatar name={r.name} size={40} />
                     <div className="min-w-0 flex-1">

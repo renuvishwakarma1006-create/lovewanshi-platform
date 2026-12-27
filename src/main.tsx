@@ -1,6 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles/index.css';
+import './styles/motion.css';
+import { startMotion } from './motion/motion';
 import App from './App';
 import { AppStoreProvider } from './store/AppStore';
 import { I18nProvider } from './i18n/I18nProvider';
@@ -8,6 +10,7 @@ import { I18nProvider } from './i18n/I18nProvider';
 // Browsers that once opened the old demo mode still hold its settings and sample data; remove them.
 try { ['lw.mode', 'lw.demo.state.v4', 'lw.demo.state.v3', 'lw.demo.state.v2', 'lw.demo.state'].forEach((k) => localStorage.removeItem(k)); } catch { /* storage blocked */ }
 
+startMotion();
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <I18nProvider>

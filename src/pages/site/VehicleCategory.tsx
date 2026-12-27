@@ -99,7 +99,7 @@ export default function VehicleCategory() {
           { icon: RefreshCcw, to: '/contact?topic=sell', h: lang === 'hi' ? 'पुराना वाहन बेचें या एक्सचेंज करें' : 'Sell or exchange your vehicle', p: lang === 'hi' ? 'अपने पुराने वाहन के बारे में बताइए, हमारी टीम आपको कॉल करेगी।' : 'Tell us about your current vehicle and our team will call you.' },
           { icon: Wrench, to: `/service/${c.service}`, h: lang === 'hi' ? 'सर्विस और रिपेयर' : 'Service and repair', p: lang === 'hi' ? 'हमारे बावड़ीखेड़ा सर्विस सेंटर में सर्विस बुक करें।' : 'Book servicing at our Bawdikheda service centre.' },
         ].map(({ icon: I, to, h, p }) => (
-          <Link key={to} to={to} className="card group flex gap-4 p-5 transition">
+          <Link key={to} to={to} data-m="card" className="card group flex gap-4 p-5">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-navy-50 text-navy-800"><I size={19} /></span>
             <span><span className="block font-display text-lg font-semibold text-ink group-hover:text-navy-700">{h}</span><span className="mt-1 block text-sm leading-relaxed text-ink-soft">{p}</span></span>
           </Link>

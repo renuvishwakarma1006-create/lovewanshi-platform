@@ -55,7 +55,7 @@ export default function Finance() {
       <FinanceHero />
       <section className="container-x py-12">
         <h2 className="font-display text-2xl font-semibold">{lang === 'hi' ? 'किस वाहन के लिए लोन चाहिए?' : 'Which loan do you need help with?'}</h2>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <ul data-m="list" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {FINANCE_PAGES.map((p) => (
             <li key={p.slug}><Link to={`/finance/${p.slug}`} className="card group block h-full p-5 transition">
               <span className="block font-display text-lg font-semibold text-ink group-hover:text-navy-700">{lang === 'hi' ? p.hi.h1 : p.en.h1}</span>
@@ -71,14 +71,14 @@ export default function Finance() {
         <div className="mt-5"><FinanceSteps /></div>
       </section>
       <section className="bg-surface-muted py-12">
-        <div className="container-x mb-8"><EmiPlanner /></div>
+        <div className="container-x mb-8" data-m="up"><EmiPlanner /></div>
         <div id="apply" className="container-x grid scroll-mt-28 gap-8 lg:grid-cols-[1.4fr_1fr]">
           <Card title={t('form.finance.title')} subtitle="Takes about 2 minutes · this is an enquiry, not a loan application">
             <FinanceForm />
           </Card>
           <div className="space-y-6">
             <Card title="Documents usually required">
-              <ul className="space-y-2.5 text-sm">
+              <ul data-m="list" className="space-y-2.5 text-sm">
                 {GENERAL_DOCUMENTS.map((d) => <li key={d} className="flex items-start gap-2.5"><FileText size={15} className="mt-0.5 shrink-0 text-gold-600" />{d}</li>)}
               </ul>
               <p className="mt-3 text-xs text-ink-faint">Final requirements depend on the lender and your application. Please don’t send documents with the enquiry — we request them securely later.</p>
@@ -87,7 +87,7 @@ export default function Finance() {
         </div>
         <div className="container-x mt-8">
           <Card title="How enquiry tracking works" subtitle="You can follow every step in My account → Finance. Approval is decided only by the lender.">
-            <div className="flex flex-wrap gap-2 text-xs">{ENQUIRY_STATUSES.map((s) => <span key={s.id} className="chip bg-surface-muted text-ink-soft">{s.label}</span>)}</div>
+            <div data-m="logos" className="flex flex-wrap gap-2 text-xs">{ENQUIRY_STATUSES.map((s) => <span key={s.id} className="chip bg-surface-muted text-ink-soft">{s.label}</span>)}</div>
           </Card>
         </div>
         <div className="container-x mt-8">
@@ -96,7 +96,7 @@ export default function Finance() {
             <Link to="/finance-partners" className="btn btn-md btn-navy">Banks & finance companies</Link>
           </div>
           {!confirmed.length && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">We help you apply with banks and finance companies that offer the loan you need. After your enquiry, our finance desk suggests suitable lenders; each lender decides approval, rate and terms.</p>}
-          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+          <div data-m="logos" className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
             {confirmed.map((b) => <Link key={b.id} to="/finance-partners" className="card p-4 text-sm font-semibold leading-tight hover:border-gold-400">{b.name}{b.rate && <span className="mt-1 block text-xs font-normal text-ink-faint">{b.rate}</span>}</Link>)}
           </div>
           <p className="mt-5 rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed text-ink-soft">{DISCLAIMER}</p>

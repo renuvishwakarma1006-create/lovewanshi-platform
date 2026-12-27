@@ -3,7 +3,7 @@
  * Series colours follow a fixed, validated categorical order (never cycled by rank);
  * every chart has a legend (≥2 series), recessive grid and a hover tooltip.
  */
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/format';
 
 export const SERIES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--series-5)', 'var(--series-6)'];
@@ -63,7 +63,7 @@ export function LineChart({ labels, series, height = 240, area = true, format = 
   const colors = series.map((s, i) => s.color ?? SERIES[i]);
   const step = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 64)));
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-m="chart">
       {series.length > 1 && <Legend items={series.map((s, i) => ({ name: s.name, color: colors[i] }))} />}
       <div ref={ref} className="relative min-w-0 overflow-hidden" onMouseLeave={() => setHi(null)}>
         <svg width={w} height={height} role="img" aria-label={`Line chart: ${series.map((s) => s.name).join(', ')}`}>
@@ -91,8 +91,8 @@ export function LineChart({ labels, series, height = 240, area = true, format = 
             const d = s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ');
             return (
               <g key={s.name}>
-                {area && <path d={`${d} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={`url(#lg-${si}-${colors[si].replace(/\W/g, '')})`} />}
-                <path d={d} fill="none" stroke={colors[si]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                {area && <path className="c-area" d={`${d} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={`url(#lg-${si}-${colors[si].replace(/\W/g, '')})`} />}
+                <path className="c-line" pathLength={1} d={d} fill="none" stroke={colors[si]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
               </g>
             );
           })}
@@ -135,7 +135,7 @@ export function BarChart({ labels, series, height = 240, stacked = false, format
   const colors = series.map((s, i) => s.color ?? SERIES[i]);
   const step = Math.ceil(labels.length / Math.max(2, Math.floor(iw / 56)));
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-m="chart">
       {series.length > 1 && <Legend items={series.map((s, i) => ({ name: s.name, color: colors[i] }))} />}
       <div ref={ref} className="relative min-w-0 overflow-hidden" onMouseLeave={() => setHi(null)}>
         <svg width={w} height={height} role="img" aria-label="Bar chart">
@@ -162,7 +162,7 @@ export function BarChart({ labels, series, height = 240, stacked = false, format
                   const r = Math.min(4, barW / 2, h);
                   const isTop = !stacked || si === series.length - 1;
                   return h > 0 ? (
-                    <path key={si} fill={colors[si]} stroke={stacked ? '#fff' : 'none'} strokeWidth={stacked ? 1.5 : 0}
+                    <path key={si} className="c-bar" style={{ ['--i' as string]: Math.min(i, 14) }} fill={colors[si]} stroke={stacked ? '#fff' : 'none'} strokeWidth={stacked ? 1.5 : 0}
                       d={isTop ? `M${bx},${by + h} V${by + r} Q${bx},${by} ${bx + r},${by} H${bx + barW - r} Q${bx + barW},${by} ${bx + barW},${by + r} V${by + h} Z` : `M${bx},${by} h${barW} v${h} h${-barW} Z`} />
                   ) : null;
                 })}
@@ -189,15 +189,15 @@ export function BarChart({ labels, series, height = 240, stacked = false, format
 export function HBarChart({ items, format = (v: number) => String(v), color = 'var(--series-1)', max: maxIn }: { items: { label: string; value: number; sub?: string }[]; format?: (v: number) => string; color?: string; max?: number }) {
   const max = maxIn ?? Math.max(...items.map((i) => i.value), 1);
   return (
-    <ul className="space-y-3">
-      {items.map((it) => (
+    <ul className="space-y-3" data-m="chart">
+      {items.map((it, i) => (
         <li key={it.label} className="group" title={`${it.label}: ${format(it.value)}`}>
           <div className="mb-1 flex items-baseline justify-between gap-2 text-[13px]">
             <span className="truncate text-ink-soft">{it.label}{it.sub && <span className="ml-1.5 text-xs text-ink-faint">{it.sub}</span>}</span>
             <span className="font-semibold tabular-nums text-ink">{format(it.value)}</span>
           </div>
           <div className="h-2 rounded-full bg-[#eef0f4]">
-            <div className="h-full rounded-full transition-all duration-700 group-hover:brightness-110" style={{ width: `${(it.value / max) * 100}%`, background: color }} />
+            <div className="c-hbar h-full rounded-full transition-all duration-700 group-hover:brightness-110" style={{ ['--i' as string]: Math.min(i, 8), width: `${(it.value / max) * 100}%`, background: color }} />
           </div>
         </li>
       ))}
@@ -212,11 +212,15 @@ export function DonutChart({ data, size = 170, thickness = 22, center, format = 
   const c = 2 * Math.PI * r;
   let acc = 0;
   const colors = data.map((d, i) => d.color ?? SERIES[i % SERIES.length]);
+  const mask = useId();
   return (
-    <div className="flex flex-wrap items-center justify-center gap-5">
+    <div className="flex flex-wrap items-center justify-center gap-5" data-m="chart">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" role="img" aria-label="Donut chart">
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eef0f4" strokeWidth={thickness} />
+          {/* the ring is uncovered once around; the parts keep their real size */}
+          <mask id={mask}><circle className="c-ring" cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fff" strokeWidth={thickness + 6} strokeDasharray={c} style={{ ['--c' as string]: c }} /></mask>
+          <g mask={`url(#${mask})`}>
           {data.map((d, i) => {
             const len = (d.value / total) * c;
             const gap = data.length > 1 ? 2 : 0;
@@ -228,6 +232,7 @@ export function DonutChart({ data, size = 170, thickness = 22, center, format = 
             acc += len;
             return el;
           })}
+          </g>
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           {hi !== null ? (

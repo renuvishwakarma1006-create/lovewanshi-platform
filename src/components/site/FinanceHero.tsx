@@ -54,7 +54,7 @@ export function FinanceHero() {
         <div className="container-x flex flex-col gap-3 py-6 lg:flex-row lg:items-start lg:gap-10">
           <div className="shrink-0"><h2 className="text-xl">{banks.length ? <>Our finance partners</> : <>Banks &amp; finance companies</>}</h2><p className="text-sm text-ink-faint">Your trusted partner for vehicle finance</p></div>
           {banks.length === 0 ? <p className="max-w-[80ch] text-base text-ink-soft">We help you apply with banks and finance companies. Suitable lenders are suggested after your enquiry; the lender decides approval, rate and terms.</p> : (
-            <ul className="flex flex-wrap gap-2">
+            <ul data-m="logos" className="flex flex-wrap gap-2">
               {banks.map((b) => (
                 <li key={b.id}><Link to="/finance-partners" className="flex min-h-[44px] items-center gap-2 rounded-md border border-line bg-white px-3 text-sm font-medium text-ink transition-colors hover:border-gold-500">{b.name}{b.rate && <span className="font-normal text-ink-faint">· {b.rate}</span>}</Link></li>
               ))}

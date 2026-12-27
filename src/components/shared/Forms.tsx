@@ -40,7 +40,7 @@ export function SuccessPanel({ title, id, text, children }: { title: string; id:
   const d = useDefaults();
   return (
     <div className="flex flex-col items-center py-6 text-center animate-fadeUp">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 size={30} /></span>
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 m-check"><CheckCircle2 size={30} /></span>
       <h3 className="mt-4 font-display text-xl font-semibold">{title}</h3>
       <p className="mt-1 text-sm text-ink-soft">Reference ID <b className="font-mono text-ink">{id}</b></p>
       <p className="mt-3 max-w-sm text-sm text-ink-faint">{text}</p>
@@ -216,7 +216,7 @@ export function ReviewForm({ topic = 'general', onDone }: { topic?: Review['topi
   };
   if (done) return (
     <div className="flex flex-col items-center py-6 text-center animate-fadeUp">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold-50 text-gold-600"><CheckCircle2 size={30} /></span>
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold-50 text-gold-600 m-check"><CheckCircle2 size={30} /></span>
       <h3 className="mt-4 font-display text-xl font-semibold">Thank you for your feedback!</h3>
       <p className="mt-1 max-w-sm text-sm text-ink-faint">Your review will appear on the website once our team approves it.</p>
     </div>

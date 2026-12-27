@@ -1,5 +1,7 @@
 import { createContext, forwardRef, useContext, useEffect, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
+import { Pop, Roll } from '@/motion/parts';
+import { useGlide } from '@/motion/motion';
 import { CheckCircle2, Info, Star, X, AlertCircle, Inbox } from 'lucide-react';
 import { cn, initials } from '@/lib/format';
 import { useStore } from '@/store/AppStore';
@@ -113,7 +115,7 @@ export function Textarea({ className, invalid, id: ownId, ...rest }: TextareaHTM
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className={cn('relative h-6 w-11 shrink-0 rounded-full transition', checked ? 'bg-navy-700' : 'bg-slate-300')}>
-      <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all', checked ? 'left-[22px]' : 'left-0.5')} />
+      <span className={cn('knob absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow', checked && 'translate-x-5')} />
     </button>
   );
 }
@@ -130,9 +132,9 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', sub
   if (!open) return null;
   const w = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' }[size];
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-navy-950/55 animate-fadeUp" onClick={onClose} />
-      <div className={cn('relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-lift animate-fadeUp sm:rounded-2xl', w)}>
+    <Pop kind="dialog" className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-navy-950/55" onClick={onClose} />
+      <div className={cn('m-panel relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-lift sm:rounded-2xl', w)}>
         {title && (
           <div className="flex items-start justify-between gap-4 border-b border-line/70 px-6 py-4">
             <div>
@@ -145,23 +147,25 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', sub
         <div className="scrollbar-thin overflow-y-auto px-6 py-5">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line/70 bg-brand-ivory px-6 py-3.5">{footer}</div>}
       </div>
-    </div>,
+    </Pop>,
     document.body,
   );
 }
 
 // ---------- Tabs ----------
 export function Tabs<T extends string>({ tabs, value, onChange, className, dark }: { tabs: { id: T; label: ReactNode; count?: number }[]; value: T; onChange: (v: T) => void; className?: string; dark?: boolean }) {
+  const { box, bar } = useGlide<HTMLDivElement>(value);
   return (
-    <div className={cn('no-scrollbar flex gap-6 overflow-x-auto border-b', dark ? 'border-white/20' : 'border-line', className)} role="tablist">
+    <div ref={box} className={cn('no-scrollbar relative flex gap-6 overflow-x-auto border-b', dark ? 'border-white/20' : 'border-line', className)} role="tablist">
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-          className={cn('-mb-px flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 text-sm transition-colors',
-            value === t.id ? (dark ? 'border-gold-300 font-semibold text-white' : 'border-gold-500 font-semibold text-navy-900') : dark ? 'border-transparent text-white/75 hover:text-white' : 'border-transparent text-ink-faint hover:text-ink')}>
+          className={cn('flex min-h-11 shrink-0 items-center gap-1.5 text-sm transition-colors',
+            value === t.id ? (dark ? 'font-semibold text-white' : 'font-semibold text-navy-900') : dark ? 'text-white/75 hover:text-white' : 'text-ink-faint hover:text-ink')}>
           {t.label}
           {t.count !== undefined && <span className="text-xs font-medium tabular-nums opacity-80">{t.count}</span>}
         </button>
       ))}
+      <span ref={bar} className="glide" aria-hidden />
     </div>
   );
 }
@@ -187,7 +191,7 @@ export function StatCard({ label, value, icon, delta, hint, onClick }: { label: 
     <Comp onClick={onClick} className={cn('card flex flex-col gap-1.5 p-4 text-left sm:p-5', onClick && 'transition-colors hover:border-navy-700')}>
       <span className="flex items-start justify-between gap-2 text-sm text-ink-faint">{label}{icon && <span className="shrink-0 text-navy-700/60">{icon}</span>}</span>
       <span className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <span className="figure text-2xl text-navy-900 sm:text-3xl">{value}</span>
+        <span className="figure text-2xl text-navy-900 sm:text-3xl"><Roll>{value}</Roll></span>
         {delta !== undefined && <span className={cn('text-xs font-semibold', delta >= 0 ? 'text-emerald-700' : 'text-red-700')}>{delta >= 0 ? '▲' : '▼'} {Math.abs(delta)}%</span>}
       </span>
       {hint && <span className="text-xs text-ink-faint">{hint}</span>}
@@ -204,7 +208,7 @@ export function StatStrip({ items }: { items: { label: string; value: ReactNode;
         return (
           <Comp key={x.label} onClick={x.onClick} className={cn('flex flex-col bg-white px-4 py-3.5 text-left', x.onClick && 'transition-colors hover:bg-brand-ivory')}>
             <span className="text-sm text-ink-faint">{x.label}</span>
-            <span className="figure text-xl text-ink">{x.value}</span>
+            <span className="figure text-xl text-ink"><Roll>{x.value}</Roll></span>
             {x.hint && <span className="text-xs text-ink-faint">{x.hint}</span>}
           </Comp>
         );
@@ -258,11 +262,11 @@ export function Toaster() {
   return createPortal(
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[100] flex flex-col items-center gap-2 px-4 sm:bottom-6 sm:right-6 sm:items-end" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-xl bg-navy-900 px-4 py-3 text-sm text-white shadow-lift animate-fadeUp">
-          {t.kind === 'success' ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-gold-400" /> : t.kind === 'error' ? <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" /> : <Info size={18} className="mt-0.5 shrink-0 text-blue-300" />}
+        <Pop kind="toast" key={t.id} className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-xl bg-navy-900 px-4 py-3 text-sm text-white shadow-lift">
+          {t.kind === 'success' ? <CheckCircle2 size={18} className="m-check mt-0.5 shrink-0 text-gold-400" /> : t.kind === 'error' ? <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" /> : <Info size={18} className="mt-0.5 shrink-0 text-blue-300" />}
           <span className="flex-1">{t.text}</span>
           <button onClick={() => dismissToast(t.id)} className="text-white/50 hover:text-white" aria-label="Dismiss"><X size={14} /></button>
-        </div>
+        </Pop>
       ))}
     </div>,
     document.body,

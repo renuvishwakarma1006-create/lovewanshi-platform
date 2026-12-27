@@ -2,11 +2,15 @@ import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react
 import { FAQ_GROUPS } from '@/lib/faqs.js';
 import { vehiclePath } from '@/lib/vehicle-url.js';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Clock, Coins, Handshake, Headset, MapPin, Navigation, Phone, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Clock, Coins, Handshake, Headset, MapPin, Navigation, Pause, Phone, Play, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
 import { VehicleArt } from '@/components/site/VehicleArt';
 import { Reveal, Tilt } from '@/components/site/Motion';
+import { RoadLines } from '@/components/site/RoadLines';
+import { Pic } from '@/components/site/Pic';
+import { motionOk } from '@/motion/motion';
+import { Words } from '@/motion/parts';
 const Showroom3D = lazy(() => import('@/components/site/Showroom3D').then((m) => ({ default: m.Showroom3D })));
 import { ApplyBanners } from '@/components/site/ApplyBanners';
 import { Avatar, Modal, Stars } from '@/components/ui';
@@ -20,9 +24,9 @@ const CAT_NAME: Record<VehicleCategory, string> = { car: 'Car', tractor: 'Tracto
 
 /** The showroom photo; each headline moves the view to the vehicle it talks about. */
 const SLIDES: { key: DictKey; view: string }[] = [
-  { key: 'hero.s1', view: '74% 60%' },
-  { key: 'hero.s2', view: '48% 60%' },
-  { key: 'hero.s3', view: '74% 60%' },
+  { key: 'hero.s1', view: '60% 60%' },
+  { key: 'hero.s2', view: '38% 60%' },
+  { key: 'hero.s3', view: '80% 60%' },
   { key: 'hero.s4', view: '100% 60%' },
 ];
 const SLIDE_MS = 6500;
@@ -45,8 +49,8 @@ const homeFaq = (lang: string) => HOME_FAQ.map(([g, n]) => { const it = FAQ_GROU
 function SectionTitle({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8">
-      <h2 className="text-3xl sm:text-4xl"><MixTitle>{title}</MixTitle></h2>
-      {action}
+      <h2 className="text-3xl sm:text-4xl" data-m="title"><span className="block"><MixTitle>{title}</MixTitle></span></h2>
+      {action && <Reveal kind="fade" delay={260}>{action}</Reveal>}
     </div>
   );
 }
@@ -54,52 +58,77 @@ function SectionTitle({ title, action }: { title: string; action?: React.ReactNo
 /* ------------------------------------------------------------------ */
 /*  Hero                                                               */
 /* ------------------------------------------------------------------ */
+type Layer = { n: number; slide: number };
+
 function Hero() {
   const { t, lang } = useI18n();
-  const [slide, setSlide] = useState(0);
+  // the last two pictures stay on the page: the new one slides over the one before it
+  const [layers, setLayers] = useState<Layer[]>([{ n: 0, slide: 0 }]);
+  const { slide } = layers[layers.length - 1];
+  const show = useCallback((next: (s: number) => number) => setLayers((ls) => {
+    const top = ls[ls.length - 1], to = (next(top.slide) + SLIDES.length) % SLIDES.length;
+    return to === top.slide ? ls : [top, { n: top.n + 1, slide: to }];
+  }), []);
   const [paused, setPaused] = useState(false);
-  const go = useCallback((d: number) => setSlide((s) => (s + d + SLIDES.length) % SLIDES.length), []);
+  // visitors who ask for reduced motion start with the slides standing still
+  const [stopped, setStopped] = useState(() => !motionOk());
+  const still = paused || stopped;
   useEffect(() => {
-    if (paused) return;
-    const id = window.setTimeout(() => go(1), SLIDE_MS);
+    if (still) return;
+    const id = window.setTimeout(() => show((s) => s + 1), SLIDE_MS);
     return () => window.clearTimeout(id);
-  }, [slide, paused, go]);
+  }, [slide, still, show]);
 
   return (
-    <section onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel" aria-label="Highlights">
-      <div className="flex flex-col bg-navy-900 text-white lg:grid lg:min-h-[500px] lg:grid-cols-[44fr_56fr]">
+    <section className="overflow-x-clip" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-roledescription="carousel" aria-label="Highlights">
+      <div data-spot className="flex flex-col bg-navy-900 text-white lg:grid lg:min-h-[min(640px,calc(100svh-150px))] lg:grid-cols-[42fr_58fr]">
         {/* the words have their own solid area, so nothing covers the vehicles */}
-        <div className="order-2 flex flex-col justify-center px-4 pb-8 pt-7 sm:px-6 lg:order-none lg:pb-24 lg:pl-[max(2.5rem,calc((100vw-1480px)/2+2.5rem))] lg:pr-10 lg:pt-12">
-          <h1 className="min-h-[2.2em] text-4xl sm:text-5xl hd:text-6xl" aria-live="polite">
-            <span key={slide} className="block animate-blurIn">{t(SLIDES[slide].key)}</span>
-            <span className="block" data-no-translate>{lang === 'hi' ? 'लववंशी के साथ' : 'With Lovewanshi'}</span>
-          </h1>
-          <p className="mt-4 max-w-[44ch] text-lg text-white/85">{t('hero.lead')}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/inventory" className="btn btn-lg btn-gold flex-1 sm:flex-none">{t('hero.explore')}</Link>
-            <Link to="/finance#emi" className="btn btn-lg btn-outline-dark flex-1 sm:flex-none">EMI calculator</Link>
-          </div>
-          <div className="mt-6 flex items-center gap-1">
-            <button onClick={() => go(-1)} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label="Previous slide"><ChevronLeft size={20} /></button>
-            <div className="flex items-center" role="tablist" aria-label="Slides">
-              {SLIDES.map((s, k) => (
-                <button key={s.key} onClick={() => setSlide(k)} role="tab" aria-selected={k === slide} aria-label={`Slide ${k + 1}`} className="flex h-11 w-9 items-center justify-center">
-                  <span className={cn('block h-[3px] w-7 transition-colors duration-200', k === slide ? 'bg-gold-300' : 'bg-white/30')} />
-                </button>
-              ))}
+        <div className="hero-panel order-2 z-[1] lg:order-none">
+          <RoadLines />
+          <span className="spot-light" aria-hidden />
+          <div className="m-seq relative flex h-full flex-col justify-center px-4 pb-8 pt-7 sm:px-6 lg:pb-24 lg:pl-[max(2.5rem,calc((100vw-1480px)/2+2.5rem))] lg:pr-6 lg:pt-12">
+            <div>
+              <h1 className="min-h-[2.2em] text-4xl sm:text-5xl hd:text-6xl" aria-live="polite">
+                <span key={slide} className="block"><Words>{t(SLIDES[slide].key)}</Words></span>
+                <span className="block" data-no-translate>{lang === 'hi' ? 'लववंशी के साथ' : 'With Lovewanshi'}</span>
+              </h1>
             </div>
-            <button onClick={() => go(1)} className="flex h-11 w-11 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label="Next slide"><ChevronRight size={20} /></button>
+            <p className="mt-4 max-w-[44ch] text-lg text-white/85">{t('hero.lead')}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/inventory" className="btn btn-lg btn-gold flex-1 sm:flex-none">{t('hero.explore')}</Link>
+              <Link to="/finance#emi" className="btn btn-lg btn-outline-dark flex-1 sm:flex-none">EMI calculator</Link>
+            </div>
+            <div className="mt-6 flex items-center gap-1">
+              <button onClick={() => show((s) => s - 1)} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label="Previous slide"><ChevronLeft size={20} /></button>
+              <div className="flex items-center" role="tablist" aria-label="Slides">
+                {SLIDES.map((s, k) => (
+                  <button key={s.key} onClick={() => show(() => k)} role="tab" aria-selected={k === slide} aria-label={`Slide ${k + 1}`} className="flex h-11 w-9 items-center justify-center">
+                    <span className="hero-tick">{k === slide && <i key={still ? 'still' : 'play'} className={still ? undefined : 'play'} />}</span>
+                  </button>
+                ))}
+              </div>
+              <button onClick={() => show((s) => s + 1)} className="flex h-11 w-11 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label="Next slide"><ChevronRight size={20} /></button>
+              <button onClick={() => setStopped((x) => !x)} className="flex h-11 w-11 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label={stopped ? 'Play slides' : 'Pause slides'}>{stopped ? <Play size={16} /> : <Pause size={16} />}</button>
+            </div>
+            <p className="mt-2 text-sm text-white/75">{t('hero.trustedBy')}</p>
           </div>
-          <p className="mt-2 text-sm text-white/75">{t('hero.trustedBy')}</p>
         </div>
-        {/* the large photo is for wide screens; phones and tablets download the smaller one (same split as the preloads in index.html) */}
-        <picture className="order-1 block w-full overflow-hidden lg:order-none lg:relative">
-          <source media="(max-width: 1359px)" type="image/avif" srcSet="/images/hero-banner-mobile.avif" />
-          <source media="(max-width: 1359px)" srcSet="/images/hero-banner-mobile.webp" />
-          <source type="image/avif" srcSet="/images/hero-banner.avif" />
-          <img src="/images/hero-banner.webp" alt="Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB" width={1536} height={462} fetchPriority="high" decoding="async"
-            className="h-[210px] w-full object-cover transition-[object-position] duration-700 sm:h-[320px] lg:absolute lg:inset-0 lg:h-full" style={{ objectPosition: SLIDES[slide].view }} />
-        </picture>
+        <div className="relative order-1 h-[230px] w-full overflow-hidden sm:h-[340px] lg:order-none lg:h-auto">
+          <div className="hero-depth">
+            {layers.map((l, i) => {
+              const top = i === layers.length - 1;
+              return (
+                /* the large photo is for wide screens; phones and tablets download the smaller one (same split as the preloads in index.html) */
+                <picture key={l.n} className={cn('hero-layer block', l.n > 0 && 'next')} aria-hidden={!top || undefined}>
+                  <source media="(max-width: 1359px)" type="image/avif" srcSet="/images/hero-banner-mobile.avif" />
+                  <source media="(max-width: 1359px)" srcSet="/images/hero-banner-mobile.webp" />
+                  <source type="image/avif" srcSet="/images/hero-banner.avif" />
+                  <img src="/images/hero-banner.webp" alt="Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB" width={1536} height={462} fetchPriority="high" decoding={l.n ? 'sync' : 'async'} style={{ objectPosition: SLIDES[l.slide].view }} />
+                </picture>
+              );
+            })}
+          </div>
+        </div>
       </div>
       <VehicleTypes />
     </section>
@@ -112,22 +141,42 @@ function Hero() {
 function VehicleTypes() {
   const { t, lang } = useI18n();
   return (
-    <div className="container-x relative max-sm:px-0 lg:-mt-12">
+    <div className="container-x relative z-[2] max-sm:px-0 lg:-mt-12">
       <h2 className="sr-only">{t('range.eyebrow')} {t('range.title')}</h2>
-      <div className="grid grid-cols-4 gap-px overflow-hidden border-y border-line bg-line sm:rounded-md sm:border lg:grid-cols-8">
+      <div data-m="drive" className="grid grid-cols-4 gap-px overflow-hidden border-y border-line bg-line sm:rounded-md sm:border lg:grid-cols-8">
         {RANGE.map((r) => {
           const [title, sub] = lang === 'hi' ? r.hi : r.en;
           return (
             <Link key={r.img} to={r.to} className="group flex flex-col bg-white px-1.5 pb-3 pt-2 text-center transition-colors hover:bg-brand-ivory lg:px-3 lg:pt-3">
-              <img src={`/images/cat-${r.img}.webp`} alt="" width={318} height={208} className="aspect-[149/104] w-full rounded-sm object-cover transition duration-300 group-hover:scale-[1.03]" />
+              <span className="lift-edge block overflow-hidden rounded-sm"><img src={`/images/cat-${r.img}.webp`} alt="" width={318} height={208} className="lift-img aspect-[149/104] w-full object-cover" /></span>
               <span className="mt-2 text-sm font-semibold text-ink lg:text-base">{title}</span>
               <span className="mt-0.5 hidden text-xs text-ink-faint lg:block">{sub}</span>
             </Link>
           );
         })}
-        <Link to="/inventory" className="flex flex-col items-center justify-center gap-2 bg-white px-1.5 py-3 text-center text-sm font-semibold text-navy-900 transition-colors hover:bg-brand-ivory lg:text-base"><ArrowRight size={20} className="text-gold-700" />{t('sec.viewAllVehicles')}</Link>
+        <Link to="/inventory" className="group flex flex-col items-center justify-center gap-2 bg-white px-1.5 py-3 text-center text-sm font-semibold text-navy-900 transition-colors hover:bg-brand-ivory lg:text-base"><ArrowRight size={20} className="text-gold-700 transition-transform duration-300" />{t('sec.viewAllVehicles')}</Link>
       </div>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Showroom story: while the visitor scrolls, the picture opens up to   */
+/*  the full width and the sentence under it lights up word by word      */
+/* ------------------------------------------------------------------ */
+function ShowroomStory() {
+  const { t } = useI18n();
+  return (
+    <section className="story overflow-x-clip bg-navy-900 text-white">
+      <div className="story-pic h-[250px] overflow-hidden sm:h-[420px] lg:h-[560px]">
+        <Pic src="/images/finance-hero.webp" loading="lazy" decoding="async" alt="" aria-hidden width={1536} height={840} className="h-full w-full object-cover object-[60%_85%]" />
+      </div>
+      <span className="story-line" aria-hidden />
+      <div className="container-x py-12 lg:py-20">
+        <h2 className="text-lg text-gold-300">{t('sec.trusted')}</h2>
+        <p className="mt-3 max-w-[24ch] font-serif text-3xl leading-tight sm:text-5xl lg:max-w-[26ch] lg:text-6xl"><Words scroll>{t('sec.trustedSub')}</Words></p>
+      </div>
+    </section>
   );
 }
 
@@ -147,7 +196,7 @@ function TrustStrip() {
     <div className="container-x pt-8 lg:pt-10">
       <ul className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
         {items.map(([Icon, h, d]) => (
-          <li key={h} className="flex items-start gap-3">
+          <li key={h} data-m="draw" className="flex items-start gap-3">
             <Icon size={22} className="mt-0.5 shrink-0 text-gold-700" strokeWidth={1.75} />
             <div><p className="text-base font-semibold text-ink">{t(h)}</p><p className="text-sm text-ink-faint">{t(d)}</p></div>
           </li>
@@ -189,15 +238,15 @@ export default function Home() {
       {/* ================= FEATURED VEHICLES ================= */}
       <section className="pb-12 pt-4 lg:pb-16">
         <div className="container-x">
-          <Reveal><SectionTitle title={t('sec.featured')} action={<Link to="/inventory" className="btn btn-md btn-outline">{t('sec.viewAllVehicles')}</Link>} /></Reveal>
+          <SectionTitle title={t('sec.featured')} action={<Link to="/inventory" className="btn btn-md btn-outline">{t('sec.viewAllVehicles')}</Link>} />
           {featured.length ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {featured.map((v, i) => (
-                <Reveal key={v.id} delay={i * 90}>
+              {featured.map((v) => (
+                <Reveal key={v.id} kind="card">
                   <Tilt className="h-full rounded-2xl" max={6}>
-                    <article className="group card flex h-full flex-col overflow-hidden transition-colors hover:border-navy-700">
-                      <Link to={vehiclePath(v)} className="relative block aspect-[16/11] overflow-hidden bg-brand-cream">
-                        <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene="white" className="transition duration-300 group-hover:scale-[1.03]" label={`${v.brand} ${v.model}`} />
+                    <article className="lift group card flex h-full flex-col overflow-hidden hover:border-navy-700">
+                      <Link to={vehiclePath(v)} className="lift-edge relative block aspect-[16/11] overflow-hidden bg-brand-cream">
+                        <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene="white" className="lift-img" label={`${v.brand} ${v.model}`} />
                       </Link>
                       <div className="flex flex-1 flex-col p-4">
                         <div className="flex items-baseline justify-between gap-2">
@@ -220,16 +269,18 @@ export default function Home() {
       {/* ================= 3D SHOWROOM (shown once there is real stock) ================= */}
       {available.length > 0 && <section className="relative overflow-hidden border-y border-line bg-brand-cream py-12 lg:py-16">
         <div className="container-x">
-          <Reveal><SectionTitle title={t('sec.showroom3d')} /></Reveal>
-          <Reveal delay={120}><Suspense fallback={<div className="h-[420px]" aria-hidden />}><Showroom3D vehicles={available.filter((v) => v.featured).length >= 6 ? available.filter((v) => v.featured) : available} /></Suspense></Reveal>
+          <SectionTitle title={t('sec.showroom3d')} />
+          <Reveal kind="fade" delay={120}><Suspense fallback={<div className="h-[420px]" aria-hidden />}><Showroom3D vehicles={available.filter((v) => v.featured).length >= 6 ? available.filter((v) => v.featured) : available} /></Suspense></Reveal>
         </div>
       </section>}
+
+      <ShowroomStory />
 
       {/* ================= BANK PARTNERS (only lenders the owner has confirmed) ================= */}
       {confirmedBanks.length > 0 && <section className="border-b border-line bg-white py-8">
         <div className="container-x">
           <h2 className="mb-5 text-2xl">{t('sec.banks')}</h2>
-          <ul className="flex flex-wrap gap-x-10 gap-y-4">
+          <ul data-m="logos" className="flex flex-wrap gap-x-10 gap-y-4">
             {confirmedBanks.map((b, i) => (
               <li key={i} className="flex items-center gap-3 text-lg font-medium text-ink-soft">
                 <span className="flex h-10 w-10 items-center justify-center rounded text-xs font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 3)}</span>{b.name}
@@ -242,11 +293,11 @@ export default function Home() {
       {/* ================= TESTIMONIALS ================= */}
       <section className="py-12 lg:py-16">
         <div className="container-x">
-          <Reveal><SectionTitle title={t('sec.whatSay')} action={<Link to="/reviews" className="btn btn-md btn-outline">Read all &amp; write a review</Link>} /></Reveal>
+          <SectionTitle title={t('sec.whatSay')} action={<Link to="/reviews" className="btn btn-md btn-outline">Read all &amp; write a review</Link>} />
           {approved.length ? (
             <div className="grid gap-5 md:grid-cols-3">
-              {approved.slice(0, 3).map((r, i) => (
-                <Reveal key={r.id} delay={i * 90}>
+              {approved.slice(0, 3).map((r) => (
+                <Reveal key={r.id} kind="turn">
                   <Tilt className="h-full rounded-3xl" max={5}>
                     <figure className="card flex h-full flex-col p-6">
                       <Stars value={r.rating} size={16} />
@@ -270,7 +321,7 @@ export default function Home() {
         <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <Reveal>
             <h2 className="text-3xl sm:text-4xl">{t('sec.visit')}</h2>
-            <div className="mt-6 space-y-4">
+            <div className="mt-6 space-y-4" data-m="list">
               {[[MapPin, state.settings.address], [Phone, state.settings.phone], [Clock, 'Mon – Sat 9:00 AM – 7:30 PM · Sun 10:00 AM – 2:00 PM']].map(([I, d], i) => {
                 const Icon = I as typeof MapPin;
                 return <p key={i} className="flex items-start gap-3 text-base text-ink"><Icon size={20} className="mt-0.5 shrink-0 text-gold-700" strokeWidth={1.75} /><span>{d as string}</span></p>;
@@ -281,8 +332,8 @@ export default function Home() {
               <a href="https://maps.google.com/?q=Bawdikheda,Madhya+Pradesh" target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><Navigation size={15} />Get directions</a>
             </div>
           </Reveal>
-          <Reveal delay={120}>
-            <div className="divide-y divide-line border-y border-line">
+          <div>
+            <div className="divide-y divide-line border-y border-line" data-m="list">
               {homeFaq(lang).map(([q, a], i) => (
                 <div key={q}>
                   <button onClick={() => setFaq(faq === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 min-h-14 py-4 text-left text-base font-semibold text-ink" aria-expanded={faq === i}>
@@ -293,7 +344,7 @@ export default function Home() {
               ))}
               <p className="py-4 text-base"><Link to="/faq" className="font-semibold text-navy-700 hover:underline">{lang === 'hi' ? 'सभी प्रश्न देखें' : 'See all questions'} →</Link></p>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 

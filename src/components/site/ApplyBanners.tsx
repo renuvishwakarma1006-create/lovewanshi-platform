@@ -3,7 +3,7 @@ import { Pic } from '@/components/site/Pic';
 import { Handshake, IndianRupee, Lock, Percent, ShieldCheck, Zap } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { hasRate, minRate } from '@/lib/emi';
-import { Reveal } from './Motion';
+import { Frame, Reveal } from './Motion';
 
 const FIN_POINTS = [
   { icon: IndianRupee, label: 'Banks & finance companies' },
@@ -20,7 +20,7 @@ const GOLD_POINTS = [
 
 function Points({ items, dark }: { items: typeof FIN_POINTS; dark?: boolean }) {
   return (
-    <ul className="my-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+    <ul data-m="draw" className="my-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
       {items.map(({ icon: Icon, label }) => (
         <li key={label} className="flex items-center gap-2.5 text-base"><Icon size={18} strokeWidth={1.75} className={dark ? 'text-gold-300' : 'text-gold-700'} />{label}</li>
       ))}
@@ -43,7 +43,7 @@ export function ApplyBanners() {
         {/* ---------- AUTO FINANCE ---------- */}
         <Reveal>
           <article className="card flex h-full flex-col overflow-hidden">
-            <Pic src="/images/finance-hero.webp" loading="lazy" decoding="async" alt="" aria-hidden width={1536} height={840} className="h-[200px] w-full object-cover sm:h-[260px]" style={{ objectPosition: '60% 78%' }} />
+            <Frame className="h-[200px] sm:h-[260px]"><Pic src="/images/finance-hero.webp" loading="lazy" decoding="async" alt="" aria-hidden width={1536} height={840} className="h-full w-full object-cover" style={{ objectPosition: '60% 78%' }} /></Frame>
             <div className="flex flex-1 flex-col p-5 sm:p-8">
               <h2 className="text-3xl sm:text-4xl">Auto Finance</h2>
               <p className="mt-2 text-lg text-ink-soft"><span>Drive your dreams with </span><span>easy finance</span></p>
@@ -62,10 +62,11 @@ export function ApplyBanners() {
         </Reveal>
 
         {/* ---------- GOLD LOAN ---------- */}
-        <Reveal delay={60}>
-          <article className="flex h-full flex-col overflow-hidden rounded-md bg-navy-900 text-white">
-            <Pic src="/images/promo-gold.webp" loading="lazy" decoding="async" alt="" aria-hidden width={444} height={400} className="h-[200px] w-full object-cover sm:h-[260px]" style={{ objectPosition: '50% 45%' }} />
-            <div className="flex flex-1 flex-col p-5 sm:p-8">
+        <Reveal delay={140}>
+          <article data-spot className="relative flex h-full flex-col overflow-hidden rounded-md bg-navy-900 text-white">
+            <Frame kind="wipe-right" className="h-[200px] sm:h-[260px]"><Pic src="/images/promo-gold.webp" loading="lazy" decoding="async" alt="" aria-hidden width={444} height={400} className="h-full w-full object-cover" style={{ objectPosition: '50% 45%' }} /></Frame>
+            <span className="spot-light" aria-hidden />
+            <div className="relative flex flex-1 flex-col p-5 sm:p-8">
               <h2 className="text-3xl sm:text-4xl">Gold Loan <span>Application</span></h2>
               <p className="mt-2 text-lg text-white/85">Get financial support against your gold jewellery</p>
               <Points items={GOLD_POINTS} dark />

@@ -10,6 +10,8 @@ import { useScope } from './useScope';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
 import { cn } from '@/lib/format';
+import { useGlide } from '@/motion/motion';
+import { Pop } from '@/motion/parts';
 import { now, relTime } from '@/lib/date';
 import { dashboardLink } from '@/lib/links';
 import type { Role } from '@/types';
@@ -33,7 +35,7 @@ function NotificationBell({ role }: { role: Role }) {
         {unread > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-700 px-1 text-xs font-bold text-white">{unread}</span>}
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-white shadow-lift animate-fadeUp">
+        <Pop kind="menu" className="absolute right-0 z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-white shadow-lift">
           <div className="flex items-center justify-between border-b border-line/70 px-4 py-3">
             <p className="font-display font-semibold">Notifications</p>
             {unread > 0 && <button onClick={() => actions.markAllRead(role, notifications[0]?.userId)} className="text-xs font-medium text-navy-600 hover:underline">Mark all read</button>}
@@ -50,7 +52,7 @@ function NotificationBell({ role }: { role: Role }) {
             {notifications.length === 0 && <li className="px-4 py-8 text-center text-sm text-ink-faint">You’re all caught up.</li>}
           </ul>
           <Link to={`/app/${role}/notifications`} onClick={() => setOpen(false)} className="block bg-brand-ivory py-2.5 text-center text-xs font-semibold text-navy-700 hover:bg-brand-cream/70">View all notifications</Link>
-        </div>
+        </Pop>
       )}
     </div>
   );
@@ -98,6 +100,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
     newApps: scope.financeApps.filter((f) => f.status === 'submitted').length,
   };
   const who = scope.session;
+  const { box, bar } = useGlide<HTMLElement>(useLocation().pathname, 'y');
   return (
     <div className="flex h-full flex-col bg-navy-900 text-white">
       <div className="flex h-[68px] items-center px-5"><Logo dark small to="/" /></div>
@@ -108,7 +111,8 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
           <p className="truncate text-xs text-gold-300">{t(`role.${role}` as DictKey)}{scope.employee ? ` · ${scope.employee.code}` : ''}</p>
         </div>
       </div>
-      <nav className="scrollbar-thin flex-1 overflow-y-auto px-3 py-2" aria-label="Dashboard">
+      <nav ref={box} className="scrollbar-thin relative flex-1 overflow-y-auto px-3 py-2" aria-label="Dashboard">
+        <span ref={bar} className="glide-row" aria-hidden />
         {navGroups(role).map((g) => (
           <div key={g.title} role="group" aria-label={g.title || undefined}>
             {g.title && <p className="px-3 pb-1 pt-3 text-xs text-white/65">{g.title}</p>}
@@ -116,7 +120,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
               const count = item.badge ? badges[item.badge] : 0;
               return (
                 <NavLink key={item.to} to={`/app/${role}${item.to ? `/${item.to}` : ''}`} end={item.to === ''} onClick={onNavigate}
-                  className={({ isActive }) => cn('flex items-center gap-3 rounded px-3 py-1.5 text-sm transition-colors max-lg:min-h-11', isActive ? 'bg-white/10 font-semibold text-white shadow-[inset_3px_0_#D6C49A]' : 'text-white/80 hover:bg-white/[.06] hover:text-white')}>
+                  className={({ isActive }) => cn('relative flex items-center gap-3 rounded px-3 py-1.5 text-sm transition-colors max-lg:min-h-11', isActive ? 'font-semibold text-white' : 'text-white/80 hover:bg-white/[.06] hover:text-white')}>
                   {({ isActive }) => (
                     <>
                       <item.icon size={17} strokeWidth={1.75} className={isActive ? 'text-gold-300' : 'text-white/60'} />
@@ -158,13 +162,13 @@ export function DashboardLayout({ role }: { role: Role }) {
     <div className="min-h-screen bg-surface-muted">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] lg:block"><Sidebar role={role} /></aside>
       {mobile && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
+        <Pop kind="drawer" className="fixed inset-0 z-[60] lg:hidden">
           <div className="absolute inset-0 bg-navy-950/60" onClick={() => setMobile(false)} />
-          <div className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] animate-slideIn shadow-lift">
+          <div className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] m-panel shadow-lift">
             <button onClick={() => setMobile(false)} className="absolute right-3 top-5 z-10 rounded-full p-1.5 text-white/70 hover:bg-white/10" aria-label="Close menu"><X size={18} /></button>
             <Sidebar role={role} onNavigate={() => setMobile(false)} />
           </div>
-        </div>
+        </Pop>
       )}
       <div className="lg:pl-[248px]">
         <header className="sticky top-0 z-30 border-b border-line bg-white">
@@ -183,17 +187,17 @@ export function DashboardLayout({ role }: { role: Role }) {
                   <Avatar name={state.session.name} size={32} src={state.session.avatarUrl} /><ChevronDown size={14} className="hidden text-ink-faint sm:block" />
                 </button>
                 {userMenu && (
-                  <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lift animate-fadeUp">
+                  <Pop kind="menu" className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lift">
                     <div className="border-b border-line/70 px-4 py-2.5"><p className="text-sm font-semibold">{state.session.name}</p><p className="text-xs capitalize text-ink-faint">{t(`role.${role}` as DictKey)} · {state.session.staffCode ?? state.session.email ?? state.session.method}</p></div>
                     <div className="px-4 py-2 sm:hidden"><LanguageSwitch /></div>
                     <button onClick={() => { actions.logout(); nav(loginPath); }} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} />{t('nav.logout')}</button>
-                  </div>
+                  </Pop>
                 )}
               </div>
             </div>
           </div>
         </header>
-        <main className="px-4 py-6 sm:px-6 lg:py-8"><div ref={content} className="mx-auto max-w-[1400px]"><Outlet /></div></main>
+        <main className="px-4 py-6 sm:px-6 lg:py-8"><div ref={content} className="dash mx-auto max-w-[1400px]"><Outlet /></div></main>
       </div>
     </div>
   );

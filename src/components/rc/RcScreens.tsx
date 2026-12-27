@@ -9,6 +9,7 @@
  * Nothing here calculates official figures: the dashboard shows rc_overview() from the
  * database. Statements and trends are re-built from the ledger in integer paise.
  */
+import { Roll } from '@/motion/parts';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, BadgeCheck, CalendarClock, CheckCircle2, Download, FileText, History, IndianRupee, Landmark, Loader2, Paperclip, Pencil, Plus, Printer, RotateCcw, ShieldCheck, Undo2, Wallet, XCircle } from 'lucide-react';
@@ -109,7 +110,7 @@ function SummaryCards({ accounts }: { accounts: RcAccount[] }) {
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <div>
           <p className="text-base text-ink-faint">Available</p>
-          <p className={cn('figure text-4xl sm:text-5xl', a < 0 ? 'text-red-700' : 'text-navy-900')}>{rupee(a)}</p>
+          <p className={cn('figure text-4xl sm:text-5xl', a < 0 ? 'text-red-700' : 'text-navy-900')}><Roll>{rupee(a)}</Roll></p>
         </div>
         <div className="sm:text-right">
           <p className="flex gap-1.5 text-base text-ink-faint sm:justify-end"><span>Total sanctioned limit</span> <b className="font-semibold tabular-nums text-ink">{rupee(s)}</b></p>
@@ -144,7 +145,7 @@ function LimitFigure({ label, value, hint, swatch }: { label: string; value: num
   return (
     <div>
       <dt className="flex items-center gap-2 text-sm text-ink-faint">{swatch && <span className={cn('h-2.5 w-2.5 shrink-0', swatch)} aria-hidden />}{label}</dt>
-      <dd className={cn('figure mt-0.5 text-lg sm:text-xl', value < 0 ? 'text-red-700' : 'text-ink')}>{rupee(value)}</dd>
+      <dd className={cn('figure mt-0.5 text-lg sm:text-xl', value < 0 ? 'text-red-700' : 'text-ink')}><Roll>{rupee(value)}</Roll></dd>
       {hint && <dd className="text-xs text-ink-faint">{hint}</dd>}
     </div>
   );

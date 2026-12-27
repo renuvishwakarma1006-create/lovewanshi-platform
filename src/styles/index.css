@@ -74,8 +74,6 @@
   .tilt:hover .tilt-glare { opacity: 1; }
   .z-pop-1 { transform: translateZ(24px); }
   .z-pop-2 { transform: translateZ(48px); }
-  .reveal { opacity: 0; transform: translate3d(0, 12px, 0); transition: opacity .4s cubic-bezier(.2,.7,.2,1), transform .4s cubic-bezier(.2,.7,.2,1); }
-  .reveal.in { opacity: 1; transform: none; }
   .gold-rule { @apply inline-block h-px w-10 bg-gold-500; }
   .wheel-spin .wheel { transform-box: fill-box; transform-origin: center; animation: wheelspin .6s linear infinite; }
   .wheel-spin-once .wheel { transform-box: fill-box; transform-origin: center; animation: wheelspin .55s linear 3; }
@@ -95,7 +93,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1 !important; transform: none !important; }
   .tilt { transform: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

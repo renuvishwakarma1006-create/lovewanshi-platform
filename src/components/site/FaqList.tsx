@@ -18,7 +18,7 @@ export function FaqList({ groups, headings = true, className }: { groups?: strin
       {list.map((g) => (
         <section key={g.id} id={g.id} aria-labelledby={`faq-${g.id}`} className="scroll-mt-28">
           {headings && <h2 id={`faq-${g.id}`} className="font-display text-2xl font-semibold text-ink">{hi ? g.hi : g.en}</h2>}
-          <div className={cn('divide-y divide-line overflow-hidden rounded-xl border border-line bg-white', headings && 'mt-4')}>
+          <div data-m="list" className={cn('divide-y divide-line overflow-hidden rounded-xl border border-line bg-white', headings && 'mt-4')}>
             {g.items.map((it) => {
               const [q, a] = hi ? it.hi : it.en;
               return (
@@ -49,7 +49,7 @@ export function FaqBlock({ groups, title }: { groups: string[]; title?: string }
   const hi = lang === 'hi';
   return (
     <section className="container-x py-12" aria-labelledby="faq-block-title">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3" data-m="up">
         <h2 id="faq-block-title" className="font-display text-2xl font-semibold">{title ?? (hi ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Frequently asked questions')}</h2>
         <Link to="/faq" className="text-sm font-semibold text-navy-700 hover:underline">{hi ? 'सभी प्रश्न देखें' : 'See all questions'} →</Link>
       </div>

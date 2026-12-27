@@ -41,6 +41,8 @@ export default function VehicleDetail() {
   useEffect(() => { if (v && v.status !== 'sold') trackVehicleView(v.id); }, [v?.id, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const enquiryRef = useRef<HTMLDivElement>(null);
   const [img, setImg] = useState(0);
+  // which photo was shown before, so the new one can slide over it in the right direction
+  const [from, setFrom] = useState<{ i: number; dir: 1 | -1 } | null>(null);
   const [tab, setTab] = useState<'specs' | 'desc' | 'finance'>('specs');
   const [financeOpen, setFinanceOpen] = useState(false);
   const kind = v ? ({ tractor: 'Tractor', car: 'Car', pickup: 'Pickup', jcb: 'JCB / Backhoe loader', harvester: 'Harvester', matador: 'Matador' }[v.category] ?? v.category) : '';
@@ -102,6 +104,10 @@ export default function VehicleDetail() {
   const photos = v.photos ?? [];
   const count = photos.length || VIEWS.length;
   const cur = img % count;
+  const show = (i: number, dir: 1 | -1) => { if (i !== cur) { setFrom({ i: cur, dir }); setImg(i); } };
+  const photo = (i: number) => (photos.length
+    ? <img srcSet={photoSrcSet(photos[i])} sizes="(min-width: 1024px) 760px, 100vw" src={photos[i]} alt={alt(i)} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" className="h-full w-full object-cover" />
+    : <VehicleArt category={v.category} color={v.color} {...VIEWS[i]} label={`${v.brand} ${v.model} — ${VIEWS[i].label}`} />);
   return (
     <>
       <div className="border-b border-line/70 bg-white">
@@ -115,21 +121,20 @@ export default function VehicleDetail() {
           <div className="min-w-0 max-lg:contents lg:space-y-6">
             <div className="card order-1 min-w-0 overflow-hidden p-2">
               <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-white">
-                {photos.length
-                  ? <img key={cur} srcSet={photoSrcSet(photos[cur])} sizes="(min-width: 1024px) 760px, 100vw" src={photos[cur]} alt={alt(cur)} fetchPriority={cur === 0 ? 'high' : 'auto'} decoding="async" className="h-full w-full animate-fadeUp object-cover" />
-                  : <VehicleArt key={cur} category={v.category} color={v.color} {...VIEWS[cur]} className="animate-fadeUp" label={`${v.brand} ${v.model} — ${VIEWS[cur].label}`} />}
+                {from && from.i !== cur && from.i < count && <div key={`was-${from.i}`} className="absolute inset-0" aria-hidden>{photo(from.i)}</div>}
+                <div key={cur} className="gal" data-dir={from?.dir}>{photo(cur)}</div>
                 <div className="absolute left-4 top-4 flex gap-2"><Badge tone={v.condition === 'new' ? 'gold' : 'navy'}>{v.condition === 'new' ? 'New' : `Used · ${v.year}`}</Badge>{v.financeAvailable && <Badge tone="green">Finance available</Badge>}</div>
-                <button onClick={() => setImg((cur - 1 + count) % count)} className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-white text-navy-900" aria-label="Previous image"><ChevronLeft size={18} /></button>
-                <button onClick={() => setImg((cur + 1) % count)} className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-white text-navy-900" aria-label="Next image"><ChevronRight size={18} /></button>
+                <button onClick={() => show((cur - 1 + count) % count, -1)} className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-white text-navy-900" aria-label="Previous image"><ChevronLeft size={18} /></button>
+                <button onClick={() => show((cur + 1) % count, 1)} className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-white text-navy-900" aria-label="Next image"><ChevronRight size={18} /></button>
                 <span className="absolute bottom-3 right-3 rounded-md bg-navy-950/70 px-2.5 py-1 text-xs text-white">{cur + 1} / {count}</span>
               </div>
               <div className="mt-2 grid grid-cols-5 gap-2">
                 {photos.length ? photos.map((src, i) => (
-                  <button key={src} onClick={() => setImg(i)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition', cur === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={`Photo ${i + 1}`}>
+                  <button key={src} onClick={() => show(i, i > cur ? 1 : -1)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition duration-300', cur === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={`Photo ${i + 1}`}>
                     <img src={photoVariant(src, 480) ?? src} alt={alt(i)} className="h-full w-full object-cover" loading="lazy" decoding="async" />
                   </button>
                 )) : VIEWS.map((vw, i) => (
-                  <button key={i} onClick={() => setImg(i)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition', cur === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={vw.label}>
+                  <button key={i} onClick={() => show(i, i > cur ? 1 : -1)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition duration-300', cur === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={vw.label}>
                     <VehicleArt category={v.category} color={v.color} {...vw} />
                   </button>
                 ))}

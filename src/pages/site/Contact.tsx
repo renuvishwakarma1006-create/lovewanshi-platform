@@ -30,10 +30,10 @@ export default function Contact() {
             <h2 className="sr-only">Contact details</h2>
             {[[MapPin, 'Showroom address', state.settings.address], [Phone, 'Phone / WhatsApp', state.settings.phone], [Mail, 'Email', state.settings.email], [Clock, 'Hours', 'Mon – Sat, 9:00 AM – 7:30 PM · Sun, 10:00 AM – 2:00 PM']].map(([I, h, d]) => {
               const Icon = I as typeof MapPin;
-              return <div key={h as string} className="card flex gap-4 p-5 transition"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-navy-900 text-gold-300"><Icon size={18} /></span><div className="min-w-0"><p className="text-xs font-semibold text-ink-faint">{h as string}</p><p className="mt-1 font-medium [overflow-wrap:anywhere]">{d as string}</p></div></div>;
+              return <div key={h as string} data-m="up" className="card flex gap-4 p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-navy-900 text-gold-300"><Icon size={18} /></span><div className="min-w-0"><p className="text-xs font-semibold text-ink-faint">{h as string}</p><p className="mt-1 font-medium [overflow-wrap:anywhere]">{d as string}</p></div></div>;
             })}
             {SOCIAL_CARDS.map((c) => (
-              <a key={c.name} href={c.href} target="_blank" rel="noopener noreferrer" className="card group flex items-center gap-4 p-5 transition">
+              <a key={c.name} href={c.href} target="_blank" rel="noopener noreferrer" data-m="up" className="card group flex items-center gap-4 p-5">
                 <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-white ${c.bg}`}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={c.d} /></svg>
                 </span>
@@ -41,8 +41,8 @@ export default function Contact() {
                 <span className="hidden text-sm text-navy-700 group-hover:underline sm:inline">Follow us →</span>
               </a>
             ))}
-            <a href="https://maps.google.com/?q=Bawdikheda,Madhya+Pradesh" target="_blank" rel="noreferrer" className="group relative block overflow-hidden rounded-xl shadow-lift">
-              <Pic src="/images/showroom.webp" width={631} height={392} loading="lazy" decoding="async" alt="Lovewanshi showroom in Bawdikheda" className="aspect-[16/9] h-auto w-full object-cover transition duration-700" />
+            <a href="https://maps.google.com/?q=Bawdikheda,Madhya+Pradesh" target="_blank" rel="noreferrer" data-m="wipe" className="group relative block overflow-hidden rounded-xl">
+              <Pic src="/images/showroom.webp" width={631} height={392} loading="lazy" decoding="async" alt="Lovewanshi showroom in Bawdikheda" className="aspect-[16/9] h-auto w-full object-cover" />
               <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-md bg-white/90 px-4 py-2 font-display text-sm font-semibold text-navy-900 shadow-card"><MapPin size={15} />Get directions</span>
             </a>
           </div>

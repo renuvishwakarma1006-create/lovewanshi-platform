@@ -107,7 +107,7 @@ export default function ServiceBook() {
     return (
       <section className="container-x py-16 md:py-24">
         <div className="mx-auto max-w-xl rounded-xl border border-line bg-white p-8 text-center shadow-lift">
-          <CheckCircle2 className="mx-auto text-navy-600" size={52} />
+          <CheckCircle2 className="m-check mx-auto text-navy-600" size={52} />
           <h1 className="mt-4 text-4xl leading-tight">Booking received</h1>
           <p className="mt-2 text-ink-soft">Thank you, {f.name.split(' ')[0]}. Our team will call you to confirm your slot.</p>
           <div className="mx-auto mt-6 rounded-2xl bg-surface-muted p-5">

@@ -113,7 +113,7 @@ function YearChart({ rows }: { rows: ReturnType<typeof schedule> }) {
   const H = 210;
   const ticks = [0, 0.5, 1].map((k) => max * k);
   return (
-    <div className="relative">
+    <div className="relative" data-m="chart">
       <div className="flex gap-2">
         <div className="flex h-[210px] flex-col justify-between pb-0 text-right text-xs text-ink-faint">{[...ticks].reverse().map((t) => <span key={t} className="-translate-y-1.5">{inr(Math.round(t), true)}</span>)}</div>
         <div className="relative flex-1">
@@ -124,7 +124,7 @@ function YearChart({ rows }: { rows: ReturnType<typeof schedule> }) {
               return (
                 <button key={r.year} type="button" className="group relative flex h-full flex-1 flex-col justify-end outline-none" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
                   aria-label={`Year ${r.year}: principal ${inr(Math.round(r.principal))}, interest ${inr(Math.round(r.interest))}`}>
-                  <span className={cn('mx-auto flex w-full max-w-[46px] flex-col justify-end gap-[2px] transition-opacity', hover !== null && hover !== i && 'opacity-45')}>
+                  <span style={{ ['--i' as string]: i }} className={cn('c-bar mx-auto flex w-full max-w-[46px] flex-col justify-end gap-[2px] transition-opacity', hover !== null && hover !== i && 'opacity-45')}>
                     <span className="block w-full rounded-t-xl transition-all duration-500" style={{ height: ih, background: C_INTEREST }} />
                     <span className="block w-full transition-all duration-500" style={{ height: ph, background: C_PRINCIPAL }} />
                   </span>

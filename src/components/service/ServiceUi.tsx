@@ -39,7 +39,7 @@ export function EmptyBlock({ icon, title, text, action }: { icon?: ReactNode; ti
 export function SectionHead({ eyebrow, title, sub, action, light }: { eyebrow: string; title: ReactNode; sub?: ReactNode; action?: ReactNode; light?: boolean }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="max-w-2xl">
+      <div className="max-w-2xl" data-m="up">
         <p className={cn('text-sm font-medium', light ? 'text-gold-300' : 'text-gold-700')}>{eyebrow}</p>
         <h2 className={cn('mt-1 text-3xl sm:text-4xl', light && 'text-white')}>{title}</h2>
         {sub && <p className={cn('mt-3 text-base leading-relaxed', light ? 'text-white/75' : 'text-ink-soft')}>{sub}</p>}
@@ -118,7 +118,7 @@ export function BreakdownTable({ b, compact }: { b: PriceBreakdown; compact?: bo
 // ---------------------------------------------------------------- cards
 export function ServiceCard({ s, selected, onToggle, bookHref }: { s: CatalogService; selected?: boolean; onToggle?: () => void; bookHref?: string }) {
   return (
-    <article className={cn('group flex flex-col rounded-xl border bg-white p-5 shadow-card transition', selected ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>
+    <article data-m="card" className={cn('lift group flex flex-col rounded-xl border bg-white p-5 shadow-card', selected ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>
       <div className="flex items-start justify-between gap-3">
         <Wrench size={20} strokeWidth={1.75} className="text-gold-700" />
         <span className="text-xs text-gold-700">{GROUP_LABEL[s.service_group]}</span>
@@ -143,7 +143,7 @@ export function ServiceCard({ s, selected, onToggle, bookHref }: { s: CatalogSer
 export function PackageCard({ p, categoryName, selected, onToggle, bookHref }: { p: ServicePackage; categoryName?: string; selected?: boolean; onToggle?: () => void; bookHref?: string }) {
   const offerActive = p.offer_price !== null && (!p.offer_valid_until || p.offer_valid_until >= new Date().toISOString().slice(0, 10));
   return (
-    <article className={cn('relative flex flex-col overflow-hidden rounded-xl border bg-white p-6 shadow-card', selected ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>
+    <article data-m="turn" className={cn('lift relative flex flex-col overflow-hidden rounded-xl border bg-white p-6 shadow-card', selected ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>
       {offerActive && p.offer_text && <span className="absolute right-4 top-4 rounded-md bg-gold-300 px-2.5 py-1 text-xs font-semibold text-navy-900">{p.offer_text}</span>}
       <Package className="text-gold-600" size={22} />
       <h3 className="plain mt-3 pr-20 text-lg leading-tight">{p.name}</h3>
@@ -181,9 +181,9 @@ export function PartImage({ part, className }: { part: SparePart; className?: st
 export function PartCard({ part, categoryName, onRequest }: { part: SparePart; categoryName?: string; onRequest: () => void }) {
   const price = partPrice(part);
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-card transition">
+    <article data-m="card" className="lift group flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-card">
       <Link to={`/parts/${part.id}`} className="relative block aspect-[4/3] overflow-hidden bg-surface-muted p-3">
-        <PartImage part={part} className="transition duration-500" />
+        <PartImage part={part} className="lift-img" />
         {part.discount_pct > 0 && <span className="absolute left-3 top-3 rounded-md bg-navy-900 px-2.5 py-1 text-xs text-gold-200">{part.discount_pct}% off MRP</span>}
         {part.classification && <span className="absolute right-3 top-3 rounded-md bg-white/90 px-2.5 py-1 text-xs text-navy-800 shadow-card">{part.classification === 'genuine' ? 'Genuine' : 'Aftermarket'}</span>}
       </Link>
@@ -236,7 +236,7 @@ export function RequestPartModal({ open, onClose, part, prefill }: { open: boole
       footer={done ? <Button onClick={close}>Done</Button> : <><Button variant="ghost" onClick={close}>Cancel</Button><Button variant="gold" data-lead-form="spare_part" onClick={submit} disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : null}Send request</Button></>}>
       {done ? (
         <div className="space-y-3 text-center">
-          <CheckCircle2 className="mx-auto text-navy-600" size={40} />
+          <CheckCircle2 className="m-check mx-auto text-navy-600" size={40} />
           <p>Your request number is <b className="font-display text-xl" data-no-translate>{done}</b>.</p>
           <p className="text-sm text-ink-soft">Our parts desk will call or WhatsApp you with availability and price.</p>
           {state.settings.whatsapp && <a href={waText(state.settings.whatsapp, `Namaste, I sent spare part request ${done}.`)} target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><WaIcon size={16} />Follow up on WhatsApp</a>}

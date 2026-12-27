@@ -1,3 +1,4 @@
+import { useFlip } from '@/motion/motion';
 import { useMemo, useState } from 'react';
 import { FINANCE_PAGES } from '@/lib/finance-pages.js';
 import { Link, useParams } from 'react-router-dom';
@@ -85,12 +86,13 @@ export default function FinancePartnersDirectory() {
       && (!type || (type === 'bank' ? isBankType(p.company_type) : type === 'nbfc' ? p.company_type === 'nbfc' : !isBankType(p.company_type) && p.company_type !== 'nbfc'))
       && (!cat || p.categories.includes(cat)));
   }, [dir.data, q, type, cat]);
+  const cards = useFlip<HTMLUListElement>(list.map((p) => p.id).join());
 
   return (
     <>
       <section className="border-b border-line bg-brand-cream">
         <div className="container-x grid gap-10 py-8 md:py-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-          <div className="">
+          <div className="m-seq">
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-sm text-ink-faint"><Link to="/finance" className="hover:text-ink">Finance</Link><ChevronRight size={13} /><span className="text-ink">Finance partners</span></nav>
             <p className="text-sm font-medium text-gold-700">Banks & finance companies</p>
             <h1 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Banks & finance companies <span>for vehicle loans</span></h1>
@@ -102,7 +104,7 @@ export default function FinancePartnersDirectory() {
               <Link to="/inventory" className="btn btn-lg btn-outline">Browse vehicles</Link>
             </div>
           </div>
-          <ul className="hidden grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line lg:grid" aria-hidden>
+          <ul data-m="logos" className="hidden grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line lg:grid" aria-hidden>
             {FIN_CATEGORIES.slice(0, 6).map((c) => { const I = CAT_ICON[c.id]; return (
               <li key={c.id} className="flex items-center gap-3 bg-white px-4 py-3.5 text-base"><I size={20} strokeWidth={1.75} className="text-gold-700" />{lang === 'hi' ? c.hi : c.label}</li>
             ); })}
@@ -120,10 +122,10 @@ export default function FinancePartnersDirectory() {
         {dir.loading && <LoadingBlock label="Loading finance partners…" />}
         {dir.error && <ErrorBlock message={dir.error} onRetry={dir.reload} />}
         {dir.data && (list.length ? (
-          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <ul ref={cards} className="relative grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {list.map((p) => (
               <li key={p.id}>
-                <article className="flex h-full flex-col rounded-xl border border-line bg-white p-5 shadow-card transition">
+                <article data-m="card" data-flip={p.id} className="lift group flex h-full flex-col rounded-xl border border-line bg-white p-5 shadow-card">
                   <div className="flex items-start gap-4">
                     <PartnerLogo p={p} />
                     <div className="min-w-0">
@@ -166,7 +168,7 @@ function Row({ label, value }: { label: string; value: string | null }) {
 function ProductCard({ x }: { x: DirectoryProduct }) {
   const fee = x.processing_fee_pct !== null ? `${+x.processing_fee_pct}% of loan amount` : money(x.processing_fee_amount);
   return (
-    <article className="rounded-2xl border border-line bg-white p-5 shadow-card">
+    <article data-m="card" className="lift rounded-2xl border border-line bg-white p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-display text-xl leading-tight">{x.product_name}</h3>

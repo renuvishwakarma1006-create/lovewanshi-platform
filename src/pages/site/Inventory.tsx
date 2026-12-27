@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useFlip } from '@/motion/motion';
+import { Roll } from '@/motion/parts';
 import { FaqBlock } from '@/components/site/FaqList';
 import { Link, useSearchParams } from 'react-router-dom';
 import { VEHICLE_CATEGORIES } from '@/lib/vehicle-url.js';
@@ -278,6 +280,8 @@ export default function Inventory() {
     </div>
   );
 
+  // cards that stay after a filter or sort glide to their new place
+  const grid = useFlip<HTMLDivElement>(`${view}|${results.map((v) => v.id).join()}`);
   return (
     <>
       <PageHero eyebrow={`${stock.length} vehicles · Bawdikheda, Madhya Pradesh`} title={t('inv.title')} sub={t('inv.sub')}>
@@ -296,7 +300,7 @@ export default function Inventory() {
           </aside>
           <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-ink-soft"><b className="font-display text-lg text-ink">{results.length}</b> {t('inv.results')}</p>
+              <p className="text-sm text-ink-soft"><b className="font-display text-lg text-ink"><Roll>{results.length}</Roll></b> {t('inv.results')}</p>
               <div className="flex items-center gap-2">
                 <button onClick={() => setMobileFilters(true)} className="btn btn-md btn-outline lg:hidden"><SlidersHorizontal size={15} />{t('inv.filters')}{chips.length > 0 && <span className="rounded-md bg-gold-400 px-1.5 text-xs text-navy-900">{chips.length}</span>}</button>
                 <Select value={sort} onChange={(e) => set('sort', e.target.value === 'newest' ? '' : e.target.value)} className="h-10 w-[200px] phone-sm:w-[150px]" aria-label={t('inv.sort')}>
@@ -312,7 +316,7 @@ export default function Inventory() {
             {chips.length > 0 && (
               <div className="mb-5 flex flex-wrap items-center gap-2">
                 {chips.map((c) => (
-                  <button key={c.label} onClick={() => update(c.clear)} className="inline-flex items-center gap-1.5 rounded-md border border-navy-200 bg-white py-1 pl-3 pr-1.5 text-xs font-medium text-navy-900 shadow-sm transition hover:border-navy-400">
+                  <button key={c.label} onClick={() => update(c.clear)} className="inline-flex animate-fadeUp items-center gap-1.5 rounded-md border border-navy-200 bg-white py-1 pl-3 pr-1.5 text-xs font-medium text-navy-900 shadow-sm transition hover:border-navy-400">
                     {c.label}<span className="flex h-5 w-5 items-center justify-center rounded-full bg-navy-50"><X size={11} /></span>
                   </button>
                 ))}
@@ -322,7 +326,7 @@ export default function Inventory() {
             {results.length === 0 ? (
               <div className="card">{!publicReady ? <EmptyState title="Loading vehicles…" /> : state.vehicles.length === 0 ? <EmptyState title="New stock is being added" text="Tell us what you need and we will call you when it arrives." /> : <EmptyState title={t('inv.empty')} text="Try removing a filter or searching for another brand." action={<button onClick={clearAll} className="btn btn-md btn-navy">{t('common.reset')}</button>} />}</div>
             ) : (
-              <div className={cn('grid gap-5', view === 'grid' ? 'sm:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1')}>
+              <div ref={grid} className={cn('relative grid gap-5', view === 'grid' ? 'sm:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1')}>
                 <h2 className="sr-only">{lang === 'hi' ? 'उपलब्ध वाहन' : 'Vehicles in stock'}</h2>
                 {results.map((v, i) => <VehicleCard key={v.id} v={v} layout={view} onFinance={setFinanceFor} priority={i < 2} />)}
               </div>

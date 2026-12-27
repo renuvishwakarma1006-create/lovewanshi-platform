@@ -11,9 +11,9 @@ export function FinanceSteps({ steps }: { steps?: [string, string][] }) {
   const { lang } = useI18n();
   const list = steps ?? FINANCE_STEPS[lang === 'hi' ? 'hi' : 'en'];
   return (
-    <ol className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+    <ol data-m="steps" className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
       {list.map(([h, p], i) => (
-        <li key={h} className="border-t-2 border-gold-300 pt-4">
+        <li key={h} className="m-rule border-t-2 border-gold-300 pt-4">
           <span className="figure text-lg text-gold-700">{i + 1}</span>
           <h3 className="plain mt-1 text-lg text-ink">{h}</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{p}</p>

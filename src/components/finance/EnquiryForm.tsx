@@ -71,7 +71,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
     const wa = state.settings.whatsapp;
     return (
       <div className="space-y-3 py-2 text-center" role="status">
-        <CheckCircle2 className="mx-auto text-navy-600" size={44} />
+        <CheckCircle2 className="m-check mx-auto text-navy-600" size={44} />
         <p className="font-display text-2xl">Enquiry received</p>
         <p>Your enquiry number is <b className="figure text-2xl text-navy-900" data-no-translate>{done}</b></p>
         <p className="mx-auto max-w-md text-sm text-ink-soft">Our finance desk will call you to discuss suitable options. This is an enquiry, not a loan approval — the lender decides eligibility, rates and terms.</p>

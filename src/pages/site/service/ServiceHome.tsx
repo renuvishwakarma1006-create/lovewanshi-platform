@@ -11,6 +11,7 @@ import {
   ErrorBlock, LoadingBlock, PackageCard, PartCard, RequestPartModal, SectionHead, ServiceCard,
 } from '@/components/service/ServiceUi';
 import { fetchParts, fetchTestimonials, useAsync, useCatalog, waText, type SparePart, type Testimonial } from '@/services/serviceCentre';
+import { RoadLines } from '@/components/site/RoadLines';
 import { SplitHero } from '@/components/site/SplitHero';
 
 export default function ServiceHome() {
@@ -66,8 +67,8 @@ export default function ServiceHome() {
               sub="Pick your vehicle type to see the services, packages, spare parts and estimated charges that apply to it." />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {cat.categories.filter((c) => c.published).map((c) => (
-                <Link key={c.id} to={`/service/${c.slug}`} className="card group block overflow-hidden transition-colors hover:border-gold-500">
-                  {c.image_url && <img src={c.image_url} alt={c.name} loading="lazy" className="aspect-[16/9] w-full object-cover" />}
+                <Link key={c.id} to={`/service/${c.slug}`} data-m="card" className="card group block overflow-hidden hover:border-gold-500">
+                  {c.image_url && <span className="lift-edge block overflow-hidden"><img src={c.image_url} alt={c.name} loading="lazy" className="lift-img aspect-[16/9] w-full object-cover" /></span>}
                   <div className="p-5">
                     <p className="font-display text-xl text-ink">{c.name}</p>
                     {c.tagline && <p className="mt-1 text-sm text-ink-faint">{c.tagline}</p>}
@@ -108,12 +109,12 @@ export default function ServiceHome() {
               <SectionHead light eyebrow="Special offers" title={<>Current <span>offers</span></>} />
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {offers.map((p) => (
-                  <Link key={p.id} to={`/service/book?package=${p.id}`} className="rounded-md border border-white/20 p-5 transition-colors hover:border-gold-300">
+                  <Link key={p.id} to={`/service/book?package=${p.id}`} data-m="card" className="rounded-md border border-white/20 p-5 transition-colors hover:border-gold-300">
                     <Sparkles className="text-gold-300" size={18} /><p className="mt-2 font-display text-xl">{p.name}</p><p className="text-sm text-gold-200">{p.offer_text}</p>
                   </Link>
                 ))}
                 {discountedParts.map((p) => (
-                  <Link key={p.id} to={`/parts/${p.id}`} className="rounded-md border border-white/20 p-5 transition-colors hover:border-gold-300">
+                  <Link key={p.id} to={`/parts/${p.id}`} data-m="card" className="rounded-md border border-white/20 p-5 transition-colors hover:border-gold-300">
                     <PackageSearch className="text-gold-300" size={18} /><p className="mt-2 font-display text-xl">{p.name}</p><p className="text-sm text-gold-200">{p.discount_pct}% below MRP</p>
                   </Link>
                 ))}
@@ -147,12 +148,12 @@ export default function ServiceHome() {
         <section className="bg-surface-muted py-16">
           <div className="container-x">
             <SectionHead eyebrow="How it works" title={<>From booking to <span>handover</span></>} />
-            <ol className="grid gap-4 md:grid-cols-4">
+            <ol data-m="steps" className="grid gap-4 md:grid-cols-4">
               {[['Book online', 'Choose your vehicle, the service and a preferred date. You get a booking ID straight away.'],
                 ['We confirm', 'Our team confirms the slot by phone or WhatsApp.'],
                 ['Inspection & quotation', 'We inspect the vehicle and send a quotation with parts, labour and GST shown separately.'],
                 ['Work & handover', 'Track progress online. You receive the final invoice when the work is complete.']].map(([t, d], i) => (
-                <li key={t} className="card p-5">
+                <li key={t} className="m-rule card p-5">
                   <span className="figure text-lg text-gold-700">{i + 1}</span>
                   <p className="mt-1 text-lg font-semibold text-ink">{t}</p><p className="mt-1 text-sm text-ink-soft">{d}</p>
                 </li>
@@ -168,7 +169,7 @@ export default function ServiceHome() {
               <SectionHead eyebrow="Customer feedback" title={<>What our <span>customers say</span></>} />
               <div className="grid gap-4 md:grid-cols-3">
                 {testimonials.map((t, i) => (
-                  <figure key={i} className="card p-6">
+                  <figure key={i} data-m="turn" className="card p-6">
                     <Stars value={t.rating} />
                     <blockquote className="mt-3 text-base leading-relaxed">“{t.comment}”</blockquote>
                     <figcaption className="mt-4 text-sm"><b className="font-medium">{t.name}</b><span className="block text-xs text-ink-faint">{t.vehicle} · {t.category}</span></figcaption>
@@ -182,7 +183,8 @@ export default function ServiceHome() {
         {/* ---------- CTA ---------- */}
         <section className="pb-20 pt-4">
           <div className="container-x">
-            <div className="relative overflow-hidden rounded-xl bg-navy-900 px-6 py-12 text-white sm:px-12">
+            <div data-m="up" data-spot className="relative overflow-hidden rounded-xl bg-navy-900 px-6 py-12 text-white sm:px-12">
+              <span className="spot-light" aria-hidden /><RoadLines />
               <div className="relative flex flex-wrap items-center justify-between gap-6">
                 <div className="max-w-xl">
                   <h2 className="text-3xl leading-tight sm:text-4xl">Ready to book your <span>service?</span></h2>

@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BadgeCheck, Banknote, Calendar, ChevronLeft, ChevronRight, Fuel, Gauge, Heart, MapPin, MessageCircle, Phone, Share2, ShieldCheck, Users, Zap } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
+import { trackVehicleView } from '@/lib/track';
 import { VehicleArt, type Scene } from '@/components/site/VehicleArt';
 import { VehicleCard } from '@/components/site/VehicleCard';
 import { Badge, Card, EmptyState, Modal, Tabs } from '@/components/ui';
@@ -37,6 +38,7 @@ export default function VehicleDetail() {
     const want = `${isHindiPath(pathname) ? '/hi' : ''}${path}`;
     if (decodeURIComponent(pathname).replace(/\/$/, '') !== want) navigate(`${want}${search}${hash}`, { replace: true });
   }, [v, path, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (v && v.status !== 'sold') trackVehicleView(v.id); }, [v?.id, pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const enquiryRef = useRef<HTMLDivElement>(null);
   const [img, setImg] = useState(0);
   const [tab, setTab] = useState<'specs' | 'desc' | 'finance'>('specs');
@@ -140,7 +142,7 @@ export default function VehicleDetail() {
                   return <div key={l as string} className="rounded-xl bg-[#f5f6f8] p-3.5"><Icon size={16} className="text-gold-600" /><p className="mt-2 text-xs text-ink-faint">{l as string}</p><p className="font-semibold">{String(val)}</p></div>;
                 })}
               </div>
-              <Tabs className="mt-6 w-fit" value={tab} onChange={setTab} tabs={[{ id: 'specs', label: 'Specifications' }, { id: 'desc', label: 'Description' }, { id: 'finance', label: 'Finance' }]} />
+              <Tabs className="mt-6 w-fit max-w-full" value={tab} onChange={setTab} tabs={[{ id: 'specs', label: 'Specifications' }, { id: 'desc', label: 'Description' }, { id: 'finance', label: 'Finance' }]} />
               <div className="mt-5">
                 {tab === 'specs' && (
                   <dl className="grid gap-x-8 sm:grid-cols-2">

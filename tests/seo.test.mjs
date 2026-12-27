@@ -333,6 +333,49 @@ const publicText = builtPages.map(readBuilt).join('\n').replace(/<script[\s\S]*?
 check(!existsSync('dist/llms.txt'), 'no special "AI" file is published: AI search uses the normal pages');
 check(!/असली पार्ट्स|साफ़ अनुमान|10,000\+|Quick Approval|100% Genuine|13 finance partners|village pickup|certified/i.test(publicText), 'no unverified claims in the crawlable text of any page, English or Hindi');
 
+// 15. Stage I: missing files are real 404s, nothing unknown is sent to the home page, private pages stay out of Google
+const SCRATCH = ['/no-such-file.txt', '/llms.txt', '/old-photo.jpg', '/images/no-such.webp', '/images/no-such', '/assets/index-old.js', '/brand/no-such.png', '/wp-login.php', '/index.php', '/.env', '/hi/no-such-file.pdf', '/finance/no-such.html'];
+for (const p of SCRATCH) {
+  const r = await fetch(BASE + p, { redirect: 'manual' }); const html = await r.text();
+  check(r.status === 404 && /noindex/.test(robots(html) ?? '') && !/http-equiv="refresh"|<script/i.test(html) && html.includes('href="/inventory"'), `${p}: missing file → 404 with a small noindex page and links`, `${r.status}`);
+}
+for (const p of ['/vehicle/%ZZ', '/%E0%A4%A', '/login/extra', '/signup/x/y', '/welcome/old', '/hi/auth/callback', '/hi/demo']) {
+  const r = await fetch(BASE + p, { redirect: 'manual' });
+  check(r.status === 404 && !r.headers.get('location') && /noindex/.test(r.headers.get('x-robots-tag') ?? ''), `${p}: 404, noindex, not redirected`, `${r.status} ${r.headers.get('location') ?? ''}`);
+}
+for (const p of ['/app', '/app/owner', '/app/customer/profile', '/login', '/signup', '/staff-login', '/verify', '/recover', '/reset-password', '/welcome', '/auth', '/auth/callback', '/demo', '/demo/x', '/app.html', '/404.html']) {
+  const r = await fetch(BASE + p, { redirect: 'manual' });
+  check(r.status === 200 && /noindex/.test(r.headers.get('x-robots-tag') ?? ''), `${p}: private page works and is noindex`, `${r.status} ${r.headers.get('x-robots-tag')}`);
+}
+const vj = JSON.parse(readFileSync('vercel.json', 'utf8'));
+check(!(vj.redirects ?? []).some((r) => r.destination === '/' && /\*|\(/.test(r.source)), 'no catch-all redirect to the home page');
+
+// the sitemap this branch will serve (the function's own code, run here against the live catalogue, read-only)
+const { createClient } = await import('@supabase/supabase-js');
+const keySrc = readFileSync('middleware.js', 'utf8');
+const env = { SUPABASE_URL: keySrc.match(/https:\/\/[a-z]+\.supabase\.co/)[0], SUPABASE_ANON_KEY: keySrc.match(/sb_publishable_[\w-]+/)[0] };
+let serve;
+new Function('createClient', 'Deno', stripTypeScriptTypes(fnSrc).replace(/^import .*$/gm, '').replace(/^export /gm, ''))(createClient, { env: { get: (k) => env[k] }, serve: (f) => { serve = f; } });
+const sm = await (await serve(new Request('https://x/functions/v1/sitemap?hi=path'))).text();
+const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+const badLoc = [];
+for (const l of locs) {
+  const r = await get(l.slice(SITE.length) || '/');
+  if (!l.startsWith(SITE) || r.status !== 200 || /noindex/.test(robots(r.html) ?? '') || /noindex/.test(r.headers.get('x-robots-tag') ?? '') || canon(r.html)?.replace(/\/$/, '') !== l.replace(/\/$/, '')) badLoc.push(`${l} (${r.status}, canonical ${canon(r.html)}, ${robots(r.html)})`);
+}
+check(locs.length > 20 && badLoc.length === 0, `sitemap: all ${locs.length} addresses answer 200, are indexable and are their own canonical`, badLoc.slice(0, 4).join(' | '));
+const inMap = new Set(locs.map((l) => l.slice(SITE.length).replace(/\/$/, '')));
+// pages that are empty today are left out on purpose: the website marks them noindex once it sees there is nothing to show
+const { data: stockNow } = await createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, { auth: { persistSession: false } }).from('vehicles').select('*').neq('status', 'sold');
+const mayBeEmpty = (p) => { const x = p.replace(/^\/hi/, ''); return x === '/parts' || x === '/reviews' || VEHICLE_CATEGORIES.some((c) => x === `/vehicles/${c.slug}` && !inCategory(stockNow ?? [], c).length); };
+const missing = indexable.filter((p) => !inMap.has(p === '/' ? '' : p) && !mayBeEmpty(p));
+check(missing.length === 0 && new Set(locs).size === locs.length, `sitemap: every indexable page that has something to show is listed, none twice`, missing.join(', '));
+check(!locs.some((l) => /\/(app|login|signup|staff-login|verify|recover|reset-password|welcome|auth|demo)(\/|$)|track/.test(l)), 'sitemap: no private page is listed');
+
+// analytics: off, and no Measurement ID written anywhere, unless one is configured for the build
+const built = readdirSync('dist/assets').filter((f) => f.endsWith('.js')).map((f) => readFileSync(`dist/assets/${f}`, 'utf8')).join('\n') + readBuilt('/');
+if (!process.env.VITE_GA4_ID) check(!/["'`]G-[A-Z0-9]{6,12}["'`]/.test(built) && !/<script[^>]+googletagmanager/.test(built), 'analytics: no Measurement ID in the built website');
+
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);

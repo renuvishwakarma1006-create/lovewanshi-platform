@@ -4,7 +4,7 @@
  * to what the signed-in role may see, so these functions never filter by role themselves.
  */
 import { supabase } from '@/lib/supabase';
-import { trackLead, type LeadForm } from '@/lib/track';
+import { trackLead, trackReview, type LeadForm } from '@/lib/track';
 import { lastMonths } from '@/lib/date';
 import type {
   ActivityLog, AppNotification, Bank, Customer, DailyActivity, Employee, Enquiry, EnquiryStatus, FinanceApplication, FinanceStatus,
@@ -194,15 +194,14 @@ const lead = <T,>(form: LeadForm, category: string | undefined, result: T): T =>
 
 export const api = {
   submitEnquiry: async (a: { name: string; phone: string; type: string; message: string; vehicleId?: string; location?: string; budget?: number }) =>
-    lead('vehicle_enquiry', undefined, check(await supabase.rpc('submit_enquiry', { p_name: a.name, p_phone: digits(a.phone), p_type: a.type, p_message: a.message, p_vehicle_id: a.vehicleId ?? null, p_location: a.location ?? null, p_budget: a.budget ?? null }))) as string,
+    lead(a.type === 'general' && !a.vehicleId ? 'general_enquiry' : 'vehicle_enquiry', undefined, check(await supabase.rpc('submit_enquiry', { p_name: a.name, p_phone: digits(a.phone), p_type: a.type, p_message: a.message, p_vehicle_id: a.vehicleId ?? null, p_location: a.location ?? null, p_budget: a.budget ?? null }))) as string,
   submitFinance: async (a: { name: string; phone: string; category: string; vehicleName: string; vehiclePrice: number; loanAmount: number; bankId: string; employment: string; location?: string; info?: string }) =>
-    lead('finance_application', a.category, check(await supabase.rpc('submit_finance_application', { p_name: a.name, p_phone: digits(a.phone), p_vehicle_category: a.category, p_vehicle_name: a.vehicleName, p_vehicle_price: a.vehiclePrice, p_loan_amount: a.loanAmount, p_bank_id: a.bankId, p_employment: a.employment, p_location: a.location ?? null, p_info: a.info ?? null }))) as string,
+    lead('finance_enquiry', a.category, check(await supabase.rpc('submit_finance_application', { p_name: a.name, p_phone: digits(a.phone), p_vehicle_category: a.category, p_vehicle_name: a.vehicleName, p_vehicle_price: a.vehiclePrice, p_loan_amount: a.loanAmount, p_bank_id: a.bankId, p_employment: a.employment, p_location: a.location ?? null, p_info: a.info ?? null }))) as string,
   submitService: async (a: { name: string; phone: string; vehicleType: string; brand: string; model: string; requirement: string; preferredDate: string; location?: string; notes?: string }) =>
     lead('service_request', a.vehicleType, check(await supabase.rpc('submit_service_request', { p_name: a.name, p_phone: digits(a.phone), p_vehicle_type: a.vehicleType, p_brand: a.brand, p_model: a.model, p_requirement: a.requirement, p_preferred_date: a.preferredDate, p_location: a.location ?? null, p_notes: a.notes ?? '' }))) as string,
   submitGold: async (a: { name: string; phone: string; grams: number; loanAmount: number; bankId: string; location?: string }) =>
     lead('gold_loan', undefined, check(await supabase.rpc('submit_gold_lead', { p_name: a.name, p_phone: digits(a.phone), p_gold_grams: a.grams, p_loan_amount: a.loanAmount, p_bank_id: a.bankId || null, p_location: a.location ?? null }))) as string,
-  submitReview: async (a: { name: string; location: string; rating: number; text: string; topic: string }) =>
-    lead('review', undefined, check(await supabase.rpc('submit_review', { p_name: a.name, p_location: a.location, p_rating: a.rating, p_text: a.text, p_topic: a.topic }))),
+  submitReview: async (a: { name: string; location: string; rating: number; text: string; topic: string }) => { const r = check(await supabase.rpc('submit_review', { p_name: a.name, p_location: a.location, p_rating: a.rating, p_text: a.text, p_topic: a.topic })); trackReview(); return r; },
 
   update: async (table: string, id: string, patch: Row, key = 'id') => { check(await supabase.from(table).update(patch).eq(key, rowId(id))); },
   insert: async (table: string, row: Row | Row[]) => { check(await supabase.from(table).insert(row)); },

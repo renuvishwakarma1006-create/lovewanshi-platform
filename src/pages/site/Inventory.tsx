@@ -299,7 +299,7 @@ export default function Inventory() {
               <p className="text-sm text-ink-soft"><b className="font-display text-[18px] text-ink">{results.length}</b> {t('inv.results')}</p>
               <div className="flex items-center gap-2">
                 <button onClick={() => setMobileFilters(true)} className="btn btn-md btn-outline lg:hidden"><SlidersHorizontal size={15} />{t('inv.filters')}{chips.length > 0 && <span className="rounded-full bg-gold-400 px-1.5 text-[10px] text-navy-900">{chips.length}</span>}</button>
-                <Select value={sort} onChange={(e) => set('sort', e.target.value === 'newest' ? '' : e.target.value)} className="h-10 w-[200px]" aria-label={t('inv.sort')}>
+                <Select value={sort} onChange={(e) => set('sort', e.target.value === 'newest' ? '' : e.target.value)} className="h-10 w-[200px] phone-sm:w-[150px]" aria-label={t('inv.sort')}>
                   {SORTS.map(([id, k]) => <option key={id} value={id}>{k.startsWith('inv.') ? t(k as 'inv.sort.newest') : k}</option>)}
                 </Select>
                 <div className="hidden rounded-full bg-white p-1 shadow-card sm:flex">

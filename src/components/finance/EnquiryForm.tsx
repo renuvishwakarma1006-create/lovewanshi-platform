@@ -15,7 +15,7 @@ const inrInput = (v: string) => v.replace(/[^\d]/g, '').slice(0, 10);
 
 /** The common finance enquiry form. Nothing here implies approval; documents are requested later, securely. */
 /** `category` / `condition` pre-select the vehicle kind on the finance help pages (/finance/tractor-loan …). */
-export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condition }: { vehicle?: Vehicle; partnerId?: string; onDone?: () => void; category?: FinCategory; condition?: 'new' | 'used' }) {
+export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condition, callback }: { callback?: boolean; vehicle?: Vehicle; partnerId?: string; onDone?: () => void; category?: FinCategory; condition?: 'new' | 'used' }) {
   const { state } = useStore();
   const s = state.session;
   const [partners, setPartners] = useState<DirectoryPartner[]>([]);
@@ -62,7 +62,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
         vehicle_category: f.category, vehicle_condition: f.condition, vehicle_id: vehicle?.id && /^[0-9a-f-]{36}$/.test(vehicle.id) ? vehicle.id : undefined,
         vehicle_description: f.vehicle.trim(), vehicle_price: price, loan_amount: loan, partner_ids: f.partnerIds, recommend_partners: f.recommend,
         employment_type: f.employment, requirements: f.requirements.trim() || undefined, consent: true,
-      });
+      }, callback);
       setDone(ref); onDone?.();
     } catch (x) { setServerErr(errMessage(x)); } finally { setBusy(false); }
   };
@@ -90,7 +90,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
   ));
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-4">
+    <form onSubmit={submit} noValidate className="grid gap-4" data-lead-form={callback ? 'callback_request' : 'finance_enquiry'}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" required error={errors.name}><Input autoComplete="name" value={f.name} onChange={(e) => set('name', e.target.value)} invalid={!!errors.name} /></Field>
         <Field label="Mobile number" required error={errors.phone}><Input inputMode="tel" autoComplete="tel" maxLength={14} placeholder="98XXX XXXXX" value={f.phone} onChange={(e) => set('phone', e.target.value)} invalid={!!errors.phone} /></Field>

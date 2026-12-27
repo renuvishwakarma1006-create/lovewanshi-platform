@@ -113,10 +113,11 @@ export interface EnquiryInput {
   name: string; phone: string; email?: string; city: string; state: string; vehicle_category: FinCategory; vehicle_condition: 'new' | 'used'; vehicle_id?: string;
   vehicle_description: string; vehicle_price: number; loan_amount: number; partner_ids: string[]; recommend_partners: boolean; employment_type: string; requirements?: string; consent: boolean;
 }
-export async function submitEnquiry(e: EnquiryInput): Promise<string> {
+/** `callback`: sent with a "Request a callback" button (only used to count it separately in the website statistics). */
+export async function submitEnquiry(e: EnquiryInput, callback = false): Promise<string> {
   const { data, error } = await supabase.rpc('submit_finance_enquiry', { p: e });
   if (error) throw error;
-  trackLead('finance_enquiry', e.vehicle_category);
+  trackLead(callback ? 'callback_request' : 'finance_enquiry', e.vehicle_category);
   return data as string;
 }
 

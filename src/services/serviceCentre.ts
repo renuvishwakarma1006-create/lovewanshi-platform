@@ -289,7 +289,9 @@ export async function submitFeedback(ref: string, phone: string, rating: number,
   ok(await supabase.rpc('submit_service_feedback', { p_ref: ref, p_phone: phone, p_rating: rating, p_comment: comment }));
 }
 export async function requestPart(p: { part_id?: string; part_name: string; part_number?: string; category?: string; brand_name?: string; model_name?: string; quantity: number; name: string; phone: string; message?: string }): Promise<string> {
-  return ok(await supabase.rpc('request_spare_part', { p })) as string;
+  const ref = ok(await supabase.rpc('request_spare_part', { p })) as string;
+  trackLead('spare_part', p.category);
+  return ref;
 }
 export async function fetchTestimonials(): Promise<Testimonial[]> {
   const { data, error } = await supabase.rpc('service_testimonials', { p_limit: 9 });

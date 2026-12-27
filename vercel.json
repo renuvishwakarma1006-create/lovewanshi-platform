@@ -9,7 +9,7 @@
       "destination": "https://hmvigwwbphxphrhbyjxn.supabase.co/storage/v1/object/public/:path*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|images/|brand/|fonts/|.*\\.[a-zA-Z0-9]{2,12}$).*)",
       "destination": "/app.html"
     }
   ],
@@ -77,7 +77,7 @@
       ]
     },
     {
-      "source": "/(login|signup|staff-login|verify|recover|reset-password|welcome|app.html)",
+      "source": "/(login|signup|staff-login|verify|recover|reset-password|welcome|app|auth|demo|app.html|404.html)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -86,7 +86,7 @@
       ]
     },
     {
-      "source": "/auth/(.*)",
+      "source": "/(auth|demo)/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

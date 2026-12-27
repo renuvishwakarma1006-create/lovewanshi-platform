@@ -33,6 +33,8 @@ export default defineConfig({
       output: {
         // libraries change rarely: separate files stay cached in visitors' browsers across website updates
         manualChunks(id: string) {
+          // small helpers that every page needs: one file instead of four (each extra file is another wait on a slow phone)
+          if (/\/src\/(lib\/(track\.ts|vehicle-url\.js|format\.ts)|i18n\/(I18nProvider\.tsx|dict\.ts))$/.test(id)) return 'core';
           if (!id.includes('node_modules')) return undefined;
           if (id.includes('@supabase')) return 'vendor-supabase';
           // all icons in one file: otherwise every page that opens later fetches a dozen tiny icon files one after another

@@ -15,6 +15,7 @@ import { ArrowLeft, BadgeCheck, Camera, CheckCircle2, KeyRound, Loader2, Mail, M
 import { AuthLayout } from '../AuthLayout';
 import { Button, Field, Input } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
+import { trackSignUp } from '@/lib/track';
 import { SUPABASE_KEY, SUPABASE_URL, supabase, initialAuthUrl, rememberSession, setRememberSession } from '@/lib/supabase';
 import {
   EMAIL_RE, FormError, FormNote, MIN_PASSWORD, PasswordInput, RESEND_SECONDS,
@@ -292,6 +293,7 @@ export function LiveSignup() {
         setErrs({ form: 'An account with this email already exists. Please log in, or reset your password if you’ve forgotten it.' });
         return;
       }
+      trackSignUp(); // counts the new account in the website statistics (nothing about the person; see lib/track.ts)
       if (!data.session) { setCheckEmail(true); setRound((r) => r + 1); }
     } catch (er) {
       setErrs({ form: /reserved/i.test(String((er as Error)?.message)) ? 'Please use your own email address.' : friendlyAuthError(er) });

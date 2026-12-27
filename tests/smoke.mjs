@@ -27,6 +27,24 @@ try {
     const text = await page.innerText('body');
     check(path(page) === p && text.length > 200 && !/Something went wrong/i.test(text), `public page ${p} renders`);
   }
+  // the header: the logo, menu and buttons never touch each other, on laptops, tablets and phones
+  for (const p of ['/contact', '/hi/contact']) {
+    await page.goto(BASE + p, { waitUntil: 'networkidle' });
+    const touching = [];
+    for (const width of [320, 360, 390, 768, 1024, 1280, 1300, 1340, 1366, 1440, 1536, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(80);
+      const gap = await page.evaluate(() => {
+        const parts = [...document.querySelector('header > div').children].filter((k) => k.getBoundingClientRect().width)
+          .map((k) => [k, ...k.querySelectorAll('*')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 1)).map((r) => [Math.min(...r.map((x) => x.left)), Math.max(...r.map((x) => x.right))]);
+        return Math.min(innerWidth - parts.at(-1)[1], ...parts.slice(1).map((x, i) => x[0] - parts[i][1]));
+      });
+      if (gap < 4) touching.push(`${width}px`);
+    }
+    check(touching.length === 0, `header fits at 12 screen widths (${p})${touching.length ? `: too tight at ${touching.join(', ')}` : ''}`);
+  }
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await page.evaluate(() => localStorage.setItem('lw.lang', 'en')); // opening /hi/… made Hindi the remembered language
   await page.goto(BASE + '/inventory', { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);
   // vehicles from the database, or the "new stock is being added" message when the shop has none listed

@@ -23,7 +23,7 @@ export default function Contact() {
             <h2 className="sr-only">Contact details</h2>
             {[[MapPin, 'Showroom address', state.settings.address], [Phone, 'Phone / WhatsApp', state.settings.phone], [Mail, 'Email', state.settings.email], [Clock, 'Hours', 'Mon – Sat, 9:00 AM – 7:30 PM · Sun, 10:00 AM – 2:00 PM']].map(([I, h, d]) => {
               const Icon = I as typeof MapPin;
-              return <div key={h as string} className="card flex gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lift"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-300"><Icon size={18} /></span><div><p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">{h as string}</p><p className="mt-1 font-medium">{d as string}</p></div></div>;
+              return <div key={h as string} className="card flex gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lift"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-900 text-gold-300"><Icon size={18} /></span><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">{h as string}</p><p className="mt-1 font-medium [overflow-wrap:anywhere]">{d as string}</p></div></div>;
             })}
             <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" className="card group flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_110%,#fdd76b_0%,#f9813a_30%,#d72f7d_60%,#8c3bc4_100%)] text-white">

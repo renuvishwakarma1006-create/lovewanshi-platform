@@ -176,6 +176,14 @@ writeFileSync(join(DIST, 'app.html'), shell
   .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
   .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(NAME)}</title>`));
 
+// dist/404.html: Vercel shows it, with status 404, when a file address does not exist (/old-photo.jpg, /anything.php).
+// Other unknown addresses are answered by middleware.js.
+writeFileSync(join(DIST, '404.html'), `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Page not found | ${esc(NAME)}</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FAF8F2;color:#202522;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box}a{color:#073B32;margin:0 8px;line-height:2.2}</style></head>
+<body><main><h1>Page not found</h1><p lang="hi">पेज नहीं मिला</p><p><a href="/">Home</a> <a href="/inventory">Vehicles for sale</a> <a href="/contact">Contact</a> <a href="/hi" lang="hi">हिंदी</a></p></main></body></html>
+`);
+
 async function get(pathAndQuery, body) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${pathAndQuery}`, {
     method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(20000),

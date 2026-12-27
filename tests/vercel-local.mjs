@@ -84,6 +84,7 @@ const server = createServer(async (req, res) => {
     const target = fileFor(fill(r.destination, params));
     if (target) return send(req, res, 200, readFileSync(target), TYPES[extname(target)] ?? 'text/html');
   }
-  send(req, res, 404, Buffer.from('Not found'), 'text/plain');
+  // 6. nothing matched: Vercel serves the site's 404.html with status 404
+  send(req, res, 404, readFileSync(join(DIST, '404.html')), 'text/html; charset=utf-8');
 });
 server.listen(PORT, () => console.log(`Vercel-like local server on http://localhost:${PORT}`));

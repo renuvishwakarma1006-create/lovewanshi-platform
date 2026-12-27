@@ -10,7 +10,8 @@
 //   - service category, finance company and spare-part pages: published → normal page; unknown → 404
 //   - sign-in, account and dashboard addresses              → normal page (already noindex; dashboards need a login)
 //   - any other address                                     → 404 Not Found
-//   - files (images, scripts, robots.txt, sitemap…)          → not checked here at all
+//   - files (images, scripts, robots.txt, sitemap…)          → not checked here at all: a file that does not exist gets
+//     Vercel's own 404 with dist/404.html (the app fallback in vercel.json uses the same pattern, so it never answers for files)
 // 404/410 answers still open the website for people (the app shows its "not found" or "no longer available" page),
 // are marked noindex and are cached for 5 minutes. Nothing is ever redirected to the home page.
 // If the database is slow or down, or anything here fails, the page is served normally (fail open): a real page is
@@ -30,6 +31,7 @@ export const config = { matcher: ['/((?!assets/|images/|brand/|fonts/|.*\\.[a-zA
 export const ROUTES = {
   pages: ['/', '/inventory', '/finance', '/finance-partners', '/privacy', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', '/faq', ...VEHICLE_CATEGORIES.map((c) => `/vehicles/${c.slug}`), ...FINANCE_PAGES.map((f) => `/finance/${f.slug}`)],
   private: ['/login', '/signup', '/staff-login', '/verify', '/recover', '/reset-password', '/auth', '/welcome', '/app', '/demo'],
+  privateFolders: ['/auth', '/app', '/demo'], // only these have addresses below them
   dynamic: { '/vehicle': 'vehicle', '/service': 'service', '/finance-partners': 'partner', '/parts': 'part' },
 };
 
@@ -93,10 +95,10 @@ export function classify(pathname) {
   const hi = p === '/hi' || p.startsWith('/hi/');
   if (hi) p = p.slice(3) || '/';
   if (ROUTES.pages.includes(p)) return { type: 'page' };
-  if (ROUTES.private.some((x) => p === x || p.startsWith(`${x}/`))) return { type: hi ? 'unknown' : 'private' };
+  if (ROUTES.private.includes(p) || ROUTES.privateFolders.some((x) => p.startsWith(`${x}/`))) return { type: hi ? 'unknown' : 'private' };
   for (const [prefix, type] of Object.entries(ROUTES.dynamic)) {
     const m = p.match(new RegExp(`^${prefix}/([^/]+)$`));
-    if (m) return { type, key: decodeURIComponent(m[1]) };
+    if (m) { try { return { type, key: decodeURIComponent(m[1]) }; } catch { return { type: 'unknown' }; } } // broken %-codes
   }
   return { type: 'unknown' };
 }

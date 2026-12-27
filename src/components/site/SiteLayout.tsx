@@ -1,10 +1,13 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { stripHindi } from '@/lib/seo';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppButton } from './WhatsAppButton';
 import { MixTitle } from '@/components/ui/MixTitle';
+import { analyticsEnabled } from '@/lib/track';
+
+const AnalyticsConsent = lazy(() => import('./AnalyticsConsent'));
 
 export function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -32,6 +35,7 @@ export function SiteLayout() {
       <main className={stripHindi(pathname) === '/' ? 'relative -mt-[80px] min-h-[100svh] flex-1' : 'min-h-[100svh] flex-1'}><Outlet /></main>
       <Footer />
       <WhatsAppButton />
+      {analyticsEnabled && <Suspense fallback={null}><AnalyticsConsent /></Suspense>}
     </div>
   );
 }

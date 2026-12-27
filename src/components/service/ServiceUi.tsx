@@ -233,7 +233,7 @@ export function RequestPartModal({ open, onClose, part, prefill }: { open: boole
 
   return (
     <Modal open={open} onClose={close} title={done ? 'Request received' : 'Request this part'} subtitle={done ? undefined : 'We check availability and send you a quotation. No payment is taken online.'}
-      footer={done ? <Button onClick={close}>Done</Button> : <><Button variant="ghost" onClick={close}>Cancel</Button><Button variant="gold" onClick={submit} disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : null}Send request</Button></>}>
+      footer={done ? <Button onClick={close}>Done</Button> : <><Button variant="ghost" onClick={close}>Cancel</Button><Button variant="gold" data-lead-form="spare_part" onClick={submit} disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : null}Send request</Button></>}>
       {done ? (
         <div className="space-y-3 text-center">
           <CheckCircle2 className="mx-auto text-navy-600" size={40} />

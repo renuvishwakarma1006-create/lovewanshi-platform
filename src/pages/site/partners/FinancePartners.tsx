@@ -331,7 +331,7 @@ export function FinancePartnerProfile() {
         </aside>
       </div>
       <Modal open={enquire.open} onClose={() => setEnquire({ open: false })} size="lg" title={enquire.callback ? 'Request a callback' : 'Apply for finance'} subtitle={`Preferred partner: ${p.display_name}`}>
-        <FinanceEnquiryForm partnerId={p.id} />
+        <FinanceEnquiryForm partnerId={p.id} callback={enquire.callback} />
       </Modal>
     </>
   );

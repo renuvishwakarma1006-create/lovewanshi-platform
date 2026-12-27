@@ -53,23 +53,28 @@ need(readFileSync(join(DIST, 'robots.txt'), 'utf8').includes(`Sitemap: ${SEO.sit
 // 4. hosting rules: every address must still reach the app (this is what broke on 25 Dec 2026)
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
 need(!vercel.cleanUrls, 'vercel.json: cleanUrls breaks the app fallback — do not enable it');
-need((vercel.rewrites ?? []).some((r) => r.source === '/(.*)' && r.destination === '/app.html'), 'vercel.json: the "/(.*) → /app.html" fallback rewrite is missing');
+const { classify, config: mw } = await import('../middleware.js');
+const { pathToRegexp } = await import('path-to-regexp');
+// the fallback answers for every address except files, exactly the addresses middleware.js checks: a missing file is then a real 404
+const fallback = mw.matcher[0];
+need((vercel.rewrites ?? []).some((r) => r.source === fallback && r.destination === '/app.html'), 'vercel.json: the app fallback rewrite (→ /app.html, same pattern as the matcher in middleware.js) is missing');
+need(existsSync(join(DIST, '404.html')) && readFileSync(join(DIST, '404.html'), 'utf8').includes('noindex'), 'dist/404.html (the page for missing files) is missing or not noindex');
 need(existsSync(join(DIST, 'app.html')) && readFileSync(join(DIST, 'app.html'), 'utf8').includes('<div id="root"></div>'), 'dist/app.html (the app fallback page) is missing or not an empty app shell');
 for (const a of assets) need(readFileSync(join(DIST, 'app.html'), 'utf8').includes(a), `app.html: does not load ${a}`);
 const last = (vercel.rewrites ?? []).at(-1);
-need(last && last.source === '/(.*)', 'vercel.json: the app fallback must be the last rewrite');
+need(last && last.source === fallback, 'vercel.json: the app fallback must be the last rewrite');
 
 // 5. every address the app has is known to the server's status check (middleware.js), so it is never answered 404
-const { classify } = await import('../middleware.js');
+const reaches = pathToRegexp(fallback);
 const app = readFileSync('src/App.tsx', 'utf8');
 const { VEHICLE_CATEGORIES } = await import('../src/lib/vehicle-url.js');
 // category pages accept only the known category names; any other parameter is tested with a placeholder
 const { FINANCE_PAGES } = await import('../src/lib/finance-pages.js');
 const sample = (path) => (path === 'vehicles/:slug' ? `/vehicles/${VEHICLE_CATEGORIES[0].slug}` : path === 'finance/:slug' ? `/finance/${FINANCE_PAGES[0].slug}` : `/${path.replace(/:[a-zA-Z]+/g, 'x').replace(/\*$/, 'x')}`);
 for (const [, path] of app.matchAll(/^ {4}<Route path="([^"]+)"/gm)) if (path !== '*') {
-  for (const p of [sample(path), `/hi${sample(path)}`]) need(classify(p).type !== 'unknown', `middleware.js does not know the website page ${p} (add it to ROUTES)`);
+  for (const p of [sample(path), `/hi${sample(path)}`]) need(reaches.test(p) && classify(p).type !== 'unknown', `middleware.js does not know the website page ${p} (add it to ROUTES)`);
 }
-for (const [, path] of app.matchAll(/^ {8}<Route path="([^"]+)"/gm)) if (path !== 'hi?') need(classify(sample(path)).type !== 'unknown', `middleware.js does not know the address /${path} (add it to ROUTES)`);
+for (const [, path] of app.matchAll(/^ {8}<Route path="([^"]+)"/gm)) if (path !== 'hi?') need(reaches.test(sample(path)) && classify(sample(path)).type !== 'unknown', `middleware.js does not know the address /${path} (add it to ROUTES)`);
 need(existsSync('middleware.js'), 'middleware.js is missing');
 
 if (problems.length) {

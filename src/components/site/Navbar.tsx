@@ -82,13 +82,14 @@ export function Navbar() {
   return (
     <>
       <header className={cn('sticky top-0 z-50 transition-all duration-300', overHero ? 'bg-transparent' : 'bg-white/90 shadow-[0_10px_30px_-18px_rgba(7,59,50,.45)] backdrop-blur-md')}>
-        <div className="mx-auto flex h-[80px] w-full max-w-[1480px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
-          <Logo />
-          <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
+        <div className="mx-auto flex h-[80px] w-full max-w-[1480px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 tight:gap-2 tight:px-6">
+          {/* small phones: a slightly smaller logo, so it never runs under the buttons (one more button when signed in) */}
+          <span className={cn('inline-flex shrink-0', s ? 'phone:[zoom:.82] phone-sm:[zoom:.66]' : 'phone:[zoom:.92] phone-sm:[zoom:.78]')}><Logo /></span>
+          <nav className="hidden items-center gap-0.5 xl:flex tight:gap-0" aria-label="Main">
             {menus.map((m) => (
               <div key={m.label} className="relative" onMouseEnter={() => m.items && setDrop(m.label)} onMouseLeave={() => setDrop(null)}>
                 <NavLink to={m.to} end={m.to === '/'}
-                  className={cn('flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2.5 font-display text-[14px] 2xl:px-[15px] 2xl:text-[14.5px] transition', isActive(m) ? 'bg-navy-900 font-semibold text-white shadow-[0_10px_22px_-10px_rgba(7,59,50,.8)]' : 'font-medium text-ink hover:text-navy-600')}
+                  className={cn('flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2.5 font-display text-[14px] tight:px-2 tight:text-[13.5px] 2xl:px-[15px] 2xl:text-[14.5px] transition', isActive(m) ? 'bg-navy-900 font-semibold text-white shadow-[0_10px_22px_-10px_rgba(7,59,50,.8)]' : 'font-medium text-ink hover:text-navy-600')}
                   aria-haspopup={m.items ? 'menu' : undefined} aria-expanded={m.items ? drop === m.label : undefined}>
                   {m.label}{m.items && <ChevronDown size={15} className={cn('transition', drop === m.label && 'rotate-180')} />}
                 </NavLink>
@@ -107,13 +108,13 @@ export function Navbar() {
               </div>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 phone:gap-1">
             <button onClick={() => setSearch(true)} className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-white/70" aria-label="Search vehicles"><Search size={21} /></button>
             <span className="hidden md:block"><LanguageSwitch /></span>
             {s ? (
               <div className="relative">
-                <button onClick={() => setUserMenu((u) => !u)} className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 text-[13px] font-semibold" aria-expanded={userMenu}>
-                  <Avatar name={s.name} size={30} src={s.avatarUrl} /><span className="hidden max-w-[110px] truncate md:inline">{s.name.split(' ')[0]}</span>
+                <button onClick={() => setUserMenu((u) => !u)} className="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 text-[13px] font-semibold phone:border-0 phone:pr-1 xl:pr-1" aria-label={s.name} aria-expanded={userMenu}>
+                  <Avatar name={s.name} size={30} src={s.avatarUrl} /><span className="hidden max-w-[110px] truncate md:inline xl:hidden">{s.name.split(' ')[0]}</span>
                 </button>
                 {userMenu && (
                   <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-line bg-white py-1 shadow-lift animate-fadeUp">
@@ -127,7 +128,7 @@ export function Navbar() {
             ) : (
               <Link to="/login" className="hidden h-10 w-10 items-center justify-center rounded-full border border-line bg-white/80 text-navy-900 transition hover:bg-white sm:flex" aria-label={t('nav.login')} title={t('nav.login')}><User size={18} /></Link>
             )}
-            <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" className="btn hidden h-12 gap-2.5 bg-navy-900 pl-5 pr-2 font-display text-[14.5px] text-white shadow-[0_12px_26px_-12px_rgba(7,59,50,.9)] hover:bg-navy-800 lg:inline-flex">
+            <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" className="btn hidden h-12 gap-2.5 bg-navy-900 pl-5 pr-2 tight:gap-2 tight:pl-4 font-display text-[14.5px] text-white shadow-[0_12px_26px_-12px_rgba(7,59,50,.9)] hover:bg-navy-800 lg:inline-flex">
               {lang === 'hi' ? 'पूछताछ करें' : 'Enquiry Now'} <ArrowRight size={16} /><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#25d366] text-[#063b2b]"><WaIcon size={17} /></span>
             </a>
             <button className="rounded-full p-2 text-navy-900 hover:bg-gold-100 xl:hidden" onClick={() => setOpen((o) => !o)} aria-label="Open menu" aria-expanded={open}>{open ? <X size={24} /> : <Menu size={24} />}</button>

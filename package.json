@@ -10,7 +10,8 @@
     "typecheck": "tsc -b",
     "test:smoke": "node tests/smoke.mjs",
     "serve:vercel": "node tests/vercel-local.mjs",
-    "test:seo": "node tests/seo.test.mjs"
+    "test:seo": "node tests/seo.test.mjs",
+    "test:analytics": "node tests/analytics.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

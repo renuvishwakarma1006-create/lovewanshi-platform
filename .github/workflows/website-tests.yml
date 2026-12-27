@@ -11,6 +11,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# the tests only read the code
+permissions:
+  contents: read
+
 concurrency:
   group: website-tests-${{ github.ref }}
   cancel-in-progress: true
@@ -34,7 +38,7 @@ jobs:
         run: |
           npx vite --port 5173 --strictPort > vite.log 2>&1 &
           npx --yes wait-on http://localhost:5173 --timeout 60000
-      - name: Browser test (30 checks)
+      - name: Browser test (public pages, sign-in guards, header)
         run: npm run test:smoke
       - name: Serve the built site the way Vercel does (redirects, headers, middleware)
         run: |
@@ -42,6 +46,8 @@ jobs:
           npx --yes wait-on http://localhost:4173 --timeout 60000
       - name: Technical SEO checks (canonicals, hreflang, noindex, vehicle 404/410, redirects)
         run: npm run test:seo
+      - name: Website statistics (consent, events, no personal data; Google and the database are mocked)
+        run: npm run test:analytics
       - name: Show the website log if something failed
         if: failure()
         run: cat vite.log vercel-local.log || true

@@ -133,7 +133,7 @@ export default function ServiceBook() {
         <h1 className="mt-2 text-[38px] leading-tight sm:text-[48px]">Book a <span className="font-elegant italic">service</span></h1>
         <p className="mt-2 max-w-xl text-ink-soft">Fill in your details and vehicle. You will receive a booking ID immediately; we confirm the time by phone or WhatsApp.</p>
       </div>
-      <form noValidate onSubmit={submit} className="container-x mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
+      <form noValidate onSubmit={submit} data-lead-form="service_booking" className="container-x mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <fieldset className="rounded-[22px] border border-line bg-white p-5 shadow-card sm:p-6">
             <legend className="px-1 font-serif text-[20px]">Your details</legend>

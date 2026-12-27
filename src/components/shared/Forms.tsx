@@ -74,7 +74,7 @@ export function EnquiryForm({ vehicle, compact, onDone }: { vehicle?: Vehicle; c
   };
   if (done) return <SuccessPanel title="Enquiry sent successfully" id={done} text="A member of our team will call you back on the number you gave." />;
   return (
-    <form onSubmit={submit} className="grid gap-4" noValidate>
+    <form onSubmit={submit} className="grid gap-4" noValidate data-lead-form={f.values.type === 'general' && !vehicle ? 'general_enquiry' : 'vehicle_enquiry'}>
       <div className={compact ? 'grid gap-4' : 'grid gap-4 sm:grid-cols-2'}>
         <Field label={t('common.name')} error={f.errors.name} required><Input value={f.values.name} onChange={f.set('name')} invalid={!!f.errors.name} placeholder="e.g. Ramesh Patel" autoComplete="name" /></Field>
         <Field label={t('common.mobile')} error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} placeholder="98XXX XXXXX" inputMode="numeric" maxLength={10} leading={<span className="text-xs font-semibold">+91</span>} /></Field>
@@ -118,7 +118,7 @@ export function ServiceForm({ onDone }: { onDone?: () => void }) {
   };
   if (done) return <SuccessPanel title="Service appointment requested" id={done} text={`We will confirm your slot for ${new Date(f.values.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} by phone.`} />;
   return (
-    <form onSubmit={submit} className="grid gap-4" noValidate>
+    <form onSubmit={submit} className="grid gap-4" noValidate data-lead-form="service_request">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t('common.name')} error={f.errors.name} required><Input value={f.values.name} onChange={f.set('name')} invalid={!!f.errors.name} /></Field>
         <Field label="Contact number" error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} inputMode="numeric" maxLength={10} leading={<span className="text-xs font-semibold">+91</span>} /></Field>
@@ -164,7 +164,7 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
   };
   if (done) return <SuccessPanel title="Gold loan enquiry received" id={done} text="Our finance desk will call you to arrange a valuation with the bank or finance company." />;
   return (
-    <form onSubmit={submit} className="grid gap-4" noValidate>
+    <form onSubmit={submit} className="grid gap-4" noValidate data-lead-form="gold_loan">
       <div className={cn('grid gap-4', hero ? 'grid-cols-1 gap-3' : 'sm:grid-cols-2')}>
         <Field label={t('common.name')} error={f.errors.name} required><Input value={f.values.name} onChange={f.set('name')} invalid={!!f.errors.name} placeholder={hero ? 'Full name' : undefined} leading={hero ? <User size={16} className="text-navy-700" /> : undefined} /></Field>
         <Field label={t('common.mobile')} error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} inputMode="numeric" maxLength={10} leading={hero ? <span className="flex items-center gap-1.5 text-xs font-semibold"><Phone size={15} className="text-navy-700" />+91</span> : <span className="text-xs font-semibold">+91</span>} /></Field>

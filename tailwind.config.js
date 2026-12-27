@@ -54,5 +54,9 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [({ addVariant }) => {
+    addVariant('tight', '@media (min-width: 1280px) and (max-width: 1359.98px)'); // small laptops: the full menu shows but has little room
+    addVariant('phone', '@media (max-width: 429.98px)');
+    addVariant('phone-sm', '@media (max-width: 359.98px)');
+  }],
 };

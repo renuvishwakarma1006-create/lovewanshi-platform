@@ -61,6 +61,8 @@
 
 **C2: what GA4 tracking measures once it is switched on**
 
+*(Reworked in Stage I. The current list is in `docs/ANALYTICS_SETUP_GUIDE.md`.)*
+
 | Event | When it is sent |
 |---|---|
 | `page_view` | Every public page, sent once, with the page's own title and the language |
@@ -1140,3 +1142,164 @@ Loading speed was not measured again in this stage.
 
 - Stage I was not started.
 - No merge, deployment, external submission, contact, or database or DNS change.
+
+---
+
+## Stage I: Analytics, conversion tracking and technical corrections (completed 27 December 2026, awaiting approval)
+
+Branch `seo-enterprise` only. Nothing was merged, deployed or changed in the database, DNS or repository settings.
+
+### 1. Analytics: what was found and what changed
+
+**Finding: the Measurement ID is missing**, so no statistics run today. No ID was invented. The setup steps are in **`docs/ANALYTICS_SETUP_GUIDE.md`**.
+
+The tracking written in Stage B was reviewed. It was never switched on, so none of these problems affected a visitor. All are fixed:
+
+| Problem found | Now |
+|---|---|
+| Google's script would have added the real page address to every event by itself, including a booking reference such as `/service/track?ref=…` | Every event carries an address rebuilt from the list of public pages, without the query. Unknown addresses are reported only as `/not-found` |
+| It loaded for every visitor without asking | Loads only after the visitor presses **Allow** |
+| It loaded during page start | Waits until the page has loaded and the browser is idle |
+| Campaign labels (`utm_…`) were dropped, so shared links could not be compared | Kept, unless the value looks like a phone number or email |
+| "Share on WhatsApp" was counted as contacting the business | Not counted |
+| Callback, spare-part and registration were not separate; button presses were not counted | Added (below) |
+
+### 2. Conversions
+
+Button presses and received enquiries are separate events. An enquiry counts only after the database accepts it.
+
+| Asked for | Button | Success |
+|---|---|---|
+| Phone | `phone_click` | (Google cannot know whether a call happened) |
+| WhatsApp | `whatsapp_click` | (same) |
+| Vehicle enquiry | `form_send_click` | `vehicle_enquiry_sent` |
+| Finance enquiry | `form_send_click` | `finance_enquiry_sent` |
+| Gold-loan enquiry | `form_send_click` | `gold_loan_enquiry_sent` |
+| Service centre | `form_send_click` | `service_enquiry_sent` |
+| Callback request | `form_send_click` | `callback_request_sent` |
+| Registration | none: account pages are never measured | `sign_up`, sent on the next public page |
+| Also | | `parts_request_sent`, `general_enquiry_sent`, `review_submitted`, `view_item` (vehicle viewed) |
+
+Every received enquiry also sends one `generate_lead`. That is the one to count.
+
+The sign-up page got **one line**, which leaves a mark in the visitor's own browser. The sign-up process itself is unchanged.
+
+### 3. Reporting
+
+The guide has the monthly table, the formulas for the conversion rates, where to find each number, and how to see **which pages and sources bring genuine customers**: compare Google's landing pages and sources with the enquiries you mark as genuine in the Owner dashboard, and ask "How did you find us?" on every call.
+
+### 4. Technical corrections
+
+| Item | Before | Now |
+|---|---|---|
+| Unknown page addresses | 404 (Stage C) | 404, and still not redirected to the home page |
+| Unknown **file** addresses (`/x.txt`, `/wp-login.php`, `/.env`, old images and scripts) | "200 OK" with the app page | **404** with a small page and links (new `404.html`) |
+| Broken `%` codes in an address | 200 | 404 |
+| Addresses below sign-in pages (`/login/anything`) | 200 | 404 |
+| `/app`, `/auth`, `/demo` and below: "noindex" header | Missing on some | On all of them |
+| Header at 1280 px | "Home" 52 px over the logo | 39 px free |
+| Header for **signed-in** customers | Buttons over the logo on phones up to 412 px; tight or overlapping up to 1920 px | Fits everywhere. On wide screens only the picture shows; the name is in its menu |
+| Header at 320 px | Logo under the search button | Fits; the logo is slightly smaller on small phones |
+| Contact email and Inventory sort box at 320 px | Cut off at the edge | Fit |
+
+The header was measured at **33 widths from 320 to 1920 px**, in English and Hindi, signed in (simulated) and out: 132 combinations, 31 problems before, **0** now. 24 pages at 12 widths: 288 combinations, **0** with sideways scrolling or cut-off content.
+
+**Sitemap:** the new sitemap's own code was run against the live stock list. Every address in it answers 200, can be indexed, and names itself as the main address. No private page is in it. Pages that are empty today (reviews, spare parts, vehicle types without stock) are left out, and all 18 were confirmed "noindex" in a browser.
+
+### 5. Privacy and consent
+
+- A small question, "May we count your visit?", with two equal buttons. It appears **only once an ID is set**, never covers the Call / WhatsApp bar, and hides while someone types in a form.
+- The answer can be changed on the Privacy page. Saying no removes Google's cookies.
+- The Privacy page text (English and Hindi) now describes exactly what is counted. It also appears only once an ID is set.
+- No other tracking tool was added. What is collected and why: guide, section 5.
+- India's data-protection rules: notice and consent duties are [reported to start about 13 May 2027](https://www.legal500.com/firms/237811-saga-legal/c-india/news-and-developments/the-privacy-timer-starts-now-analysing-the-dpdp-rules-and-its-18-month-countdown). Asking first already follows the advice lawyers generally give. This is not legal advice.
+
+### 6. GitHub repository security review
+
+**No secret or password was found.** Checked: every commit with the gitleaks scanner, plus a search of the full history for service keys, database addresses, tokens, private keys and mail passwords. The scanner's 4 hits are all the Supabase *publishable* key, which every visitor's browser receives by design. No customer data, database export or `.env` file was ever committed.
+
+**What the public can read today**
+- The full source code, database structure and security rules.
+- The staff ID pattern and the owner-setup steps in `README.md`. They give no access, but help someone guess what to try.
+- Internal reports in `docs/`, including open questions about the business.
+- One personal Gmail address, as the author of a commit.
+
+**Not visible to me** (GitHub refused these to my connection): collaborators, repository secrets, webhooks, deploy keys. Please look at them yourself under **Settings**.
+
+**Other findings**
+1. `sharp`, a tool that resizes photos during the build, has a known high-severity weakness. It never runs for visitors and handles only your own photos, so the risk is low. Suggested: update to 0.35.6 as its own small change, then compare the photos. The parts that visitors receive: **0 known weaknesses**.
+2. The test workflow could use GitHub's default permissions. It is now limited to reading the code.
+3. `main` has no protection against a mistaken push.
+4. The wiki is on and unused.
+
+**Recommendation: make the repository private, but first settle the Vercel question below.**
+
+| Topic | What to know |
+|---|---|
+| **Vercel (most important)** | For private repositories, Vercel deploys a commit [only if its author has access to the Vercel project](https://vercel.com/docs/git). On the free Hobby plan the author must be the **owner** of the Vercel account. 68 of the 69 commits carry the assistant's no-reply address, so **new deployments could be blocked**. The website already online would stay online |
+| How to solve it | On **Hobby**: commits must carry the name and email linked to your GitHub account. On **Pro**: the author must be a team member, and paid seats apply. Check your plan under Vercel → Settings → Billing |
+| Vercel's access | GitHub → Settings → Applications → Vercel must keep access to this repository |
+| GitHub Actions (the tests) | Free for public repositories. Private: GitHub Free includes a monthly allowance, given as [2,000 minutes](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) or a [money value](https://docs.github.com/en/billing/concepts/product-billing/github-actions). A test run took about 2 minutes before this stage, so this should be enough |
+| Protections lost on GitHub Free | [Secret scanning](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/detect-secret-leaks/enable-secret-scanning) and [branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) need a paid plan on private repositories |
+| Who needs access | You (owner), the Vercel app, the Claude app. Nobody else was found to need it |
+| [Effects of the change](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) | Existing forks stay public: there are 0. Stars are lost: there are 0. Copies already made by others or by search engines cannot be recalled |
+| Website and automations | Nothing in the code reads files from the public repository, so visitors and n8n are not affected |
+
+**Suggested order, when you decide**
+1. Check the Vercel plan and settle whose name is on commits.
+2. Merge and deploy this branch first, while everything works as today.
+3. GitHub → Settings → General → Danger Zone → **Change visibility → Private**.
+4. Push one small change to a test branch. Check that Vercel builds it and the tests run.
+5. If Vercel refuses, change it back to public and nothing is lost except time.
+
+The visibility was **not** changed.
+
+### 7. Tests
+
+| Check | Result |
+|---|---|
+| Production build, TypeScript, build checker | ✅ The checker now also confirms that the 404 page exists and that every website address still opens |
+| SEO suite | ✅ **409/409** (40 new: missing files, private pages, sitemap, no Measurement ID in the build) |
+| **Analytics suite (new)**: `npm run test:analytics` | ✅ **42/42**: consent, page views, clicks, 7 forms (mistake, failed send, success), registration, private pages |
+| Enquiry forms | ✅ Mocked. The test blocks every other database write and fails if one is tried: none was |
+| **No personal details** | ✅ Forms were filled with a made-up name, phone, email, village, message, registration number, amounts and password. None appeared in anything handed to Google, in any form tested |
+| Browser smoke test | ✅ 38/38 on the build and 38/38 on the dev server (2 new: header at 12 widths, English and Hindi) |
+| Header, 132 combinations | ✅ 0 problems |
+| 24 pages × 12 widths | ✅ 0 problems |
+| Phone layout, 3 phones × 10 pages | ✅ 30/30 |
+| Lighthouse on `/contact` and `/privacy` | SEO 100, accessibility 100 |
+| Build with a made-up ID | ✅ No request to Google before "Allow", one after; on the next page it is made only after the page has loaded |
+
+The new suite also runs in GitHub's automatic tests.
+
+**Speed, before → after** (slow-phone setting, runs alternated, middle value of 3):
+
+| Page | Main content visible | Page size |
+|---|---|---|
+| Home | 2.60 s → 2.49 s | 827 → 832 KB |
+| Inventory | 3.62 s → 3.81 s | 531 → 536 KB |
+| Tractors | 3.97 s → 4.02 s | 532 → 535 KB |
+| Finance | 4.04 s → 3.86 s | 535 → 538 KB |
+
+These differences are smaller than the difference between two runs of the same page, so there is **no measurable change**. A first version added two small files to every page; they were joined into one before the Tractors and Finance runs above. Home and Inventory were measured with the first version. With an ID set, Google's own script (not measured here) loads after the page, and only for visitors who allow it.
+
+Known and unchanged: on a phone, `/finance` sometimes moves slightly when the font arrives (0.08; Google's limit is 0.1). The previous version does the same.
+
+### 8. Not verified
+
+- **Google's side.** Google's script cannot be reached from here. The tests check everything the website hands to it, using a made-up ID. The first real check is step D of the guide.
+- **Missing-file 404 on Vercel itself.** Tested on the local copy of Vercel's rules, and [Vercel's documentation](https://vercel.com/docs/routing/custom-404-pages) describes the same behaviour. The preview needs your Vercel sign-in. Your check: open the preview address with `/anything.txt` at the end. It should say "Page not found".
+- **A real signed-in session** in the header. The account button was simulated, so no account was used.
+
+### 9. What I need from you
+
+1. **Google Analytics:** create the property and add the ID (guide, section 1).
+2. **Privacy text:** ask your adviser to read it before switching on.
+3. **Repository:** private or public, and which Vercel plan you have.
+4. **`sharp` update:** yes or no.
+5. Still open from earlier: opening hours; district, tehsil and pin code; confirmed lenders; whether a Google profile exists; "Certified" in the tractor listing; "Main pachore Road"; the gold-loan consent proposal; the sitemap function at go-live; approval to merge.
+
+### 10. Not done
+
+- Stage J was not started.
+- No merge, deployment, DNS, database, permission or repository-visibility change. No form was sent to the real database, and no account was created.

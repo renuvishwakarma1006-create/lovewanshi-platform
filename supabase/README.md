@@ -2,6 +2,8 @@
 
 Supabase project: **lovewanshi-platform** (`hmvigwwbphxphrhbyjxn`). Every migration in `migrations/` is applied there, in file-name order. Each file starts with a comment explaining what it changes.
 
+`proposed/` holds changes that wait for the owner's approval. **They are not applied.** See [docs/DATABASE_MIGRATION_REVIEW.md](../docs/DATABASE_MIGRATION_REVIEW.md).
+
 There is no demo data. The database holds the vehicle listings (32 starter examples loaded at launch, to be replaced with real stock), the finance-partner directory, the service catalogue, the `settings` row and the nine fixed staff slots (`MGR-001` and `EMP-001` … `EMP-007`, plus `OWN-001` for the owner), with no accounts until they are activated.
 
 ## Who sees what (row-level security)

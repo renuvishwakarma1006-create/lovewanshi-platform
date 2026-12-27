@@ -1,6 +1,7 @@
 // Banking & finance partners — Supabase data layer (migration 20261223000009_finance_partners.sql).
 // The public reads only public.finance_directory(), which returns verified, published information.
 import { supabase } from '@/lib/supabase';
+import { guarded } from '@/lib/formPass';
 import { trackLead } from '@/lib/track';
 import { errMessage as baseErr } from '@/services/serviceCentre';
 
@@ -115,7 +116,7 @@ export interface EnquiryInput {
 }
 /** `callback`: sent with a "Request a callback" button (only used to count it separately in the website statistics). */
 export async function submitEnquiry(e: EnquiryInput, callback = false): Promise<string> {
-  const { data, error } = await supabase.rpc('submit_finance_enquiry', { p: e });
+  const { data, error } = await guarded('finance_enquiry', supabase.rpc('submit_finance_enquiry', { p: e }));
   if (error) throw error;
   trackLead(callback ? 'callback_request' : 'finance_enquiry', e.vehicle_category);
   return data as string;

@@ -2,6 +2,7 @@
 # 1. Production build: TypeScript check, SEO page files and the build safety check (same as Vercel's build).
 # 2. The 30-check browser test (public pages, sign-in guards, dashboards protected).
 # 3. Technical SEO checks on the built site served like Vercel (tests/seo.test.mjs).
+# 4. Database access checks on a throwaway PostgreSQL inside the runner (tests/db). Never connects to the real project.
 # A failure turns the commit red on GitHub and GitHub emails the person who pushed it.
 name: Website tests
 
@@ -48,6 +49,13 @@ jobs:
         run: npm run test:seo
       - name: Website statistics (consent, events, no personal data; Google and the database are mocked)
         run: npm run test:analytics
+      - name: Form protection checks (bot-check service, notification links; everything outside is mocked)
+        run: npm run test:forms
+      - name: Database access checks (throwaway database in this runner, invented data)
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createuser --superuser "$USER"
+          PGHOST=/var/run/postgresql PGUSER="$USER" npm run test:db
       - name: Show the website log if something failed
         if: failure()
         run: cat vite.log vercel-local.log || true

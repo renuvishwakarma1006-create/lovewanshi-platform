@@ -1,0 +1,397 @@
+// Database access tests on a throwaway LOCAL PostgreSQL server (never the real project).
+// Builds a database from supabase/migrations, adds invented people, applies supabase/proposed on top
+// and checks who can do what. Then it runs every rollback and applies everything again.
+//
+//   PGHOST=/var/run/postgresql PGUSER=postgres npm run test:db
+//
+// Nothing is sent anywhere: the network function of the test database only writes down what would be sent.
+import { execFile, execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SB = join(HERE, '../../supabase');
+const host = process.env.PGHOST || 'localhost';
+if (!(host.startsWith('/') || ['localhost', '127.0.0.1', '::1'].includes(host)) || process.env.DATABASE_URL) {
+  console.error('These tests create and drop databases, so they run only on a local server.'); process.exit(2);
+}
+const DB = 'lw_security_test';
+const base = ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1'];
+const sync = (db, args) => execFileSync('psql', [...base, '-d', db, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
+const admin = (sql, db = DB) => sync(db, ['-c', sql]).trim();
+const file = (path, db = DB) => sync(db, ['-f', path]);
+
+let pass = 0; const failed = [];
+const ok = (name, cond, info = '') => { if (cond) { pass++; if (process.env.VERBOSE) console.log('  ok  ' + name); } else { failed.push(name); console.log(`  FAIL ${name}${info ? ' → ' + String(info).slice(0, 220) : ''}`); } };
+const section = (t) => console.log('\n' + t);
+
+/** Runs SQL the way the website's API does. who: 'anon', 'service' or an account number 1..9. */
+const uid = (n) => `c0000000-0000-0000-0000-00000000000${n}`;
+let ipSeq = 0;
+const nextIp = () => `198.51.${100 + Math.floor(++ipSeq / 250)}.${1 + (ipSeq % 250)}`;
+function prefix(who, headers = {}) {
+  const h = { 'cf-connecting-ip': headers.ip ?? nextIp(), ...(headers.pass ? { 'x-form-pass': headers.pass } : {}) };
+  const role = who === 'anon' ? 'anon' : who === 'service' ? 'service_role' : 'authenticated';
+  return `select set_config('request.jwt.claim.sub', '${typeof who === 'number' ? uid(who) : ''}', false), set_config('request.headers', '${JSON.stringify(h)}', false); set role ${role};`;
+}
+function as(who, sql, headers) {
+  return new Promise((res) => execFile('psql', [...base, '-d', DB, '-c', prefix(who, headers), '-c', sql], { encoding: 'utf8' }, (e, out, err) => {
+    res({ ok: !e, out: out.split('\n').slice(1).join('\n').trim(), err: (err || '').split('\n').filter((l) => /ERROR/.test(l)).join(' ').replace(/^ERROR:\s*/, '') });
+  }));
+}
+const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+const enquiry = (phone, msg = 'Please call me about a tractor', name = 'Ramesh Test') => `select public.submit_enquiry(${q(name)}, ${q(phone)}, 'purchase', ${q(msg)})`;
+const finance = (phone, o = {}) => `select public.submit_finance_enquiry(${q(JSON.stringify({ name: 'Ramesh Test', phone, city: 'Pachore', state: 'Madhya Pradesh', vehicle_category: 'tractor', vehicle_condition: 'used', vehicle_description: 'Test tractor', vehicle_price: 500000, loan_amount: 300000, partner_ids: [], recommend_partners: true, employment_type: 'farmer', consent: true, ...o }))})`;
+const booking = (phone, o = {}) => `select public.submit_service_booking(${q(JSON.stringify({ name: 'Ramesh Test', phone, category: admin('select slug from public.service_categories where published order by sort limit 1'), brand_name: 'Mahindra', model_name: '575', service_summary: 'Oil change', preferred_date: new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10), problem: 'x', ...o }))})`;
+const gold = (phone, g = 20, l = 50000) => `select public.submit_gold_lead('Ramesh Test', ${q(phone)}, ${q(g)}::numeric, ${l}, null::uuid, 'X')`;
+const part = (phone, o = {}) => `select public.request_spare_part(${q(JSON.stringify({ name: 'Ramesh Test', phone, part_name: 'Air filter', quantity: 1, ...o }))})`;
+const CONSENT = 'I agree to be contacted by LOVEWANSHI ENTERPRISES AND AUTO DEALER about this enquiry.';
+const goldC = (phone, c = 'true', text = CONSENT, v = '2026-12-27', g = 20, l = 50000) => `select public.submit_gold_lead('Ramesh Test', ${q(phone)}, ${q(g)}::numeric, ${l}, null::uuid, 'X', ${c}::boolean, ${text === null ? 'null' : q(text)}, ${v === null ? 'null' : q(v)})`;
+
+const migrations = (d) => readdirSync(d).filter((f) => f.endsWith('.sql')).sort();
+const proposed = migrations(join(SB, 'proposed'));
+const SNAP = `select md5(string_agg(t, '|' order by t)) from (
+  select 'c' || id || name || phone || coalesce(email,'') || status || coalesce(employee_id::text,'') || joined_at t from public.customers union all
+  select 'e' || id || ref || customer_id || coalesce(employee_id::text,'') || status || message from public.enquiries union all
+  select 'f' || id || ref || customer_id || coalesce(profile_id::text,'') || name || phone || status || vehicle_price || loan_amount from public.finance_enquiries union all
+  select 'g' || id || ref || customer_id || gold_grams || loan_amount || status from public.gold_leads union all
+  select 'n' || id || recipient_role || coalesce(recipient_id::text,'') || title || body || coalesce(link,'') || read from public.notifications union all
+  select 'l' || id || kind || amount || coalesce(limit_before::text,'') || coalesce(limit_after::text,'') from public.rc_ledger union all
+  select 'a' || id || sanctioned_limit || coalesce(valid_to::text,'') || status from public.rc_accounts) x`;
+const POLICIES = `select tablename || '|' || policyname || '|' || cmd || '|' || roles::text || '|' || coalesce(qual,'') || '|' || coalesce(with_check,'') from pg_policies order by 1`;
+const FIG = (a) => `select sanctioned || '/' || outstanding || '/' || available || '/' || recovered || '/' || pending_recovery from private.rc_figures('${a}')`;
+
+// ================================================================= build
+section('Building the test database');
+sync('postgres', ['-c', `drop database if exists ${DB}`]); sync('postgres', ['-c', `create database ${DB}`]);
+file(join(HERE, 'shim.sql'));
+for (const f of migrations(join(SB, 'migrations')))
+  execFileSync('psql', [...base, '-d', DB], { input: readFileSync(join(SB, 'migrations', f), 'utf8').replace(/^create extension if not exists pg_(net|cron).*$/gm, ''), stdio: ['pipe', 'ignore', 'pipe'] });
+file(join(HERE, 'seed.sql'));
+// a small RC history made with the functions as they are today
+const P1 = admin('select id from public.finance_partners order by sort limit 1'), P2 = admin('select id from public.finance_partners order by sort offset 1 limit 1');
+const RC = (await as(1, `select public.rc_create_account('${P1}', 'ZZ TEST RC', 1000000, current_date - 5)`)).out;
+const RC2 = (await as(1, `select public.rc_create_account('${P2}', 'ZZ TEST RC 2', 500000, current_date - 5)`)).out;
+await as(1, `select public.rc_set_access('${P1}', 'a0000000-0000-0000-0000-000000000001', null, true, true, true, true)`);
+await as(1, `select public.rc_record('${RC}', 'utilization', 200000, current_date - 4)`);
+const figBefore = admin(FIG(RC));
+const rowsBefore = admin(SNAP), polBefore = admin(POLICIES).split('\n');
+const schemaDump = () => admin(`select string_agg(x, E'\\n' order by x) from (
+  select 'fn ' || n.nspname || '.' || p.oid::regprocedure::text || ' ' || md5(pg_get_functiondef(p.oid)) || ' ' || coalesce((select string_agg(u::text, ',' order by u::text) from unnest(p.proacl) u), '') x from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private') and p.prokind = 'f'
+  union all select 'col ' || table_schema || '.' || table_name || '.' || column_name || ' ' || data_type || ' ' || is_nullable from information_schema.columns where table_schema in ('public','private')
+  union all select 'con ' || conrelid::regclass || ' ' || conname || ' ' || regexp_replace(pg_get_constraintdef(oid), '\\s+', ' ', 'g') from pg_constraint where connamespace::regnamespace::text in ('public','private')
+  union all select 'idx ' || indexdef from pg_indexes where schemaname in ('public','private')
+  union all select 'trg ' || pg_get_triggerdef(oid) from pg_trigger where not tgisinternal
+  union all select 'grt ' || c.oid::regclass || ' ' || coalesce((select string_agg(u::text, ',' order by u::text) from unnest(c.relacl) u), '') from pg_class c where relnamespace::regnamespace::text in ('public','private') and relkind in ('r','v')
+  union all select 'job ' || name from cron.job) s`);
+const schemaBefore = schemaDump();
+for (const f of proposed) file(join(SB, 'proposed', f));
+console.log(`  ${admin('show server_version')}; ${migrations(join(SB, 'migrations')).length} migrations + ${proposed.length} proposed`);
+
+section('Existing data and rules');
+ok('no existing customer, enquiry, finance, gold, notification or RC row changed', admin(SNAP) === rowsBefore);
+const polAfter = admin(POLICIES).split('\n');
+const changedPol = polAfter.filter((p) => !polBefore.includes(p)).map((p) => p.split('|').slice(0, 2).join('|'));
+ok('only the two notification write policies are different', polAfter.length === polBefore.length && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages', changedPol.join());
+ok('row level security is on for every public table', admin(`select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`) === '0');
+
+// ================================================================= 1. customer ownership
+section('1. Customer data ownership');
+const seen = async (who) => (await as(who, `select (select count(*) from public.customers) || '/' || (select count(*) from public.enquiries) || '/' || (select count(*) from public.finance_enquiries) || '/' || (select count(*) from public.gold_leads) || '/' || (select count(*) from public.service_bookings) || '/' || (select count(*) from public.interactions)`)).out;
+ok('an earlier unconfirmed link gives no access', (await seen(8)) === '0/0/0/0/0/0', await seen(8));
+ok('the earlier link is kept for the owner to review', admin(`select count(*) from private.customer_link_review`) === '1');
+ok('an account without requests sees nothing', (await seen(9)) === '0/0/0/0/0/0');
+
+let r = await as(9, enquiry('9000000002', 'I want to buy a tractor'));
+ok('a signed-in customer can send an enquiry', r.ok && /^ENQ-/.test(r.out), r.err); const ref9 = r.out;
+ok('the account sees exactly its own enquiry', (await as(9, 'select string_agg(ref, \',\') from public.enquiries')).out === ref9, (await as(9, 'select string_agg(ref, \',\') from public.enquiries')).out);
+ok('the account sees no loan request, gold lead or booking of anyone else', (await seen(9)) === '1/1/0/0/0/1', await seen(9));
+r = await as(9, finance('9000000002')); const fin9 = r.out;
+ok('the account sees exactly its own loan request', r.ok && (await as(9, 'select string_agg(ref, \',\') from public.finance_enquiries')).out === fin9, r.err);
+ok('the account cannot open an older loan request by its ID', (await as(9, `select count(*) from public.finance_enquiries where customer_id = 'd0000000-0000-0000-0000-000000000002'`)).out === '0');
+ok('the older customer record is not taken over', admin(`select coalesce(account_id::text, 'none') from public.customers where id = 'd0000000-0000-0000-0000-000000000002'`) === 'none');
+ok('the older record keeps its own requests', admin(`select count(*) from public.enquiries where customer_id = 'd0000000-0000-0000-0000-000000000002'`) === '1');
+
+r = await as(8, enquiry('9111111111', 'First request from account eight'));
+await as('anon', enquiry('9111111111', 'Later request without signing in', 'Someone Else'));
+await as('anon', finance('9111111111', { name: 'Someone Else' }));
+ok('a later request without sign-in never appears in an account', (await seen(8)) === '1/1/0/0/0/1', await seen(8));
+ok('it is saved in a separate staff record', admin(`select count(*) from public.customers where phone = '9111111111'`) === '2');
+ok('two requests without sign-in from one number share one staff record', admin(`select count(distinct customer_id) from (select customer_id from public.enquiries e join public.customers c on c.id = e.customer_id and not c.is_account and c.phone = '9111111111' union all select customer_id from public.finance_enquiries f join public.customers c on c.id = f.customer_id and not c.is_account and c.phone = '9111111111') x`) === '1');
+const bk = await as(8, booking('9111111111')); const bkRef = bk.out;
+ok('a signed-in booking belongs to the account', bk.ok && (await as(8, 'select string_agg(ref, \',\') from public.service_bookings')).out === bkRef, bk.err);
+ok('another account cannot see that booking', (await as(9, 'select count(*) from public.service_bookings')).out === '0');
+ok('another account cannot track it without the number', !/"status"/.test((await as(9, `select public.track_service_booking('${bkRef}')`)).out));
+ok('the owner of the booking tracks it without typing the number', /"status"/.test((await as(8, `select public.track_service_booking('${bkRef}')`)).out));
+ok('a visitor sees no customer table at all', !(await as('anon', 'select * from public.customers')).out);
+
+const own9 = admin(`select id from public.customers where account_id = '${uid(9)}'`);
+for (const [what, set] of [['mobile number', `phone = '9000000009'`], ['assigned employee', `employee_id = 'b0000000-0000-0000-0000-000000000002'`], ['status', `status = 'purchased'`], ['source', `source = 'referral'`],
+  ['owner account', `account_id = '${uid(8)}'`], ['record type', 'is_account = false'], ['joining date', `joined_at = now() - interval '1 year'`], ['record ID', 'id = gen_random_uuid()']]) {
+  r = await as(9, `update public.customers set ${set} where id = '${own9}'`);
+  ok(`a customer cannot change: ${what}`, !r.ok, r.out);
+}
+r = await as(9, `update public.customers set name = 'Account Nine', email = 'nine@test.invalid', location = 'Pachore' where id = '${own9}' returning name`);
+ok('a customer can correct their own name, email and location', r.out === 'Account Nine', r.err);
+r = await as(9, `update public.customers set name = 'x' where id = 'd0000000-0000-0000-0000-000000000002' returning id`);
+ok('a customer cannot change another record', r.out === '' && admin(`select name from public.customers where id = 'd0000000-0000-0000-0000-000000000002'`) === 'Cust B');
+for (const [what, sql] of [['customer link', `customer_id = 'd0000000-0000-0000-0000-000000000002'`], ['role', `role = 'owner'`], ['phone verification', 'phone_verified = true'], ['email verification', 'email_verified = false'], ['account status', 'is_active = false']])
+  ok(`a customer cannot change the profile field: ${what}`, !(await as(9, `update public.profiles set ${sql} where id = '${uid(9)}'`)).ok);
+r = await as(9, `update public.profiles set phone = '9000000001' where id = '${uid(9)}'`);
+ok('typing another number in the profile gives no access', (await seen(9)) === '1/1/1/0/0/1', await seen(9));
+admin(`update auth.users set phone = '919000000001', phone_confirmed_at = now() where id = '${uid(9)}'`);
+ok('even a verified number does not open an older record by itself', (await seen(9)) === '1/1/1/0/0/1' && admin(`select account_id is null from public.customers where id = 'd0000000-0000-0000-0000-000000000001'`) === 't', await seen(9));
+
+r = await as(1, 'select count(*) from public.customer_link_candidates()');
+ok('the owner gets the list of possible matches', Number(r.out) >= 2, r.out || r.err);
+for (const w of [2, 4, 6, 8, 'anon']) ok(`only the owner sees that list (${w})`, !(await as(w, 'select * from public.customer_link_candidates()')).ok);
+admin(`insert into auth.users (id, email, email_confirmed_at) values ('c0000000-0000-0000-0000-000000000010', 'u10@test.invalid', now())`);
+const link = (how, account = 'c0000000-0000-0000-0000-000000000010') => `select public.confirm_customer_link('${account}', 'd0000000-0000-0000-0000-000000000002', ${q(how)})`;
+for (const w of [2, 4, 6, 9, 'anon']) ok(`only the owner can confirm a link (${w})`, !(await as(w, link('Checked the ID card in the shop'))).ok);
+ok('the owner must write how the person was checked', !(await as(1, link('ok'))).ok);
+r = await as(1, link('Checked the ID card in the shop'));
+ok('the owner can confirm a link', r.ok, r.err);
+admin(`insert into auth.users (id, email, email_confirmed_at) values ('c0000000-0000-0000-0000-000000000012', 'u12@test.invalid', now())`);
+r = await as(1, link('Checked the ID card in the shop', 'c0000000-0000-0000-0000-000000000012'));
+ok('a record that belongs to an account cannot be given to another one', !r.ok && /cannot be linked/.test(r.err), r.err);
+ok('an account with its own record is not merged silently', /already has its own/.test((await as(1, link('Checked the ID card in the shop', uid(9)))).err));
+ok('the confirmed account now sees its older requests', admin(`begin; set local role authenticated; select set_config('request.jwt.claim.sub', 'c0000000-0000-0000-0000-000000000010', true); select count(*) from public.enquiries; rollback;`).split('\n').pop() === '1');
+ok('the confirmation is written in the activity log', admin(`select count(*) from public.activity_logs where action like 'confirmed the customer account link%'`) === '1');
+
+ok('staff can still add a customer', (await as(4, `insert into public.customers (name, phone, employee_id) values ('Walk In', '9222222222', 'b0000000-0000-0000-0000-000000000001')`)).ok);
+ok('staff cannot create a record that belongs to an account', !(await as(4, `insert into public.customers (name, phone, account_id, is_account) values ('X Y', '9222222223', '${uid(9)}', true)`)).ok);
+ok('two staff records cannot share a number (as today)', !(await as(4, `insert into public.customers (name, phone) values ('Walk In Two', '9222222222')`)).ok);
+ok('an employee can update the status of their own customer', (await as(4, `update public.customers set status = 'active' where phone = '9222222222' returning 1`)).out === '1');
+ok('an employee of another team cannot', (await as(5, `update public.customers set status = 'lead' where phone = '9222222222' returning 1`)).out === '');
+ok('a manager sees the team’s customers only', (await as(2, `select bool_and(employee_id = 'b0000000-0000-0000-0000-000000000001') from public.customers`)).out === 't');
+ok('the owner sees every customer', (await as(1, 'select count(*) from public.customers')).out === admin('select count(*) from public.customers'));
+r = await as('anon', finance('9000000001', { email: 'other@test.invalid' }));
+ok('an email typed without sign-in is kept with that request only', r.ok && admin(`select coalesce(email, 'none') from public.customers where id = 'd0000000-0000-0000-0000-000000000001'`) === 'none' && admin(`select email from public.finance_enquiries where ref = ${q(r.out)}`) === 'other@test.invalid', r.err);
+admin(`insert into auth.users (id, email, email_confirmed_at) values ('c0000000-0000-0000-0000-000000000011', 'u11@test.invalid', now())`);
+admin(`begin; set local role authenticated; select set_config('request.jwt.claim.sub', 'c0000000-0000-0000-0000-000000000011', true); ${enquiry('9333333331')}; commit;`);
+admin(`delete from auth.users where id = 'c0000000-0000-0000-0000-000000000011'`);
+ok('deleting an account keeps its requests for staff', admin(`select count(*) from public.enquiries e join public.customers c on c.id = e.customer_id where c.phone = '9333333331' and c.account_id is null and c.is_account`) === '1');
+ok('a customer can save a vehicle and get notifications under the own record', (await as(8, `select private.my_recipient_id() = private.my_customer_id()`)).out === 't');
+
+// ================================================================= 2. notifications
+section('2. Notifications');
+const n8 = admin(`select id from public.customers where account_id = '${uid(8)}'`);
+admin(`insert into public.notifications (recipient_role, recipient_id, title, body, kind, link) values ('customer', '${n8}', 'For eight', 'x', 'finance', '/app/customer/finance'), ('customer', '${own9}', 'For nine', 'x', 'finance', null)`);
+const note = (t) => admin(`select id from public.notifications where title = ${q(t)} limit 1`);
+ok('a customer reads own notifications', (await as(8, `select count(*) from public.notifications where title = 'For eight'`)).out === '1');
+ok('a customer does not see another customer’s notification', (await as(8, `select count(*) from public.notifications where title = 'For nine'`)).out === '0');
+ok('a customer marks an own notification as read', (await as(8, `update public.notifications set read = true where id = '${note('For eight')}' returning 1`)).out === '1');
+ok('not another customer’s', (await as(8, `update public.notifications set read = true where id = '${note('For nine')}' returning 1`)).out === '' && admin(`select read from public.notifications where id = '${note('For nine')}'`) === 'f');
+ok('not one that is addressed to every customer', (await as(8, `update public.notifications set read = true where id = '${note('For every customer')}' returning 1`)).out === '' && admin(`select read from public.notifications where id = '${note('For every customer')}'`) === 'f');
+for (const col of [`title = 'x'`, `body = 'x'`, `link = '/app/customer/finance'`, `link = null`, `recipient_id = '${own9}'`, `recipient_role = 'owner'`, `kind = 'alert'`, `created_at = now()`, `read = false`])
+  for (const w of [8, 1, 2, 4]) {
+    const id = { 8: note('For eight'), 1: note('Owner note'), 2: note('Owner note'), 4: note('Employee note') }[w];
+    r = await as(w, `update public.notifications set ${col} where id = '${id}' returning 1`);
+    ok(`account ${w} cannot change a notification: ${col.split(' ')[0]}`, !r.ok || r.out === '', r.out);
+  }
+ok('nobody can delete a notification through the website', !(await as(8, `delete from public.notifications where id = '${note('For eight')}'`)).ok);
+ok('staff can still mark their own as read', (await as(4, `update public.notifications set read = true where title = 'Employee note' returning 1`)).out === '1' && (await as(1, `update public.notifications set read = true where title = 'Owner note' returning 1`)).out === '1');
+const send = (role, id, linkTo, title = 'Hello') => `insert into public.notifications (recipient_role, recipient_id, title, body, kind, link) values ('${role}', ${id ? q(id) : 'null'}, ${q(title)}, 'x', 'message', ${linkTo === null ? 'null' : q(linkTo)})`;
+const E1 = 'b0000000-0000-0000-0000-000000000001', E2 = 'b0000000-0000-0000-0000-000000000002', M1 = 'a0000000-0000-0000-0000-000000000001';
+ok('a manager can message an employee of the own team', (await as(2, send('employee', E1, null))).ok);
+ok('a manager can send the “enquiry assigned” message', (await as(2, send('employee', E1, '/app/employee/enquiries'))).ok);
+ok('a manager can write to the owner', (await as(2, send('owner', null, '/app/owner/reports'))).ok);
+ok('a manager cannot message another team', !(await as(2, send('employee', E2, null))).ok);
+ok('a manager cannot message every employee, a customer or a bank', !(await as(2, send('employee', null, null))).ok && !(await as(2, send('customer', n8, null))).ok && !(await as(2, send('bank', P1, null))).ok);
+ok('the owner can message a manager, an employee and a customer', (await as(1, send('manager', M1, null))).ok && (await as(1, send('employee', E2, null))).ok && (await as(1, send('customer', n8, '/app/customer/finance'))).ok);
+for (const w of [4, 6, 8, 'anon']) ok(`account ${w} cannot send notifications`, !(await as(w, send('owner', null, null))).ok);
+const badLinks = ['https://example.com', 'http://example.com', '//example.com', '/\\example.com', 'javascript:void(0)', ' javascript:void(0)', 'JaVaScRiPt:void(0)', 'data:text/html,x', 'vbscript:x', 'file:///x', 'mailto:x@test.invalid',
+  '/app/owner/../../login', '/app/owner//x', '/login', '/', '', '/app', '/app/admin/x', '/application/owner', '/app/owner/x?next=https://example.com', '/app/owner/x#y', '/app/owner/%2e%2e', '/app/owner/x y', '/app/owner/enquiries\n//example.com', '/app/owner@example.com', '\t/app/owner/enquiries', '/app/owner/' + 'a'.repeat(200)];
+for (const l of badLinks) {
+  r = await as(1, send('owner', null, l)); const r2 = await as(2, send('owner', null, l));
+  ok(`link refused: ${JSON.stringify(l).slice(0, 44)}`, !r.ok && !r2.ok, r.out);
+}
+ok('a link into another role’s dashboard is refused', !(await as(2, send('employee', E1, '/app/owner/reports'))).ok);
+let tableOk = true; for (const l of badLinks) { try { sync(DB, ['-c', `insert into public.notifications (recipient_role, title, body, kind, link) values ('owner', 'direct', 'x', 'alert', ${q(l)})`]); tableOk = false; } catch { /* refused */ } }
+ok('the table refuses the same links from any writer', tableOk);
+admin(`select private.notify('owner', null, 'Server note', 'x', 'alert', 'https://example.com')`);
+ok('a server notification with a wrong link is kept, without the link', admin(`select coalesce(link, 'none') from public.notifications where title = 'Server note'`) === 'none');
+ok('every link used by the database code is accepted', admin(`select bool_and(private.dashboard_link_ok(l)) from unnest(array['/app/bank/applications/${uid(1)}','/app/bank/enquiries','/app/bank/rc/${uid(1)}','/app/customer/service','/app/employee/finance-leads/${uid(1)}','/app/employee/follow-ups','/app/manager/cases','/app/manager/rc','/app/owner/automation','/app/owner/banks?tab=rc','/app/owner/finance/enquiries/${uid(1)}','/app/owner/service-centre?tab=feedback','/app/owner/service-centre/bookings/${uid(1)}']) l`) === 't');
+admin(`select public.automation_claim('test', '[]')`);
+admin(`update public.automation_settings set mode = 'live'`);
+admin(`select public.automation_claim('test', jsonb_build_array(jsonb_build_object('channel','in_app','recipient_role','employee','recipient_id','${E1}','title','From n8n','body','x','link','/app/employee/follow-ups','kind','alert','dedupe_key','t1')))`);
+ok('automation notifications still arrive with their link', admin(`select link from public.notifications where title = 'From n8n'`) === '/app/employee/follow-ups');
+
+// ================================================================= 3. forms
+section('3. Public forms');
+const count = (t) => Number(admin(`select count(*) from public.${t}`));
+const forms = { enquiries: enquiry, finance_enquiries: finance, service_bookings: booking, spare_part_enquiries: part, gold_leads: goldC };
+let k = 0;
+for (const [t, f] of Object.entries(forms)) {
+  const phone = `94000000${String(++k).padStart(2, '0')}`, ip = nextIp(), before = count(t), ev = admin('select count(*) from public.automation_events'), no = count('notifications');
+  const a = await as('anon', f(phone), { ip }), ev1 = admin('select count(*) from public.automation_events'), no1 = count('notifications');
+  const b = await as('anon', f(phone), { ip });
+  ok(`${t}: a visitor can send the form`, a.ok && count(t) === before + 1, a.err);
+  ok(`${t}: the same request again gives the same reference and nothing new`, b.out === a.out && count(t) === before + 1 && admin('select count(*) from public.automation_events') === ev1 && count('notifications') === no1, b.out + b.err);
+  ok(`${t}: staff are notified once`, no1 > no && Number(ev1) >= Number(ev));
+}
+{
+  const ip = nextIp(), before = count('enquiries');
+  const all = await Promise.all(Array.from({ length: 12 }, () => as('anon', enquiry('9400000050', 'Twelve taps at once'), { ip })));
+  ok('twelve identical requests at the same moment save one enquiry', count('enquiries') === before + 1 && new Set(all.map((x) => x.out)).size === 1, count('enquiries') - before);
+}
+const flood = async (n, make, who = 'anon') => { const out = []; for (let i = 0; i < n; i++) { const [sql, h] = make(i); out.push(await as(who, sql, h)); } return out; };
+let f = await flood(9, (i) => [enquiry('9400000060', `Different message ${i}`), { ip: nextIp() }]);
+ok('one number: 6 requests an hour, then a pause', f.filter((x) => x.ok).length === 6, f.filter((x) => x.ok).length);
+const MSG = /Too many requests in a short time\. Please try again later or call us\./;
+ok('the message names no number, person or limit', f.slice(6).every((x) => MSG.test(x.err)), f[8].err);
+f = await flood(8, (i) => [finance(`94000001${String(i).padStart(2, '0')}`, { email: 'same@test.invalid' }), { ip: nextIp() }]);
+ok('one email address: 5 requests a day', f.filter((x) => x.ok).length === 5 && MSG.test(f[7].err), f.filter((x) => x.ok).length);
+const shared = nextIp();
+f = await flood(34, (i) => [enquiry(`94000002${String(i).padStart(2, '0')}`), { ip: shared }]);
+ok('one connection: 30 requests an hour (many customers can share one)', f.filter((x) => x.ok).length === 30, f.filter((x) => x.ok).length);
+ok('other visitors are not affected', (await as('anon', enquiry('9400000301'))).ok);
+f = await flood(12, (i) => [enquiry('9111111111', `Account message ${i}`), { ip: nextIp() }], 8);
+ok('one account: the limit also applies after signing in', f.some((x) => MSG.test(x.err)));
+f = await flood(9, (i) => [booking('9400000400', { name: `Walk In ${i}`, problem: `n${i}`, source: 'walk-in' }), {}], 1);
+ok('signed-in staff can enter any number of walk-in bookings', f.every((x) => x.ok), f.find((x) => !x.ok)?.err);
+f = await flood(8, (i) => [`select public.submit_review('Ramesh', 'X', 5, 'A long enough review text number ${i}')`, { ip: shared }]);
+ok('reviews count towards the same connection limit', f.every((x) => MSG.test(x.err)));
+r = await as('anon', `select public.submit_review('Ramesh', 'X', 5, 'A long enough review text for the site')`);
+ok('a normal review is still accepted', r.ok, r.err);
+{ // messages budget
+  admin('update private.form_guard set messages_hour = (select count(*) + 3 from private.form_submissions)');
+  const p0 = Number(admin(`select count(*) from public.automation_events where status = 'pending'`)), e0 = count('enquiries');
+  f = await flood(10, (i) => [enquiry(`94000005${String(i).padStart(2, '0')}`), { ip: nextIp() }]);
+  ok('above the message budget every enquiry is still saved', f.every((x) => x.ok) && count('enquiries') === e0 + 10, f.find((x) => !x.ok)?.err);
+  ok('but only the budget starts automatic messages', Number(admin(`select count(*) from public.automation_events where status = 'pending'`)) - p0 === 3, Number(admin(`select count(*) from public.automation_events where status = 'pending'`)) - p0);
+  ok('the owner is told once', admin(`select count(*) from public.notifications where title = 'Unusually many website requests'`) === '1');
+  ok('held-back messages are never sent later by themselves', admin(`select count(*) from public.automation_take_events(1000) where last_error like 'Held back%'`) === '0');
+  admin('update private.form_guard set messages_hour = 60, messages_day = 300'); admin(`update public.automation_events set status = 'sent' where status = 'pending'`);
+}
+// bot check
+admin('truncate private.form_submissions');
+ok('monitor mode: a request without a pass is accepted', (await as('anon', enquiry('9400000601'))).ok);
+ok('only the owner can change the bot check', !(await as(2, `select public.set_form_bot_check('require')`)).ok && !(await as(8, `select public.set_form_bot_check('off')`)).ok && !(await as('anon', `select public.set_form_bot_check('off')`)).ok);
+ok('the owner can', (await as(1, `select public.set_form_bot_check('require')`)).ok);
+r = await as('anon', enquiry('9400000602'));
+ok('require mode: without a pass the request is refused politely', !r.ok && /We could not confirm this request/.test(r.err), r.err);
+ok('visitors and customers cannot issue a pass themselves', !(await as('anon', `select public.issue_form_pass('vehicle_enquiry')`)).ok && !(await as(8, `select public.issue_form_pass('vehicle_enquiry')`)).ok);
+const passFor = async (form) => (await as('service', `select public.issue_form_pass('${form}')`)).out;
+let ps = await passFor('vehicle_enquiry');
+ok('a verified visitor can send', (await as('anon', enquiry('9400000603'), { pass: ps })).ok);
+ok('a pass works once', !(await as('anon', enquiry('9400000604'), { pass: ps })).ok);
+ok('a pass works only for its own form', !(await as('anon', part('9400000605'), { pass: await passFor('vehicle_enquiry') })).ok);
+ps = await passFor('vehicle_enquiry'); admin(`update private.form_passes set created_at = now() - interval '11 minutes' where used_at is null`);
+ok('a pass ends after 10 minutes', !(await as('anon', enquiry('9400000606'), { pass: ps })).ok);
+ok('an invented pass is refused', !(await as('anon', enquiry('9400000607'), { pass: 'a'.repeat(48) })).ok);
+ps = await passFor('vehicle_enquiry'); await as('anon', enquiry('12345'), { pass: ps });
+ok('a mistake in the form does not use up the pass', (await as('anon', enquiry('9400000608'), { pass: ps })).ok);
+ok('staff do not need a pass', (await as(4, enquiry('9400000609'))).ok);
+await as(1, `select public.set_form_bot_check('monitor')`);
+ok('the stored counters contain no number, email or address', admin(`select count(*) from private.form_submissions s where s::text ~ '94000006|test.invalid|198\\.51'`) === '0');
+ok('nobody can read the counters through the website', !(await as('anon', 'select * from private.form_submissions')).ok && !(await as(1, 'select * from private.form_submissions')).ok);
+ok('the owner sees totals only', /requests_24h/.test((await as(1, 'select public.form_protection_status()')).out) && !(await as(2, 'select public.form_protection_status()')).ok);
+ok('the unused old finance function is closed', !(await as('anon', `select public.submit_finance_application('A B', '9400000610', 'tractor', 'x', 100000, 50000, null, 'x')`)).ok);
+// tracking
+{
+  const ip = nextIp(), good = `select public.track_service_booking('${bkRef}', '9111111111')`;
+  ok('a visitor tracks a booking with reference and number', /"status"/.test((await as('anon', good)).out));
+  f = await flood(10, () => [`select public.track_service_booking('${bkRef}', '9000000077')`, { ip: nextIp() }]);
+  ok('wrong attempts for one booking are counted and stopped', /Too many attempts/.test(f[9].out) && /No booking matches/.test(f[0].out), f[9].out);
+  ok('the signed-in owner of the booking is not locked out', /"status"/.test((await as(8, `select public.track_service_booking('${bkRef}')`)).out));
+  f = await flood(10, (i) => [`select public.track_service_booking('SRV-99${i}0', '9000000078')`, { ip: nextIp() }]);
+  ok('wrong attempts for one number are counted across references', /Too many attempts/.test(f[9].out), f[9].out);
+  f = await flood(33, (i) => [`select public.track_service_booking('SRV-88${i}', '90000001${String(i).padStart(2, '0')}')`, { ip }]);
+  ok('wrong attempts from one connection are counted', /Too many attempts/.test(f[32].out), f[32].out);
+  ok('an empty number never matches', !/"status"/.test((await as('anon', `select public.track_service_booking('${bkRef}', '')`)).out));
+}
+
+// ================================================================= 4. RC
+section('4. RC amounts');
+const rec = (kind, amount, o = {}) => `select public.rc_record('${o.acc ?? RC}', '${kind}', ${amount}, ${o.date ?? 'current_date'}, ${o.ref ?? 'null'}, null, null, ${o.remarks ?? `'test'`}, null, ${o.parent ? q(o.parent) : 'null'}, ${o.to ?? 'null'}, ${o.reason ?? 'null'}, ${o.key ? q(o.key) : 'null'})`;
+ok('figures after the update are the same as before', admin(FIG(RC)) === figBefore && figBefore === '1000000.00/200000.00/800000.00/0/0', admin(FIG(RC)));
+const ledger = () => admin('select count(*) from public.rc_ledger') + ' ' + admin(FIG(RC)) + ' ' + admin(`select coalesce(valid_to::text, '-') || low_limit_pct from public.rc_accounts where id = '${RC}'`);
+const state = ledger();
+const pend = (await as(2, rec('pending_recovery', 1000))).out; const state2 = ledger();
+const BAD = [`'NaN'::numeric`, `'Infinity'::numeric`, `'-Infinity'::numeric`, '-1', '-0.01', '0.001', '100000000000', '1e30', 'null'];
+for (const kind of ['utilization', 'pending_recovery', 'confirmed_recovery', 'limit_enhancement', 'limit_reduction', 'limit_renewal'])
+  for (const b of BAD) {
+    let refused = true;
+    for (const w of [1, 2]) refused &&= !(await as(w, rec(kind, b, { to: 'current_date + 300', reason: w === 1 ? `'exception'` : 'null' }))).ok;
+    ok(`${kind}: ${b} is refused`, refused && ledger() === state2, ledger());
+  }
+for (const b of BAD.slice(0, 8)) for (const kind of ['reversal', 'confirmed_recovery']) ok(`${kind} of an entry with amount ${b} is refused`, !(await as(1, rec(kind, b, { parent: pend }))).ok && ledger() === state2);
+for (const kind of ['utilization', 'limit_enhancement', 'limit_reduction', 'pending_recovery']) ok(`${kind}: zero is refused`, !(await as(1, rec(kind, '0'))).ok);
+for (const b of [...BAD]) ok(`a new RC account with limit ${b} is refused`, !(await as(1, `select public.rc_create_account('${P1}', 'ZZ TEST BAD', ${b}, current_date)`)).ok);
+for (const b of [`'NaN'`, `'Infinity'`, '-1', '101']) ok(`alert level ${b} is refused`, !(await as(1, `select public.rc_create_account('${P1}', 'ZZ TEST BAD', 1000, current_date, p_low_pct => ${b})`)).ok && !(await as(1, `select public.rc_update_account('${RC}', 'ZZ TEST RC', null, null, null, null, ${b}, 'active')`)).ok);
+for (const d of [`'infinity'`, `'-infinity'`, `'0001-01-01'`, `'9999-01-01'`]) ok(`date ${d} is refused`, !(await as(1, rec('utilization', 10, { date: d }))).ok && !(await as(1, rec('limit_renewal', 1000000, { to: d }))).ok && ledger() === state2);
+let direct = true;
+for (const b of [`'NaN'`, '-5', '100000000000']) for (const s of [`insert into public.rc_ledger (account_id, partner_id, kind, amount, txn_date, created_by_name) values ('${RC}', '${P1}', 'utilization', ${b}, current_date, 'x')`, `select set_config('lw.rc', 'on', false); update public.rc_accounts set sanctioned_limit = ${b} where id = '${RC}'`]) { try { sync(DB, ['-c', s]); direct = false; } catch { /* refused */ } }
+ok('the tables refuse such amounts from any writer', direct && ledger() === state2);
+ok('nobody can write the ledger directly', !(await as(1, `insert into public.rc_ledger (account_id, partner_id, kind, amount, txn_date, created_by_name) values ('${RC}', '${P1}', 'utilization', 5, current_date, 'x')`)).ok);
+for (const w of [3, 4, 6, 7, 8, 'anon']) ok(`account ${w} cannot record RC entries`, !(await as(w, rec('utilization', 10))).ok && ledger() === state2);
+const step = async (name, who, sql, expect) => { const x = await as(who, sql); ok(name, x.ok && admin(FIG(RC)) === expect, x.err || admin(FIG(RC))); return x.out; };
+await step('settlement: the owner confirms the pending recovery', 1, rec('confirmed_recovery', 'null', { parent: pend }), '1000000.00/199000.00/801000.00/1000.00/0');
+const util = await step('utilisation with paise', 2, rec('utilization', '0.05'), '1000000.00/199000.05/800999.95/1000.00/0');
+await step('reversal restores the availability', 2, rec('reversal', 'null', { parent: util }), '1000000.00/199000.00/801000.00/1000.00/0');
+await step('limit increase', 2, rec('limit_enhancement', '500000'), '1500000.00/199000.00/1301000.00/1000.00/0');
+await step('limit reduction', 2, rec('limit_reduction', '300000.50'), '1199999.50/199000.00/1000999.50/1000.00/0');
+await step('renewal', 1, rec('limit_renewal', '1200000', { to: 'current_date + 365' }), '1200000.00/199000.00/1001000.00/1000.00/0');
+const rcv = await step('recovery without a pending entry', 1, rec('confirmed_recovery', '99000'), '1200000.00/100000.00/1100000.00/100000.00/0');
+await step('reversal of a recovery', 1, rec('reversal', '99000', { parent: rcv }), '1200000.00/199000.00/1001000.00/1000.00/0');
+ok('more than the available limit needs an owner exception', !(await as(2, rec('utilization', '1001000.01'))).ok && (await as(2, rec('utilization', '1001000.00', { ref: `'full'` }))).ok);
+const KEY = 'f0000000-0000-0000-0000-000000000001', bef = admin('select count(*) from public.rc_ledger');
+const two = await Promise.all([as(1, rec('utilization', '5', { key: KEY, reason: `'exception'` })), as(1, rec('utilization', '5', { key: KEY, reason: `'exception'` }))]);
+ok('a form sent twice at the same moment records one entry', two[0].out === two[1].out && Number(admin('select count(*) from public.rc_ledger')) === Number(bef) + 1, two.map((x) => x.err || x.out).join(' '));
+ok('a finance partner still sees only its own account', (await as(6, 'select string_agg(account_name, \',\') from public.rc_overview()')).out === 'ZZ TEST RC' && (await as(7, 'select string_agg(account_name, \',\') from public.rc_overview()')).out === 'ZZ TEST RC 2');
+
+// ================================================================= 5. rls_auto_enable
+section('5. rls_auto_enable()');
+for (const w of ['anon', 'authenticated']) ok(`${w} has no right to run it`, admin(`select has_function_privilege('${w}', 'public.rls_auto_enable()', 'execute')`) === 'f');
+for (const w of ['anon', 8, 6, 4, 2, 1]) { r = await as(w, 'select public.rls_auto_enable()'); ok(`a call by ${w} is refused for missing permission`, !r.ok && /permission denied/.test(r.err), r.err); }
+ok('the service role and the database owner keep the right', admin(`select has_function_privilege('service_role', 'public.rls_auto_enable()', 'execute') and has_function_privilege('postgres', 'public.rls_auto_enable()', 'execute')`) === 't');
+admin('create table public.zz_test_new (id int)');
+ok('new tables are still protected automatically', admin(`select relrowsecurity from pg_class where oid = 'public.zz_test_new'::regclass`) === 't');
+admin('drop table public.zz_test_new');
+
+// ================================================================= 6. gold-loan consent
+section('6. Gold-loan consent');
+const g0 = count('gold_leads');
+for (const [name, sql] of [['no consent', goldC('9500000001', 'false')], ['empty consent', goldC('9500000001', 'null')], ['no consent sentence', goldC('9500000001', 'true', null)], ['a very short sentence', goldC('9500000001', 'true', 'ok')],
+  ['a sentence that is too long', goldC('9500000001', 'true', 'x'.repeat(1001))], ['no policy version', goldC('9500000001', 'true', CONSENT, null)], ['an unknown policy version', goldC('9500000001', 'true', CONSENT, '2020-01-01')],
+  ['an amount of gold that is not a number', goldC('9500000001', 'true', CONSENT, '2026-12-27', 'NaN')], ['a negative loan amount', goldC('9500000001', 'true', CONSENT, '2026-12-27', 20, -1)], ['the old function', gold('9500000001')]])
+  ok(`refused: ${name}`, !(await as('anon', sql)).ok);
+ok('nothing was saved by the refused requests', count('gold_leads') === g0);
+r = await as('anon', goldC('9500000002'));
+const gl = r.ok ? admin(`select consent || '|' || (consent_text = ${q(CONSENT)}) || '|' || (consent_at > now() - interval '1 minute') || '|' || privacy_version from public.gold_leads where ref = ${q(r.out)}`) : '';
+ok('consent, sentence, server time and policy version are stored', gl === 'true|true|true|2026-12-27', gl || r.err);
+ok('older leads stay “not recorded”', admin(`select count(*) from public.gold_leads where consent is null and consent_at is null`) === '2');
+ok('staff see the consent of their own leads', (await as(1, `select count(*) from public.gold_leads where consent`)).out === admin('select count(*) from public.gold_leads where consent'));
+for (const c of [`consent = false`, `consent_text = 'x'`, `consent_at = now()`, `privacy_version = 'x'`]) ok(`nobody can edit it later: ${c.split(' ')[0]}`, !(await as(1, `update public.gold_leads set ${c} where ref = ${q(r.out)}`)).ok);
+ok('staff can still move a lead forward', (await as(1, `update public.gold_leads set status = 'contacted' where ref = ${q(r.out)} returning 1`)).out === '1');
+ok('visitors cannot read gold leads', !(await as('anon', 'select * from public.gold_leads')).out);
+
+// ================================================================= 7. rollback
+{
+  section('7. Rollback and second application');
+  const snap = admin(SNAP); const undo = [...proposed].reverse();
+  let refusedOrder = false; try { file(join(SB, 'proposed/rollback', proposed[2])); } catch { refusedOrder = true; }
+  ok('a rollback in the wrong order stops without changes', refusedOrder);
+  let e = ''; for (const x of undo.slice(0, -1)) try { file(join(SB, 'proposed/rollback', x)); } catch (z) { e += x + ' ' + String(z.stderr).slice(0, 200); }
+  ok('rollbacks run in reverse order', e === '', e);
+  let stopped = false; try { file(join(SB, 'proposed/rollback', proposed[0])); } catch (z) { stopped = /more than one customer record/.test(String(z.stderr)); }
+  ok('the ownership rollback stops when it would mix two people’s records', stopped);
+  ok('no customer, enquiry, lead, notification or RC row was changed by the rollbacks', admin(SNAP) === snap);
+  // remove the test duplicates and try again
+  admin(`delete from public.customers c where is_account and exists (select 1 from public.customers d where d.phone = c.phone and d.id <> c.id)`);
+  e = ''; try { file(join(SB, 'proposed/rollback', proposed[0])); } catch (z) { e = String(z.stderr).slice(0, 300); }
+  ok('without duplicates it runs', e === '', e);
+  const kept = /customer_link_review|customer_ownership_backup|guard_gold_consent|gold_leads_consent|gold_leads\.(consent|privacy)/;
+  const a = schemaBefore.split('\n'), b = schemaDump().split('\n').filter((l) => !kept.test(l));
+  const diff = [...a.filter((l) => !b.includes(l)).map((l) => '- ' + l), ...b.filter((l) => !a.includes(l)).map((l) => '+ ' + l)];
+  ok('afterwards functions, rights, columns, checks, indexes and triggers equal the original', diff.length === 0, diff.slice(0, 4).join('\n'));
+  ok('and so do the access policies', admin(POLICIES).split('\n').join() === polBefore.join());
+  e = ''; for (const x of proposed) try { file(join(SB, 'proposed', x)); } catch (z) { e += x + ' ' + String(z.stderr).slice(0, 200); }
+  ok('all changes can be applied again', e === '', e);
+}
+
+sync('postgres', ['-c', `drop database if exists ${DB}`]);
+console.log(`\n${pass} of ${pass + failed.length} database checks passed.`);
+if (failed.length) process.exit(1);

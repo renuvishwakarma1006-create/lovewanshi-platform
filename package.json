@@ -11,7 +11,9 @@
     "test:smoke": "node tests/smoke.mjs",
     "serve:vercel": "node tests/vercel-local.mjs",
     "test:seo": "node tests/seo.test.mjs",
-    "test:analytics": "node tests/analytics.test.mjs"
+    "test:analytics": "node tests/analytics.test.mjs",
+    "test:forms": "node tests/forms.test.mjs",
+    "test:db": "node tests/db/security.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

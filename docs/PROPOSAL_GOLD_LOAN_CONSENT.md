@@ -2,6 +2,8 @@
 
 **Status:** proposal only. **Nothing has been applied.** This needs the owner's approval before the migration runs.
 
+**Update, 27 December 2026:** the current version is in `supabase/proposed/20261227000025_gold_loan_consent.sql` and `…26…`, explained in [SECURITY_FIX_IMPLEMENTATION_PLAN.md](SECURITY_FIX_IMPLEMENTATION_PLAN.md) section 10. It replaces the SQL below.
+
 **Prepared:** Stage F of the SEO project, 26 December 2026.
 
 ## 1. Why

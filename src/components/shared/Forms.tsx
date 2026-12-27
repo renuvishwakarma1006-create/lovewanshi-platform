@@ -10,6 +10,7 @@ import { CATEGORIES, LOCATIONS, vehicleName } from '@/data/catalog';
 import type { Review, Vehicle, VehicleCategory } from '@/types';
 import { cn } from '@/lib/format';
 import { daysAhead, toInputDate } from '@/lib/date';
+import { GOLD_CONSENT_TEXT } from '@/lib/privacy';
 import { FinanceEnquiryForm } from '@/components/finance/EnquiryForm';
 
 function useDefaults() {
@@ -177,7 +178,7 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
       </div>
       <label className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-ink-soft">
         <input id="gold-consent" type="checkbox" className="mt-0.5 accent-[#C5A052]" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentErr(''); }} aria-invalid={!!consentErr} />
-        <span>I agree to be contacted by LOVEWANSHI ENTERPRISES AND AUTO DEALER and the bank or finance company handling this enquiry, by call, SMS or WhatsApp. LOVEWANSHI is not a lender; the lender values the gold and decides the loan. See our <Link to="/privacy" className="underline">privacy policy</Link>.</span>
+        <span>{`${GOLD_CONSENT_TEXT} See our `}<Link to="/privacy" className="underline">privacy policy</Link>.</span>
       </label>
       {consentErr && <p role="alert" className="-mt-2 text-xs text-red-600">{consentErr}</p>}
       <SubmitError text={sub.error} />

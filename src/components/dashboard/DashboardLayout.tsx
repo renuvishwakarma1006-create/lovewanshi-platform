@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
 import { cn } from '@/lib/format';
 import { now, relTime } from '@/lib/date';
+import { dashboardLink } from '@/lib/links';
 import type { Role } from '@/types';
 import type { DictKey } from '@/i18n/dict';
 
@@ -40,7 +41,7 @@ function NotificationBell({ role }: { role: Role }) {
           <ul className="scrollbar-thin max-h-[360px] overflow-y-auto">
             {notifications.slice(0, 8).map((n) => (
               <li key={n.id}>
-                <Link to={n.link ?? `/app/${role}/notifications`} onClick={() => { actions.markRead(n.id); setOpen(false); }} className={cn('flex gap-3 border-b border-[#f3f4f7] px-4 py-3 hover:bg-[#fafbfc]', !n.read && 'bg-gold-50/40')}>
+                <Link to={dashboardLink(n.link) ?? `/app/${role}/notifications`} onClick={() => { actions.markRead(n.id); setOpen(false); }} className={cn('flex gap-3 border-b border-[#f3f4f7] px-4 py-3 hover:bg-[#fafbfc]', !n.read && 'bg-gold-50/40')}>
                   <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', n.read ? 'bg-transparent' : 'bg-gold-500')} />
                   <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{n.title}</span><span className="block text-xs text-ink-soft">{n.body}</span><span className="mt-1 block text-[11px] text-ink-faint">{relTime(n.at)}</span></span>
                 </Link>

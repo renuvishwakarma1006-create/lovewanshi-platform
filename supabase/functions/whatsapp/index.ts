@@ -158,7 +158,7 @@ async function handleWebhook(req: Request, url: URL) {
       const from = String(m.from ?? '');
       const text = m.text?.body ?? m.button?.text ?? m.interactive?.button_reply?.title ?? `[${m.type}]`;
       const last10 = from.replace(/\D/g, '').slice(-10);
-      const { data: cust } = await admin.from('customers').select('id').eq('phone', last10).maybeSingle();
+      const { data: cust } = await admin.from('customers').select('id').eq('phone', last10).order('joined_at').limit(1).maybeSingle();   // a number can have a staff record and an account record
       await admin.from('whatsapp_messages').insert({ direction: 'in', phone: from, kind: m.type === 'text' ? 'text' : 'other', body: String(text).slice(0, 2000), status: 'received', wamid: m.id ?? null, customer_id: cust?.id ?? null });
     }
   }

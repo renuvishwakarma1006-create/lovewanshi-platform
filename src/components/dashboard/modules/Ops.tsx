@@ -9,6 +9,7 @@ import { FilterBar, InfoRow, KindIcon, TableWrap, Timeline } from './common';
 import { BankChip } from './Finance';
 import { fmtDate, fmtDateTime, relTime } from '@/lib/date';
 import { cn, inr, title } from '@/lib/format';
+import { dashboardLink } from '@/lib/links';
 import { LogCallButton } from './LogCall';
 
 export const SV_STATUSES: ServiceRequest['status'][] = ['requested', 'scheduled', 'in-progress', 'completed', 'cancelled'];
@@ -114,7 +115,7 @@ export function NotificationsView() {
                   <p className="mt-1 text-xs text-ink-faint">{fmtDateTime(n.at)} · {relTime(n.at)}</p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
-                  {n.link && <Link to={n.link} onClick={() => actions.markRead(n.id)} className="btn btn-sm btn-outline">Open</Link>}
+                  {dashboardLink(n.link) && <Link to={dashboardLink(n.link)!} onClick={() => actions.markRead(n.id)} className="btn btn-sm btn-outline">Open</Link>}
                   {!n.read && <button onClick={() => actions.markRead(n.id)} className="text-xs font-medium text-navy-600 hover:underline">Mark read</button>}
                 </div>
               </li>

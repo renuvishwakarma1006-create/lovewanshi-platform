@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { trackLead } from '@/lib/track';
 import { supabase } from '@/lib/supabase';
+import { guarded } from '@/lib/formPass';
 
 // ---------------------------------------------------------------- types
 export interface ServiceCategory { id: string; slug: string; vehicle_category: string | null; name: string; tagline: string | null; description: string | null; image_url: string | null; sort: number; published: boolean }
@@ -275,7 +276,7 @@ export interface BookingInput {
   problem?: string; photos?: string[]; location?: string; source?: string;
 }
 export async function submitBooking(b: BookingInput): Promise<string> {
-  const ref = ok(await supabase.rpc('submit_service_booking', { p: b })) as string;
+  const ref = ok(await guarded('service_booking', supabase.rpc('submit_service_booking', { p: b }))) as string;
   trackLead('service_booking', b.category);
   return ref;
 }
@@ -286,10 +287,10 @@ export async function respondQuotation(ref: string, phone: string, quotationId: 
   ok(await supabase.rpc('respond_service_quotation', { p_ref: ref, p_phone: phone, p_quotation: quotationId, p_approve: approve }));
 }
 export async function submitFeedback(ref: string, phone: string, rating: number, comment: string) {
-  ok(await supabase.rpc('submit_service_feedback', { p_ref: ref, p_phone: phone, p_rating: rating, p_comment: comment }));
+  ok(await guarded('service_feedback', supabase.rpc('submit_service_feedback', { p_ref: ref, p_phone: phone, p_rating: rating, p_comment: comment })));
 }
 export async function requestPart(p: { part_id?: string; part_name: string; part_number?: string; category?: string; brand_name?: string; model_name?: string; quantity: number; name: string; phone: string; message?: string }): Promise<string> {
-  const ref = ok(await supabase.rpc('request_spare_part', { p })) as string;
+  const ref = ok(await guarded('spare_part', supabase.rpc('request_spare_part', { p }))) as string;
   trackLead('spare_part', p.category);
   return ref;
 }

@@ -4,6 +4,9 @@ import { useSeo, usePageLd, EXTRA_SEO } from '@/lib/seo';
 import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
 import { analyticsEnabled } from '@/lib/track';
+import { botCheckEnabled } from '@/lib/formPass';
+import { PRIVACY_VERSION } from '@/lib/privacy';
+import { fmtDate } from '@/lib/date';
 import { AnalyticsChoice } from '@/components/site/AnalyticsConsent';
 
 /** Plain-language privacy notice describing what this website actually collects. Owner to review with their adviser. */
@@ -44,6 +47,10 @@ export default function Privacy() {
         )}
         <section><h2 className="text-[24px] text-ink">Who can see it</h2><p className="mt-2">Only our authorised staff, and only the finance partner an enquiry is assigned to, can see your details. Partners cannot see other customers’ enquiries. Uploaded documents are kept in private storage and are visible only to authorised people.</p></section>
         <section><h2 className="text-[24px] text-ink">Your choices</h2><p className="mt-2">You can ask us to update or delete your information, or to stop contacting you, at any time{s.phone ? <> by calling <a className="text-navy-700 underline" href={`tel:${s.phone}`}>{s.phone}</a></> : ''}{s.email ? <> or emailing <a className="text-navy-700 underline" href={`mailto:${s.email}`}>{s.email}</a></> : ''}, or through our <Link to="/contact" className="text-navy-700 underline">contact page</Link>.</p></section>
+        {botCheckEnabled && (
+          <section><h2 className="text-[24px] text-ink">Protection against automated forms</h2><p className="mt-2">When you send a form, Cloudflare Turnstile checks that it comes from a person. It processes technical details of your browser and connection for this check. What you write in the form is not sent to Cloudflare.</p></section>
+        )}
+        <p className="text-[12.5px] text-ink-faint"><span>Last updated:</span> {fmtDate(PRIVACY_VERSION, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</p>
         <p className="text-[12.5px] text-ink-faint">This notice describes how this website works. The business should review it with its legal adviser before relying on it.</p>
       </article>
     </>

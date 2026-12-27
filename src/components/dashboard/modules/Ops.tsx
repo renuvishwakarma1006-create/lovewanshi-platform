@@ -42,7 +42,7 @@ export function ServiceTable({ base, canManage = true, showStaff = true }: { bas
                   <td className="tabular-nums">{r.estimate ? inr(r.estimate) : '—'}</td>
                   <td>
                     {canManage ? (
-                      <select value={r.status} onChange={(e) => actions.updateServiceStatus(r.id, e.target.value as ServiceRequest['status'])} className="h-8 rounded-full border border-[#e4e7ee] bg-white px-2.5 text-xs font-semibold capitalize" aria-label={`Status of ${r.id}`}>
+                      <select value={r.status} onChange={(e) => actions.updateServiceStatus(r.id, e.target.value as ServiceRequest['status'])} className="h-8 rounded-md border border-line bg-white px-2.5 text-xs font-semibold capitalize" aria-label={`Status of ${r.id}`}>
                         {SV_STATUSES.map((s) => <option key={s} value={s}>{title(s)}</option>)}
                       </select>
                     ) : <StatusBadge status={r.status} />}
@@ -81,7 +81,7 @@ export function GoldTable() {
                 <td className="text-sm">{state.employees.find((e) => e.id === g.employeeId)?.name}</td>
                 <td className="whitespace-nowrap text-xs text-ink-soft">{relTime(g.createdAt)}</td>
                 <td>
-                  <select value={g.status} onChange={(e) => actions.updateGoldStatus(g.id, e.target.value as GoldLead['status'])} className="h-8 rounded-full border border-[#e4e7ee] bg-white px-2.5 text-xs font-semibold" aria-label={`Status of ${g.id}`}>
+                  <select value={g.status} onChange={(e) => actions.updateGoldStatus(g.id, e.target.value as GoldLead['status'])} className="h-8 rounded-md border border-line bg-white px-2.5 text-xs font-semibold" aria-label={`Status of ${g.id}`}>
                     {GOLD_STATUSES.map((s) => <option key={s} value={s}>{title(s)}</option>)}
                   </select>
                 </td>
@@ -107,7 +107,7 @@ export function NotificationsView() {
           {list.map((n: AppNotification) => {
             const I = KindIcon[n.kind];
             return (
-              <li key={n.id} className={cn('flex gap-4 border-b border-[#f0f2f5] px-5 py-4 last:border-0', !n.read && 'bg-gold-50/40')}>
+              <li key={n.id} className={cn('flex gap-4 border-b border-line/60 px-5 py-4 last:border-0', !n.read && 'bg-gold-50/40')}>
                 <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', n.kind === 'overdue' || n.kind === 'alert' ? 'bg-red-50 text-red-600' : n.kind === 'callback' ? 'bg-gold-100 text-gold-800' : 'bg-navy-50 text-navy-700')}><I size={18} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold">{n.title}</p>{!n.read && <Badge tone="gold">New</Badge>}</div>
@@ -168,14 +168,14 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
           footer={<><a href={`tel:${live.phone.replace(/\s/g, '')}`} className="btn btn-md btn-outline">Call</a><LogCallButton customerId={live.id} customerName={live.name} size="md" variant="gold" /></>}>
           <div className="grid gap-6 md:grid-cols-2">
             <div>
-              <InfoRow label="Status"><select value={live.status} onChange={(e) => actions.updateCustomerStatus(live.id, e.target.value as Customer['status'])} className="h-8 rounded-full border border-[#e4e7ee] px-2.5 text-xs font-semibold">{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</select></InfoRow>
+              <InfoRow label="Status"><select value={live.status} onChange={(e) => actions.updateCustomerStatus(live.id, e.target.value as Customer['status'])} className="h-8 rounded-md border border-line px-2.5 text-xs font-semibold">{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</select></InfoRow>
               <InfoRow label="Email">{live.email ?? '—'}</InfoRow>
               <InfoRow label="Source"><span className="capitalize">{live.source}</span></InfoRow>
               <InfoRow label="Interest"><span className="capitalize">{live.interest}</span></InfoRow>
               <InfoRow label="Executive">{state.employees.find((e) => e.id === live.employeeId)?.name}</InfoRow>
               <InfoRow label="Customer since">{fmtDate(live.joinedAt)}</InfoRow>
               <p className="label mt-5">Enquiries</p>
-              <ul className="space-y-2">{state.enquiries.filter((e) => e.customerId === live.id).slice(0, 5).map((e) => <li key={e.id} className="flex items-center justify-between rounded-lg bg-[#f5f6f8] px-3 py-2 text-sm"><span><b className="font-mono text-xs">{e.id}</b> · <span className="capitalize">{e.type}</span></span><StatusBadge status={e.status} /></li>)}</ul>
+              <ul className="space-y-2">{state.enquiries.filter((e) => e.customerId === live.id).slice(0, 5).map((e) => <li key={e.id} className="flex items-center justify-between rounded-lg bg-brand-ivory px-3 py-2 text-sm"><span><b className="font-mono text-xs">{e.id}</b> · <span className="capitalize">{e.type}</span></span><StatusBadge status={e.status} /></li>)}</ul>
             </div>
             <div><p className="label">Interaction timeline</p><div className="scrollbar-thin max-h-[420px] overflow-y-auto pr-1"><Timeline items={state.interactions.filter((i) => i.customerId === live.id)} /></div></div>
           </div>

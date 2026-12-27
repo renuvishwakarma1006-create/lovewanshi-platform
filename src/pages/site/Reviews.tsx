@@ -26,7 +26,7 @@ export default function Reviews() {
             <h2 className="sr-only">Ratings and your review</h2>
             <Card>
               <div className="flex items-center gap-5">
-                <div className="text-center"><p className="font-display text-5xl font-semibold">{avg.toFixed(1)}</p><Stars value={Math.round(avg)} /><p className="mt-1 text-xs text-ink-faint">{approved.length} reviews</p></div>
+                <div className="text-center"><p className="figure text-5xl">{approved.length ? avg.toFixed(1) : '—'}</p><Stars value={Math.round(avg)} /><p className="mt-1 text-xs text-ink-faint">{approved.length} reviews</p></div>
                 <div className="flex-1 space-y-1.5">
                   {dist.map((c, i) => <div key={i} className="flex items-center gap-2 text-xs"><span className="w-3 text-ink-faint">{5 - i}</span><Progress value={(c / (approved.length || 1)) * 100} className="flex-1" /><span className="w-5 text-right text-ink-faint">{c}</span></div>)}
                 </div>
@@ -45,7 +45,7 @@ export default function Reviews() {
                       <div className="flex flex-wrap items-center justify-between gap-2"><p className="flex items-center gap-1.5 font-semibold">{r.name}<BadgeCheck size={15} className="text-emerald-600" /></p><span className="text-xs text-ink-faint">{fmtDate(r.date)}</span></div>
                       <div className="mt-0.5 flex items-center gap-2 text-xs text-ink-faint"><Stars value={r.rating} size={13} />· {r.location} · <span className="capitalize">{r.topic}</span></div>
                       <p className="mt-3 text-sm leading-relaxed text-ink-soft">{r.text}</p>
-                      {r.response && <div className="mt-3 rounded-xl bg-[#f5f6f8] p-3 text-sm"><p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-navy-700"><MessageSquareReply size={13} />Response from Lovewanshi</p><p className="text-ink-soft">{r.response}</p></div>}
+                      {r.response && <div className="mt-3 rounded-xl bg-brand-ivory p-3 text-sm"><p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-navy-700"><MessageSquareReply size={13} />Response from Lovewanshi</p><p className="text-ink-soft">{r.response}</p></div>}
                     </div>
                   </div>
                 </article>

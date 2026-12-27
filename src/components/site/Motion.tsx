@@ -8,28 +8,12 @@ import { cn } from '@/lib/format';
 const canAnimate = () =>
   typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Card that tilts in 3D toward the pointer, with a soft moving glare. */
-export function Tilt({ children, className, max = 7, scale = 1.015 }: { children: ReactNode; className?: string; max?: number; scale?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const move = (e: React.PointerEvent) => {
-    const el = ref.current;
-    if (!el || !canAnimate()) return;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-    el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * max * 2}deg) rotateY(${(px - 0.5) * max * 2}deg) scale(${scale})`;
-    el.style.setProperty('--gx', `${px * 100}%`);
-    el.style.setProperty('--gy', `${py * 100}%`);
-  };
-  const leave = () => { if (ref.current) ref.current.style.transform = ''; };
-  return (
-    <div ref={ref} onPointerMove={move} onPointerLeave={leave} className={cn('tilt relative', className)}>
-      {children}
-      <span className="tilt-glare" aria-hidden />
-    </div>
-  );
+/** Card wrapper. The 3D tilt was removed: cards stay still and only their picture and border react. */
+export function Tilt({ children, className }: { children: ReactNode; className?: string; max?: number; scale?: number }) {
+  return <div className={cn('relative', className)}>{children}</div>;
 }
 
-/** Fades and rotates content into place in 3D when it scrolls into view. */
+/** Fades content in with a small upward move when it scrolls into view. */
 export function Reveal({ children, className, delay = 0, as: Tag = 'div' }: { children: ReactNode; className?: string; delay?: number; as?: 'div' | 'section' | 'li' }) {
   const ref = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);

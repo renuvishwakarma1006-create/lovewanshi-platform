@@ -31,8 +31,8 @@ function Section({ title, icon, count, children, open: initial = true }: { title
   return (
     <div className="border-t border-line pt-4 first:border-t-0 first:pt-0">
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-2 text-left" aria-expanded={open}>
-        <span className="font-elegant flex items-center gap-2 text-[16px] text-ink"><span className="text-navy-600">{icon}</span>{title}
-          {!!count && <span className="rounded-full bg-gold-300 px-1.5 text-[10.5px] font-bold text-navy-900">{count}</span>}</span>
+        <span className="font-elegant flex items-center gap-2 text-base text-ink"><span className="text-navy-600">{icon}</span>{title}
+          {!!count && <span className="rounded-md bg-gold-300 px-1.5 text-xs font-bold text-navy-900">{count}</span>}</span>
         <ChevronDown size={16} className={cn('text-ink-faint transition', open && 'rotate-180')} />
       </button>
       {open && <div className="mt-3 animate-fadeUp">{children}</div>}
@@ -44,16 +44,16 @@ function Pill({ active, onClick, children, n }: { active: boolean; onClick: () =
   return (
     <button type="button" onClick={onClick} aria-pressed={active} disabled={!active && n === 0}
       className={cn('chip border transition disabled:cursor-not-allowed disabled:opacity-40', active ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300')}>
-      {children}{n !== undefined && <span className={cn('text-[10.5px]', active ? 'text-white/70' : 'text-ink-faint')}>{n}</span>}
+      {children}{n !== undefined && <span className={cn('text-xs', active ? 'text-white/70' : 'text-ink-faint')}>{n}</span>}
     </button>
   );
 }
 
 function Check({ checked, onChange, label, n }: { checked: boolean; onChange: () => void; label: React.ReactNode; n: number }) {
   return (
-    <label className={cn('flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-[13.5px] transition hover:bg-brand-ivory', !checked && n === 0 && 'opacity-40')}>
+    <label className={cn('flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm transition hover:bg-brand-ivory', !checked && n === 0 && 'opacity-40')}>
       <input type="checkbox" checked={checked} onChange={onChange} className="h-4 w-4 rounded border-line accent-[#073B32]" />
-      <span className="min-w-0 flex-1 truncate text-ink">{label}</span><span className="text-[11.5px] text-ink-faint">{n}</span>
+      <span className="min-w-0 flex-1 truncate text-ink">{label}</span><span className="text-xs text-ink-faint">{n}</span>
     </label>
   );
 }
@@ -61,8 +61,8 @@ function Check({ checked, onChange, label, n }: { checked: boolean; onChange: ()
 function Toggle({ on, onClick, icon, label, sub }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; sub: string }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on} className="flex w-full items-center gap-3 rounded-xl px-1 py-1.5 text-left">
-      <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', on ? 'bg-navy-900 text-gold-300' : 'bg-brand-ivory text-navy-700')}>{icon}</span>
-      <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-medium text-ink">{label}</span><span className="block text-[11.5px] text-ink-faint">{sub}</span></span>
+      <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded', on ? 'bg-navy-900 text-gold-300' : 'bg-brand-ivory text-navy-700')}>{icon}</span>
+      <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-ink">{label}</span><span className="block text-xs text-ink-faint">{sub}</span></span>
       <span className={cn('relative h-5 w-9 shrink-0 rounded-full transition', on ? 'bg-navy-600' : 'bg-line')}><span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all', on ? 'left-[18px]' : 'left-0.5')} /></span>
     </button>
   );
@@ -82,16 +82,16 @@ function PriceRange({ lo, hi, bounds, prices, onChange }: { lo: number; hi: numb
       <div className="flex h-12 items-end gap-[2px] px-[11px]" aria-hidden>
         {hist.map((h, i) => {
           const mid = ((i + 0.5) / bins) * 100;
-          return <span key={i} className={cn('flex-1 rounded-t-[3px] transition-colors', mid >= pLo && mid <= pHi ? 'bg-navy-600' : 'bg-line')} style={{ height: `${Math.max(6, (h / hMax) * 100)}%` }} />;
+          return <span key={i} className={cn('flex-1 rounded-t-xl transition-colors', mid >= pLo && mid <= pHi ? 'bg-navy-600' : 'bg-line')} style={{ height: `${Math.max(6, (h / hMax) * 100)}%` }} />;
         })}
       </div>
       <div className="range-dual relative h-[22px]" style={{ '--lo': `${pLo}%`, '--hi': `${pHi}%` } as React.CSSProperties}>
         <input type="range" min={bMin} max={bMax} step={LAKH / 2} value={lo} onChange={(e) => onChange(Math.min(Number(e.target.value), hi - LAKH / 2), hi)} aria-label="Minimum price" />
         <input type="range" min={bMin} max={bMax} step={LAKH / 2} value={hi} onChange={(e) => onChange(lo, Math.max(Number(e.target.value), lo + LAKH / 2))} aria-label="Maximum price" />
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-2 text-[12px]">
-        <span className="rounded-lg border border-line bg-white px-2.5 py-1.5"><span className="block text-[10.5px] text-ink-faint">Min</span><b>{inr(lo, true)}</b></span>
-        <span className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-right"><span className="block text-[10.5px] text-ink-faint">Max</span><b>{inr(hi, true)}</b></span>
+      <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+        <span className="rounded-lg border border-line bg-white px-2.5 py-1.5"><span className="block text-xs text-ink-faint">Min</span><b>{inr(lo, true)}</b></span>
+        <span className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-right"><span className="block text-xs text-ink-faint">Max</span><b>{inr(hi, true)}</b></span>
       </div>
     </div>
   );
@@ -211,8 +211,8 @@ export default function Inventory() {
             return (
               <button key={c.id} type="button" onClick={() => set('category', on ? '' : c.id)} aria-pressed={on} disabled={!on && n === 0}
                 className={cn('group overflow-hidden rounded-xl border text-center transition disabled:opacity-40', on ? 'border-navy-900 ring-2 ring-navy-900/15' : 'border-line hover:border-navy-300')}>
-                <img src={`/images/cat-${CAT_IMG[c.id]}.webp`} alt="" loading="lazy" decoding="async" width={318} height={208} className="aspect-[3/2] w-full object-cover transition group-hover:scale-105" />
-                <span className={cn('block px-1 py-1 text-[11px] font-semibold leading-tight', on ? 'bg-navy-900 text-white' : 'bg-white text-ink')}>{lang === 'hi' ? c.hi : c.en.split(' /')[0].replace(' Vehicles', '')}<span className={cn('ml-1 font-normal', on ? 'text-white/70' : 'text-ink-faint')}>{n}</span></span>
+                <img src={`/images/cat-${CAT_IMG[c.id]}.webp`} alt="" loading="lazy" decoding="async" width={318} height={208} className="aspect-[3/2] w-full object-cover transition" />
+                <span className={cn('block px-1 py-1 text-xs font-semibold leading-tight', on ? 'bg-navy-900 text-white' : 'bg-white text-ink')}>{lang === 'hi' ? c.hi : c.en.split(' /')[0].replace(' Vehicles', '')}<span className={cn('ml-1 font-normal', on ? 'text-white/70' : 'text-ink-faint')}>{n}</span></span>
               </button>
             );
           })}
@@ -220,9 +220,9 @@ export default function Inventory() {
       </Section>
 
       <Section title={t('inv.condition')} icon={<BadgeCheck size={15} />} count={condition ? 1 : 0}>
-        <div className="grid grid-cols-3 gap-1 rounded-full bg-brand-ivory p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-md bg-brand-ivory p-1">
           {[['', t('common.all'), (condN.new ?? 0) + (condN.used ?? 0)], ['new', t('common.new'), condN.new ?? 0], ['used', t('common.used'), condN.used ?? 0]].map(([id, l, n]) => (
-            <button key={id as string} type="button" onClick={() => set('condition', id as string)} className={cn('rounded-full py-1.5 text-[12.5px] font-semibold transition', condition === id ? 'bg-navy-900 text-white shadow-card' : 'text-ink-soft hover:text-ink')}>{l} <span className="text-[10.5px] opacity-70">{n}</span></button>
+            <button key={id as string} type="button" onClick={() => set('condition', id as string)} className={cn('min-h-[40px] rounded text-sm font-semibold transition-colors', condition === id ? 'bg-navy-900 text-white shadow-card' : 'text-ink-soft hover:text-ink')}>{l} <span className="text-xs opacity-70">{n}</span></button>
           ))}
         </div>
       </Section>
@@ -236,17 +236,17 @@ export default function Inventory() {
           })}
         </div>
         <div className="mt-4 rounded-xl bg-gold-50 p-3">
-          <p className="flex items-center justify-between text-[12.5px] font-semibold text-ink"><span className="flex items-center gap-1.5"><Sparkles size={13} className="text-gold-700" />Monthly EMI up to</span><b>{emiMax ? inr(emiMax) : 'Any'}</b></p>
+          <p className="flex items-center justify-between text-xs font-semibold text-ink"><span className="flex items-center gap-1.5"><Sparkles size={13} className="text-gold-700" />Monthly EMI up to</span><b>{emiMax ? inr(emiMax) : 'Any'}</b></p>
           <input type="range" className="range mt-2" min={0} max={EMI_STEPS.length - 1} step={1} value={Math.max(0, EMI_STEPS.indexOf(emiMax))} style={{ '--p': `${(Math.max(0, EMI_STEPS.indexOf(emiMax)) / (EMI_STEPS.length - 1)) * 100}%` } as React.CSSProperties}
             onChange={(e) => set('emi', EMI_STEPS[Number(e.target.value)] ? String(EMI_STEPS[Number(e.target.value)]) : '')} aria-label="Maximum monthly EMI" />
-          <p className="text-[11px] text-ink-faint">Estimate with 20% down, 9.5% p.a., 5 years</p>
+          <p className="text-xs text-ink-faint">Estimate with 20% down, 9.5% p.a., 5 years</p>
         </div>
       </Section>
 
       <Section title={t('inv.brand')} icon={<ShieldCheck size={15} />} count={brands.length}>
         {allBrands.length > 6 && (
           <div className="relative mb-2"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-            <input value={brandQ} onChange={(e) => setBrandQ(e.target.value)} placeholder="Find a brand" className="input h-9 pl-8 text-[13px]" aria-label="Find a brand" /></div>
+            <input value={brandQ} onChange={(e) => setBrandQ(e.target.value)} placeholder="Find a brand" className="input h-9 pl-8 text-sm" aria-label="Find a brand" /></div>
         )}
         <div className="scrollbar-thin max-h-[220px] overflow-y-auto pr-1">
           {allBrands.filter((b) => b.toLowerCase().includes(brandQ.toLowerCase())).map((b) => <Check key={b} checked={brands.includes(b)} onChange={() => toggleIn('brand', brands, b)} label={b} n={brandN[b] ?? 0} />)}
@@ -286,25 +286,25 @@ export default function Inventory() {
       <section className="bg-surface-muted py-10">
         <div className="container-x grid gap-8 lg:grid-cols-[300px_1fr]">
           <aside className="hidden lg:block">
-            <div className="scrollbar-thin sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-[22px] border border-line bg-white p-5 shadow-card">
+            <div className="scrollbar-thin sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-xl border border-line bg-white p-5 shadow-card">
               <div className="mb-4 flex items-center justify-between">
-                <p className="font-elegant flex items-center gap-2 text-[20px]"><SlidersHorizontal size={16} />{t('inv.filters')}</p>
-                {chips.length > 0 && <button onClick={clearAll} className="text-[12.5px] font-semibold text-gold-700 hover:underline">{t('common.reset')}</button>}
+                <p className="font-elegant flex items-center gap-2 text-xl"><SlidersHorizontal size={16} />{t('inv.filters')}</p>
+                {chips.length > 0 && <button onClick={clearAll} className="text-xs font-semibold text-gold-700 hover:underline">{t('common.reset')}</button>}
               </div>
               {filters}
             </div>
           </aside>
           <div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-ink-soft"><b className="font-display text-[18px] text-ink">{results.length}</b> {t('inv.results')}</p>
+              <p className="text-sm text-ink-soft"><b className="font-display text-lg text-ink">{results.length}</b> {t('inv.results')}</p>
               <div className="flex items-center gap-2">
-                <button onClick={() => setMobileFilters(true)} className="btn btn-md btn-outline lg:hidden"><SlidersHorizontal size={15} />{t('inv.filters')}{chips.length > 0 && <span className="rounded-full bg-gold-400 px-1.5 text-[10px] text-navy-900">{chips.length}</span>}</button>
+                <button onClick={() => setMobileFilters(true)} className="btn btn-md btn-outline lg:hidden"><SlidersHorizontal size={15} />{t('inv.filters')}{chips.length > 0 && <span className="rounded-md bg-gold-400 px-1.5 text-xs text-navy-900">{chips.length}</span>}</button>
                 <Select value={sort} onChange={(e) => set('sort', e.target.value === 'newest' ? '' : e.target.value)} className="h-10 w-[200px] phone-sm:w-[150px]" aria-label={t('inv.sort')}>
                   {SORTS.map(([id, k]) => <option key={id} value={id}>{k.startsWith('inv.') ? t(k as 'inv.sort.newest') : k}</option>)}
                 </Select>
-                <div className="hidden rounded-full bg-white p-1 shadow-card sm:flex">
+                <div className="hidden rounded-md border border-line bg-white p-0.5 sm:flex">
                   {(['grid', 'list'] as const).map((m) => (
-                    <button key={m} onClick={() => setView(m)} aria-pressed={view === m} aria-label={`${m} view`} className={cn('rounded-full p-2', view === m ? 'bg-navy-900 text-white' : 'text-ink-faint')}>{m === 'grid' ? <LayoutGrid size={15} /> : <List size={15} />}</button>
+                    <button key={m} onClick={() => setView(m)} aria-pressed={view === m} aria-label={`${m} view`} className={cn('rounded p-2.5', view === m ? 'bg-navy-900 text-white' : 'text-ink-faint')}>{m === 'grid' ? <LayoutGrid size={15} /> : <List size={15} />}</button>
                   ))}
                 </div>
               </div>
@@ -312,11 +312,11 @@ export default function Inventory() {
             {chips.length > 0 && (
               <div className="mb-5 flex flex-wrap items-center gap-2">
                 {chips.map((c) => (
-                  <button key={c.label} onClick={() => update(c.clear)} className="inline-flex items-center gap-1.5 rounded-full border border-navy-200 bg-white py-1 pl-3 pr-1.5 text-[12.5px] font-medium text-navy-900 shadow-sm transition hover:border-navy-400">
+                  <button key={c.label} onClick={() => update(c.clear)} className="inline-flex items-center gap-1.5 rounded-md border border-navy-200 bg-white py-1 pl-3 pr-1.5 text-xs font-medium text-navy-900 shadow-sm transition hover:border-navy-400">
                     {c.label}<span className="flex h-5 w-5 items-center justify-center rounded-full bg-navy-50"><X size={11} /></span>
                   </button>
                 ))}
-                <button onClick={clearAll} className="text-[12.5px] font-semibold text-gold-700 hover:underline">Clear all</button>
+                <button onClick={clearAll} className="text-xs font-semibold text-gold-700 hover:underline">Clear all</button>
               </div>
             )}
             {results.length === 0 ? (
@@ -335,11 +335,11 @@ export default function Inventory() {
       <Modal open={!!financeFor} onClose={() => setFinanceFor(null)} title={t('form.finance.title')} subtitle={financeFor ? `${financeFor.brand} ${financeFor.model}` : ''} size="lg">{financeFor && <FinanceForm vehicle={financeFor} />}</Modal>
       {/* links to each kind of vehicle and to the help pages a buyer needs next */}
       <nav aria-label={lang === 'hi' ? 'वाहन के प्रकार' : 'Vehicles by type'} className="container-x pt-12">
-        <h2 className="font-display text-[22px] font-semibold">{lang === 'hi' ? 'प्रकार के अनुसार वाहन' : 'Browse by type'}</h2>
+        <h2 className="font-display text-2xl font-semibold">{lang === 'hi' ? 'प्रकार के अनुसार वाहन' : 'Browse by type'}</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
-          {VEHICLE_CATEGORIES.map((c) => <li key={c.slug}><Link to={`/vehicles/${c.slug}`} className="inline-flex rounded-full border border-line bg-white px-4 py-2 text-[13.5px] font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? c.hi.name : c.en.name}</Link></li>)}
-          <li><Link to="/finance" className="inline-flex rounded-full border border-line bg-white px-4 py-2 text-[13.5px] font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? 'लोन सहायता' : 'Finance help'}</Link></li>
-          <li><Link to="/contact?topic=sell" className="inline-flex rounded-full border border-line bg-white px-4 py-2 text-[13.5px] font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? 'अपना वाहन बेचें' : 'Sell your vehicle'}</Link></li>
+          {VEHICLE_CATEGORIES.map((c) => <li key={c.slug}><Link to={`/vehicles/${c.slug}`} className="inline-flex rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? c.hi.name : c.en.name}</Link></li>)}
+          <li><Link to="/finance" className="inline-flex rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? 'लोन सहायता' : 'Finance help'}</Link></li>
+          <li><Link to="/contact?topic=sell" className="inline-flex rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? 'अपना वाहन बेचें' : 'Sell your vehicle'}</Link></li>
         </ul>
       </nav>
       <FaqBlock groups={['buying', 'documents']} />

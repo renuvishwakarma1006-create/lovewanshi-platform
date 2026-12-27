@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { FINANCE_PAGES } from '@/lib/finance-pages.js';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowRight, BadgeCheck, Building2, Bus, Car, ChevronRight, Clock, Construction, ExternalLink, FileText, Headset, Info, Landmark, Phone, Search, ShieldAlert, Tractor, Truck, Wheat,
+  ArrowRight, BadgeCheck, Building2, Bus, Car, ChevronRight, Clock, Construction, ExternalLink, FileText, Headset, Info, Phone, Search, ShieldAlert, Tractor, Truck, Wheat,
 } from 'lucide-react';
 import { Badge, Button, Modal, SearchBox, Select } from '@/components/ui';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
@@ -24,12 +24,12 @@ export const CAT_ICON: Record<string, typeof Tractor> = { tractor: Tractor, car:
 export function PartnerLogo({ p, size = 56 }: { p: Pick<DirectoryPartner, 'display_name' | 'logo_url'>; size?: number }) {
   return p.logo_url
     ? <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-white p-1.5" style={{ width: size, height: size }}><img src={p.logo_url} alt={`${p.display_name} logo`} className="max-h-full max-w-full object-contain" /></span>
-    : <span aria-hidden className="flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 font-serif text-gold-200 shadow-card" style={{ width: size, height: size, fontSize: size * 0.34 }}>{initials(p.display_name)}</span>;
+    : <span aria-hidden className="flex shrink-0 items-center justify-center rounded-md bg-navy-900 font-display text-gold-200" style={{ width: size, height: size, fontSize: size * 0.34 }}>{initials(p.display_name)}</span>;
 }
 
 export function Disclaimer({ className }: { className?: string }) {
   return (
-    <aside className={cn('flex gap-3 rounded-2xl border border-gold-200 bg-gold-50/60 p-4 text-[12.5px] leading-relaxed text-ink-soft', className)}>
+    <aside className={cn('flex gap-3 rounded-2xl border border-gold-200 bg-gold-50/60 p-4 text-xs leading-relaxed text-ink-soft', className)}>
       <ShieldAlert size={18} className="mt-0.5 shrink-0 text-gold-700" /><p>{DISCLAIMER}</p>
     </aside>
   );
@@ -41,7 +41,7 @@ function TypeBadge({ type }: { type: string }) {
 }
 
 function CategoryChips({ cats, empty = 'Finance categories being confirmed' }: { cats: string[]; empty?: string }) {
-  if (!cats.length) return <p className="text-[12.5px] italic text-ink-faint">{empty}</p>;
+  if (!cats.length) return <p className="text-xs text-ink-faint">{empty}</p>;
   return (
     <ul className="flex flex-wrap gap-1.5">
       {cats.map((c) => { const I = CAT_ICON[c] ?? Truck; return <li key={c} className="chip bg-navy-50 text-navy-800"><I size={13} />{catLabel(c)}</li>; })}
@@ -88,67 +88,59 @@ export default function FinancePartnersDirectory() {
 
   return (
     <>
-      <section className="relative overflow-hidden rounded-b-[32px] bg-[linear-gradient(180deg,#eef6f2_0%,#f7f1e3_70%,#faf8f2_100%)]">
-        <div className="pointer-events-none absolute -right-24 -top-28 h-[420px] w-[420px] rounded-full bg-gold-200/40 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-navy-100/70 blur-3xl" aria-hidden />
-        <div className="container-x relative grid gap-10 pb-14 pt-10 md:pb-20 md:pt-14 lg:grid-cols-[1.25fr_1fr] lg:items-center">
-          <div className="animate-[fadeUp_.7s_ease-out_both]">
-            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-[13px] text-ink-faint"><Link to="/finance" className="hover:text-ink">Finance</Link><ChevronRight size={13} /><span className="text-ink">Finance partners</span></nav>
-            <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />Banks & finance companies</p>
-            <h1 className="mt-3 max-w-2xl text-[40px] leading-[1.04] sm:text-[58px]">Banks & finance companies <span className="font-elegant italic text-navy-700">for vehicle loans</span></h1>
-            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-soft">Compare banks and finance companies that offer tractor, car, pickup, JCB, harvester and commercial vehicle loans. LOVEWANSHI ENTERPRISES AND AUTO DEALER helps you send the enquiry and prepare documents; each lender decides eligibility, rates and approval.</p>
+      <section className="border-b border-line bg-brand-cream">
+        <div className="container-x grid gap-10 py-8 md:py-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div className="">
+            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-sm text-ink-faint"><Link to="/finance" className="hover:text-ink">Finance</Link><ChevronRight size={13} /><span className="text-ink">Finance partners</span></nav>
+            <p className="text-sm font-medium text-gold-700">Banks & finance companies</p>
+            <h1 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Banks & finance companies <span>for vehicle loans</span></h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-soft">Compare banks and finance companies that offer tractor, car, pickup, JCB, harvester and commercial vehicle loans. LOVEWANSHI ENTERPRISES AND AUTO DEALER helps you send the enquiry and prepare documents; each lender decides eligibility, rates and approval.</p>
             {/* transparency: a lender listed here is not a confirmed LOVEWANSHI partner unless it carries the "Official partner" badge */}
-            <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-ink-faint">Only lenders marked <b className="font-semibold text-ink-soft">“Official partner”</b> have a confirmed arrangement with LOVEWANSHI. Others are listed for information.</p>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-faint">Only lenders marked <b className="font-semibold text-ink-soft">“Official partner”</b> have a confirmed arrangement with LOVEWANSHI. Others are listed for information.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Button variant="gold" size="lg" onClick={() => setEnquire({ open: true })}>Enquire for finance <ArrowRight size={16} /></Button>
+              <Button size="lg" onClick={() => setEnquire({ open: true })}>Enquire for finance </Button>
               <Link to="/inventory" className="btn btn-lg btn-outline">Browse vehicles</Link>
             </div>
           </div>
-          <div className="relative hidden lg:block" aria-hidden>
-            <div className="grid grid-cols-3 gap-3">
-              {FIN_CATEGORIES.slice(0, 6).map((c, i) => { const I = CAT_ICON[c.id]; return (
-                <div key={c.id} className="flex flex-col items-center gap-2 rounded-2xl border border-white/80 bg-white/70 p-4 text-center shadow-card backdrop-blur animate-[fadeUp_.6s_ease-out_both]" style={{ animationDelay: `${120 + i * 70}ms` }}>
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 text-gold-300"><I size={20} /></span>
-                  <span className="text-[12.5px] leading-tight">{lang === 'hi' ? c.hi : c.label}</span>
-                </div>
-              ); })}
-            </div>
-            <div className="absolute -bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-gold-200 bg-white px-4 py-2 text-[13px] shadow-lift"><Landmark size={16} className="text-gold-600" />Banks · NBFCs · Finance companies</div>
-          </div>
+          <ul className="hidden grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line lg:grid" aria-hidden>
+            {FIN_CATEGORIES.slice(0, 6).map((c) => { const I = CAT_ICON[c.id]; return (
+              <li key={c.id} className="flex items-center gap-3 bg-white px-4 py-3.5 text-base"><I size={20} strokeWidth={1.75} className="text-gold-700" />{lang === 'hi' ? c.hi : c.label}</li>
+            ); })}
+          </ul>
         </div>
       </section>
 
       <section className="container-x py-10">
-        <div className="mb-6 grid gap-3 rounded-[22px] border border-line bg-white p-4 shadow-card md:grid-cols-[1fr_200px_260px]">
+        <div className="mb-6 grid gap-3 rounded-xl border border-line bg-white p-4 shadow-card md:grid-cols-[1fr_200px_260px]">
           <SearchBox value={q} onChange={setQ} placeholder="Search by company name" />
           <Select aria-label="Company type" value={type} onChange={(e) => setType(e.target.value as typeof type)}><option value="">Banks & NBFCs</option><option value="bank">Banks</option><option value="nbfc">NBFCs</option><option value="other">Other / to be verified</option></Select>
           <Select aria-label="Vehicle category" value={cat} onChange={(e) => setCat(e.target.value as typeof cat)}><option value="">All vehicle categories</option>{FIN_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select>
         </div>
-        {cat && <p className="mb-4 text-[12.5px] text-ink-soft">Showing partners confirmed by LOVEWANSHI for {catLabel(cat).toLowerCase()} finance.</p>}
+        {cat && <p className="mb-4 text-xs text-ink-soft">Showing partners confirmed by LOVEWANSHI for {catLabel(cat).toLowerCase()} finance.</p>}
         {dir.loading && <LoadingBlock label="Loading finance partners…" />}
         {dir.error && <ErrorBlock message={dir.error} onRetry={dir.reload} />}
         {dir.data && (list.length ? (
           <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {list.map((p, i) => (
-              <li key={p.id} className="animate-[fadeUp_.5s_ease-out_both]" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
-                <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
+            {list.map((p) => (
+              <li key={p.id}>
+                <article className="flex h-full flex-col rounded-xl border border-line bg-white p-5 shadow-card transition">
                   <div className="flex items-start gap-4">
                     <PartnerLogo p={p} />
                     <div className="min-w-0">
-                      <h2 className="font-serif text-[21px] leading-tight"><Link to={`/finance-partners/${p.slug}`} className="hover:text-navy-700">{p.display_name}</Link></h2>
+                      <h2 className="font-display text-xl leading-tight"><Link to={`/finance-partners/${p.slug}`} className="hover:text-navy-700">{p.display_name}</Link></h2>
                       <div className="mt-1.5 flex flex-wrap gap-1.5"><TypeBadge type={p.company_type} />{p.official_partner && <Badge tone="green"><BadgeCheck size={12} />Official partner</Badge>}</div>
                     </div>
                   </div>
-                  <p className="mt-4 flex-1 text-[13.5px] leading-relaxed text-ink-soft">{p.description ?? (p.info_verified ? '' : 'Company details are being verified with the lender. Ask us about finance options.')}</p>
-                  <div className="mt-4"><p className="mb-1.5 font-caps text-[10.5px] text-gold-700">Vehicle finance</p><CategoryChips cats={p.categories} /></div>
+                  <p className="mt-4 flex-1 text-sm leading-relaxed text-ink-soft">{p.description ?? (p.info_verified ? '' : 'Company details are being verified with the lender. Ask us about finance options.')}</p>
+                  <div className="mt-4"><p className="mb-1.5 text-xs text-gold-700">Vehicle finance</p><CategoryChips cats={p.categories} /></div>
                   {p.official_website && (
-                    <a href={p.official_website} target="_blank" rel="noopener noreferrer nofollow" className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-navy-700 hover:underline">
+                    <a href={p.official_website} target="_blank" rel="noopener noreferrer nofollow" className="mt-4 inline-flex items-center gap-1.5 text-sm text-navy-700 hover:underline">
                       <ExternalLink size={13} />Official website<span className="sr-only"> of {p.display_name} (opens in a new tab)</span>
                     </a>
                   )}
                   <div className="mt-5 grid grid-cols-2 gap-2">
                     <Link to={`/finance-partners/${p.slug}`} className="btn btn-sm btn-outline">View details</Link>
-                    <Button size="sm" variant="gold" onClick={() => setEnquire({ open: true, partner: p })}>Enquire for finance</Button>
+                    <Button size="sm" onClick={() => setEnquire({ open: true, partner: p })}>Enquire for finance</Button>
                   </div>
                 </article>
               </li>
@@ -169,7 +161,7 @@ export default function FinancePartnersDirectory() {
 // ================================================================ profile
 function Row({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
-  return <div className="flex justify-between gap-4 border-b border-[#f0f2f5] py-2 text-sm last:border-0"><dt className="text-ink-faint">{label}</dt><dd className="text-right">{value}</dd></div>;
+  return <div className="flex justify-between gap-4 border-b border-line/60 py-2 text-sm last:border-0"><dt className="text-ink-faint">{label}</dt><dd className="text-right">{value}</dd></div>;
 }
 function ProductCard({ x }: { x: DirectoryProduct }) {
   const fee = x.processing_fee_pct !== null ? `${+x.processing_fee_pct}% of loan amount` : money(x.processing_fee_amount);
@@ -177,12 +169,12 @@ function ProductCard({ x }: { x: DirectoryProduct }) {
     <article className="rounded-2xl border border-line bg-white p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="font-serif text-[19px] leading-tight">{x.product_name}</h3>
-          <p className="text-[12px] text-ink-faint">{catLabel(x.vehicle_category)}{x.new_or_used !== 'na' ? ` · ${x.new_or_used === 'both' ? 'new & used' : x.new_or_used}` : ''}</p>
+          <h3 className="font-display text-xl leading-tight">{x.product_name}</h3>
+          <p className="text-xs text-ink-faint">{catLabel(x.vehicle_category)}{x.new_or_used !== 'na' ? ` · ${x.new_or_used === 'both' ? 'new & used' : x.new_or_used}` : ''}</p>
         </div>
         {x.available_through_lovewanshi ? <Badge tone="green"><BadgeCheck size={12} />Available through LOVEWANSHI</Badge> : <Badge tone="gray">Advertised by the lender</Badge>}
       </div>
-      {x.product_description && <p className="mt-2 text-[13.5px] text-ink-soft">{x.product_description}</p>}
+      {x.product_description && <p className="mt-2 text-sm text-ink-soft">{x.product_description}</p>}
       <dl className="mt-3">
         <Row label="Lender's published interest rate" value={rateText(x) ? `${rateText(x)}${x.interest_rate_type ? ` (${x.interest_rate_type})` : ''}` : null} />
         <Row label="Loan amount" value={x.loan_amount_min !== null || x.loan_amount_max !== null ? [money(x.loan_amount_min), money(x.loan_amount_max)].filter(Boolean).join(' – ') : null} />
@@ -194,7 +186,7 @@ function ProductCard({ x }: { x: DirectoryProduct }) {
         <Row label="Other charges" value={x.other_charges} />
         <Row label="Eligibility" value={x.eligibility} />
       </dl>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-faint">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-faint">
         {x.last_verified_at && <span className="flex items-center gap-1"><Clock size={12} />Verified {fmtDate(x.last_verified_at)}</span>}
         {x.official_product_url && <a href={x.official_product_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-navy-700 hover:underline"><ExternalLink size={12} />Official product page</a>}
       </div>
@@ -241,23 +233,22 @@ export function FinancePartnerProfile() {
 
   return (
     <>
-      <section className="relative overflow-hidden rounded-b-[32px] bg-[linear-gradient(180deg,#eef6f2_0%,#f7f1e3_80%,#faf8f2_100%)]">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold-200/40 blur-3xl" aria-hidden />
+      <section className="border-b border-line bg-brand-cream">
         <div className="container-x relative pb-12 pt-10">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-ink-faint"><Link to="/finance-partners" className="hover:text-ink">Finance partners</Link><ChevronRight size={13} /><span className="text-ink">{p.display_name}</span></nav>
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-ink-faint"><Link to="/finance-partners" className="hover:text-ink">Finance partners</Link><ChevronRight size={13} /><span className="text-ink">{p.display_name}</span></nav>
           <div className="mt-6 flex flex-wrap items-start gap-5">
             <PartnerLogo p={p} size={84} />
             <div className="min-w-0 flex-1">
-              <h1 className="text-[36px] leading-tight sm:text-[48px]">{p.display_name}</h1>
+              <h1 className="text-4xl leading-tight sm:text-5xl">{p.display_name}</h1>
               {p.legal_name && p.legal_name !== p.display_name && <p className="text-sm text-ink-soft">{p.legal_name}</p>}
               <div className="mt-2 flex flex-wrap gap-1.5"><TypeBadge type={p.company_type} />{p.official_partner && <Badge tone="green"><BadgeCheck size={12} />Official LOVEWANSHI partner</Badge>}</div>
-              {!p.official_partner && <p className="mt-3 max-w-2xl rounded-xl bg-white/70 px-3 py-2 text-[13px] leading-relaxed text-ink-soft">A partnership between LOVEWANSHI and {p.display_name} is not confirmed yet. This page is for information; {p.display_name} alone decides eligibility, interest rates, terms and approval.</p>}
+              {!p.official_partner && <p className="mt-3 max-w-2xl rounded-xl bg-white/70 px-3 py-2 text-sm leading-relaxed text-ink-soft">A partnership between LOVEWANSHI and {p.display_name} is not confirmed yet. This page is for information; {p.display_name} alone decides eligibility, interest rates, terms and approval.</p>}
             </div>
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="gold" onClick={() => setEnquire({ open: true })}>Apply for finance</Button>
             <Button variant="outline" icon={<Phone size={15} />} onClick={() => setEnquire({ open: true, callback: true })}>Request a callback</Button>
-            {wa && <a href={waText(wa, `Namaste, I would like to know about finance through ${p.display_name}.`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-[#063b2b]"><WaIcon size={15} />Contact LOVEWANSHI</a>}
+            {wa && <a href={waText(wa, `Namaste, I would like to know about finance through ${p.display_name}.`)} target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><WaIcon size={15} />Contact LOVEWANSHI</a>}
             {p.official_website && <a href={p.official_website} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-md btn-outline"><ExternalLink size={15} />Official website</a>}
           </div>
         </div>
@@ -267,7 +258,7 @@ export function FinancePartnerProfile() {
         <div className="min-w-0 space-y-8">
           {/* A. introduction */}
           <section>
-            <h2 className="flex items-center gap-2 text-[26px]"><Building2 size={20} className="text-gold-600" />About the company</h2>
+            <h2 className="flex items-center gap-2 text-2xl"><Building2 size={20} className="text-gold-600" />About the company</h2>
             {p.description ? <p className="mt-3 whitespace-pre-line leading-relaxed text-ink-soft">{p.description}</p>
               : <p className="mt-3 flex gap-2 rounded-2xl bg-surface-muted p-4 text-sm text-ink-soft"><Info size={16} className="mt-0.5 shrink-0" />Company information is being verified from official sources and will appear here once confirmed. Contact us for current finance options.</p>}
             <dl className="mt-4 rounded-2xl border border-line bg-white px-4">
@@ -285,17 +276,17 @@ export function FinancePartnerProfile() {
 
           {/* B. financing solutions */}
           <section>
-            <h2 className="text-[26px]">Financing solutions</h2>
-            <p className="mt-1 text-[13px] text-ink-soft">Vehicle categories confirmed by LOVEWANSHI for finance through {p.display_name}:</p>
+            <h2 className="text-2xl">Financing solutions</h2>
+            <p className="mt-1 text-sm text-ink-soft">Vehicle categories confirmed by LOVEWANSHI for finance through {p.display_name}:</p>
             <div className="mt-3"><CategoryChips cats={p.categories} empty="Not confirmed yet — send an enquiry and our team will check for your vehicle." /></div>
-            {solutions.length > 0 && <ul className="mt-4 flex flex-wrap gap-2 text-[13px]">{solutions.map((s) => <li key={s.label} className="chip bg-gold-50 text-gold-800"><BadgeCheck size={13} />{s.label}</li>)}</ul>}
+            {solutions.length > 0 && <ul className="mt-4 flex flex-wrap gap-2 text-sm">{solutions.map((s) => <li key={s.label} className="chip bg-gold-50 text-gold-800"><BadgeCheck size={13} />{s.label}</li>)}</ul>}
             {p.products.length > 0 ? <div className="mt-5 grid gap-4 md:grid-cols-2">{p.products.map((x) => <ProductCard key={x.id} x={x} />)}</div>
-              : <p className="mt-4 text-sm italic text-ink-faint">Product details are published here only after they are verified on the lender’s official website.</p>}
+              : <p className="mt-4 text-sm text-ink-faint">Product details are published here only after they are verified on the lender’s official website.</p>}
           </section>
 
           {/* C. eligibility */}
           <section>
-            <h2 className="text-[26px]">Eligibility</h2>
+            <h2 className="text-2xl">Eligibility</h2>
             {Object.keys(el).length ? (
               <dl className="mt-3 rounded-2xl border border-line bg-white px-4">
                 <Row label="Customer categories" value={el.customer_categories ?? null} /><Row label="Business requirements" value={el.business ?? null} />
@@ -306,25 +297,25 @@ export function FinancePartnerProfile() {
 
           {/* D. documents */}
           <section>
-            <h2 className="flex items-center gap-2 text-[26px]"><FileText size={20} className="text-gold-600" />Documents usually required</h2>
+            <h2 className="flex items-center gap-2 text-2xl"><FileText size={20} className="text-gold-600" />Documents usually required</h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">{(p.documents.length ? p.documents.map((d) => d.document_name) : GENERAL_DOCUMENTS).map((d) => <li key={d} className="flex items-center gap-2 rounded-xl bg-surface-muted px-3 py-2 text-sm"><FileText size={14} className="text-gold-600" />{d}</li>)}</ul>
-            <p className="mt-2 text-[12.5px] text-ink-faint">{p.documents.length ? '' : 'General checklist. '}Final requirements depend on the lender and the individual application. Do not send documents with an enquiry — we request them securely when needed.</p>
+            <p className="mt-2 text-xs text-ink-faint">{p.documents.length ? '' : 'General checklist. '}Final requirements depend on the lender and the individual application. Do not send documents with an enquiry — we request them securely when needed.</p>
           </section>
 
           {/* E. loan information */}
-          {p.last_verified_at && <p className="flex items-center gap-1.5 text-[12.5px] text-ink-faint"><Clock size={13} />Information last verified on {fmtDate(p.last_verified_at)}</p>}
+          {p.last_verified_at && <p className="flex items-center gap-1.5 text-xs text-ink-faint"><Clock size={13} />Information last verified on {fmtDate(p.last_verified_at)}</p>}
           <Disclaimer />
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[22px] border border-line bg-white p-5 shadow-card">
-            <p className="font-serif text-[20px]">Interested in finance through {p.display_name}?</p>
-            <p className="mt-1 text-[13px] text-ink-soft">Send one enquiry. Our finance desk helps with the application and follows up with the lender.</p>
+          <div className="rounded-xl border border-line bg-white p-5 shadow-card">
+            <p className="font-display text-xl">Interested in finance through {p.display_name}?</p>
+            <p className="mt-1 text-sm text-ink-soft">Send one enquiry. Our finance desk helps with the application and follows up with the lender.</p>
             <Button variant="gold" className="mt-4 w-full" onClick={() => setEnquire({ open: true })}>Apply for finance</Button>
             <Button variant="outline" className="mt-2 w-full" icon={<Phone size={15} />} onClick={() => setEnquire({ open: true, callback: true })}>Request a callback</Button>
-            <Link to="/contact" className="mt-3 block text-center text-[13px] text-navy-700 hover:underline">Contact LOVEWANSHI</Link>
+            <Link to="/contact" className="mt-3 block text-center text-sm text-navy-700 hover:underline">Contact LOVEWANSHI</Link>
           </div>
-          <div className="rounded-[22px] border border-line bg-white p-5 text-sm">
+          <div className="rounded-xl border border-line bg-white p-5 text-sm">
             <p className="font-medium">Explore vehicles</p>
             <ul className="mt-2 space-y-1.5">{FIN_CATEGORIES.slice(0, 6).map((c) => <li key={c.id}><Link to={`/inventory?category=${c.id === 'matador' ? 'matador' : c.id}`} className="text-navy-700 hover:underline">{c.label}</Link></li>)}</ul>
           </div>
@@ -348,17 +339,17 @@ export function VehicleFinancePartners({ category, onEnquire }: { category: stri
   const list = (dir.data ?? []).filter((p) => p.official_partner && p.categories.includes(fin));
   const label = ({ tractor: 'Tractor', car: 'Car', harvester: 'Harvester', jcb: 'Construction Equipment', pickup: 'Pickup', matador: 'Commercial Vehicle', commercial: 'Commercial Vehicle' } as Record<FinCategory, string>)[fin];
   return (
-    <section className="rounded-[22px] border border-line bg-white p-5 shadow-card">
-      <h2 className="font-serif text-[22px]">Explore {label} Finance Options</h2>
+    <section className="rounded-xl border border-line bg-white p-5 shadow-card">
+      <h2 className="font-display text-2xl">Explore {label} Finance Options</h2>
       {dir.loading ? <LoadingBlock className="py-6" /> : list.length ? (
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {list.map((p) => (
-            <li key={p.id}><Link to={`/finance-partners/${p.slug}`} className="flex items-center gap-3 rounded-xl border border-line p-3 hover:border-gold-400"><PartnerLogo p={p} size={40} /><span className="min-w-0"><span className="block truncate font-medium">{p.display_name}</span><span className="text-[11.5px] text-ink-faint">{p.company_type === 'unverified' ? '' : typeLabel(p.company_type)}</span></span></Link></li>
+            <li key={p.id}><Link to={`/finance-partners/${p.slug}`} className="flex items-center gap-3 rounded-xl border border-line p-3 hover:border-gold-400"><PartnerLogo p={p} size={40} /><span className="min-w-0"><span className="block truncate font-medium">{p.display_name}</span><span className="text-xs text-ink-faint">{p.company_type === 'unverified' ? '' : typeLabel(p.company_type)}</span></span></Link></li>
           ))}
         </ul>
       ) : <p className="mt-2 text-sm text-ink-soft">After your enquiry, our finance desk suggests banks or finance companies that offer this type of loan.</p>}
       <div className="mt-4 flex flex-wrap gap-2"><Button size="sm" variant="gold" onClick={onEnquire}>Enquire for finance</Button><Link to={FIN_LINK[fin] ?? '/finance'} className="btn btn-sm btn-outline">{label} finance help</Link></div>
-      <p className="mt-3 text-[11.5px] text-ink-faint">Approval, rates and terms are decided by the lender.</p>
+      <p className="mt-3 text-xs text-ink-faint">Approval, rates and terms are decided by the lender.</p>
     </section>
   );
 }

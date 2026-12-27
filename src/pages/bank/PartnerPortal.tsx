@@ -44,14 +44,14 @@ export function PortalOverview() {
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card title="Latest enquiries" action={<Link to="/app/bank/enquiries" className="text-sm text-navy-700 hover:underline">All</Link>}>
           {enquiries.length === 0 ? <p className="text-sm text-ink-faint">No enquiries assigned yet.</p> : (
-            <ul className="divide-y divide-[#f0f2f5] text-sm">{enquiries.slice(0, 6).map((e) => (
+            <ul className="divide-y divide-line/60 text-sm">{enquiries.slice(0, 6).map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><Link to={`/app/bank/enquiries/${e.id}`} className="text-navy-700 hover:underline">{e.ref} · {e.name}</Link><EnquiryStatusPill status={e.status} /></li>
             ))}</ul>
           )}
         </Card>
         <Card title="Your role">
           <p className="text-sm">{me.data.member_role === 'partner_admin' ? 'Partner admin — you approve RC drawdowns and settlements and manage your team.' : 'Partner staff — you work on assigned enquiries. RC approvals are made by your admin.'}</p>
-          <p className="mt-2 text-[12.5px] text-ink-faint">You can see only enquiries assigned to your organisation and your own RC accounts.</p>
+          <p className="mt-2 text-xs text-ink-faint">You can see only enquiries assigned to your organisation and your own RC accounts.</p>
         </Card>
       </div>
     </>
@@ -85,9 +85,9 @@ export function PortalTeam() {
       <PageHeader title="Team" sub="Staff of your organisation who can use this portal" />
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
         <Card title="Members">
-          <ul className="divide-y divide-[#f0f2f5] text-sm">{team.data.members.map((m) => (
+          <ul className="divide-y divide-line/60 text-sm">{team.data.members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-              <span>{m.profile?.full_name ?? '—'}<span className="block text-[11.5px] text-ink-faint">{m.profile?.email} · {m.member_role === 'partner_admin' ? 'Admin' : 'Staff'}</span></span>
+              <span>{m.profile?.full_name ?? '—'}<span className="block text-xs text-ink-faint">{m.profile?.email} · {m.member_role === 'partner_admin' ? 'Admin' : 'Staff'}</span></span>
               <span className="flex items-center gap-2">{!m.active && <Badge tone="gray">No access</Badge>}
                 {admin && m.id !== me.data!.id && <>
                   <Button size="sm" variant="ghost" onClick={() => void act(() => setMember(m.id, m.member_role === 'partner_admin' ? 'partner_staff' : 'partner_admin', m.active), 'Role changed')}>{m.member_role === 'partner_admin' ? 'Make staff' : 'Make admin'}</Button>
@@ -105,7 +105,7 @@ export function PortalTeam() {
               <Field label="Role"><Select value={req.role} onChange={(e) => setReq({ ...req, role: e.target.value })}><option value="partner_staff">Staff</option><option value="partner_admin">Admin</option></Select></Field>
               <Button icon={<UserPlus size={14} />} disabled={req.name.trim().length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(req.email)} onClick={() => void act(() => requestMember(req.name, req.email, req.role), 'Request sent to LOVEWANSHI').then(() => setReq({ name: '', email: '', role: 'partner_staff' }))}>Send request</Button>
             </div>
-            {team.data.requests.length > 0 && <ul className="mt-4 space-y-1 text-[12.5px]">{team.data.requests.map((r) => <li key={r.id}>{r.name} ({r.email}) — <Badge tone={r.status === 'approved' ? 'green' : r.status === 'rejected' ? 'red' : 'gold'}>{r.status}</Badge></li>)}</ul>}
+            {team.data.requests.length > 0 && <ul className="mt-4 space-y-1 text-xs">{team.data.requests.map((r) => <li key={r.id}>{r.name} ({r.email}) — <Badge tone={r.status === 'approved' ? 'green' : r.status === 'rejected' ? 'red' : 'gold'}>{r.status}</Badge></li>)}</ul>}
           </Card>
         ) : <Card title="Team changes"><p className="text-sm text-ink-soft">Ask your organisation’s admin to request access for a colleague.</p></Card>}
       </div>

@@ -132,7 +132,7 @@ export function PasswordInput({ value, onChange, autoComplete = 'current-passwor
       {showMeter && value && (
         <div className="mt-2 flex items-center gap-2" aria-live="polite">
           <div className="flex flex-1 gap-1">{[1, 2, 3, 4].map((i) => <span key={i} className={cn('h-1.5 flex-1 rounded-full', i <= st.score ? colors[st.score] : 'bg-line')} />)}</div>
-          <span className="w-16 text-right text-[11.5px] text-ink-soft">{st.label}</span>
+          <span className="w-16 text-right text-xs text-ink-soft">{st.label}</span>
         </div>
       )}
     </div>
@@ -141,8 +141,8 @@ export function PasswordInput({ value, onChange, autoComplete = 'current-passwor
 
 export function FormError({ text, action }: { text?: string; action?: React.ReactNode }) {
   if (!text) return null;
-  return <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] text-red-700">{text}{action && <div className="mt-1.5">{action}</div>}</div>;
+  return <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{text}{action && <div className="mt-1.5">{action}</div>}</div>;
 }
 export function FormNote({ children }: { children: React.ReactNode }) {
-  return <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13.5px] text-emerald-800">{children}</div>;
+  return <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">{children}</div>;
 }

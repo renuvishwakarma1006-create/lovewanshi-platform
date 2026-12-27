@@ -106,19 +106,19 @@ export default function ServiceBook() {
     const wa = state.settings.whatsapp;
     return (
       <section className="container-x py-16 md:py-24">
-        <div className="mx-auto max-w-xl rounded-[28px] border border-line bg-white p-8 text-center shadow-lift">
+        <div className="mx-auto max-w-xl rounded-xl border border-line bg-white p-8 text-center shadow-lift">
           <CheckCircle2 className="mx-auto text-navy-600" size={52} />
-          <h1 className="mt-4 text-[34px] leading-tight">Booking received</h1>
+          <h1 className="mt-4 text-4xl leading-tight">Booking received</h1>
           <p className="mt-2 text-ink-soft">Thank you, {f.name.split(' ')[0]}. Our team will call you to confirm your slot.</p>
           <div className="mx-auto mt-6 rounded-2xl bg-surface-muted p-5">
             <p className="text-xs text-ink-faint">Your booking ID</p>
-            <p className="font-serif text-[36px] tracking-wide text-navy-900" data-no-translate>{done.ref}</p>
-            <button type="button" className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-ink-soft hover:text-ink" onClick={() => navigator.clipboard?.writeText(done.ref)}><Copy size={13} />Copy</button>
-            <p className="mt-3 text-[12.5px] text-ink-soft">Keep this ID. With your mobile number it lets you track the service, approve quotations and see your invoice.</p>
+            <p className="figure text-4xl tracking-wide text-navy-900" data-no-translate>{done.ref}</p>
+            <button type="button" className="mt-1 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink" onClick={() => navigator.clipboard?.writeText(done.ref)}><Copy size={13} />Copy</button>
+            <p className="mt-3 text-xs text-ink-soft">Keep this ID. With your mobile number it lets you track the service, approve quotations and see your invoice.</p>
           </div>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Link to={`/service/track?ref=${done.ref}`} className="btn btn-md btn-navy"><FileSearch size={16} />Track this booking</Link>
-            {wa && <a href={waText(wa, `Namaste, I booked a service at Lovewanshi. Booking ID: ${done.ref}`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-[#063b2b]"><WaIcon size={16} />Send on WhatsApp</a>}
+            {wa && <a href={waText(wa, `Namaste, I booked a service at Lovewanshi. Booking ID: ${done.ref}`)} target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><WaIcon size={16} />Send on WhatsApp</a>}
           </div>
           <Link to="/service" className="mt-5 inline-block text-sm text-ink-faint underline">Back to the service centre</Link>
         </div>
@@ -129,14 +129,14 @@ export default function ServiceBook() {
   return (
     <section className="bg-surface-muted pb-20">
       <div className="container-x pt-10">
-        <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />Service booking</p>
-        <h1 className="mt-2 text-[38px] leading-tight sm:text-[48px]">Book a <span className="font-elegant italic">service</span></h1>
+        <p className="text-sm font-medium text-gold-700">Service booking</p>
+        <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">Book a <span>service</span></h1>
         <p className="mt-2 max-w-xl text-ink-soft">Fill in your details and vehicle. You will receive a booking ID immediately; we confirm the time by phone or WhatsApp.</p>
       </div>
       <form noValidate onSubmit={submit} data-lead-form="service_booking" className="container-x mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
-          <fieldset className="rounded-[22px] border border-line bg-white p-5 shadow-card sm:p-6">
-            <legend className="px-1 font-serif text-[20px]">Your details</legend>
+          <fieldset className="rounded-xl border border-line bg-white p-5 shadow-card sm:p-6">
+            <legend className="px-1 font-display text-xl">Your details</legend>
             <div className="mt-2 grid gap-4 sm:grid-cols-2">
               <Field label="Full name" required error={errors.name}><Input id="bk-name" autoComplete="name" value={f.name} onChange={(e) => set('name', e.target.value)} invalid={!!errors.name} /></Field>
               <Field label="Mobile number" required error={errors.phone}><Input id="bk-phone" inputMode="tel" autoComplete="tel" placeholder="98XXX XXXXX" value={f.phone} onChange={(e) => set('phone', e.target.value)} invalid={!!errors.phone} /></Field>
@@ -144,8 +144,8 @@ export default function ServiceBook() {
             </div>
           </fieldset>
 
-          <fieldset className="rounded-[22px] border border-line bg-white p-5 shadow-card sm:p-6">
-            <legend className="px-1 font-serif text-[20px]">Vehicle</legend>
+          <fieldset className="rounded-xl border border-line bg-white p-5 shadow-card sm:p-6">
+            <legend className="px-1 font-display text-xl">Vehicle</legend>
             <div className="mt-2 grid gap-4 sm:grid-cols-2">
               <Field label="Vehicle category" required error={errors.category} className="sm:col-span-2">
                 <Select id="bk-category" value={f.category} invalid={!!errors.category} onChange={(e) => { set('category', e.target.value); setF((x) => ({ ...x, brand_id: '', model_id: '', service_ids: [] })); }}>
@@ -173,15 +173,15 @@ export default function ServiceBook() {
             </div>
           </fieldset>
 
-          <fieldset className="rounded-[22px] border border-line bg-white p-5 shadow-card sm:p-6">
-            <legend className="px-1 font-serif text-[20px]">Service required</legend>
+          <fieldset className="rounded-xl border border-line bg-white p-5 shadow-card sm:p-6">
+            <legend className="px-1 font-display text-xl">Service required</legend>
             {errors.service && <p role="alert" className="mt-1 text-sm text-red-600">{errors.service}</p>}
             {!category ? <p className="mt-2 text-sm text-ink-soft">Choose the vehicle category to see the services.</p> : (
               <div className="mt-2 grid gap-2 sm:grid-cols-2" id="bk-service" tabIndex={-1}>
                 {services.map((x) => (
                   <label key={x.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm transition has-[:checked]:border-gold-500 has-[:checked]:bg-gold-50">
                     <input type="checkbox" className="mt-0.5 accent-[#C5A052]" checked={f.service_ids.includes(x.id)} onChange={() => { set('service_ids', f.service_ids.includes(x.id) ? f.service_ids.filter((y) => y !== x.id) : [...f.service_ids, x.id]); setErrors((e) => ({ ...e, service: '' })); }} />
-                    <span>{x.name}<span className="block text-[11.5px] text-ink-faint">{x.labour_charge !== null ? `Labour from ₹${x.labour_charge.toLocaleString('en-IN')}` : 'Price after inspection'}</span></span>
+                    <span>{x.name}<span className="block text-xs text-ink-faint">{x.labour_charge !== null ? `Labour from ₹${x.labour_charge.toLocaleString('en-IN')}` : 'Price after inspection'}</span></span>
                   </label>
                 ))}
               </div>
@@ -197,7 +197,7 @@ export default function ServiceBook() {
             <Field label="Current vehicle problem" className="mt-4"><Textarea rows={3} maxLength={2000} value={f.problem} onChange={(e) => set('problem', e.target.value)} placeholder="Describe noises, warning lights, leaks or anything you have noticed" /></Field>
             <div className="mt-4">
               <p className="text-sm font-medium">Vehicle photos (optional)</p>
-              <p className="text-[12px] text-ink-faint">Up to 6 photos · JPG, PNG or WebP · 5 MB each</p>
+              <p className="text-xs text-ink-faint">Up to 6 photos · JPG, PNG or WebP · 5 MB each</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {photos.map((p, i) => (
                   <div key={i} className="relative h-20 w-20 overflow-hidden rounded-xl border border-line">
@@ -206,7 +206,7 @@ export default function ServiceBook() {
                   </div>
                 ))}
                 {photos.length < 6 && (
-                  <button type="button" onClick={() => fileRef.current?.click()} className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line text-[11px] text-ink-soft hover:border-gold-500"><ImagePlus size={18} />Add</button>
+                  <button type="button" onClick={() => fileRef.current?.click()} className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line text-xs text-ink-soft hover:border-gold-500"><ImagePlus size={18} />Add</button>
                 )}
               </div>
               <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => {
@@ -220,15 +220,15 @@ export default function ServiceBook() {
             </div>
           </fieldset>
 
-          <fieldset className="rounded-[22px] border border-line bg-white p-5 shadow-card sm:p-6">
-            <legend className="px-1 font-serif text-[20px]">Appointment</legend>
+          <fieldset className="rounded-xl border border-line bg-white p-5 shadow-card sm:p-6">
+            <legend className="px-1 font-display text-xl">Appointment</legend>
             <div className="mt-2 grid gap-4 sm:grid-cols-2">
               <Field label="Preferred date" required error={errors.preferred_date}><Input id="bk-preferred_date" type="date" min={today()} max={plusDays(120)} value={f.preferred_date} onChange={(e) => set('preferred_date', e.target.value)} invalid={!!errors.preferred_date} /></Field>
               <Field label="Preferred time">
                 <Select value={f.preferred_time} onChange={(e) => set('preferred_time', e.target.value)}><option value="">Any time</option>{TIME_SLOTS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select>
               </Field>
             </div>
-            <label className="mt-4 flex items-start gap-2.5 text-[13px] text-ink-soft">
+            <label className="mt-4 flex items-start gap-2.5 text-sm text-ink-soft">
               <input id="bk-consent" type="checkbox" className="mt-0.5 accent-[#C5A052]" checked={f.consent} onChange={(e) => set('consent', e.target.checked)} />
               I agree to be contacted by Lovewanshi about this booking by call, SMS or WhatsApp.
             </label>
@@ -237,8 +237,8 @@ export default function ServiceBook() {
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[22px] border border-line bg-white p-5 shadow-card">
-            <h2 className="font-serif text-[21px]">Summary</h2>
+          <div className="rounded-xl border border-line bg-white p-5 shadow-card">
+            <h2 className="font-display text-xl">Summary</h2>
             <dl className="mt-3 space-y-1.5 text-sm">
               <div className="flex justify-between gap-3"><dt className="text-ink-faint">Vehicle</dt><dd className="text-right">{[category?.name, brandName, modelName].filter(Boolean).join(' · ') || '—'}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-ink-faint">Service</dt><dd className="text-right">{summary || '—'}</dd></div>
@@ -247,7 +247,7 @@ export default function ServiceBook() {
             {(chosenServices.length > 0 || chosenPackage) && <div className="mt-4 border-t border-line pt-4"><BreakdownTable b={breakdown} compact /></div>}
             {serverErr && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{serverErr}</p>}
             <Button type="submit" variant="gold" size="lg" className="mt-5 w-full" disabled={busy}>{busy ? <><Loader2 size={16} className="animate-spin" />Sending…</> : <><CalendarCheck size={17} />Confirm booking</>}</Button>
-            <p className="mt-2 text-center text-[11.5px] text-ink-faint">No payment is taken online.</p>
+            <p className="mt-2 text-center text-xs text-ink-faint">No payment is taken online.</p>
           </div>
         </aside>
       </form>

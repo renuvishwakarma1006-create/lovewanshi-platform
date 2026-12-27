@@ -47,17 +47,17 @@ function CustomerServiceLive() {
               <button key={b.id} type="button" onClick={() => setOpen(b.ref)} className={cn('w-full rounded-2xl border bg-white p-4 text-left shadow-card transition hover:border-gold-400', open === b.ref ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>
                 <div className="flex items-center justify-between gap-2"><span className="font-medium" data-no-translate>{b.ref}</span><StatusPill status={b.status} /></div>
                 <p className="mt-1 text-sm">{b.brand_name} {b.model_name}</p>
-                <p className="flex items-center justify-between text-[12px] text-ink-faint">{b.service_summary}<ChevronRight size={14} /></p>
-                <p className="text-[11.5px] text-ink-faint">Preferred {fmtDate(b.preferred_date)}</p>
+                <p className="flex items-center justify-between text-xs text-ink-faint">{b.service_summary}<ChevronRight size={14} /></p>
+                <p className="text-xs text-ink-faint">Preferred {fmtDate(b.preferred_date)}</p>
               </button>
             ))}
             {data.data.enquiries.length > 0 && (
               <Card title={<span className="flex items-center gap-2"><PackageSearch size={16} className="text-gold-600" />My part requests</span>}>
-                <ul className="divide-y divide-[#f0f2f5] text-sm">{data.data.enquiries.map((e) => (
+                <ul className="divide-y divide-line/60 text-sm">{data.data.enquiries.map((e) => (
                   <li key={e.id} className="py-2.5">
                     <div className="flex justify-between gap-2"><span>{e.part_name} × {e.quantity}</span><Badge tone={e.status === 'new' ? 'blue' : e.status === 'unavailable' ? 'red' : e.status === 'closed' ? 'gray' : 'green'}>{e.status === 'new' ? 'Checking' : e.status}</Badge></div>
-                    <p className="text-[11.5px] text-ink-faint" data-no-translate>{e.ref} · {relTime(e.created_at)}</p>
-                    {(e.availability || e.quoted_price !== null || e.response) && <p className="mt-1 rounded-lg bg-surface-muted p-2 text-[13px]">{[e.availability, e.quoted_price !== null ? `Price ${rupees(Number(e.quoted_price))}` : null, e.response].filter(Boolean).join(' · ')}</p>}
+                    <p className="text-xs text-ink-faint" data-no-translate>{e.ref} · {relTime(e.created_at)}</p>
+                    {(e.availability || e.quoted_price !== null || e.response) && <p className="mt-1 rounded-lg bg-surface-muted p-2 text-sm">{[e.availability, e.quoted_price !== null ? `Price ${rupees(Number(e.quoted_price))}` : null, e.response].filter(Boolean).join(' · ')}</p>}
                   </li>
                 ))}</ul>
               </Card>

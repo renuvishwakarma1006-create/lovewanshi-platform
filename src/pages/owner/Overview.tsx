@@ -1,8 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Car, CheckCircle2, ClipboardList, FileText, Hourglass, Inbox, UserCog, Users, Wrench, Briefcase } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ClipboardList, Hourglass, Inbox } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
+import { useI18n } from '@/i18n/I18nProvider';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Avatar, Card, EmptyState, StatCard, StatusBadge } from '@/components/ui';
+import { Avatar, Card, EmptyState, StatCard, StatStrip, StatusBadge } from '@/components/ui';
 import { BarChart, DonutChart, HBarChart, LineChart, SERIES } from '@/components/charts';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { TodayCallout, isOverdue } from '@/components/dashboard/modules/FollowUps';
@@ -14,6 +15,7 @@ import type { LeadSource, VehicleCategory } from '@/types';
 export default function OwnerOverview() {
   const { state } = useStore();
   const nav = useNavigate();
+  const { t } = useI18n();
   const E = state.enquiries;
   const byMonth = enquiriesByMonth(E);
   const cur = byMonth[byMonth.length - 1], prev = byMonth[byMonth.length - 2];
@@ -30,20 +32,24 @@ export default function OwnerOverview() {
   const revDelta = revLast && revPrev && revPrev.revenue ? Math.round(((revLast.revenue - revPrev.revenue) / revPrev.revenue) * 100) : 0;
   return (
     <>
-      <PageHeader title="Good morning 👋" sub={`Business overview for ${now().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} — all branches`}
+      <PageHeader title={t('dash.overview')} sub={`Business overview for ${now().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} — all branches`}
         actions={<><Link to="/app/owner/reports" className="btn btn-md btn-outline">Full reports</Link><Link to="/app/owner/enquiries" className="btn btn-md btn-navy">View enquiries</Link></>} />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Total enquiries" value={E.length} icon={<ClipboardList size={17} />} delta={pct(cur.total - prev.total, prev.total)} hint="all time" onClick={() => nav('/app/owner/enquiries')} />
         <StatCard label="New enquiries" value={E.filter((e) => e.status === 'new').length} icon={<Inbox size={17} />} tone="blue" hint="awaiting first contact" onClick={() => nav('/app/owner/enquiries')} />
         <StatCard label="Pending enquiries" value={E.filter((e) => ['pending', 'negotiation', 'contacted'].includes(e.status)).length} icon={<Hourglass size={17} />} tone="red" hint="contacted · negotiation · pending" />
         <StatCard label="Converted" value={E.filter((e) => e.status === 'converted').length} icon={<CheckCircle2 size={17} />} tone="green" hint={`${pct(E.filter((e) => e.status === 'converted').length, E.length)}% conversion rate`} />
-        <StatCard label="Total customers" value={state.customers.length} icon={<Users size={17} />} tone="violet" onClick={() => nav('/app/owner/customers')} />
-        <StatCard label="Vehicles in stock" value={state.vehicles.filter((v) => v.status !== 'sold').length} icon={<Car size={17} />} tone="gold" onClick={() => nav('/app/owner/vehicles')} />
-        <StatCard label="Active managers" value={state.managers.length} icon={<UserCog size={17} />} onClick={() => nav('/app/owner/managers')} />
-        <StatCard label="Active employees" value={`${activeEmps.length}/${state.employees.length}`} icon={<Briefcase size={17} />} tone="blue" onClick={() => nav('/app/owner/employees')} />
-        <StatCard label="Finance applications" value={state.financeApps.length} icon={<FileText size={17} />} tone="gold" hint={`${state.financeApps.filter((f) => f.status === 'approved' || f.status === 'completed').length} approved / completed`} onClick={() => nav('/app/owner/finance')} />
-        <StatCard label="Service requests" value={state.serviceRequests.length} icon={<Wrench size={17} />} tone="violet" hint={`${state.serviceRequests.filter((s) => s.status === 'requested' || s.status === 'scheduled').length} open`} onClick={() => nav('/app/owner/service')} />
+      </div>
+      <div className="mt-4">
+        <StatStrip items={[
+          { label: 'Total customers', value: state.customers.length, onClick: () => nav('/app/owner/customers') },
+          { label: 'Vehicles in stock', value: state.vehicles.filter((v) => v.status !== 'sold').length, onClick: () => nav('/app/owner/vehicles') },
+          { label: 'Active managers', value: state.managers.length, onClick: () => nav('/app/owner/managers') },
+          { label: 'Active employees', value: `${activeEmps.length}/${state.employees.length}`, onClick: () => nav('/app/owner/employees') },
+          { label: 'Finance applications', value: state.financeApps.length, hint: `${state.financeApps.filter((f) => f.status === 'approved' || f.status === 'completed').length} approved / completed`, onClick: () => nav('/app/owner/finance') },
+          { label: 'Service requests', value: state.serviceRequests.length, hint: `${state.serviceRequests.filter((s) => s.status === 'requested' || s.status === 'scheduled').length} open`, onClick: () => nav('/app/owner/service') },
+        ]} />
       </div>
 
       <div className="mt-5"><TodayCallout followUps={state.followUps} onOpen={() => nav('/app/owner/follow-ups')} /></div>
@@ -54,7 +60,7 @@ export default function OwnerOverview() {
             : <EmptyState title="No sales figures yet" text="Monthly sales totals will appear here once they are recorded in the business_monthly table." />}
         </Card>
         <Card title="Lead sources" subtitle="Where enquiries come from">
-          <DonutChart data={(Object.keys(sources) as LeadSource[]).sort((a, b) => sources[b] - sources[a]).map((k) => ({ name: SOURCE_LABEL[k], value: sources[k] }))} center={<><span className="font-display text-2xl font-semibold">{E.length}</span><span className="text-[11px] text-ink-faint">enquiries</span></>} />
+          <DonutChart data={(Object.keys(sources) as LeadSource[]).sort((a, b) => sources[b] - sources[a]).map((k) => ({ name: SOURCE_LABEL[k], value: sources[k] }))} center={<><span className="font-display text-2xl font-semibold">{E.length}</span><span className="text-xs text-ink-faint">enquiries</span></>} />
         </Card>
       </div>
 
@@ -74,7 +80,7 @@ export default function OwnerOverview() {
         <Card title="Due & upcoming follow-ups" action={<Link to="/app/owner/follow-ups" className="text-xs font-semibold text-navy-700 hover:underline">All →</Link>} bodyClass="p-0">
           <ul>
             {upcoming.map((f) => (
-              <li key={f.id} className="flex items-center gap-3 border-b border-[#f0f2f5] px-5 py-3 last:border-0">
+              <li key={f.id} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0">
                 <Avatar name={f.customerName} size={32} />
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{f.customerName}</p><p className="truncate text-xs text-ink-faint">{state.employees.find((e) => e.id === f.employeeId)?.name} · {f.requirement}</p></div>
                 <span className={`shrink-0 text-right text-xs font-semibold ${isOverdue(f) ? 'text-red-600' : 'text-ink'}`}>{fmtDate(f.dueAt, { day: 'numeric', month: 'short' })}<br /><span className="font-normal text-ink-faint">{fmtTime(f.dueAt)}</span></span>
@@ -111,7 +117,7 @@ export default function OwnerOverview() {
             {state.activity.slice(0, 7).map((a) => (
               <li key={a.id} className="flex gap-3">
                 <Avatar name={a.actor} size={30} />
-                <div className="min-w-0"><p className="text-[13px] leading-snug"><b>{a.actor}</b> {a.action} <b>{a.target}</b></p><p className="text-[11px] text-ink-faint">{relTime(a.at)}</p></div>
+                <div className="min-w-0"><p className="text-sm leading-snug"><b>{a.actor}</b> {a.action} <b>{a.target}</b></p><p className="text-xs text-ink-faint">{relTime(a.at)}</p></div>
               </li>
             ))}
           </ul>

@@ -38,7 +38,7 @@ export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClo
           <InfoRow label="Budget">{live.budget ? inr(live.budget) : '—'}</InfoRow>
           <InfoRow label="Quoted price">{live.quotedPrice ? inr(live.quotedPrice) : '—'}</InfoRow>
           <InfoRow label="Manager">{mgr?.name}</InfoRow>
-          <div className="mt-4 rounded-xl bg-[#f5f6f8] p-3 text-sm text-ink-soft">“{live.message}”</div>
+          <div className="mt-4 rounded-xl bg-brand-ivory p-3 text-sm text-ink-soft">“{live.message}”</div>
         </div>
         <div className="space-y-4">
           <div>
@@ -90,7 +90,7 @@ export function EnquiriesView({ canAssign, showTeam = true }: { canAssign?: bool
       </FilterBar>
       {list.length === 0 ? <Card><EmptyState title="No enquiries found" text="Try a different filter or search term." /></Card> : (
         <TableWrap footer={list.length > limit ? <button className="font-semibold text-navy-700" onClick={() => setLimit((l) => l + 25)}>Show more ({list.length - limit} remaining)</button> : `Showing all ${list.length}`}>
-          <table className="table-x min-w-[920px]">
+          <table className="table-x stack-enq min-w-[920px]">
             <thead><tr><th>Enquiry</th><th>Customer</th><th>Requirement</th><th>Source</th>{showTeam && <th>Assigned to</th>}<th>Received</th><th>Status</th><th /></tr></thead>
             <tbody>
               {list.slice(0, limit).map((e) => {

@@ -33,8 +33,8 @@ function Heading({ icon, title, sub }: { icon?: React.ReactNode; title: string; 
   return (
     <div>
       {icon && <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-700 ring-1 ring-gold-200">{icon}</span>}
-      <h1 className="text-[36px] leading-[1.05] text-ink sm:text-[40px]">{title}</h1>
-      {sub && <p className="mt-2 text-[14.5px] text-ink-soft">{sub}</p>}
+      <h1 className="text-4xl leading-[1.05] text-ink sm:text-4xl">{title}</h1>
+      {sub && <p className="mt-2 text-sm text-ink-soft">{sub}</p>}
     </div>
   );
 }
@@ -91,7 +91,7 @@ function useAfterSignIn(requested: string | null) {
 function RememberMe() {
   const [on, setOn] = useState(rememberSession());
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-[13.5px] text-ink-soft">
+    <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-soft">
       <input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); setRememberSession(e.target.checked); }} className="h-4 w-4 rounded border-line accent-[#073B32]" />
       Keep me signed in
     </label>
@@ -143,13 +143,13 @@ export function LiveLogin() {
         <Field label="Password"><PasswordInput value={password} onChange={(v) => { setPassword(v); clear(); }} invalid={!!err} /></Field>
         <div className="flex items-center justify-between gap-3">
           <RememberMe />
-          <Link to={`/recover${email.trim() ? `?email=${encodeURIComponent(email.trim())}` : ''}`} className="text-[13.5px] font-medium text-navy-700 hover:underline">Forgot password?</Link>
+          <Link to={`/recover${email.trim() ? `?email=${encodeURIComponent(email.trim())}` : ''}`} className="text-sm font-medium text-navy-700 hover:underline">Forgot password?</Link>
         </div>
         <FormError text={err} action={errAction} />
         <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Log in</Button>
       </form>
-      <p className="mt-7 text-center text-[14px] text-ink-soft">New to Lovewanshi? <Link to={`/signup${requested ? `?next=${encodeURIComponent(requested)}` : ''}`} className="font-semibold text-navy-900 hover:underline">Create an account</Link></p>
-      <p className="mt-3 text-center text-[13px] text-ink-faint">Lovewanshi staff? <Link to="/staff-login" className="font-medium text-navy-700 hover:underline">Staff login</Link></p>
+      <p className="mt-7 text-center text-sm text-ink-soft">New to Lovewanshi? <Link to={`/signup${requested ? `?next=${encodeURIComponent(requested)}` : ''}`} className="font-semibold text-navy-900 hover:underline">Create an account</Link></p>
+      <p className="mt-3 text-center text-sm text-ink-faint">Lovewanshi staff? <Link to="/staff-login" className="font-medium text-navy-700 hover:underline">Staff login</Link></p>
     </AuthLayout>
   );
 }
@@ -209,13 +209,13 @@ export function StaffLogin() {
         <Field label="Password"><PasswordInput value={password} onChange={(v) => { setPassword(v); setErr(''); }} invalid={!!err} /></Field>
         <div className="flex items-center justify-between gap-3">
           <RememberMe />
-          <button type="button" onClick={() => void forgot()} disabled={busy} className="text-[13.5px] font-medium text-navy-700 hover:underline">Forgot password?</button>
+          <button type="button" onClick={() => void forgot()} disabled={busy} className="text-sm font-medium text-navy-700 hover:underline">Forgot password?</button>
         </div>
         <FormError text={err} />
         {note && <FormNote>{note}</FormNote>}
         <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Login</Button>
       </form>
-      <p className="mt-7 text-center text-[13px] text-ink-faint">Customer? <Link to="/login" className="font-medium text-navy-700 hover:underline">Customer login</Link></p>
+      <p className="mt-7 text-center text-sm text-ink-faint">Customer? <Link to="/login" className="font-medium text-navy-700 hover:underline">Customer login</Link></p>
     </AuthLayout>
   );
 }
@@ -242,9 +242,9 @@ function AvatarPicker({ file, onFile }: { file: File | null; onFile: (f: File | 
             onFile(f);
           }} />
         </label>
-        {file && <button type="button" onClick={() => onFile(null)} className="ml-2 text-[12.5px] text-ink-soft underline">Remove</button>}
-        <p className="mt-1 text-[11.5px] text-ink-faint">Optional · JPG, PNG or WebP, up to 2 MB</p>
-        {err && <p className="text-[12px] text-red-600">{err}</p>}
+        {file && <button type="button" onClick={() => onFile(null)} className="ml-2 text-xs text-ink-soft underline">Remove</button>}
+        <p className="mt-1 text-xs text-ink-faint">Optional · JPG, PNG or WebP, up to 2 MB</p>
+        {err && <p className="text-xs text-red-600">{err}</p>}
       </div>
     </div>
   );
@@ -305,7 +305,7 @@ export function LiveSignup() {
     return (
       <AuthLayout>
         <Heading icon={<MailCheck size={22} />} title="Verify your email" sub={<>We’ve sent a verification link to <b className="text-ink" data-no-translate>{addr}</b>. Open it to activate your account — you’ll be signed in automatically.</>} />
-        <ul className="mt-6 space-y-2 text-[13.5px] text-ink-soft">
+        <ul className="mt-6 space-y-2 text-sm text-ink-soft">
           <li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-navy-600" />The link expires after a while, so open it soon.</li>
           <li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-navy-600" />Can’t find it? Check your spam or promotions folder.</li>
         </ul>
@@ -330,15 +330,15 @@ export function LiveSignup() {
           <Field label="Password" error={errs.password} required><PasswordInput value={password} onChange={setPassword} autoComplete="new-password" invalid={!!errs.password} showMeter /></Field>
           <Field label="Confirm password" error={errs.confirm} required><PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" invalid={!!errs.confirm} /></Field>
         </div>
-        <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-ink-soft">
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink-soft">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-line accent-[#073B32]" />
           <span>I agree to be contacted by Lovewanshi about my enquiries via call, SMS or WhatsApp.</span>
         </label>
-        {errs.agree && <p className="-mt-2 text-[12px] text-red-600">{errs.agree}</p>}
+        {errs.agree && <p className="-mt-2 text-xs text-red-600">{errs.agree}</p>}
         <FormError text={errs.form} action={/already exists/.test(errs.form ?? '') ? <Link to={`/login?email=${encodeURIComponent(email.trim())}`} className="font-semibold underline">Log in instead</Link> : null} />
         <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Create account</Button>
       </form>
-      <p className="mt-7 text-center text-[14px] text-ink-soft">Already have an account? <Link to="/login" className="font-semibold text-navy-900 hover:underline">Log in</Link></p>
+      <p className="mt-7 text-center text-sm text-ink-soft">Already have an account? <Link to="/login" className="font-semibold text-navy-900 hover:underline">Log in</Link></p>
     </AuthLayout>
   );
 }
@@ -384,7 +384,7 @@ export function AuthCallback() {
     <AuthLayout>
       <div className="flex flex-col items-center py-10 text-center">
         <Loader2 size={34} className="animate-spin text-navy-700" />
-        <p className="mt-4 text-[15px] text-ink">{url.type === 'signup' ? 'Verifying your email…' : 'Signing you in…'}</p>
+        <p className="mt-4 text-base text-ink">{url.type === 'signup' ? 'Verifying your email…' : 'Signing you in…'}</p>
       </div>
     </AuthLayout>
   );
@@ -456,7 +456,7 @@ export function LiveRecover() {
   };
   return (
     <AuthLayout>
-      <Link to="/login" className="mb-6 inline-flex items-center gap-1.5 text-[13.5px] text-ink-soft hover:text-ink"><ArrowLeft size={15} />Back to login</Link>
+      <Link to="/login" className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"><ArrowLeft size={15} />Back to login</Link>
       <Heading icon={<KeyRound size={22} />} title="Forgot your password?" sub="Enter your email and we’ll send you a secure link to choose a new password." />
       {sent ? (
         <div className="mt-7 space-y-4">
@@ -469,7 +469,7 @@ export function LiveRecover() {
           <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Send reset link</Button>
         </form>
       )}
-      <div className="mt-7 rounded-xl bg-brand-cream/70 p-4 text-[13.5px] text-ink-soft">
+      <div className="mt-7 rounded-xl bg-brand-cream/70 p-4 text-sm text-ink-soft">
         <p>Lost access to your email? Call us at <b data-no-translate>{state.settings.phone}</b> for manual verification.</p>
         <p className="mt-2">Staff member? Use <Link to="/staff-login" className="font-semibold text-navy-800 underline">Staff login</Link> — the owner resets staff passwords.</p>
       </div>

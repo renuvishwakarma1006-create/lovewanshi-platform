@@ -158,8 +158,6 @@ export function Showroom3D({ vehicles }: { vehicles: Vehicle[] }) {
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         tabIndex={0} role="region" aria-roledescription="3D carousel" aria-label="Showroom vehicles in 3D"
         onKeyDown={(e) => { if (e.key === 'ArrowLeft') snap(-1); if (e.key === 'ArrowRight') snap(1); }}>
-        {/* floor disc */}
-        <div className="pointer-events-none absolute left-1/2 top-[64%] h-[200px] w-[min(1000px,100%)] rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(214,196,154,.55),rgba(214,196,154,.12)_45%,transparent_70%)] sm:h-[260px]" style={{ transform: 'translateX(-50%) rotateX(78deg)' }} aria-hidden />
         <div ref={ringRef} className="preserve-3d absolute left-1/2 top-[44%] h-0 w-0" style={{ willChange: 'transform' }}>
           {items.map((v, i) => (
             <button key={v.id} type="button" ref={(el) => { cardRefs.current[i] = el; }} draggable={false}
@@ -167,22 +165,22 @@ export function Showroom3D({ vehicles }: { vehicles: Vehicle[] }) {
               className={cn('absolute block rounded-2xl border border-line bg-white p-3 text-left [backface-visibility:hidden]', mobile ? 'shadow-card' : 'shadow-lift')}
               style={{ width: card, left: -card / 2, top: -card * 0.5, transform: `rotateY(${i * step}deg) translateZ(${radius}px)` }}
               tabIndex={i === front ? 0 : -1} aria-hidden={i !== front} aria-label={i === front ? `${v.brand} ${v.model} — open details` : `Show ${v.brand} ${v.model}`}>
-              <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene="day" label={`${v.brand} ${v.model}`} /></div>
+              <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene="white" label={`${v.brand} ${v.model}`} /></div>
               <div className="px-1 pb-1 pt-3">
-                <p className="font-caps text-[10px] text-gold-700">{v.brand}</p>
-                <p className="truncate font-wide text-[16px] text-navy-900 sm:text-[17px]">{v.model}</p>
-                <p className="mt-0.5 text-[12.5px] text-ink-soft sm:text-[13px]">{inr(v.price)} · {v.condition === 'new' ? 'New' : `Used ${v.year}`}</p>
+                <p className="text-xs text-gold-700">{v.brand}</p>
+                <p className="truncate text-base font-semibold text-ink sm:text-lg">{v.model}</p>
+                <p className="mt-0.5 text-xs text-ink-soft sm:text-sm">{inr(v.price)} · {v.condition === 'new' ? 'New' : `Used ${v.year}`}</p>
               </div>
             </button>
           ))}
         </div>
       </div>
       <div className="mt-2 flex items-center justify-center gap-4">
-        <button onClick={() => snap(-1)} className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-gold-500 text-navy-900 transition hover:bg-gold-50" aria-label="Previous vehicle"><ChevronLeft size={18} /></button>
+        <button onClick={() => snap(-1)} className="flex h-11 w-11 items-center justify-center rounded-md border border-line bg-white text-navy-900 transition-colors hover:border-gold-500" aria-label="Previous vehicle"><ChevronLeft size={18} /></button>
         <div className="flex items-center gap-1.5" aria-hidden>
-          {items.map((v, i) => <span key={v.id} className={cn('h-1.5 rounded-full transition-all duration-300', i === front ? 'w-5 bg-navy-900' : 'w-1.5 bg-gold-300')} />)}
+          {items.map((v, i) => <span key={v.id} className={cn('h-1.5 rounded-full transition-all duration-300', i === front ? 'w-5 bg-navy-900' : 'w-1.5 bg-[#cfc5b1]')} />)}
         </div>
-        <button onClick={() => snap(1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 text-white transition hover:bg-navy-800" aria-label="Next vehicle"><ChevronRight size={18} /></button>
+        <button onClick={() => snap(1)} className="flex h-11 w-11 items-center justify-center rounded-md border border-line bg-white text-navy-900 transition-colors hover:border-gold-500" aria-label="Next vehicle"><ChevronRight size={18} /></button>
       </div>
       <p className="mt-2 flex items-center justify-center gap-2 text-xs text-ink-faint"><Hand size={14} />{mobile ? 'Swipe to rotate · tap a car to open' : 'Drag to rotate · click a car to open'}</p>
       <p className="sr-only" aria-live="polite">{items[front] ? `${items[front].brand} ${items[front].model}` : ''}</p>

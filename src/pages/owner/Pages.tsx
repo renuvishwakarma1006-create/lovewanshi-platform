@@ -86,7 +86,7 @@ export function OwnerVehicles() {
           <tbody>
             {list.map((v) => (
               <tr key={v.id}>
-                <td><div className="flex items-center gap-3"><div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg"><VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} /></div><div><Link to={`/vehicle/${v.id}`} className="font-medium hover:underline">{v.brand} {v.model}</Link><p className="font-mono text-[11px] text-ink-faint">{v.id.toUpperCase()}</p></div></div></td>
+                <td><div className="flex items-center gap-3"><div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg"><VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} /></div><div><Link to={`/vehicle/${v.id}`} className="font-medium hover:underline">{v.brand} {v.model}</Link><p className="font-mono text-xs text-ink-faint">{v.id.toUpperCase()}</p></div></div></td>
                 <td className="capitalize">{v.category}</td>
                 <td><Badge tone={v.condition === 'new' ? 'gold' : 'navy'}>{title(v.condition)}</Badge></td>
                 <td>{v.year}</td>
@@ -94,9 +94,9 @@ export function OwnerVehicles() {
                 <td>{v.location}</td>
                 <td className="tabular-nums">{state.enquiries.filter((e) => e.vehicleId === v.id).length}</td>
                 <td><Toggle checked={v.featured} onChange={(x) => actions.updateVehicle(v.id, { featured: x })} label="Featured" /></td>
-                <td><select value={v.status} onChange={(e) => actions.updateVehicle(v.id, { status: e.target.value as Vehicle['status'] })} className="h-8 rounded-full border border-[#e4e7ee] bg-white px-2.5 text-xs font-semibold" aria-label="Status"><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option></select></td>
+                <td><select value={v.status} onChange={(e) => actions.updateVehicle(v.id, { status: e.target.value as Vehicle['status'] })} className="h-8 rounded-md border border-line bg-white px-2.5 text-xs font-semibold" aria-label="Status"><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option></select></td>
                 <td><div className="flex gap-1">
-                  <button className="rounded-lg p-2 text-ink-faint hover:bg-[#f1f3f6] hover:text-ink" aria-label="Edit" onClick={() => { setEditing(v); setForm({ brand: v.brand, model: v.model, category: v.category, condition: v.condition as 'new', year: String(v.year), price: String(v.price), location: v.location, fuel: v.fuel, power: v.power, transmission: v.transmission, usage: v.usage, color: v.color, photos: v.photos ?? [] }); }}><Pencil size={15} /></button>
+                  <button className="rounded-lg p-2 text-ink-faint hover:bg-brand-cream/70 hover:text-ink" aria-label="Edit" onClick={() => { setEditing(v); setForm({ brand: v.brand, model: v.model, category: v.category, condition: v.condition as 'new', year: String(v.year), price: String(v.price), location: v.location, fuel: v.fuel, power: v.power, transmission: v.transmission, usage: v.usage, color: v.color, photos: v.photos ?? [] }); }}><Pencil size={15} /></button>
                   <button className="rounded-lg p-2 text-ink-faint hover:bg-red-50 hover:text-red-600" aria-label="Remove" onClick={() => { if (confirm(`Remove ${v.brand} ${v.model} from inventory?`)) actions.removeVehicle(v.id); }}><Trash2 size={15} /></button>
                 </div></td>
               </tr>
@@ -119,9 +119,9 @@ export function OwnerVehicles() {
               <Field label="Transmission"><Input value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })} /></Field>
               <Field label="Usage" hint="Hours for tractors, JCB and harvesters; km for cars and pickups"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} placeholder={['tractor', 'jcb', 'harvester'].includes(form.category) ? 'e.g. 800 hours' : 'e.g. 45,000 km'} /></Field>
               {/* what customers and Google will see, so mistakes are noticed before saving */}
-              <div className="rounded-xl border border-line bg-surface-muted p-3 text-[12.5px] text-ink-soft sm:col-span-2">
+              <div className="rounded-xl border border-line bg-surface-muted p-3 text-xs text-ink-soft sm:col-span-2">
                 <p className="font-semibold text-ink">Your listing will show as</p>
-                <p className="mt-1 font-display text-[15px] text-ink">{form.brand || 'Brand'} {form.model || 'Model'}</p>
+                <p className="mt-1 font-display text-base text-ink">{form.brand || 'Brand'} {form.model || 'Model'}</p>
                 <p>{form.condition === 'new' ? 'New' : 'Used'} {CATEGORIES.find((c) => c.id === form.category)?.en.toLowerCase()} · {form.year || 'year'} · {form.location}</p>
                 <p className="mt-1 break-all text-ink-faint">Web address: /vehicle/{vehicleSlug({ id: '', brand: form.brand, model: form.model, year: form.year, condition: form.condition, category: form.category })}-…</p>
                 {/\d/.test(form.brand) && form.brand.trim().split(/\s+/).length > 1 && <p className="mt-1 text-amber-700">Check Brand: it should be the manufacturer only (e.g. Mahindra), with the model name in Model.</p>}
@@ -180,7 +180,7 @@ export function OwnerReviews() {
                     <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{r.name}</p><span className="text-xs text-ink-faint">{r.location} · {fmtDate(r.date)}</span><StatusBadge status={r.status} /><Badge className="capitalize">{r.topic}</Badge></div>
                     <Stars value={r.rating} size={13} />
                     <p className="mt-2 text-sm text-ink-soft">{r.text}</p>
-                    {r.response && replying !== r.id && <div className="mt-3 rounded-xl bg-[#f5f6f8] p-3 text-sm"><p className="mb-1 text-xs font-semibold text-navy-700">Your response</p>{r.response}</div>}
+                    {r.response && replying !== r.id && <div className="mt-3 rounded-xl bg-brand-ivory p-3 text-sm"><p className="mb-1 text-xs font-semibold text-navy-700">Your response</p>{r.response}</div>}
                     {replying === r.id && (
                       <div className="mt-3 flex flex-col gap-2">
                         <Textarea rows={2} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Write a public response…" autoFocus />
@@ -252,7 +252,7 @@ export function OwnerReports() {
         <Card title="Weekly enquiries" subtitle="Last 12 weeks"><LineChart labels={weekly.map((w) => w.label)} series={[{ name: 'Enquiries', values: weekly.map((w) => w.count) }, { name: 'Converted', values: weekly.map((w) => w.converted) }]} height={220} /></Card>
         <Card title="Monthly enquiries & conversion" subtitle="Last 6 months"><BarChart labels={monthly.map((m) => monthLabel(m.month))} series={[{ name: 'Enquiries', values: monthly.map((m) => m.total) }, { name: 'Converted', values: monthly.map((m) => m.converted) }]} height={220} /></Card>
         <Card title="Lead conversion rate by source"><HBarChart items={(Object.keys(srcs) as (keyof typeof SOURCE_LABEL)[]).map((k) => ({ label: SOURCE_LABEL[k], value: pct(E.filter((e) => e.source === k && e.status === 'converted').length, srcs[k]), sub: `${srcs[k]} leads` })).sort((a, b) => b.value - a.value)} format={(v) => `${v}%`} max={100} color={SERIES[2]} /></Card>
-        <Card title="Vehicle category demand"><DonutChart data={(Object.keys(cats) as VehicleCategory[]).sort((a, b) => cats[b] - cats[a]).map((k) => ({ name: CAT_LABEL[k], value: cats[k] }))} center={<><span className="font-display text-xl font-semibold">{E.length}</span><span className="text-[11px] text-ink-faint">leads</span></>} /></Card>
+        <Card title="Vehicle category demand"><DonutChart data={(Object.keys(cats) as VehicleCategory[]).sort((a, b) => cats[b] - cats[a]).map((k) => ({ name: CAT_LABEL[k], value: cats[k] }))} center={<><span className="font-display text-xl font-semibold">{E.length}</span><span className="text-xs text-ink-faint">leads</span></>} /></Card>
         <Card title="Location-wise enquiries"><HBarChart items={Object.entries(locs).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v }))} color={SERIES[0]} /></Card>
         <Card title="Manager performance" subtitle="Cases vs converted in range"><BarChart labels={managerPerf.map((x) => x.m.name.split(' ')[0])} series={[{ name: 'Cases', values: managerPerf.map((x) => x.total) }, { name: 'Converted', values: managerPerf.map((x) => x.conv) }]} height={220} /></Card>
         <Card title="Employee performance" subtitle="Top converters in range"><HBarChart items={empPerf.slice(0, 8).map((x) => ({ label: x.e.name, value: x.conv, sub: `of ${x.total}` }))} color={SERIES[1]} /></Card>
@@ -314,7 +314,7 @@ export function OwnerSettings() {
         <div className="space-y-5">
           <Card title="Automation">
             {([['autoAssign', 'Auto-assign new enquiries', 'Round-robin to active employees by location'], ['overdueAlerts', 'Overdue follow-up alerts', 'Notify managers when callbacks are missed'], ['reviewInvites', 'Review invitations', 'Ask for a review after completed activities']] as const).map(([k, l, d]) => (
-              <div key={k} className="flex items-center justify-between gap-4 border-b border-[#f0f2f5] py-3 last:border-0">
+              <div key={k} className="flex items-center justify-between gap-4 border-b border-line/60 py-3 last:border-0">
                 <div><p className="text-sm font-medium">{l}</p><p className="text-xs text-ink-faint">{d}</p></div>
                 <Toggle checked={state.settings[k]} onChange={(v) => actions.updateSettings({ [k]: v })} label={l} />
               </div>

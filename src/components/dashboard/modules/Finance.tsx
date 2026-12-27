@@ -21,7 +21,7 @@ export function useBankOf() {
 
 export function BankChip({ id }: { id: string }) {
   const b = useBankOf()(id);
-  return <span className="inline-flex items-center gap-2 text-sm"><span className="flex h-6 w-6 items-center justify-center rounded-md text-[8px] font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>{b.short}</span>;
+  return <span className="inline-flex items-center gap-2 text-sm"><span className="flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>{b.short}</span>;
 }
 
 export function FinanceTable({ base, showBank = true, linkBase }: { base?: FinanceApplication[]; showBank?: boolean; linkBase: string }) {
@@ -51,7 +51,7 @@ export function FinanceTable({ base, showBank = true, linkBase }: { base?: Finan
                   <td><Link to={`${linkBase}/${a.id}`} className="flex items-center gap-2.5"><Avatar name={a.customerName} size={30} /><div><p className="font-medium">{a.customerName}</p><p className="text-xs text-ink-faint">{a.phone} · {a.location}</p></div></Link></td>
                   <td className="max-w-[200px]"><p className="truncate">{a.vehicleName}</p><p className="text-xs capitalize text-ink-faint">{a.vehicleCategory}</p></td>
                   <td className="text-right tabular-nums">{inr(a.vehiclePrice)}</td>
-                  <td className="text-right font-semibold tabular-nums">{inr(a.loanAmount)}<p className="text-[11px] font-normal text-ink-faint">{pct(a.loanAmount, a.vehiclePrice)}% LTV</p></td>
+                  <td className="text-right font-semibold tabular-nums">{inr(a.loanAmount)}<p className="text-xs font-normal text-ink-faint">{pct(a.loanAmount, a.vehiclePrice)}% LTV</p></td>
                   {showBank && <td><BankChip id={a.bankId} /></td>}
                   <td className="whitespace-nowrap text-xs text-ink-soft">{fmtDate(a.appliedAt, { day: 'numeric', month: 'short' })}</td>
                   <td><StatusBadge status={a.status} /></td>
@@ -105,12 +105,12 @@ export function FinanceDetailPage({ backTo, canUpdate, canEditDocs = true }: { b
             </Card>
           </div>
           <Card title="Document checklist" subtitle={`${docsDone} of ${app.documents.length} received`} action={<span className="text-sm font-semibold">{pct(docsDone, app.documents.length)}%</span>}>
-            <ul className="divide-y divide-[#f0f2f5]">
+            <ul className="divide-y divide-line/60">
               {app.documents.map((d) => (
                 <li key={d.name} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                   <span className="flex items-center gap-2.5 text-sm">{d.status === 'verified' ? <CheckCircle2 size={17} className="text-emerald-600" /> : d.status === 'received' ? <FileCheck2 size={17} className="text-blue-600" /> : <Circle size={17} className="text-slate-300" />}{d.name}</span>
                   {canEditDocs ? (
-                    <select value={d.status} onChange={(e) => actions.setDocumentStatus(app.id, d.name, e.target.value as 'pending')} className="h-8 rounded-full border border-[#e4e7ee] bg-white px-3 text-xs font-medium" aria-label={`${d.name} status`}>
+                    <select value={d.status} onChange={(e) => actions.setDocumentStatus(app.id, d.name, e.target.value as 'pending')} className="h-8 rounded-md border border-line bg-white px-3 text-xs font-medium" aria-label={`${d.name} status`}>
                       <option value="pending">Pending</option><option value="received">Received</option><option value="verified">Verified</option>
                     </select>
                   ) : <StatusBadge status={d.status} />}
@@ -120,7 +120,7 @@ export function FinanceDetailPage({ backTo, canUpdate, canEditDocs = true }: { b
           </Card>
           <Card title="Communication notes">
             <ul className="mb-4 space-y-3">
-              {app.notes.map((n, i) => <li key={i} className="flex gap-3"><Avatar name={n.by} size={30} /><div className="flex-1 rounded-xl bg-[#f5f6f8] p-3"><p className="text-sm">{n.text}</p><p className="mt-1 text-[11px] text-ink-faint">{n.by} · {fmtDateTime(n.at)}</p></div></li>)}
+              {app.notes.map((n, i) => <li key={i} className="flex gap-3"><Avatar name={n.by} size={30} /><div className="flex-1 rounded-xl bg-brand-ivory p-3"><p className="text-sm">{n.text}</p><p className="mt-1 text-xs text-ink-faint">{n.by} · {fmtDateTime(n.at)}</p></div></li>)}
               {app.notes.length === 0 && <p className="text-sm text-ink-faint">No notes yet.</p>}
             </ul>
             <form onSubmit={(e) => { e.preventDefault(); if (note.trim()) { actions.addFinanceNote(app.id, note.trim()); setNote(''); } }} className="flex gap-2">
@@ -140,17 +140,17 @@ export function FinanceDetailPage({ backTo, canUpdate, canEditDocs = true }: { b
             </Card>
           )}
           <Card title="Application history">
-            <ol className="relative space-y-4 before:absolute before:bottom-1 before:left-[11px] before:top-1 before:w-px before:bg-[#e4e7ee]">
+            <ol className="relative space-y-4 before:absolute before:bottom-1 before:left-[11px] before:top-1 before:w-px before:bg-line">
               {[...app.history].reverse().map((h, i) => (
                 <li key={i} className="relative flex gap-3">
-                  <span className={cn('relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-white', i === 0 ? 'bg-gold-400 text-navy-900' : 'bg-[#eef0f4] text-ink-faint')}><Clock size={12} /></span>
-                  <div><p className="text-sm font-semibold capitalize">{h.status.replace('-', ' ')}</p>{h.note && <p className="text-xs text-ink-soft">{h.note}</p>}<p className="text-[11px] text-ink-faint">{h.by} · {fmtDateTime(h.at)}</p></div>
+                  <span className={cn('relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-white', i === 0 ? 'bg-gold-400 text-navy-900' : 'bg-line/70 text-ink-faint')}><Clock size={12} /></span>
+                  <div><p className="text-sm font-semibold capitalize">{h.status.replace('-', ' ')}</p>{h.note && <p className="text-xs text-ink-soft">{h.note}</p>}<p className="text-xs text-ink-faint">{h.by} · {fmtDateTime(h.at)}</p></div>
                 </li>
               ))}
             </ol>
           </Card>
           <Card title="Bank partner">
-            <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl text-[10px] font-bold text-white" style={{ background: bank.color }}>{bank.short.slice(0, 4)}</span><div><p className="text-sm font-semibold">{bank.name}</p><p className="text-xs text-ink-faint">{bank.branch}</p></div></div>
+            <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl text-xs font-bold text-white" style={{ background: bank.color }}>{bank.short.slice(0, 4)}</span><div><p className="text-sm font-semibold">{bank.name}</p><p className="text-xs text-ink-faint">{bank.branch}</p></div></div>
             <InfoRow label="Contact" icon={<MessageSquare size={13} />}>{bank.contactPerson}</InfoRow>
             <InfoRow label="Rate">{bank.rate}</InfoRow>
           </Card>

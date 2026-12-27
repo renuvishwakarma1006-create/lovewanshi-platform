@@ -40,3 +40,16 @@ const customer: NavItem[] = [
 ];
 
 export const NAV: Record<Role, NavItem[]> = { owner, manager, employee, bank, customer };
+
+/** Sidebar headings. Items keep the order above inside each group; anything not listed here is shown under "More". */
+const GROUP_OF: Record<string, 'Sales' | 'Finance' | 'Team'> = {
+  enquiries: 'Sales', cases: 'Sales', customers: 'Sales', vehicles: 'Sales', 'follow-ups': 'Sales', negotiations: 'Sales', 'service-leads': 'Sales',
+  banks: 'Finance', rc: 'Finance', finance: 'Finance', 'finance-leads': 'Finance', gold: 'Finance',
+  managers: 'Team', employees: 'Team', team: 'Team', staff: 'Team', performance: 'Team',
+};
+export function navGroups(role: Role): { title: string; items: NavItem[] }[] {
+  const items = NAV[role];
+  if (role === 'bank' || role === 'customer') return [{ title: '', items }]; // short menus need no headings
+  const pick = (g: string) => items.filter((i) => i.to && (GROUP_OF[i.to] ?? 'More') === g);
+  return [{ title: '', items: items.filter((i) => !i.to) }, ...['Sales', 'Finance', 'Team', 'More'].map((title) => ({ title, items: pick(title) })).filter((g) => g.items.length)];
+}

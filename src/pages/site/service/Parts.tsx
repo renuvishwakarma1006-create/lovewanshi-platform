@@ -55,37 +55,36 @@ export default function Parts() {
   const filters = c && (
     <div className="space-y-5">
       <div>
-        <p className="mb-2 font-caps text-[11px] text-gold-700">Part category</p>
+        <p className="mb-2 text-xs text-gold-700">Part category</p>
         <div className="flex flex-wrap gap-1.5 lg:flex-col lg:items-stretch">
-          <button type="button" onClick={() => setFilter('type', '')} className={cn('rounded-full px-3 py-1.5 text-left text-[13px] lg:rounded-lg', !f.partCat ? 'bg-navy-900 text-white' : 'bg-white hover:bg-gold-50')}>All parts</button>
+          <button type="button" onClick={() => setFilter('type', '')} className={cn('rounded-md px-3 py-1.5 text-left text-sm lg:rounded-lg', !f.partCat ? 'bg-navy-900 text-white' : 'bg-white hover:bg-gold-50')}>All parts</button>
           {c.partCategories.filter((x) => x.published).map((x) => (
-            <button key={x.id} type="button" onClick={() => setFilter('type', x.slug)} className={cn('rounded-full px-3 py-1.5 text-left text-[13px] lg:rounded-lg', f.partCat === x.slug ? 'bg-navy-900 text-white' : 'bg-white hover:bg-gold-50')}>{x.name}</button>
+            <button key={x.id} type="button" onClick={() => setFilter('type', x.slug)} className={cn('rounded-md px-3 py-1.5 text-left text-sm lg:rounded-lg', f.partCat === x.slug ? 'bg-navy-900 text-white' : 'bg-white hover:bg-gold-50')}>{x.name}</button>
           ))}
         </div>
       </div>
       <div className="space-y-2.5">
-        <p className="font-caps text-[11px] text-gold-700">Fits my vehicle</p>
+        <p className="text-xs text-gold-700">Fits my vehicle</p>
         <Select aria-label="Vehicle category" value={f.category} onChange={(e) => setFilter('category', e.target.value)}><option value="">Any vehicle</option>{c.categories.filter((x) => x.published).map((x) => <option key={x.id} value={x.slug}>{x.name}</option>)}</Select>
         <Select aria-label="Vehicle brand" value={f.brand} onChange={(e) => setFilter('brand', e.target.value)} disabled={!brandOpts.length}><option value="">Any brand</option>{brandOpts.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select>
         <Select aria-label="Vehicle model" value={f.model} onChange={(e) => setFilter('model', e.target.value)} disabled={!modelOpts.length}><option value="">Any model</option>{modelOpts.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>
       </div>
       <div className="space-y-2.5">
-        <p className="font-caps text-[11px] text-gold-700">More</p>
+        <p className="text-xs text-gold-700">More</p>
         <Select aria-label="Part type" value={f.kind} onChange={(e) => setFilter('kind', e.target.value)}><option value="">Genuine & aftermarket</option><option value="genuine">Genuine only</option><option value="aftermarket">Aftermarket only</option></Select>
         {partBrands.length > 0 && <Select aria-label="Part brand" value={f.partBrand} onChange={(e) => setFilter('make', e.target.value)}><option value="">Any part brand</option>{partBrands.map((b) => <option key={b} value={b}>{b}</option>)}</Select>}
-        <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" className="accent-[#C5A052]" checked={f.stock === 'in'} onChange={(e) => setFilter('stock', e.target.checked ? 'in' : '')} />In stock only</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[#C5A052]" checked={f.stock === 'in'} onChange={(e) => setFilter('stock', e.target.checked ? 'in' : '')} />In stock only</label>
       </div>
-      {activeCount > 0 && <button type="button" className="text-[13px] text-ink-soft underline" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Clear all filters</button>}
+      {activeCount > 0 && <button type="button" className="text-sm text-ink-soft underline" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Clear all filters</button>}
     </div>
   );
 
   return (
     <>
-      <section className="relative overflow-hidden rounded-b-[32px] bg-navy-950 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(197,160,82,.28),transparent_45%),linear-gradient(120deg,#04261f,#0b4639)]" />
-        <div className="container-x relative pb-12 pt-10 md:pb-16 md:pt-14">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-white/70"><Link to="/service" className="hover:text-white">Service centre</Link><ChevronRight size={13} /><span className="text-white">Spare parts</span></nav>
-          <h1 className="mt-4 text-[40px] leading-[1.04] sm:text-[56px]">Spare parts <span className="font-elegant italic text-gold-300">catalogue</span></h1>
+      <section className="bg-navy-900 text-white">
+        <div className="container-x relative py-8 md:py-12">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/70"><Link to="/service" className="hover:text-white">Service centre</Link><ChevronRight size={13} /><span className="text-white">Spare parts</span></nav>
+          <h1 className="mt-4 text-4xl sm:text-5xl">Spare parts <span>catalogue</span></h1>
           <p className="mt-3 max-w-xl text-white/80">Search by part name, part number or vehicle. Prices shown are MRP-inclusive. Can’t find a part? Send a request and the parts desk will tell you whether it can be supplied.</p>
           <div className="mt-6 max-w-xl"><SearchBox value={q} onChange={setQ} placeholder="Search e.g. oil filter, clutch plate, part number…" className="[&_input]:h-12 [&_input]:bg-white [&_input]:text-ink" /></div>
         </div>
@@ -122,7 +121,7 @@ export default function Parts() {
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
           <div className="absolute inset-0 bg-black/40" onClick={() => setShowFilters(false)} />
           <div className="absolute inset-y-0 right-0 w-[85%] max-w-sm overflow-y-auto bg-surface-muted p-5 shadow-lift">
-            <div className="mb-4 flex items-center justify-between"><p className="font-serif text-[20px]">Filters</p><button type="button" aria-label="Close filters" onClick={() => setShowFilters(false)}><X /></button></div>
+            <div className="mb-4 flex items-center justify-between"><p className="font-display text-xl">Filters</p><button type="button" aria-label="Close filters" onClick={() => setShowFilters(false)}><X /></button></div>
             {filters}
             <Button className="mt-6 w-full" onClick={() => setShowFilters(false)}>Show {list.length} parts</Button>
           </div>
@@ -164,7 +163,7 @@ export function PartDetail() {
       <Link to="/parts" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"><ArrowLeft size={14} />All spare parts</Link>
       <div className="mt-5 grid gap-8 lg:grid-cols-2">
         <div>
-          <div className="aspect-square overflow-hidden rounded-[24px] border border-line bg-white p-6 shadow-card">
+          <div className="aspect-square overflow-hidden rounded-xl border border-line bg-white p-6 shadow-card">
             {part.images.length ? <img src={part.images[img]} alt={part.name} className="h-full w-full object-contain" /> : <PartImage part={part} />}
           </div>
           {part.images.length > 1 && (
@@ -175,13 +174,13 @@ export function PartDetail() {
         </div>
         <div>
           <p className="text-sm text-ink-faint">{[category?.name, part.brand].filter(Boolean).join(' · ')}</p>
-          <h1 className="mt-1 text-[34px] leading-tight sm:text-[42px]">{part.name}</h1>
+          <h1 className="mt-1 text-4xl leading-tight sm:text-4xl">{part.name}</h1>
           <p className="mt-1 text-sm text-ink-soft" data-no-translate>Part number / SKU: <b>{part.sku}</b></p>
           <div className="mt-5 flex flex-wrap items-end gap-3">
-            {price !== null ? <span className="font-serif text-[38px] leading-none text-navy-900">{rupees(price)}</span> : <span className="text-lg italic text-ink-soft">Price on request</span>}
-            {part.mrp !== null && part.selling_price !== null && part.selling_price < part.mrp && <><s className="text-ink-faint">MRP {rupees(part.mrp)}</s><span className="rounded-full bg-gold-100 px-2.5 py-1 text-[12px] text-gold-800">{part.discount_pct}% off</span></>}
+            {price !== null ? <span className="figure text-4xl leading-none text-navy-900">{rupees(price)}</span> : <span className="text-lg text-ink-soft">Price on request</span>}
+            {part.mrp !== null && part.selling_price !== null && part.selling_price < part.mrp && <><s className="text-ink-faint">MRP {rupees(part.mrp)}</s><span className="rounded-md bg-gold-100 px-2.5 py-1 text-xs text-gold-800">{part.discount_pct}% off</span></>}
           </div>
-          {price !== null && <p className="mt-1 text-[12px] text-ink-faint">Inclusive of all taxes · per {part.unit}</p>}
+          {price !== null && <p className="mt-1 text-xs text-ink-faint">Inclusive of all taxes · per {part.unit}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             <StockBadge status={part.stock_status} />
             {part.classification && <span className="chip bg-navy-100 text-navy-700"><BadgeCheck size={13} />{part.classification === 'genuine' ? 'Genuine part' : 'Aftermarket part'}</span>}
@@ -194,11 +193,11 @@ export function PartDetail() {
               : <p className="mt-1 text-sm text-ink-soft">Compatibility not listed yet — share your vehicle model in the request and we will confirm it fits.</p>}
           </div>
           <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-xl border border-line p-3"><dt className="text-[11.5px] text-ink-faint">Warranty</dt><dd>{part.warranty ?? 'Ask our parts desk'}</dd></div>
-            <div className="rounded-xl border border-line p-3"><dt className="text-[11.5px] text-ink-faint">Type</dt><dd>{part.classification ? (part.classification === 'genuine' ? 'Genuine' : 'Aftermarket') : 'Ask our parts desk'}</dd></div>
+            <div className="rounded-xl border border-line p-3"><dt className="text-xs text-ink-faint">Warranty</dt><dd>{part.warranty ?? 'Ask our parts desk'}</dd></div>
+            <div className="rounded-xl border border-line p-3"><dt className="text-xs text-ink-faint">Type</dt><dd>{part.classification ? (part.classification === 'genuine' ? 'Genuine' : 'Aftermarket') : 'Ask our parts desk'}</dd></div>
           </dl>
           <Button variant="gold" size="lg" className="mt-6 w-full sm:w-auto" onClick={() => setRequestOpen(true)}>Request this part</Button>
-          <p className="mt-2 text-[12px] text-ink-faint">Online ordering and payment are not available. We confirm availability and price by phone or WhatsApp.</p>
+          <p className="mt-2 text-xs text-ink-faint">Online ordering and payment are not available. We confirm availability and price by phone or WhatsApp.</p>
         </div>
       </div>
       <RequestPartModal open={requestOpen} onClose={() => setRequestOpen(false)} part={part} />

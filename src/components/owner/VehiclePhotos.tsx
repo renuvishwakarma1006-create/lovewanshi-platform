@@ -75,7 +75,7 @@ export function VehiclePhotos({ photos, onChange, nameHint }: { photos: string[]
         {photos.map((src, i) => (
           <div key={src} className={cn('group relative aspect-[4/3] overflow-hidden rounded-lg border bg-surface-muted', i === 0 ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>
             <img src={src} alt={`${nameHint || 'Vehicle'} – photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
-            {i === 0 && <span className="absolute left-1 top-1 rounded-full bg-gold-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">Cover</span>}
+            {i === 0 && <span className="absolute left-1 top-1 rounded-md bg-gold-500 px-1.5 py-0.5 text-xs font-semibold text-white">Cover</span>}
             <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-black/60 to-transparent p-1 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
               <div className="flex gap-0.5">
                 {i > 0 && <button type="button" onClick={() => move(i, -1)} className="rounded bg-white/90 p-1 text-ink" aria-label="Move left"><ArrowLeft size={12} /></button>}
@@ -89,14 +89,14 @@ export function VehiclePhotos({ photos, onChange, nameHint }: { photos: string[]
         {Array.from({ length: busy }).map((_, i) => <div key={`b${i}`} className="flex aspect-[4/3] items-center justify-center rounded-lg border border-dashed border-line"><Loader2 size={18} className="animate-spin text-navy-700" /></div>)}
         {photos.length + busy < MAX_PHOTOS && (
           <button type="button" onClick={() => input.current?.click()} disabled={busy > 0}
-            className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-navy-300 text-[11px] font-medium text-navy-700 hover:bg-navy-50 disabled:opacity-50">
+            className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-navy-300 text-xs font-medium text-navy-700 hover:bg-navy-50 disabled:opacity-50">
             <ImagePlus size={18} />Add photos
           </button>
         )}
       </div>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple className="sr-only" onChange={(e) => void add(e.target.files)} aria-label="Upload vehicle photos" />
-      <p className="mt-2 text-[11px] text-ink-faint">Up to {MAX_PHOTOS} photos. The first is the cover. Photos are resized automatically for fast loading.</p>
-      {err && <p role="alert" className="mt-1 text-[12px] text-red-600">{err}</p>}
+      <p className="mt-2 text-xs text-ink-faint">Up to {MAX_PHOTOS} photos. The first is the cover. Photos are resized automatically for fast loading.</p>
+      {err && <p role="alert" className="mt-1 text-xs text-red-600">{err}</p>}
     </div>
   );
 }

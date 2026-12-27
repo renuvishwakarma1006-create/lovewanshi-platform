@@ -12,7 +12,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, BadgeCheck, CalendarClock, CheckCircle2, Download, FileText, History, IndianRupee, Landmark, Loader2, Paperclip, Pencil, Plus, Printer, RotateCcw, ShieldCheck, Undo2, Wallet, XCircle } from 'lucide-react';
-import { Badge, Button, Card, Field, InfoNote, Input, Modal, Progress, Select, StatCard, Tabs, Textarea } from '@/components/ui';
+import { Badge, Button, Card, Field, InfoNote, Input, Modal, Progress, Select, Tabs, Textarea } from '@/components/ui';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
@@ -79,7 +79,7 @@ export function RcHome({ role, embedded }: { role: RcRole; embedded?: boolean })
             <div className="flex flex-wrap gap-2" role="tablist" aria-label="Finance partner">
               {[['all', 'All partners'] as [string, string], ...partnersWithAccounts].map(([id, name]) => (
                 <button key={id} role="tab" aria-selected={partner === id} onClick={() => setPartner(id)}
-                  className={cn('rounded-full border px-4 py-1.5 text-sm font-medium transition', partner === id ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300')}>{name}</button>
+                  className={cn('rounded-md border px-4 py-1.5 text-sm font-medium transition', partner === id ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300')}>{name}</button>
               ))}
             </div>
           )}
@@ -105,17 +105,47 @@ function SummaryCards({ accounts }: { accounts: RcAccount[] }) {
   const a = sumBy(accounts, 'available'); const p = sumBy(accounts, 'pending_recovery');
   const pct = s > 0 ? Math.round((o / s) * 10000) / 100 : null;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-      <StatCard label="Total sanctioned limit" value={rupeeShort(s)} icon={<Landmark size={17} />} hint={rupee(s)} />
-      <StatCard label="Currently utilised" value={rupeeShort(o)} icon={<Wallet size={17} />} tone="violet" hint="Outstanding after confirmed recoveries" />
-      <StatCard label="Recovered" value={rupeeShort(r)} icon={<CheckCircle2 size={17} />} tone="green" hint="Confirmed recoveries" />
-      <StatCard label="Available" value={rupeeShort(a)} icon={<IndianRupee size={17} />} tone={a < 0 ? 'red' : 'blue'} hint={rupee(a)} />
-      <StatCard label="Pending recovery" value={rupeeShort(p)} icon={<CalendarClock size={17} />} tone="gold" hint="Not counted until verified" />
-      <div className="card p-5">
-        <p className="text-[12px] uppercase tracking-wider text-ink-faint">Utilisation</p>
-        <p className="mt-1 font-display text-[28px] text-ink">{pct === null ? '—' : `${pct.toFixed(2)}%`}</p>
-        <Progress value={Math.min(100, Math.max(0, pct ?? 0))} tone={pctTone(pct)} className="mt-3" />
+    <section className="card p-5 sm:p-7">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <div>
+          <p className="text-base text-ink-faint">Available</p>
+          <p className={cn('figure text-4xl sm:text-5xl', a < 0 ? 'text-red-700' : 'text-navy-900')}>{rupee(a)}</p>
+        </div>
+        <div className="sm:text-right">
+          <p className="flex gap-1.5 text-base text-ink-faint sm:justify-end"><span>Total sanctioned limit</span> <b className="font-semibold tabular-nums text-ink">{rupee(s)}</b></p>
+          <p className="flex gap-1.5 text-base text-ink-faint sm:justify-end"><span>Utilisation</span> <b className={cn('font-semibold tabular-nums', pctTone(pct) === 'red' ? 'text-red-700' : 'text-ink')}>{pct === null ? '—' : `${pct.toFixed(2)}%`}</b></p>
+        </div>
       </div>
+      <LimitBar sanctioned={s} used={o} pending={p} className="mt-5 h-7" />
+      <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-4 lg:grid-cols-4">
+        <LimitFigure label="Currently utilised" value={o} hint="Outstanding after confirmed recoveries" swatch="bg-navy-900" />
+        <LimitFigure label="Pending recovery" value={p} hint="Not counted until verified" swatch="lw-hatch" />
+        <LimitFigure label="Available" value={a} swatch="bg-[#dfe7e2]" />
+        <LimitFigure label="Recovered" value={r} hint="Confirmed recoveries" />
+      </dl>
+    </section>
+  );
+}
+
+/** The whole limit as one bar: used, the part of it waiting for verification (striped), and what is still free. Display only. */
+function LimitBar({ sanctioned, used, pending, className }: { sanctioned: number; used: number; pending: number; className?: string }) {
+  const share = (v: number) => (sanctioned > 0 ? Math.min(100, Math.max(0, (v / sanctioned) * 100)) : 0);
+  const usedW = share(used), pendW = Math.min(usedW, share(pending));
+  return (
+    <div className={cn('overflow-hidden rounded-sm bg-[#dfe7e2]', className)} aria-hidden>
+      <div className="flex h-full origin-left animate-fillX">
+        <span className={cn('h-full', used > sanctioned ? 'bg-red-700' : 'bg-navy-900')} style={{ width: `${usedW - pendW}%` }} />
+        <span className="lw-hatch h-full" style={{ width: `${pendW}%` }} />
+      </div>
+    </div>
+  );
+}
+function LimitFigure({ label, value, hint, swatch }: { label: string; value: number; hint?: string; swatch?: string }) {
+  return (
+    <div>
+      <dt className="flex items-center gap-2 text-sm text-ink-faint">{swatch && <span className={cn('h-2.5 w-2.5 shrink-0', swatch)} aria-hidden />}{label}</dt>
+      <dd className={cn('figure mt-0.5 text-lg sm:text-xl', value < 0 ? 'text-red-700' : 'text-ink')}>{rupee(value)}</dd>
+      {hint && <dd className="text-xs text-ink-faint">{hint}</dd>}
     </div>
   );
 }
@@ -135,8 +165,8 @@ function Alerts({ accounts, role }: { accounts: RcAccount[]; role: RcRole }) {
   );
 }
 function AlertBox({ tone, icon, title, children }: { tone: 'red' | 'amber' | 'navy'; icon: ReactNode; title: string; children: ReactNode }) {
-  const c = { red: 'border-red-200 bg-red-50 text-red-800', amber: 'border-amber-200 bg-amber-50 text-amber-900', navy: 'border-navy-200 bg-navy-50 text-navy-900' }[tone];
-  return <div className={cn('rounded-2xl border p-4 text-sm', c)} role="status"><p className="mb-1.5 flex items-center gap-2 font-semibold">{icon}{title}</p><div className="space-y-1">{children}</div></div>;
+  const c = { red: 'text-red-700', amber: 'text-amber-800', navy: 'text-navy-900' }[tone];
+  return <div className="card p-4 text-sm text-ink" role="status"><p className={cn('mb-1.5 flex items-center gap-2 font-semibold', c)}>{icon}{title}</p><div className="space-y-1">{children}</div></div>;
 }
 
 function AccountsTable({ accounts, role, showPartner }: { accounts: RcAccount[]; role: RcRole; showPartner: boolean }) {
@@ -148,7 +178,7 @@ function AccountsTable({ accounts, role, showPartner }: { accounts: RcAccount[];
           <tr key={a.account_id}>
             {showPartner && <td>{a.partner_name}</td>}
             <td><Link to={`${rcBase(role)}/${a.account_id}`} className="font-medium text-navy-900 hover:underline">{a.account_name}</Link>
-              <span className="block text-[11.5px] text-ink-faint">{[a.branch, a.product_category, a.account_number_last4 && `•••• ${a.account_number_last4}`].filter(Boolean).join(' · ') || '—'}</span></td>
+              <span className="block text-xs text-ink-faint">{[a.branch, a.product_category, a.account_number_last4 && `•••• ${a.account_number_last4}`].filter(Boolean).join(' · ') || '—'}</span></td>
             <td className="text-right tabular-nums">{rupee(a.sanctioned)}</td>
             <td className="text-right tabular-nums">{rupee(a.outstanding)}</td>
             <td className="text-right tabular-nums">{a.pending_recovery > 0 ? <span className="text-gold-700">{rupee(a.pending_recovery)}</span> : '—'}</td>
@@ -183,7 +213,7 @@ function RecentCard({ ledger, accounts, role }: { ledger: RcEntry[]; accounts: R
           return (
             <li key={e.id} className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0"><p className="truncate text-sm font-medium">{KIND_LABEL[e.kind]}</p>
-                <p className="truncate text-[12px] text-ink-faint"><span data-no-translate>{e.txn_no}</span> · <Link to={`${rcBase(role)}/${e.account_id}`} className="hover:underline">{name(e.account_id)}</Link> · {fmtDate(e.txn_date)}</p></div>
+                <p className="truncate text-xs text-ink-faint"><span data-no-translate>{e.txn_no}</span> · <Link to={`${rcBase(role)}/${e.account_id}`} className="hover:underline">{name(e.account_id)}</Link> · {fmtDate(e.txn_date)}</p></div>
               <div className="shrink-0 text-right"><p className="text-sm font-semibold tabular-nums">{rupee(e.amount)}</p><Badge tone={st.tone}>{st.label}</Badge></div>
             </li>
           );
@@ -223,7 +253,7 @@ export function RcAccountPage({ role }: { role: RcRole }) {
         {role === 'bank' || role === 'employee' ? <Badge tone="navy">View only</Badge> : null}
       </div>
       <SummaryCards accounts={[acc]} />
-      <p className="mt-2 text-[12px] text-ink-faint">Total utilised before recoveries (historical): <b className="text-ink-soft">{rupee(acc.utilized_total)}</b></p>
+      <p className="mt-2 text-xs text-ink-faint">Total utilised before recoveries (historical): <b className="text-ink-soft">{rupee(acc.utilized_total)}</b></p>
 
       {!closed && (acc.can_record || acc.can_verify || acc.can_manage_limits) && (
         <Card className="mt-5" title="Record a transaction" subtitle="Every entry is checked by the system and kept permanently. Mistakes are corrected with a reversal.">
@@ -242,8 +272,8 @@ export function RcAccountPage({ role }: { role: RcRole }) {
         <Card className="mt-5" title="Recoveries awaiting verification" subtitle="They do not increase the available limit until verified">
           <ul className="divide-y divide-line">{pendings.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div><p className="font-medium">{rupee(e.amount)} <span className="text-[12px] font-normal text-ink-faint">· <span data-no-translate>{e.txn_no}</span> · {fmtDate(e.txn_date)}{e.reference ? ` · ref ${e.reference}` : ''}</span></p>
-                <p className="text-[12px] text-ink-faint">Recorded by {e.created_by_name}{e.remarks ? ` — ${e.remarks}` : ''}</p></div>
+              <div><p className="font-medium">{rupee(e.amount)} <span className="text-xs font-normal text-ink-faint">· <span data-no-translate>{e.txn_no}</span> · {fmtDate(e.txn_date)}{e.reference ? ` · ref ${e.reference}` : ''}</span></p>
+                <p className="text-xs text-ink-faint">Recorded by {e.created_by_name}{e.remarks ? ` — ${e.remarks}` : ''}</p></div>
               {acc.can_verify && !closed && <div className="flex gap-2">
                 <Button size="sm" variant="gold" icon={<CheckCircle2 size={14} />} onClick={() => setForm({ kind: 'confirmed_recovery', parent: e })}>Verify</Button>
                 <Button size="sm" variant="outline" className="text-red-600" icon={<XCircle size={14} />} onClick={() => setForm({ kind: 'reversal', parent: e })}>Reject</Button>
@@ -285,24 +315,24 @@ function LedgerTable({ ledger, canReverse, onReverse }: { ledger: RcEntry[]; can
           const reversible = canReverse && e.kind !== 'reversal' && !st.reversedBy && !(e.kind === 'pending_recovery' && st.confirmedBy);
           return (
             <tr key={e.id} className={cn(st.reversedBy && 'opacity-60')}>
-              <td className="font-mono text-[12px]" data-no-translate>{e.txn_no}</td>
+              <td className="font-mono text-xs" data-no-translate>{e.txn_no}</td>
               <td className="whitespace-nowrap">{fmtDate(e.txn_date)}</td>
-              <td>{KIND_LABEL[e.kind]}{parent && <span className="block text-[11.5px] text-ink-faint">of <span data-no-translate>{parent.txn_no}</span> ({KIND_LABEL[parent.kind]})</span>}
-                {e.limit_after !== null && <span className="block text-[11.5px] text-ink-faint">Limit {rupee(e.limit_before)} → {rupee(e.limit_after)}{e.valid_to_after ? ` · valid until ${fmtDate(e.valid_to_after)}` : ''}</span>}</td>
+              <td>{KIND_LABEL[e.kind]}{parent && <span className="block text-xs text-ink-faint">of <span data-no-translate>{parent.txn_no}</span> ({KIND_LABEL[parent.kind]})</span>}
+                {e.limit_after !== null && <span className="block text-xs text-ink-faint">Limit {rupee(e.limit_before)} → {rupee(e.limit_after)}{e.valid_to_after ? ` · valid until ${fmtDate(e.valid_to_after)}` : ''}</span>}</td>
               <td className="text-right font-semibold tabular-nums">{rupee(e.amount)}</td>
-              <td className="text-[12.5px]">{e.reference ?? '—'}</td>
-              <td className="max-w-[240px] text-[12.5px]">
+              <td className="text-xs">{e.reference ?? '—'}</td>
+              <td className="max-w-[240px] text-xs">
                 {[e.customer_ref && `Customer: ${e.customer_ref}`, e.vehicle_ref && `Vehicle: ${e.vehicle_ref}`].filter(Boolean).join(' · ')}
                 {e.remarks && <span className="block text-ink-soft">{e.remarks}</span>}
                 {e.exception_reason && <span className="block text-red-700">Owner exception: {e.exception_reason}</span>}
                 {e.document_path && <button type="button" className="mt-0.5 inline-flex items-center gap-1 text-navy-700 underline" onClick={() => void openRcDocument(e.document_path!).catch((x) => alert(rcError(x)))}><Paperclip size={12} />Document</button>}
               </td>
-              <td><Badge tone={st.tone}>{st.label}</Badge>{st.reversedBy && <span className="block text-[11px] text-ink-faint">by <span data-no-translate>{st.reversedBy.txn_no}</span></span>}</td>
-              <td className="text-[12px]">{e.created_by_name}<span className="block text-ink-faint">{fmtDateTime(e.created_at)}</span>
+              <td><Badge tone={st.tone}>{st.label}</Badge>{st.reversedBy && <span className="block text-xs text-ink-faint">by <span data-no-translate>{st.reversedBy.txn_no}</span></span>}</td>
+              <td className="text-xs">{e.created_by_name}<span className="block text-ink-faint">{fmtDateTime(e.created_at)}</span>
                 {(e.verified_by_name || st.confirmedBy) && <span className="block text-emerald-700">Verified: {e.verified_by_name ?? st.confirmedBy?.verified_by_name}</span>}</td>
               <td>{reversible && (open === e.id
                 ? <Button size="sm" variant="outline" className="text-red-600" icon={<Undo2 size={13} />} onClick={() => onReverse(e)}>Reverse…</Button>
-                : <button type="button" className="text-[12px] text-ink-faint underline" onClick={() => setOpen(e.id)}>Correct</button>)}</td>
+                : <button type="button" className="text-xs text-ink-faint underline" onClick={() => setOpen(e.id)}>Correct</button>)}</td>
             </tr>
           );
         })}</tbody>
@@ -429,7 +459,7 @@ function EntryModal({ account, kind, parent, isOwner, onClose, onDone }: { accou
 const Row = ({ k, v }: { k: string; v: ReactNode }) => <div className="flex justify-between gap-3 sm:block"><dt className="text-ink-faint">{k}</dt><dd className="font-medium text-ink">{v}</dd></div>;
 function Effect({ label, before, after }: { label: string; before: number; after: number }) {
   const changed = toPaise(before) !== toPaise(after);
-  return <div className={cn('rounded-xl border p-3', changed ? 'border-gold-300 bg-gold-50' : 'border-line')}><p className="text-[12px] text-ink-faint">{label}</p><p className="text-sm tabular-nums">{rupee(before)} → <b className={after < 0 ? 'text-red-600' : ''}>{rupee(after)}</b></p></div>;
+  return <div className={cn('rounded-xl border p-3', changed ? 'border-gold-300 bg-gold-50' : 'border-line')}><p className="text-xs text-ink-faint">{label}</p><p className="text-sm tabular-nums">{rupee(before)} → <b className={after < 0 ? 'text-red-600' : ''}>{rupee(after)}</b></p></div>;
 }
 
 function CreateAccountModal({ access, onClose, onDone }: { access: RcPartnerAccess[]; onClose: () => void; onDone: () => void }) {
@@ -521,7 +551,7 @@ function EditAccountModal({ account, isOwner, onClose, onDone }: { account: RcAc
         {isOwner && <Field label="Account status"><Select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="active">Active</option><option value="suspended">Suspended</option><option value="closed">Closed</option></Select></Field>}
         {isOwner && statusChanged && <Field label="Reason for status change" className="sm:col-span-2"><Textarea rows={2} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>}
       </div>
-      <p className="mt-3 text-[12px] text-ink-faint">To change the validity end date, use “Renew limit”.</p>
+      <p className="mt-3 text-xs text-ink-faint">To change the validity end date, use “Renew limit”.</p>
       {err && <p role="alert" className="mt-2 text-sm text-red-600">{err}</p>}
     </Modal>
   );
@@ -608,13 +638,13 @@ function ReportsPanel({ accounts, ledger }: { accounts: RcAccount[]; ledger: RcE
           <Button variant="gold" icon={<Download size={15} />} onClick={summaryExcel}>Summary (Excel)</Button>
           <StatementButtons accounts={chosen} ledger={ledger} from={from} to={to} />
         </div>
-        <p className="mt-2 text-[12px] text-ink-faint">“Excel” downloads one statement per account. “PDF / print” opens a printable statement — choose “Save as PDF” in the print window.</p>
+        <p className="mt-2 text-xs text-ink-faint">“Excel” downloads one statement per account. “PDF / print” opens a printable statement — choose “Save as PDF” in the print window.</p>
       </Card>
       <TableWrap>
         <table className="table-x min-w-[900px]">
           <thead><tr><th>RC account</th><th className="text-right">Opening utilised</th><th className="text-right">Utilised</th><th className="text-right">Recovered</th><th className="text-right">Pending recorded</th><th className="text-right">Closing utilised</th><th className="text-right">Sanctioned</th><th className="text-right">Available</th><th className="text-right">Entries</th></tr></thead>
           <tbody>{summaries.map(({ a, s }) => (
-            <tr key={a.account_id}><td>{a.account_name}<span className="block text-[11.5px] text-ink-faint">{a.partner_name}</span></td>
+            <tr key={a.account_id}><td>{a.account_name}<span className="block text-xs text-ink-faint">{a.partner_name}</span></td>
               <td className="text-right tabular-nums">{rupee(s.opening.outstanding)}</td><td className="text-right tabular-nums">{rupee(s.totals.utilised)}</td><td className="text-right tabular-nums">{rupee(s.totals.recovered)}</td>
               <td className="text-right tabular-nums">{rupee(s.totals.pendingRecorded)}</td><td className="text-right tabular-nums">{rupee(s.closing.outstanding)}</td><td className="text-right tabular-nums">{rupee(s.closing.sanctioned)}</td>
               <td className={cn('text-right font-semibold tabular-nums', s.closing.available < 0 && 'text-red-600')}>{rupee(s.closing.available)}</td><td className="text-right">{s.lines.length}</td></tr>
@@ -649,7 +679,7 @@ function ActivityPanel({ accounts }: { accounts: RcAccount[] }) {
       {log.data.length === 0 ? <p className="py-8 text-center text-sm text-ink-faint">No activity yet.</p> : (
         <ul className="divide-y divide-line">{log.data.map((x) => (
           <li key={x.id} className="flex items-start justify-between gap-3 py-2.5 text-sm"><span className="flex items-start gap-2"><History size={15} className="mt-0.5 shrink-0 text-ink-faint" />{describe(x)}</span>
-            <span className="shrink-0 text-right text-[12px] text-ink-faint">{x.actor_name ?? 'System'}<br />{fmtDateTime(x.created_at)}</span></li>
+            <span className="shrink-0 text-right text-xs text-ink-faint">{x.actor_name ?? 'System'}<br />{fmtDateTime(x.created_at)}</span></li>
         ))}</ul>
       )}
     </Card>
@@ -687,7 +717,7 @@ function AccessPanel() {
                 void set(m.id, () => rcSetAccess(p, { manager: m.id }, next.on, rights), next.on ? 'RC access updated' : 'RC access removed');
               };
               return (
-                <tr key={m.id}><td><b>{m.name}</b><span className="block text-[11.5px] text-ink-faint" data-no-translate>{m.code}</span></td>
+                <tr key={m.id}><td><b>{m.name}</b><span className="block text-xs text-ink-faint" data-no-translate>{m.code}</span></td>
                   <td><input type="checkbox" checked={!!r} disabled={busy === m.id} onChange={(e) => apply({ on: e.target.checked })} aria-label={`Access for ${m.name}`} /></td>
                   <td><input type="checkbox" checked={!!r?.can_record} disabled={!r || busy === m.id} onChange={(e) => apply({ on: true, record: e.target.checked })} aria-label="Record" /></td>
                   <td><input type="checkbox" checked={!!r?.can_verify} disabled={!r || busy === m.id} onChange={(e) => apply({ on: true, verify: e.target.checked })} aria-label="Verify" /></td>
@@ -703,7 +733,7 @@ function AccessPanel() {
             return (
               <label key={e.id} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm">
                 <input type="checkbox" checked={on} disabled={busy === e.id} onChange={(ev) => void set(e.id, () => rcSetAccess(p, { employee: e.id }, ev.target.checked), ev.target.checked ? 'View access given' : 'View access removed')} />
-                <span><b>{e.name}</b> <span className="text-[11.5px] text-ink-faint" data-no-translate>{e.code}</span></span>
+                <span><b>{e.name}</b> <span className="text-xs text-ink-faint" data-no-translate>{e.code}</span></span>
               </label>
             );
           })}</div>

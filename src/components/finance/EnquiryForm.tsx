@@ -72,11 +72,11 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
     return (
       <div className="space-y-3 py-2 text-center" role="status">
         <CheckCircle2 className="mx-auto text-navy-600" size={44} />
-        <p className="font-serif text-[24px]">Enquiry received</p>
-        <p>Your enquiry number is <b className="font-serif text-[22px] text-navy-900" data-no-translate>{done}</b></p>
+        <p className="font-display text-2xl">Enquiry received</p>
+        <p>Your enquiry number is <b className="figure text-2xl text-navy-900" data-no-translate>{done}</b></p>
         <p className="mx-auto max-w-md text-sm text-ink-soft">Our finance desk will call you to discuss suitable options. This is an enquiry, not a loan approval — the lender decides eligibility, rates and terms.</p>
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
-          {wa && <a href={waText(wa, `Namaste, I sent finance enquiry ${done}.`)} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-[#063b2b]"><WaIcon size={16} />Follow up on WhatsApp</a>}
+          {wa && <a href={waText(wa, `Namaste, I sent finance enquiry ${done}.`)} target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><WaIcon size={16} />Follow up on WhatsApp</a>}
           <Link to="/finance-partners" className="btn btn-md btn-outline">View our finance partners</Link>
         </div>
       </div>
@@ -84,7 +84,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
   }
 
   const partnerBox = (list: DirectoryPartner[]) => list.map((p) => (
-    <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded-xl border border-line px-3 py-2 text-[13px] has-[:checked]:border-gold-500 has-[:checked]:bg-gold-50">
+    <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm has-[:checked]:border-gold-500 has-[:checked]:bg-gold-50">
       <input type="checkbox" className="accent-[#C5A052]" checked={f.partnerIds.includes(p.id)} onChange={() => togglePartner(p.id)} />{p.display_name}
     </label>
   ));
@@ -113,11 +113,11 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
 
       <fieldset id="fe-partners" tabIndex={-1} className="rounded-2xl border border-line p-4">
         <legend className="px-1 text-sm font-medium">Preferred finance company</legend>
-        <label className="mb-3 flex items-center gap-2 text-[13.5px]"><input type="checkbox" className="accent-[#C5A052]" checked={f.recommend} onChange={(e) => { set('recommend', e.target.checked); setErrors((x) => ({ ...x, partners: '' })); }} />Let LOVEWANSHI recommend suitable partners</label>
-        {confirmed.length > 0 && <><p className="mb-1.5 text-[11.5px] text-ink-faint">Confirmed for {FIN_CATEGORIES.find((c) => c.id === f.category)?.label.toLowerCase()}</p><div className="grid gap-2 sm:grid-cols-2">{partnerBox(confirmed)}</div></>}
+        <label className="mb-3 flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[#C5A052]" checked={f.recommend} onChange={(e) => { set('recommend', e.target.checked); setErrors((x) => ({ ...x, partners: '' })); }} />Let LOVEWANSHI recommend suitable partners</label>
+        {confirmed.length > 0 && <><p className="mb-1.5 text-xs text-ink-faint">Confirmed for {FIN_CATEGORIES.find((c) => c.id === f.category)?.label.toLowerCase()}</p><div className="grid gap-2 sm:grid-cols-2">{partnerBox(confirmed)}</div></>}
         {others.length > 0 && (
           <details className="mt-3" open={confirmed.length === 0 && !!partnerId}>
-            <summary className="cursor-pointer text-[12.5px] text-ink-soft">{confirmed.length ? 'Other partners (availability for this vehicle to be confirmed)' : 'Choose partners (availability for this vehicle is confirmed by our team)'}</summary>
+            <summary className="cursor-pointer text-xs text-ink-soft">{confirmed.length ? 'Other partners (availability for this vehicle to be confirmed)' : 'Choose partners (availability for this vehicle is confirmed by our team)'}</summary>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">{partnerBox(others)}</div>
           </details>
         )}
@@ -125,15 +125,15 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
       </fieldset>
 
       <Field label="Additional requirements (optional)"><Textarea rows={2} maxLength={2000} value={f.requirements} onChange={(e) => set('requirements', e.target.value)} placeholder="Down payment, preferred tenure, existing loans…" /></Field>
-      <p className="flex items-start gap-2 rounded-xl bg-surface-muted p-3 text-[12px] text-ink-soft"><Lock size={13} className="mt-0.5 shrink-0" />Please do not share Aadhaar or other identity documents here. If a lender needs documents, we will ask for them later through a secure upload in your account.</p>
-      <label className="flex items-start gap-2.5 text-[13px] text-ink-soft">
+      <p className="flex items-start gap-2 rounded-xl bg-surface-muted p-3 text-xs text-ink-soft"><Lock size={13} className="mt-0.5 shrink-0" />Please do not share Aadhaar or other identity documents here. If a lender needs documents, we will ask for them later through a secure upload in your account.</p>
+      <label className="flex items-start gap-2.5 text-sm text-ink-soft">
         <input id="fe-consent" type="checkbox" className="mt-0.5 accent-[#C5A052]" checked={f.consent} onChange={(e) => set('consent', e.target.checked)} />
         <span>I agree to be contacted by LOVEWANSHI ENTERPRISES AND AUTO DEALER and the finance partners I selected about this enquiry by call, SMS or WhatsApp. See our <Link to="/privacy" className="underline">privacy policy</Link>.</span>
       </label>
       {errors.consent && <p role="alert" className="-mt-2 text-xs text-red-600">{errors.consent}</p>}
       {serverErr && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{serverErr}</p>}
       <Button type="submit" variant="gold" size="lg" disabled={busy}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}Send finance enquiry</Button>
-      <p className="text-center text-[11.5px] text-ink-faint">Submitting an enquiry is not a loan approval or a lending commitment.</p>
+      <p className="text-center text-xs text-ink-faint">Submitting an enquiry is not a loan approval or a lending commitment.</p>
     </form>
   );
 }

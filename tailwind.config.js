@@ -2,6 +2,13 @@
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
+    // Shared type scale: nothing on screen is smaller than 13px (see docs/DESIGN_SYSTEM.md)
+    fontSize: {
+      xs: ['13px', '1.45'], sm: ['14px', '1.5'], base: ['16px', '1.55'], lg: ['18px', '1.45'], xl: ['20px', '1.35'],
+      '2xl': ['24px', '1.25'], '3xl': ['30px', '1.15'], '4xl': ['38px', '1.1'], '5xl': ['46px', '1.08'], '6xl': ['56px', '1.05'], '7xl': ['72px', '1'],
+    },
+    // One corner size for buttons, fields and cards
+    borderRadius: { none: '0', sm: '3px', DEFAULT: '4px', md: '6px', lg: '6px', xl: '6px', '2xl': '6px', '3xl': '6px', full: '9999px' },
     extend: {
       screens: { hd: '1360px' },
       colors: {
@@ -12,27 +19,32 @@ export default {
         },
         gold: {
           50: '#fbf8f0', 100: '#f5eedb', 200: '#ebdfbe', 300: '#D6C49A', 400: '#cdb274',
-          500: '#C5A052', 600: '#a88538', 700: '#86692b', 800: '#654f22', 900: '#47381a',
+          500: '#C5A052', 600: '#8a6b2b', 700: '#7a5f26', 800: '#654f22', 900: '#47381a',
         },
-        brand: { DEFAULT: '#073B32', forest: '#176B50', gold: '#C5A052', champagne: '#D6C49A', ivory: '#FAF8F2', cream: '#F2EBDD' },
-        surface: { DEFAULT: '#ffffff', muted: '#FAF8F2', sunken: '#F2EBDD', cream: '#F2EBDD' },
-        line: '#E5DDCE',
-        ink: { DEFAULT: '#202522', soft: '#4a524d', faint: '#686F6A' },
+        brand: { DEFAULT: '#073B32', forest: '#176B50', gold: '#C5A052', champagne: '#D6C49A', ivory: '#FBF9F4', cream: '#F3EDE0' },
+        // status families in tones that sit with the emerald and champagne brand
+        slate: { 50: '#f7f5f0', 100: '#efebe2', 200: '#e2daca', 300: '#c9c1b1', 400: '#9b978c', 500: '#77766e', 600: '#5a5f5a', 700: '#434a46', 800: '#2f3632', 900: '#1C2320' },
+        blue: { 50: '#eaf1f0', 100: '#d3e3e0', 200: '#b1cdc8', 300: '#8bb3ac', 400: '#5d9088', 500: '#3d766e', 600: '#2a625a', 700: '#1f5049', 800: '#173f39', 900: '#10302b' },
+        violet: { 50: '#f3eee8', 100: '#e8ddd1', 200: '#d6c4b1', 300: '#bea489', 400: '#9f7f60', 500: '#846446', 600: '#6e5138', 700: '#5a412d', 800: '#463223', 900: '#33251a' },
+        teal: { 50: '#e8f2ee', 100: '#cfe5dc', 200: '#a8cfbf', 300: '#79b39d', 400: '#4c9379', 500: '#2a7d5e', 600: '#1c674c', 700: '#15543e', 800: '#104231', 900: '#0b3125' },
+        surface: { DEFAULT: '#ffffff', muted: '#FBF9F4', sunken: '#F3EDE0', cream: '#F3EDE0' },
+        line: '#E2DACA',
+        ink: { DEFAULT: '#1C2320', soft: '#434b46', faint: '#5A635E' },
       },
       fontFamily: {
-        // Every word uses the Calune-style flared serif: Marcellus for text, Gloock for display (see index.css).
-        sans: ['"LW Digits"', '"Marcellus"', '"Noto Serif Devanagari"', 'Georgia', 'serif'],
-        display: ['"LW Digits"', '"Marcellus"', '"Noto Serif Devanagari"', 'Georgia', 'serif'],
+        // Hanken Grotesk for reading text, forms and amounts; Gloock for headings (see index.css).
+        sans: ['"Hanken Grotesk"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        display: ['"Hanken Grotesk"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
         serif: ['"Gloock"', '"Noto Serif Devanagari"', 'Georgia', 'serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(7,59,50,.04), 0 8px 24px -12px rgba(7,59,50,.14)',
-        lift: '0 2px 6px rgba(7,59,50,.06), 0 28px 60px -24px rgba(7,59,50,.35)',
-        gold: '0 10px 24px -10px rgba(197,160,82,.65)',
+        card: 'none',
+        lift: '0 2px 4px rgba(7,59,50,.05), 0 16px 40px -16px rgba(7,59,50,.28)',
+        gold: 'none',
       },
-      borderRadius: { xl: '0.875rem', '2xl': '1.125rem', '3xl': '1.5rem' },
       keyframes: {
-        blurIn: { '0%': { opacity: 0, filter: 'blur(12px)', transform: 'translateY(12px)' }, '100%': { opacity: 1, filter: 'blur(0)', transform: 'none' } },
+        blurIn: { '0%': { opacity: 0, transform: 'translateY(8px)' }, '100%': { opacity: 1, transform: 'none' } },
+        fillX: { '0%': { transform: 'scaleX(0)' }, '100%': { transform: 'scaleX(1)' } },
         fadeUp: { '0%': { opacity: 0, transform: 'translateY(10px)' }, '100%': { opacity: 1, transform: 'none' } },
         marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
         slideIn: { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'none' } },
@@ -44,10 +56,11 @@ export default {
         driveIn: { '0%': { transform: 'translate3d(-60%,0,0)', opacity: 0 }, '100%': { transform: 'none', opacity: 1 } },
       },
       animation: {
-        blurIn: 'blurIn .9s cubic-bezier(.2,.7,.2,1) both',
-        fadeUp: 'fadeUp .45s ease-out both',
+        blurIn: 'blurIn .6s cubic-bezier(.2,.7,.2,1) both',
+        fadeUp: 'fadeUp .2s ease-out both',
+        fillX: 'fillX .6s cubic-bezier(.2,.7,.2,1) both',
         marquee: 'marquee 38s linear infinite',
-        slideIn: 'slideIn .25s ease-out both',
+        slideIn: 'slideIn .2s ease-out both',
         float: 'float 6s ease-in-out infinite',
         shine: 'shine 2.8s ease-in-out infinite',
         driveIn: 'driveIn 1.6s cubic-bezier(.2,.7,.2,1) both',

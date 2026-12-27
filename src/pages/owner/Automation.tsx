@@ -95,7 +95,7 @@ export default function OwnerAutomation() {
         <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Automation mode">
           {([['test', 'Test'], ['in_app', 'In-app only'], ['live', 'Live (all channels)']] as const).map(([m, label]) => (
             <button key={m} role="radio" aria-checked={s.mode === m} disabled={busy} onClick={() => void setMode(m)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${s.mode === m ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300'}`}>{label}</button>
+              className={`rounded-md border px-4 py-1.5 text-sm font-medium transition ${s.mode === m ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300'}`}>{label}</button>
           ))}
         </div>
       </div>
@@ -116,14 +116,14 @@ export default function OwnerAutomation() {
                 const bad = !!w.last_error && (!w.last_success || w.last_error > w.last_success);
                 return (
                   <tr key={w.name}><td className="font-medium">{w.name}</td>
-                    <td className="text-[13px]">{w.last_success ? fmtDateTime(w.last_success) : <span className="text-ink-faint">Not run yet</span>}</td>
+                    <td className="text-sm">{w.last_success ? fmtDateTime(w.last_success) : <span className="text-ink-faint">Not run yet</span>}</td>
                     <td>{w.runs_24h ?? 0}{w.errors_24h ? <span className="text-red-600"> · {w.errors_24h} errors</span> : null}</td>
-                    <td>{bad ? <span title={w.last_error_text ?? ''}><Badge tone="red">Failing</Badge><span className="block max-w-[220px] truncate text-[11px] text-red-700">{w.last_error_text}</span></span> : w.last_success ? <Badge tone="green">OK</Badge> : <Badge tone="gray">Waiting</Badge>}</td></tr>
+                    <td>{bad ? <span title={w.last_error_text ?? ''}><Badge tone="red">Failing</Badge><span className="block max-w-[220px] truncate text-xs text-red-700">{w.last_error_text}</span></span> : w.last_success ? <Badge tone="green">OK</Badge> : <Badge tone="gray">Waiting</Badge>}</td></tr>
                 );
               })}</tbody>
             </table>
           </TableWrap>
-          <p className="mt-2 text-[12px] text-ink-faint">Sub-workflows (WhatsApp, Email) report through the workflows that call them; failures of any workflow appear here through the Error Monitor.</p>
+          <p className="mt-2 text-xs text-ink-faint">Sub-workflows (WhatsApp, Email) report through the workflows that call them; failures of any workflow appear here through the Error Monitor.</p>
         </Card>
 
         <Card title="Connection & settings">
@@ -150,24 +150,24 @@ export default function OwnerAutomation() {
         <Card className="mt-5" title="Events not yet delivered to n8n" subtitle="They are kept and retried automatically (2, 4, 8, 16, 32 minutes)">
           <TableWrap><table className="table-x min-w-[620px]"><thead><tr><th>Time</th><th>Event</th><th>Status</th><th>Tries</th><th>Last error</th></tr></thead>
             <tbody>{events.map((e) => (
-              <tr key={e.id}><td className="whitespace-nowrap text-[13px]">{fmtDateTime(e.created_at)}</td><td>{e.event_type}</td><td><Badge tone={e.status === 'failed' ? 'red' : e.status === 'skipped' ? 'gray' : 'amber'}>{e.status}</Badge></td><td>{e.attempts}</td><td className="max-w-[320px] truncate text-[12px] text-ink-soft" title={e.last_error ?? ''}>{e.last_error ?? '—'}</td></tr>
+              <tr key={e.id}><td className="whitespace-nowrap text-sm">{fmtDateTime(e.created_at)}</td><td>{e.event_type}</td><td><Badge tone={e.status === 'failed' ? 'red' : e.status === 'skipped' ? 'gray' : 'amber'}>{e.status}</Badge></td><td>{e.attempts}</td><td className="max-w-[320px] truncate text-xs text-ink-soft" title={e.last_error ?? ''}>{e.last_error ?? '—'}</td></tr>
             ))}</tbody></table></TableWrap>
         </Card>
       )}
 
       <Card className="mt-5" title="Recent messages" subtitle="Contact details are masked. Each message is sent at most once.">
         <div className="mb-3 flex gap-2">{(['all', 'failed', 'pending'] as const).map((k) => (
-          <button key={k} onClick={() => setFilter(k)} className={`rounded-full border px-3 py-1 text-sm ${filter === k ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft'}`}>{k === 'all' ? 'All' : k === 'failed' ? 'Failed' : 'Pending'}</button>
+          <button key={k} onClick={() => setFilter(k)} className={`rounded-md border px-3 py-1 text-sm ${filter === k ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft'}`}>{k === 'all' ? 'All' : k === 'failed' ? 'Failed' : 'Pending'}</button>
         ))}</div>
         {shown.length === 0 ? <p className="py-6 text-center text-sm text-ink-faint">No messages here yet.</p> : (
           <TableWrap><table className="table-x min-w-[860px]"><thead><tr><th>Time</th><th>Channel</th><th>To</th><th>Message</th><th>Workflow</th><th>Status</th></tr></thead>
             <tbody>{shown.map((d) => (
-              <tr key={d.id}><td className="whitespace-nowrap text-[13px]">{fmtDateTime(d.created_at)}</td>
+              <tr key={d.id}><td className="whitespace-nowrap text-sm">{fmtDateTime(d.created_at)}</td>
                 <td className="capitalize">{d.channel.replace('_', '-')}</td>
-                <td className="text-[13px]"><span className="capitalize">{d.recipient_role}</span>{d.recipient_ref && <span className="block text-ink-faint" data-no-translate>{d.recipient_ref}</span>}</td>
-                <td className="max-w-[260px] truncate text-[13px]" title={d.subject ?? d.template ?? ''}>{d.subject ?? d.template ?? '—'}</td>
-                <td className="text-[12px] text-ink-soft">{d.workflow}</td>
-                <td><Badge tone={tone(d.status)}>{d.status === 'queued' ? 'pending' : d.status}</Badge>{d.error && <span className="block max-w-[220px] truncate text-[11px] text-red-700" title={d.error}>{d.error}</span>}</td></tr>
+                <td className="text-sm"><span className="capitalize">{d.recipient_role}</span>{d.recipient_ref && <span className="block text-ink-faint" data-no-translate>{d.recipient_ref}</span>}</td>
+                <td className="max-w-[260px] truncate text-sm" title={d.subject ?? d.template ?? ''}>{d.subject ?? d.template ?? '—'}</td>
+                <td className="text-xs text-ink-soft">{d.workflow}</td>
+                <td><Badge tone={tone(d.status)}>{d.status === 'queued' ? 'pending' : d.status}</Badge>{d.error && <span className="block max-w-[220px] truncate text-xs text-red-700" title={d.error}>{d.error}</span>}</td></tr>
             ))}</tbody></table></TableWrap>
         )}
       </Card>
@@ -176,7 +176,7 @@ export default function OwnerAutomation() {
         <Modal open onClose={() => setKey(null)} title="Your n8n connection key" subtitle="Shown only once — copy it now"
           footer={<Button variant="gold" onClick={() => setKey(null)}>I have saved it</Button>}>
           <div className="space-y-3 text-sm">
-            <div className="flex items-center gap-2 rounded-xl bg-surface-muted p-3"><code className="flex-1 break-all text-[12px]" data-no-translate>{key}</code>
+            <div className="flex items-center gap-2 rounded-xl bg-surface-muted p-3"><code className="flex-1 break-all text-xs" data-no-translate>{key}</code>
               <Button size="sm" variant="outline" icon={<Copy size={14} />} onClick={() => { void navigator.clipboard.writeText(key); toast('Copied'); }}>Copy</Button></div>
             <InfoNote>In n8n open <b>Credentials → Create credential → Header Auth</b>. Name it <b>LOVEWANSHI Automation</b>, set the header name to <b data-no-translate>x-lw-automation</b> and paste this key as the value. Do not send this key by WhatsApp or email.</InfoNote>
           </div>

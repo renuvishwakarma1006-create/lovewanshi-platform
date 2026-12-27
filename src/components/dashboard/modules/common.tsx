@@ -11,7 +11,7 @@ export function Timeline({ items, empty = 'No interactions yet.' }: { items: Int
   const sorted = [...items].sort((a, b) => b.at.localeCompare(a.at));
   if (!sorted.length) return <p className="py-6 text-center text-sm text-ink-faint">{empty}</p>;
   return (
-    <ol className="relative space-y-4 before:absolute before:bottom-2 before:left-[15px] before:top-2 before:w-px before:bg-[#e4e7ee]">
+    <ol className="relative space-y-4 before:absolute before:bottom-2 before:left-[15px] before:top-2 before:w-px before:bg-line">
       {sorted.map((it) => {
         const I = ICON[it.type];
         return (
@@ -19,7 +19,7 @@ export function Timeline({ items, empty = 'No interactions yet.' }: { items: Int
             <span className={cn('relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-4 ring-white', TONE[it.type])}><I size={14} /></span>
             <div className="min-w-0 flex-1 pt-0.5">
               <p className="text-sm text-ink">{it.text}{it.amount ? <b className="ml-1">({inr(it.amount)})</b> : null}</p>
-              <p className="mt-0.5 text-[11.5px] text-ink-faint">{it.by} · {fmtDateTime(it.at)} · {relTime(it.at)}</p>
+              <p className="mt-0.5 text-xs text-ink-faint">{it.by} · {fmtDateTime(it.at)} · {relTime(it.at)}</p>
             </div>
           </li>
         );
@@ -30,7 +30,7 @@ export function Timeline({ items, empty = 'No interactions yet.' }: { items: Int
 
 export function InfoRow({ label, children, icon }: { label: string; children: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-[#f0f2f5] py-2.5 text-sm last:border-0">
+    <div className="flex items-start justify-between gap-4 border-b border-line/60 py-2.5 text-sm last:border-0">
       <span className="flex items-center gap-2 text-ink-faint">{icon}{label}</span>
       <span className="text-right font-medium text-ink">{children}</span>
     </div>
@@ -41,7 +41,7 @@ export function TableWrap({ children, footer }: { children: ReactNode; footer?: 
   return (
     <div className="card overflow-hidden">
       <div className="scrollbar-thin overflow-x-auto">{children}</div>
-      {footer && <div className="border-t border-[#eef0f4] px-4 py-3 text-xs text-ink-faint">{footer}</div>}
+      {footer && <div className="border-t border-line/70 px-4 py-3 text-xs text-ink-faint">{footer}</div>}
     </div>
   );
 }

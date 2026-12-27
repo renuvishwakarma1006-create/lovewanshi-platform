@@ -47,8 +47,8 @@ export default function FinanceTopic() {
   const hi = lang === 'hi';
   return (
     <>
-      <div className="border-b border-[#eef0f4] bg-white">
-        <nav aria-label="Breadcrumb" className="container-x flex items-center gap-2 py-3 text-[13px] text-ink-faint">
+      <div className="border-b border-line/70 bg-white">
+        <nav aria-label="Breadcrumb" className="container-x flex items-center gap-2 py-3 text-sm text-ink-faint">
           <Link to="/" className="hover:text-ink">{hi ? 'होम' : 'Home'}</Link>/<Link to="/finance" className="hover:text-ink">{hi ? 'वाहन लोन' : 'Vehicle finance'}</Link>/<span className="text-ink">{t.crumb}</span>
         </nav>
       </div>
@@ -61,15 +61,15 @@ export default function FinanceTopic() {
 
       <section className="container-x grid gap-8 py-12 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <h2 className="font-display text-[24px] font-semibold">{hi ? 'हम किसमें मदद करते हैं' : 'What we help with'}</h2>
-          <p className="mt-3 text-[15.5px] leading-relaxed text-ink-soft">{t.intro}</p>
+          <h2 className="font-display text-2xl font-semibold">{hi ? 'हम किसमें मदद करते हैं' : 'What we help with'}</h2>
+          <p className="mt-3 text-base leading-relaxed text-ink-soft">{t.intro}</p>
           <ul className="mt-5 space-y-2.5">
-            {t.points.map((p) => <li key={p} className="flex items-start gap-2.5 text-[15px]"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" />{p}</li>)}
+            {t.points.map((p) => <li key={p} className="flex items-start gap-2.5 text-base"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" />{p}</li>)}
           </ul>
         </div>
         <Card>
-          <h2 className="flex items-center gap-2 font-display text-[19px] font-semibold"><ShieldAlert size={18} className="text-gold-700" />{hi ? 'ज़रूरी जानकारी' : 'Please note'}</h2>
-          <ul className="mt-3 space-y-2 text-[14px] leading-relaxed text-ink-soft">
+          <h2 className="flex items-center gap-2 font-display text-xl font-semibold"><ShieldAlert size={18} className="text-gold-700" />{hi ? 'ज़रूरी जानकारी' : 'Please note'}</h2>
+          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink-soft">
             {(hi
               ? ['लववंशी लेंडर नहीं है। हम आपकी पूछताछ और दस्तावेज़ों में मदद करते हैं।', 'लोन की मंज़ूरी, राशि, ब्याज दर, शुल्क और अवधि केवल बैंक या फाइनेंस कंपनी तय करती है।', 'हम मंज़ूरी, किसी तय ब्याज दर या समय का वादा नहीं करते।', 'ईएमआई कैलकुलेटर सिर्फ़ एक उदाहरण है, लेंडर का कोटेशन नहीं।']
               : ['LOVEWANSHI is not a lender. We help with your enquiry and the documents.', 'Approval, the loan amount, the interest rate, fees and tenure are decided only by the bank or finance company.', 'We do not promise approval, a fixed rate or a timeline.', 'The EMI calculator shows an example only, not a lender’s quote.']
@@ -80,7 +80,7 @@ export default function FinanceTopic() {
 
       <section className="bg-surface-muted py-12">
         <div className="container-x">
-          <h2 className="font-display text-[24px] font-semibold">{hi ? 'लोन पूछताछ कैसे काम करती है' : 'How a finance enquiry works'}</h2>
+          <h2 className="font-display text-2xl font-semibold">{hi ? 'लोन पूछताछ कैसे काम करती है' : 'How a finance enquiry works'}</h2>
           <div className="mt-5"><FinanceSteps /></div>
           <div className="mt-6"><FinanceDocuments /></div>
         </div>
@@ -94,12 +94,12 @@ export default function FinanceTopic() {
           {stock.length > 0 && (
             <Card title={hi ? 'हमारे स्टॉक में वाहन' : 'Vehicles in our stock'}>
               <ul className="space-y-2">
-                {stock.map((c) => <li key={c.slug}><Link to={`/vehicles/${c.slug}`} className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-[14.5px] font-medium text-navy-900 hover:border-gold-400">{hi ? c.hi.name : c.en.name}<span className="text-[12.5px] text-ink-faint">{inStock(c.slug)} {hi ? 'उपलब्ध' : 'in stock'}</span></Link></li>)}
+                {stock.map((c) => <li key={c.slug}><Link to={`/vehicles/${c.slug}`} className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-medium text-navy-900 hover:border-gold-400">{hi ? c.hi.name : c.en.name}<span className="text-xs text-ink-faint">{inStock(c.slug)} {hi ? 'उपलब्ध' : 'in stock'}</span></Link></li>)}
               </ul>
             </Card>
           )}
           <Card title={hi ? 'यह भी देखें' : 'Also useful'}>
-            <ul className="space-y-2 text-[14.5px]">
+            <ul className="space-y-2 text-sm">
               <li><Link to="/finance#emi" className="flex items-center gap-2 text-navy-800 hover:underline"><Calculator size={15} />{hi ? 'ईएमआई का उदाहरण देखें' : 'See an EMI example'}</Link></li>
               <li><Link to="/gold-loan" className="flex items-center gap-2 text-navy-800 hover:underline"><Coins size={15} />{hi ? 'गोल्ड लोन सहायता' : 'Gold loan assistance'}</Link></li>
               {pg.service && <li><Link to={`/service/${pg.service}`} className="flex items-center gap-2 text-navy-800 hover:underline"><Wrench size={15} />{hi ? 'सर्विस और रिपेयर' : 'Service and repair'}</Link></li>}
@@ -108,7 +108,7 @@ export default function FinanceTopic() {
           </Card>
         </div>
       </section>
-      <div className="container-x pb-14"><p className="rounded-2xl border border-line bg-white p-4 text-[12.5px] leading-relaxed text-ink-soft">{DISCLAIMER}</p></div>
+      <div className="container-x pb-14"><p className="rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed text-ink-soft">{DISCLAIMER}</p></div>
 
       <MobileCtaBar message={`Namaste, I would like help with a ${t.name.toLowerCase()} enquiry. ${SITE_URL}/finance/${pg.slug}`} onEnquire={toForm} />
     </>

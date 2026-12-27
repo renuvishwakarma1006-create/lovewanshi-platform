@@ -50,14 +50,14 @@ export default function VehicleCategory() {
   // "… for sale" always starts its own line on phones: the web font is wider than the fallback font, and a heading that
   // re-wraps when the font arrives moves the words (layout shift). Same look as the other page headings.
   const heading = lang !== 'hi' && t.h1.endsWith(' for sale')
-    ? <span data-no-translate><span className="font-soft-serif text-navy-900/85">{t.h1.slice(0, -9)}</span><br className="sm:hidden" /> <span className="relative inline-block font-elegant text-navy-900">for sale</span></span>
+    ? <span data-no-translate><span>{t.h1.slice(0, -9)}</span><br className="sm:hidden" /> <span className="inline-block">for sale</span></span>
     : t.h1;
   const others = VEHICLE_CATEGORIES.filter((x) => x.slug !== c.slug && (x.category === c.category || !x.condition));
   const ask = () => setEnquire(true);
   return (
     <>
-      <div className="border-b border-[#eef0f4] bg-white">
-        <nav aria-label="Breadcrumb" className="container-x flex items-center gap-2 py-3 text-[13px] text-ink-faint">
+      <div className="border-b border-line/70 bg-white">
+        <nav aria-label="Breadcrumb" className="container-x flex items-center gap-2 py-3 text-sm text-ink-faint">
           <Link to="/" className="hover:text-ink">{lang === 'hi' ? 'होम' : 'Home'}</Link>/<Link to="/inventory" className="hover:text-ink">{lang === 'hi' ? 'बिक्री के लिए वाहन' : 'Vehicles for sale'}</Link>/<span className="text-ink">{t.crumb}</span>
         </nav>
       </div>
@@ -90,8 +90,8 @@ export default function VehicleCategory() {
       </section>
 
       <section className="container-x pt-12">
-        <h2 className="font-display text-[22px] font-semibold">{publicReady ? (lang === 'hi' ? `${items.length} उपलब्ध — ${t.name}` : `${items.length} ${t.name.toLowerCase()} in stock`) : t.name}</h2>
-        <p className="mt-3 max-w-3xl text-[15.5px] leading-relaxed text-ink-soft">{t.intro}</p>
+        <h2 className="font-display text-2xl font-semibold">{publicReady ? (lang === 'hi' ? `${items.length} उपलब्ध — ${t.name}` : `${items.length} ${t.name.toLowerCase()} in stock`) : t.name}</h2>
+        <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-soft">{t.intro}</p>
       </section>
       <section className="container-x grid gap-5 py-10 md:grid-cols-3">
         {[
@@ -99,18 +99,18 @@ export default function VehicleCategory() {
           { icon: RefreshCcw, to: '/contact?topic=sell', h: lang === 'hi' ? 'पुराना वाहन बेचें या एक्सचेंज करें' : 'Sell or exchange your vehicle', p: lang === 'hi' ? 'अपने पुराने वाहन के बारे में बताइए, हमारी टीम आपको कॉल करेगी।' : 'Tell us about your current vehicle and our team will call you.' },
           { icon: Wrench, to: `/service/${c.service}`, h: lang === 'hi' ? 'सर्विस और रिपेयर' : 'Service and repair', p: lang === 'hi' ? 'हमारे बावड़ीखेड़ा सर्विस सेंटर में सर्विस बुक करें।' : 'Book servicing at our Bawdikheda service centre.' },
         ].map(({ icon: I, to, h, p }) => (
-          <Link key={to} to={to} className="card group flex gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-800"><I size={19} /></span>
-            <span><span className="block font-display text-[17px] font-semibold text-ink group-hover:text-navy-700">{h}</span><span className="mt-1 block text-[14px] leading-relaxed text-ink-soft">{p}</span></span>
+          <Link key={to} to={to} className="card group flex gap-4 p-5 transition">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-navy-50 text-navy-800"><I size={19} /></span>
+            <span><span className="block font-display text-lg font-semibold text-ink group-hover:text-navy-700">{h}</span><span className="mt-1 block text-sm leading-relaxed text-ink-soft">{p}</span></span>
           </Link>
         ))}
       </section>
 
       <nav aria-label={lang === 'hi' ? 'अन्य वाहन' : 'Other vehicles'} className="container-x pb-14">
-        <h2 className="font-display text-[20px] font-semibold">{lang === 'hi' ? 'अन्य वाहन देखें' : 'Browse other vehicles'}</h2>
+        <h2 className="font-display text-xl font-semibold">{lang === 'hi' ? 'अन्य वाहन देखें' : 'Browse other vehicles'}</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
-          {others.map((x) => <li key={x.slug}><Link to={`/vehicles/${x.slug}`} className="inline-flex rounded-full border border-line bg-white px-4 py-2 text-[13.5px] font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? x.hi.name : x.en.name}</Link></li>)}
-          <li><Link to="/inventory" className="inline-flex rounded-full border border-line bg-white px-4 py-2 text-[13.5px] font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? 'सभी नए और पुराने वाहन' : 'All new and used vehicles'}</Link></li>
+          {others.map((x) => <li key={x.slug}><Link to={`/vehicles/${x.slug}`} className="inline-flex rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? x.hi.name : x.en.name}</Link></li>)}
+          <li><Link to="/inventory" className="inline-flex rounded-md border border-line bg-white px-4 py-2 text-sm font-medium text-navy-900 hover:border-gold-400">{lang === 'hi' ? 'सभी नए और पुराने वाहन' : 'All new and used vehicles'}</Link></li>
         </ul>
       </nav>
 

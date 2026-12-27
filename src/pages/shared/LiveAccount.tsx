@@ -22,8 +22,8 @@ import {
 
 const Spin = () => <Loader2 size={15} className="animate-spin" />;
 const Verified = ({ ok }: { ok?: boolean }) => ok
-  ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700"><BadgeCheck size={12} />Verified</span>
-  : <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700"><ShieldAlert size={12} />Not verified</span>;
+  ? <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700"><BadgeCheck size={12} />Verified</span>
+  : <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700"><ShieldAlert size={12} />Not verified</span>;
 
 export function LiveAccount({ details, extra }: { details?: [string, ReactNode][]; extra?: ReactNode }) {
   const { state, actions, toast, reload } = useStore();
@@ -155,15 +155,15 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
                   <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void changePhoto(e.target.files?.[0])} />
                 </label>
               </div>
-              {s.avatarUrl && <button type="button" onClick={() => void removePhoto()} className="mt-2 inline-flex items-center gap-1 text-[12px] text-ink-soft hover:text-red-600"><Trash2 size={12} />Remove photo</button>}
-              <h2 className="mt-3 text-[22px] text-ink">{s.name}</h2>
+              {s.avatarUrl && <button type="button" onClick={() => void removePhoto()} className="mt-2 inline-flex items-center gap-1 text-xs text-ink-soft hover:text-red-600"><Trash2 size={12} />Remove photo</button>}
+              <h2 className="mt-3 text-2xl text-ink">{s.name}</h2>
               <Badge tone="gold" className="mt-2 capitalize">{s.role}</Badge>
-              <p className="mt-3 text-[12.5px] text-ink-faint">Signs in with: <b className="text-ink-soft">{methods.join(' · ') || '—'}</b></p>
+              <p className="mt-3 text-xs text-ink-faint">Signs in with: <b className="text-ink-soft">{methods.join(' · ') || '—'}</b></p>
             </div>
             {details && <div className="mt-6">{details.map(([k, v]) => <InfoRow key={k} label={k}>{v}</InfoRow>)}</div>}
           </Card>
           <Card title="Sessions">
-            <p className="text-[13.5px] text-ink-soft">Signed in on a shared or lost phone? Log out everywhere to end every session.</p>
+            <p className="text-sm text-ink-soft">Signed in on a shared or lost phone? Log out everywhere to end every session.</p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <Button variant="outline" icon={<LogOut size={15} />} onClick={() => { actions.logout(); nav(loginPath); }}>Log out</Button>
               <Button variant="outline" className="text-red-600" icon={<MonitorSmartphone size={15} />} onClick={() => void signOutEverywhere()}>Log out of all devices</Button>
@@ -187,7 +187,7 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
           {/* ---------- contact & sign-in ---------- */}
           {ownerManaged ? (
             <Card title="Sign-in" subtitle="Your Staff ID and password are managed by the owner">
-              <p className="text-[13.5px] text-ink-soft">You sign in at <b className="text-ink">Staff login</b> with Staff ID <b className="text-ink" data-no-translate>{s.staffCode}</b>. If you forget your password, ask the owner to set a new one.</p>
+              <p className="text-sm text-ink-soft">You sign in at <b className="text-ink">Staff login</b> with Staff ID <b className="text-ink" data-no-translate>{s.staffCode}</b>. If you forget your password, ask the owner to set a new one.</p>
             </Card>
           ) : (
           <>
@@ -197,12 +197,12 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-50 text-navy-700"><Mail size={17} /></span>
-                    <div className="min-w-0"><p className="text-[12px] text-ink-faint">Email</p><p className="truncate text-[14.5px] text-ink" data-no-translate>{authEmail ?? 'Not added'}</p></div>
+                    <div className="min-w-0"><p className="text-xs text-ink-faint">Email</p><p className="truncate text-sm text-ink" data-no-translate>{authEmail ?? 'Not added'}</p></div>
                     {authEmail && <Verified ok={s.emailVerified} />}
                   </div>
                   <Button size="sm" variant="outline" onClick={() => { setEmailOpen((o) => !o); setEmailErr(''); }}>{authEmail ? 'Change' : 'Add email'}</Button>
                 </div>
-                {pendingEmail && <p className="mt-2 text-[12.5px] text-amber-700">Waiting for you to confirm <b data-no-translate>{pendingEmail}</b> — check that inbox.</p>}
+                {pendingEmail && <p className="mt-2 text-xs text-amber-700">Waiting for you to confirm <b data-no-translate>{pendingEmail}</b> — check that inbox.</p>}
                 {emailNote && <div className="mt-3"><FormNote>{emailNote}</FormNote></div>}
                 {emailOpen && (
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row">

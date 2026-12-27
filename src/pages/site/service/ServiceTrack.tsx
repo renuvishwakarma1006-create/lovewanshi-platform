@@ -29,16 +29,16 @@ export default function ServiceTrack() {
   return (
     <section className="bg-surface-muted pb-20">
       <div className="container-x max-w-4xl pt-10">
-        <p className="font-caps inline-flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />Service tracking</p>
-        <h1 className="mt-2 text-[38px] leading-tight sm:text-[48px]">Track your <span className="font-elegant italic">service</span></h1>
+        <p className="text-sm font-medium text-gold-700">Service tracking</p>
+        <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">Track your <span>service</span></h1>
         <p className="mt-2 text-ink-soft">Enter your booking ID and the mobile number used for the booking.</p>
 
         {!data && (
-          <form noValidate onSubmit={lookup} className="mt-8 grid gap-4 rounded-[22px] border border-line bg-white p-5 shadow-card sm:grid-cols-[1fr_1fr_auto] sm:items-start sm:p-6">
+          <form noValidate onSubmit={lookup} className="mt-8 grid gap-4 rounded-xl border border-line bg-white p-5 shadow-card sm:grid-cols-[1fr_1fr_auto] sm:items-start sm:p-6">
             <Field label="Booking ID" required error={errors.ref}><Input value={ref} onChange={(e) => setRef(e.target.value.toUpperCase())} placeholder="SB-XXXXXX" invalid={!!errors.ref} autoCapitalize="characters" data-no-translate /></Field>
             <Field label="Mobile number" required error={errors.phone}><Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="98XXX XXXXX" invalid={!!errors.phone} /></Field>
             <Button type="submit" variant="gold" className="sm:mt-[26px]" disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : <FileSearch size={15} />}Track</Button>
-            <p className="flex items-center gap-1.5 text-[12px] text-ink-faint sm:col-span-3"><Lock size={12} />Details are shown only when the booking ID and mobile number match. Signed-in customers see all their bookings under <Link to="/app/customer/service" className="underline">My account</Link>.</p>
+            <p className="flex items-center gap-1.5 text-xs text-ink-faint sm:col-span-3"><Lock size={12} />Details are shown only when the booking ID and mobile number match. Signed-in customers see all their bookings under <Link to="/app/customer/service" className="underline">My account</Link>.</p>
           </form>
         )}
         {serverErr && <div className="mt-6"><ErrorBlock message={serverErr} /></div>}

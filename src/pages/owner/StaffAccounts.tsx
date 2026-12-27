@@ -71,7 +71,7 @@ export default function StaffAccounts() {
       <PageHeader title="Staff accounts" sub="Activate staff IDs, set passwords and control who can sign in"
         actions={<Button variant="outline" icon={<RefreshCw size={15} />} onClick={() => void load()}>Refresh</Button>} />
       <Card className="mb-5">
-        <div className="flex flex-col gap-2 text-[13.5px] text-ink-soft sm:flex-row sm:items-start sm:gap-3">
+        <div className="flex flex-col gap-2 text-sm text-ink-soft sm:flex-row sm:items-start sm:gap-3">
           <ShieldCheck size={18} className="mt-0.5 shrink-0 text-navy-700" />
           <div>
             <p>Staff sign in at <b className="text-ink">/staff-login</b> with their Staff ID and the password you set. Passwords are encrypted by Supabase Auth — nobody, including you, can view an existing password. If someone forgets theirs, set a new one here.</p>
@@ -82,19 +82,19 @@ export default function StaffAccounts() {
       {loadErr && <div className="mb-5"><FormError text={loadErr} /></div>}
       {!rows && !loadErr && <div className="flex justify-center py-16"><Loader2 className="animate-spin text-navy-700" /></div>}
       {rows && (
-        <TableWrap footer={<p className="px-4 py-3 text-[12.5px] text-ink-faint">{activeCount} of {people.length} manager and employee accounts active</p>}>
+        <TableWrap footer={<p className="px-4 py-3 text-xs text-ink-faint">{activeCount} of {people.length} manager and employee accounts active</p>}>
           <table className="table-x min-w-[760px]">
             <thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Account</th><th>Last sign-in</th><th className="text-right">Actions</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.code}>
                   <td className="font-semibold text-ink" data-no-translate>{r.code}</td>
-                  <td>{r.has_account || (r.name && r.name !== r.code) ? <span data-no-translate>{r.name}</span> : <span className="text-ink-faint">Not set up</span>}{r.phone ? <span className="block text-[12px] text-ink-faint" data-no-translate>{r.phone}</span> : null}</td>
+                  <td>{r.has_account || (r.name && r.name !== r.code) ? <span data-no-translate>{r.name}</span> : <span className="text-ink-faint">Not set up</span>}{r.phone ? <span className="block text-xs text-ink-faint" data-no-translate>{r.phone}</span> : null}</td>
                   <td className="capitalize">{r.kind}</td>
                   <td>{!r.has_account ? <Badge tone="gray">No account yet</Badge> : r.active ? <Badge tone="green" dot>Active</Badge> : <Badge tone="red" dot>Deactivated</Badge>}</td>
-                  <td className="text-[12.5px] text-ink-soft">{r.last_sign_in_at ? new Date(r.last_sign_in_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</td>
+                  <td className="text-xs text-ink-soft">{r.last_sign_in_at ? new Date(r.last_sign_in_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</td>
                   <td>
-                    {r.kind === 'owner' ? <p className="text-right text-[12.5px] text-ink-faint">Your account · change your password in My profile</p> : (
+                    {r.kind === 'owner' ? <p className="text-right text-xs text-ink-faint">Your account · change your password in My profile</p> : (
                       <div className="flex flex-wrap justify-end gap-2">
                         {!r.has_account ? (
                           <Button size="sm" variant="gold" icon={<UserPlus size={14} />} onClick={() => setDialog({ mode: 'activate', row: r })}>Activate</Button>

@@ -5,7 +5,7 @@ import { Bell, ChevronDown, ExternalLink, Loader2, LogOut, Menu, Search, ShieldA
 import { Logo } from '@/components/site/Logo';
 import { LanguageSwitch } from '@/components/site/LanguageSwitch';
 import { Avatar } from '@/components/ui';
-import { NAV } from './nav';
+import { navGroups } from './nav';
 import { useScope } from './useScope';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
@@ -28,32 +28,62 @@ function NotificationBell({ role }: { role: Role }) {
   }, []);
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink-soft hover:bg-[#f1f3f6]" aria-label={`Notifications, ${unread} unread`}>
+      <button onClick={() => setOpen((o) => !o)} className="relative flex h-11 w-11 items-center justify-center rounded-md text-ink-soft hover:bg-brand-cream/70" aria-label={`Notifications, ${unread} unread`}>
         <Bell size={19} />
-        {unread > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unread}</span>}
+        {unread > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-700 px-1 text-xs font-bold text-white">{unread}</span>}
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#e4e7ee] bg-white shadow-lift animate-fadeUp">
-          <div className="flex items-center justify-between border-b border-[#eef0f4] px-4 py-3">
+        <div className="absolute right-0 z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-white shadow-lift animate-fadeUp">
+          <div className="flex items-center justify-between border-b border-line/70 px-4 py-3">
             <p className="font-display font-semibold">Notifications</p>
             {unread > 0 && <button onClick={() => actions.markAllRead(role, notifications[0]?.userId)} className="text-xs font-medium text-navy-600 hover:underline">Mark all read</button>}
           </div>
           <ul className="scrollbar-thin max-h-[360px] overflow-y-auto">
             {notifications.slice(0, 8).map((n) => (
               <li key={n.id}>
-                <Link to={dashboardLink(n.link) ?? `/app/${role}/notifications`} onClick={() => { actions.markRead(n.id); setOpen(false); }} className={cn('flex gap-3 border-b border-[#f3f4f7] px-4 py-3 hover:bg-[#fafbfc]', !n.read && 'bg-gold-50/40')}>
+                <Link to={dashboardLink(n.link) ?? `/app/${role}/notifications`} onClick={() => { actions.markRead(n.id); setOpen(false); }} className={cn('flex gap-3 border-b border-line/60 px-4 py-3 hover:bg-brand-ivory', !n.read && 'bg-gold-50/40')}>
                   <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', n.read ? 'bg-transparent' : 'bg-gold-500')} />
-                  <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{n.title}</span><span className="block text-xs text-ink-soft">{n.body}</span><span className="mt-1 block text-[11px] text-ink-faint">{relTime(n.at)}</span></span>
+                  <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{n.title}</span><span className="block text-xs text-ink-soft">{n.body}</span><span className="mt-1 block text-xs text-ink-faint">{relTime(n.at)}</span></span>
                 </Link>
               </li>
             ))}
             {notifications.length === 0 && <li className="px-4 py-8 text-center text-sm text-ink-faint">You’re all caught up.</li>}
           </ul>
-          <Link to={`/app/${role}/notifications`} onClick={() => setOpen(false)} className="block bg-[#fafbfc] py-2.5 text-center text-xs font-semibold text-navy-700 hover:bg-[#f1f3f6]">View all notifications</Link>
+          <Link to={`/app/${role}/notifications`} onClick={() => setOpen(false)} className="block bg-brand-ivory py-2.5 text-center text-xs font-semibold text-navy-700 hover:bg-brand-cream/70">View all notifications</Link>
         </div>
       )}
     </div>
   );
+}
+
+/**
+ * Phones show each table row as a small list (see .table-x in index.css). That needs the column title next to every value,
+ * so the titles are copied from the table head into data-l on the cells. Only attributes are added; content and events stay as they are.
+ * The first column with a name in it (not a reference number) becomes the heading of the row.
+ */
+function useTableLabels() {
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!root) return;
+    const set = (el: Element, k: string, v: string) => { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
+    const label = () => root.querySelectorAll('table.table-x').forEach((table) => {
+      const heads = [...table.querySelectorAll('thead th')].map((h) => h.textContent?.trim() ?? '');
+      if (!heads.length) return;
+      const main = heads.findIndex((h) => /customer|vehicle|name|account|manager|employee|partner|bank|member|part|ग्राहक|वाहन|नाम|खाता|मैनेजर|कर्मचारी|पार्टनर|बैंक/i.test(h));
+      table.classList.add('stack-ready');
+      table.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => {
+        if ((td as HTMLTableCellElement).colSpan > 1) return;
+        set(td, 'data-l', heads[i] ?? '');
+        if (i === Math.max(main, 0)) set(td, 'data-main', '');
+      }));
+    });
+    label();
+    let frame = 0;
+    const mo = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(label); });
+    mo.observe(root, { childList: true, subtree: true, characterData: true });
+    return () => { mo.disconnect(); cancelAnimationFrame(frame); };
+  }, [root]);
+  return setRoot;
 }
 
 function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
@@ -71,32 +101,37 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
   return (
     <div className="flex h-full flex-col bg-navy-900 text-white">
       <div className="flex h-[68px] items-center px-5"><Logo dark small to="/" /></div>
-      <div className="mx-4 mb-3 flex items-center gap-3 rounded-xl bg-white/[.06] p-3">
-        <Avatar name={who?.name ?? 'User'} size={36} />
+      <div className="flex items-center gap-3 border-y border-white/10 px-5 py-2.5">
+        <Avatar name={who?.name ?? 'User'} size={32} />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{who?.name}</p>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-gold-300">{t(`role.${role}` as DictKey)}{scope.employee ? ` · ${scope.employee.code}` : ''}</p>
+          <p className="truncate text-xs text-gold-300">{t(`role.${role}` as DictKey)}{scope.employee ? ` · ${scope.employee.code}` : ''}</p>
         </div>
       </div>
-      <nav className="scrollbar-thin flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Dashboard">
-        {NAV[role].map((item) => {
-          const count = item.badge ? badges[item.badge] : 0;
-          return (
-            <NavLink key={item.to} to={`/app/${role}${item.to ? `/${item.to}` : ''}`} end={item.to === ''} onClick={onNavigate}
-              className={({ isActive }) => cn('group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition', isActive ? 'bg-gold-400 text-navy-900 shadow-gold' : 'text-white/70 hover:bg-white/[.06] hover:text-white')}>
-              {({ isActive }) => (
-                <>
-                  <item.icon size={17} className={isActive ? '' : 'text-white/50 group-hover:text-gold-300'} />
-                  <span className="flex-1 truncate">{t(item.k)}</span>
-                  {count > 0 && <span className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-bold', isActive ? 'bg-navy-900 text-gold-300' : 'bg-white/10 text-white')}>{count}</span>}
-                </>
-              )}
-            </NavLink>
-          );
-        })}
+      <nav className="scrollbar-thin flex-1 overflow-y-auto px-3 py-2" aria-label="Dashboard">
+        {navGroups(role).map((g) => (
+          <div key={g.title} role="group" aria-label={g.title || undefined}>
+            {g.title && <p className="px-3 pb-1 pt-3 text-xs text-white/65">{g.title}</p>}
+            {g.items.map((item) => {
+              const count = item.badge ? badges[item.badge] : 0;
+              return (
+                <NavLink key={item.to} to={`/app/${role}${item.to ? `/${item.to}` : ''}`} end={item.to === ''} onClick={onNavigate}
+                  className={({ isActive }) => cn('flex items-center gap-3 rounded px-3 py-1.5 text-sm transition-colors max-lg:min-h-11', isActive ? 'bg-white/10 font-semibold text-white shadow-[inset_3px_0_#D6C49A]' : 'text-white/80 hover:bg-white/[.06] hover:text-white')}>
+                  {({ isActive }) => (
+                    <>
+                      <item.icon size={17} strokeWidth={1.75} className={isActive ? 'text-gold-300' : 'text-white/60'} />
+                      <span className="flex-1 truncate">{t(item.k)}</span>
+                      {count > 0 && <span className="rounded bg-gold-300 px-1.5 text-xs font-semibold tabular-nums text-navy-950">{count}</span>}
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+          </div>
+        ))}
       </nav>
       <div className="border-t border-white/10 p-3">
-        <Link to="/" className="flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] text-white/60 hover:bg-white/[.06] hover:text-white"><ExternalLink size={15} />{t('dash.backToSite')}</Link>
+        <Link to="/" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-white/60 hover:bg-white/[.06] hover:text-white"><ExternalLink size={15} />{t('dash.backToSite')}</Link>
       </div>
     </div>
   );
@@ -108,6 +143,7 @@ export function DashboardLayout({ role }: { role: Role }) {
   const [mobile, setMobile] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
   const [q, setQ] = useState('');
+  const content = useTableLabels();
   const nav = useNavigate();
   const loc = useLocation();
   useEffect(() => { setMobile(false); setUserMenu(false); window.scrollTo(0, 0); }, [loc.pathname]);
@@ -120,7 +156,7 @@ export function DashboardLayout({ role }: { role: Role }) {
   const searchTarget = role === 'owner' ? 'enquiries' : role === 'manager' ? 'cases' : role === 'employee' ? 'enquiries' : role === 'bank' ? 'applications' : 'enquiries';
   return (
     <div className="min-h-screen bg-surface-muted">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] lg:block"><Sidebar role={role} /></aside>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] lg:block"><Sidebar role={role} /></aside>
       {mobile && (
         <div className="fixed inset-0 z-[60] lg:hidden">
           <div className="absolute inset-0 bg-navy-950/60" onClick={() => setMobile(false)} />
@@ -130,25 +166,25 @@ export function DashboardLayout({ role }: { role: Role }) {
           </div>
         </div>
       )}
-      <div className="lg:pl-[264px]">
-        <header className="sticky top-0 z-30 border-b border-[#e4e7ee] bg-white/90 backdrop-blur-md">
+      <div className="lg:pl-[248px]">
+        <header className="sticky top-0 z-30 border-b border-line bg-white">
           <div className="flex h-[68px] items-center gap-3 px-4 sm:px-6">
-            <button onClick={() => setMobile(true)} className="rounded-full p-2 hover:bg-[#f1f3f6] lg:hidden" aria-label="Open menu"><Menu size={20} /></button>
+            <button onClick={() => setMobile(true)} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-md hover:bg-brand-cream/70 lg:hidden" aria-label="Open menu"><Menu size={20} /></button>
             <form onSubmit={(e) => { e.preventDefault(); nav(`/app/${role}/${searchTarget}?q=${encodeURIComponent(q)}`); }} className="relative hidden max-w-sm flex-1 md:block">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('dash.searchPh')} className="input h-10 rounded-full bg-[#f5f6f8] pl-10" aria-label="Search" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('dash.searchPh')} className="input h-10 rounded-md bg-brand-ivory pl-10" aria-label="Search" />
             </form>
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-              <span className="hidden rounded-full bg-navy-50 px-3 py-1.5 text-[11px] font-medium text-navy-700 xl:inline">Today · {now().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              <span className="hidden rounded-md bg-navy-50 px-3 py-1.5 text-xs font-medium text-navy-700 xl:inline">Today · {now().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
               <div className="hidden sm:block"><LanguageSwitch /></div>
               <NotificationBell role={role} />
               <div className="relative">
-                <button onClick={() => setUserMenu((u) => !u)} className="flex items-center gap-1.5 rounded-full p-1 hover:bg-[#f1f3f6]" aria-expanded={userMenu} aria-label="Account menu">
+                <button onClick={() => setUserMenu((u) => !u)} className="flex min-h-11 items-center gap-1.5 rounded-md p-1 hover:bg-brand-cream/70" aria-expanded={userMenu} aria-label="Account menu">
                   <Avatar name={state.session.name} size={32} src={state.session.avatarUrl} /><ChevronDown size={14} className="hidden text-ink-faint sm:block" />
                 </button>
                 {userMenu && (
-                  <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-[#e4e7ee] bg-white py-1 shadow-lift animate-fadeUp">
-                    <div className="border-b border-[#eef0f4] px-4 py-2.5"><p className="text-sm font-semibold">{state.session.name}</p><p className="text-xs capitalize text-ink-faint">{t(`role.${role}` as DictKey)} · {state.session.staffCode ?? state.session.email ?? state.session.method}</p></div>
+                  <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lift animate-fadeUp">
+                    <div className="border-b border-line/70 px-4 py-2.5"><p className="text-sm font-semibold">{state.session.name}</p><p className="text-xs capitalize text-ink-faint">{t(`role.${role}` as DictKey)} · {state.session.staffCode ?? state.session.email ?? state.session.method}</p></div>
                     <div className="px-4 py-2 sm:hidden"><LanguageSwitch /></div>
                     <button onClick={() => { actions.logout(); nav(loginPath); }} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"><LogOut size={15} />{t('nav.logout')}</button>
                   </div>
@@ -157,7 +193,7 @@ export function DashboardLayout({ role }: { role: Role }) {
             </div>
           </div>
         </header>
-        <main className="px-4 py-6 sm:px-6 lg:py-8"><div className="mx-auto max-w-[1400px]"><Outlet /></div></main>
+        <main className="px-4 py-6 sm:px-6 lg:py-8"><div ref={content} className="mx-auto max-w-[1400px]"><Outlet /></div></main>
       </div>
     </div>
   );
@@ -184,9 +220,8 @@ export function PageHeader({ title, sub, actions, children }: { title: ReactNode
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-[32px] leading-[1.08] sm:text-[40px]"><MixTitle>{title}</MixTitle></h1>
-        <span className="mt-2.5 block h-px w-24 bg-gradient-to-r from-gold-500 to-transparent" aria-hidden />
-        {sub && <p className="mt-1.5 text-[14px] font-normal text-ink-soft">{sub}</p>}
+        <h1 className="text-3xl sm:text-4xl"><MixTitle>{title}</MixTitle></h1>
+        {sub && <p className="mt-1.5 text-base text-ink-faint">{sub}</p>}
         {children}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

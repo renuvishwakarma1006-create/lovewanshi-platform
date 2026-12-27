@@ -37,8 +37,8 @@ export default function AnalyticsConsent() {
   return (
     <section aria-label={t.label} data-no-translate data-analytics-consent
       className="fixed inset-x-3 bottom-[88px] z-40 rounded-2xl border border-line bg-white p-4 shadow-lift sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[380px]">
-      <p className="font-display text-[15px] font-semibold text-ink">{t.q}</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{t.p} <Link to="/privacy" className="text-navy-700 underline">{t.more}</Link></p>
+      <p className="font-display text-base font-semibold text-ink">{t.q}</p>
+      <p className="mt-1 text-sm leading-relaxed text-ink-soft">{t.p} <Link to="/privacy" className="text-navy-700 underline">{t.more}</Link></p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={() => answer('no')} className="btn btn-md btn-outline">{t.no}</button>
         <button type="button" onClick={() => answer('yes')} className="btn btn-md btn-outline">{t.yes}</button>
@@ -54,7 +54,7 @@ export function AnalyticsChoice() {
   const set = (c: 'yes' | 'no') => { setAnalyticsChoice(c); setChoice(analyticsChoice()); };
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2" data-no-translate>
-      <span className="text-[13.5px]" role="status">{hi ? 'आपका जवाब: ' : 'Your answer: '}<b>{choice === 'yes' ? (hi ? 'अनुमति है' : 'allowed') : choice === 'no' ? (hi ? 'अनुमति नहीं' : 'not allowed') : (hi ? 'अभी नहीं दिया (बंद है)' : 'not given (off)')}</b></span>
+      <span className="text-sm" role="status">{hi ? 'आपका जवाब: ' : 'Your answer: '}<b>{choice === 'yes' ? (hi ? 'अनुमति है' : 'allowed') : choice === 'no' ? (hi ? 'अनुमति नहीं' : 'not allowed') : (hi ? 'अभी नहीं दिया (बंद है)' : 'not given (off)')}</b></span>
       <button type="button" onClick={() => set('yes')} aria-pressed={choice === 'yes'} className="btn btn-sm btn-outline">{TEXT[hi ? 'hi' : 'en'].yes}</button>
       <button type="button" onClick={() => set('no')} aria-pressed={choice === 'no'} className="btn btn-sm btn-outline">{hi ? 'बंद करें' : 'Do not allow'}</button>
     </div>

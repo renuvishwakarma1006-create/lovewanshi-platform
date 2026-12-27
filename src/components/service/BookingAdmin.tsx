@@ -44,8 +44,8 @@ export function BookingsBoard({ role, detailBase, title = 'Service bookings', su
       {!bare && <PageHeader title={title} sub={sub ?? (role === 'employee' ? 'Bookings assigned to you' : role === 'manager' ? 'Your team’s bookings and unassigned requests' : 'Every service booking')}
         actions={<Link to="/service/book" target="_blank" className="btn btn-md btn-outline"><Plus size={15} />New booking</Link>} />}
       <div className="mb-4 flex flex-wrap gap-1.5">
-        {(['open', 'all'] as const).map((s) => <button key={s} type="button" onClick={() => setStatus(s)} className={cn('rounded-full px-3 py-1.5 text-[13px]', status === s ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s === 'open' ? 'Open' : 'All'}</button>)}
-        {BOOKING_STATUSES.map((s) => <button key={s.id} type="button" onClick={() => setStatus(s.id)} className={cn('rounded-full px-3 py-1.5 text-[13px]', status === s.id ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s.label}{counts[s.id] ? ` · ${counts[s.id]}` : ''}</button>)}
+        {(['open', 'all'] as const).map((s) => <button key={s} type="button" onClick={() => setStatus(s)} className={cn('rounded-md px-3 py-1.5 text-sm', status === s ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s === 'open' ? 'Open' : 'All'}</button>)}
+        {BOOKING_STATUSES.map((s) => <button key={s.id} type="button" onClick={() => setStatus(s.id)} className={cn('rounded-md px-3 py-1.5 text-sm', status === s.id ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s.label}{counts[s.id] ? ` · ${counts[s.id]}` : ''}</button>)}
       </div>
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_200px_200px]">
         <SearchBox value={q} onChange={setQ} placeholder="Search booking ID, name, phone, vehicle…" />
@@ -56,18 +56,18 @@ export function BookingsBoard({ role, detailBase, title = 'Service bookings', su
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && (list.length === 0 ? <EmptyBlock icon={<ClipboardList />} title="No bookings here" text={data.bookings.length ? 'Try another filter.' : 'New website bookings will appear here.'} /> : (
         <TableWrap>
-          <table className="w-full min-w-[860px] text-sm">
-            <thead className="bg-surface-muted text-left text-[11.5px] uppercase tracking-wider text-ink-faint">
+          <table className="table-x min-w-[860px]">
+            <thead className="bg-surface-muted text-left text-xs text-ink-faint">
               <tr><th className="px-4 py-3 font-normal">Booking</th><th className="px-3 py-3 font-normal">Customer</th><th className="px-3 py-3 font-normal">Vehicle</th><th className="px-3 py-3 font-normal">Service</th><th className="px-3 py-3 font-normal">Preferred</th>{role !== 'employee' && <th className="px-3 py-3 font-normal">Employee</th>}<th className="px-4 py-3 font-normal">Status</th></tr>
             </thead>
             <tbody>
               {list.map((b) => (
-                <tr key={b.id} className="border-t border-[#f0f2f5] hover:bg-gold-50/40">
-                  <td className="px-4 py-3"><Link to={`${detailBase}/${b.id}`} className="font-medium text-navy-700 hover:underline" data-no-translate>{b.ref}</Link><p className="text-[11.5px] text-ink-faint">{relTime(b.created_at)}</p></td>
-                  <td className="px-3 py-3">{b.name}<p className="text-[11.5px] text-ink-faint" data-no-translate>{fmtPhone(b.phone)}</p></td>
-                  <td className="px-3 py-3">{b.brand_name} {b.model_name}<p className="text-[11.5px] text-ink-faint">{catName(b.category_id)}{b.registration_no ? ` · ${b.registration_no}` : ''}</p></td>
+                <tr key={b.id} className="border-t border-line/60 hover:bg-gold-50/40">
+                  <td className="px-4 py-3"><Link to={`${detailBase}/${b.id}`} className="font-medium text-navy-700 hover:underline" data-no-translate>{b.ref}</Link><p className="text-xs text-ink-faint">{relTime(b.created_at)}</p></td>
+                  <td className="px-3 py-3">{b.name}<p className="text-xs text-ink-faint" data-no-translate>{fmtPhone(b.phone)}</p></td>
+                  <td className="px-3 py-3">{b.brand_name} {b.model_name}<p className="text-xs text-ink-faint">{catName(b.category_id)}{b.registration_no ? ` · ${b.registration_no}` : ''}</p></td>
                   <td className="max-w-[220px] truncate px-3 py-3" title={b.service_summary}>{b.service_summary}</td>
-                  <td className="px-3 py-3">{fmtDate(b.preferred_date)}<p className="text-[11.5px] text-ink-faint">{TIME_SLOTS.find((t) => t.id === b.preferred_time)?.label.split(' (')[0] ?? 'Any time'}</p></td>
+                  <td className="px-3 py-3">{fmtDate(b.preferred_date)}<p className="text-xs text-ink-faint">{TIME_SLOTS.find((t) => t.id === b.preferred_time)?.label.split(' (')[0] ?? 'Any time'}</p></td>
                   {role !== 'employee' && <td className="px-3 py-3">{b.employee_id ? empName(b.employee_id) : <Badge tone="amber">Unassigned</Badge>}</td>}
                   <td className="px-4 py-3"><StatusPill status={b.status} /></td>
                 </tr>
@@ -179,7 +179,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
                 <Input type="date" value={b.estimated_completion ?? ''} onChange={(e) => void run('eta', () => updateBooking(b.id, { estimated_completion: e.target.value || null }), 'Estimated completion saved')} />
               </Field>
             </div>
-            {b.status === 'completed' && <p className="mt-3 text-[12.5px] text-ink-soft">Parts on the job card were taken out of stock when the booking was completed.</p>}
+            {b.status === 'completed' && <p className="mt-3 text-xs text-ink-soft">Parts on the job card were taken out of stock when the booking was completed.</p>}
           </Card>
 
           {/* job card */}
@@ -187,10 +187,10 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
             {items.length === 0 ? <p className="text-sm text-ink-soft">No parts or charges yet.</p> : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
-                  <thead className="text-left text-[11px] uppercase tracking-wider text-ink-faint"><tr><th className="py-2 font-normal">Item</th><th className="py-2 font-normal">Type</th><th className="py-2 text-right font-normal">Qty</th><th className="py-2 text-right font-normal">Rate</th><th className="py-2 text-right font-normal">GST</th><th className="py-2 text-right font-normal">Amount</th><th /></tr></thead>
+                  <thead className="text-left text-xs text-ink-faint"><tr><th className="py-2 font-normal">Item</th><th className="py-2 font-normal">Type</th><th className="py-2 text-right font-normal">Qty</th><th className="py-2 text-right font-normal">Rate</th><th className="py-2 text-right font-normal">GST</th><th className="py-2 text-right font-normal">Amount</th><th /></tr></thead>
                   <tbody>{items.map((i) => (
-                    <tr key={i.id} className="border-t border-[#f0f2f5]">
-                      <td className="py-2 pr-2">{i.description}{i.stock_deducted && <span className="ml-1 text-[11px] text-ink-faint">(stock updated)</span>}</td>
+                    <tr key={i.id} className="border-t border-line/60">
+                      <td className="py-2 pr-2">{i.description}{i.stock_deducted && <span className="ml-1 text-xs text-ink-faint">(stock updated)</span>}</td>
                       <td className="py-2 text-ink-soft">{ITEM_KINDS.find((k) => k.id === i.kind)?.label}</td>
                       <td className="py-2 text-right">{i.quantity}</td><td className="py-2 text-right">{rupees(i.unit_price)}</td><td className="py-2 text-right">{i.gst_rate}%</td><td className="py-2 text-right">{rupees(i.amount)}</td>
                       <td className="py-2 pl-2 text-right">{!i.stock_deducted && <button type="button" aria-label={`Remove ${i.description}`} className="text-ink-faint hover:text-red-600" onClick={() => void run('rm' + i.id, () => removeItem(i.id), 'Removed')}><Trash2 size={15} /></button>}</td>
@@ -247,7 +247,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
               {reports.map((r) => (
                 <div key={r.id} className="rounded-xl bg-surface-muted p-3.5 text-sm">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-[11.5px] text-ink-faint">{fmtDateTime(r.created_at)}{r.inspector_name ? ` · ${r.inspector_name}` : ''}{r.odometer ? ` · ${r.odometer}` : ''} · {r.visible_to_customer ? 'Visible to customer' : 'Internal'}</p>
+                    <p className="text-xs text-ink-faint">{fmtDateTime(r.created_at)}{r.inspector_name ? ` · ${r.inspector_name}` : ''}{r.odometer ? ` · ${r.odometer}` : ''} · {r.visible_to_customer ? 'Visible to customer' : 'Internal'}</p>
                     <button type="button" aria-label="Delete report" className="text-ink-faint hover:text-red-600" onClick={() => { if (confirm('Delete this inspection report?')) void run('rr', () => removeReport(r.id), 'Report deleted'); }}><Trash2 size={14} /></button>
                   </div>
                   <p className="mt-1 whitespace-pre-line">{r.findings}</p>
@@ -282,11 +282,11 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
             {b.cancelled_reason && <p className="mt-3 text-sm text-red-600">Cancelled: {b.cancelled_reason}</p>}
             {b.photos.length > 0 && (
               <div className="mt-3">
-                <p className="mb-1.5 flex items-center gap-1.5 text-[12.5px] text-ink-faint"><Camera size={13} />Customer photos</p>
+                <p className="mb-1.5 flex items-center gap-1.5 text-xs text-ink-faint"><Camera size={13} />Customer photos</p>
                 <div className="flex flex-wrap gap-2">{photoUrls.map((u, i) => <a key={u} href={u} target="_blank" rel="noreferrer" className="h-20 w-20 overflow-hidden rounded-xl border border-line"><img src={u} alt={`Customer photo ${i + 1}`} className="h-full w-full object-cover" /></a>)}</div>
               </div>
             )}
-            <Link to={`/service/track?ref=${b.ref}`} target="_blank" className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-navy-700 hover:underline"><ExternalLink size={13} />Customer’s tracking page</Link>
+            <Link to={`/service/track?ref=${b.ref}`} target="_blank" className="mt-4 inline-flex items-center gap-1.5 text-sm text-navy-700 hover:underline"><ExternalLink size={13} />Customer’s tracking page</Link>
           </Card>
 
           {feedback && (
@@ -299,7 +299,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
             <div className="mb-4 space-y-2">
               <Textarea rows={2} placeholder="Add a note…" value={note.text} onChange={(e) => setNote({ ...note, text: e.target.value })} />
               <div className="flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-[13px]"><Toggle checked={note.visible} onChange={(v) => setNote({ ...note, visible: v })} label="Visible to customer" />Customer can see</label>
+                <label className="flex items-center gap-2 text-sm"><Toggle checked={note.visible} onChange={(v) => setNote({ ...note, visible: v })} label="Visible to customer" />Customer can see</label>
                 <Button size="sm" disabled={!note.text.trim() || busy === 'note'} onClick={() => void run('note', () => addNote(b.id, note.text.trim(), note.visible, actor), 'Note added').then((ok) => ok && setNote({ text: '', visible: false }))}>Add note</Button>
               </div>
             </div>
@@ -308,7 +308,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
                 <li key={e.id} className="relative text-sm">
                   <span className={cn('absolute -left-[25px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white', e.status ? 'bg-gold-500' : 'bg-navy-400')} aria-hidden />
                   <p>{e.status ? statusLabel(e.status) : e.note}{e.status && e.note ? ` — ${e.note}` : ''}</p>
-                  <p className="text-[11.5px] text-ink-faint">{fmtDateTime(e.created_at)}{e.actor ? ` · ${e.actor}` : ''}{!e.visible_to_customer ? ' · internal' : ''}</p>
+                  <p className="text-xs text-ink-faint">{fmtDateTime(e.created_at)}{e.actor ? ` · ${e.actor}` : ''}{!e.visible_to_customer ? ' · internal' : ''}</p>
                 </li>
               ))}
             </ol>
@@ -335,7 +335,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
             <Field label="Valid until (optional)"><Input type="date" value={quote.valid_until} onChange={(e) => setQuote({ ...quote, valid_until: e.target.value })} /></Field>
             <label className="flex items-center gap-2 text-sm"><Toggle checked={quote.send} onChange={(v) => setQuote({ ...quote, send: v })} label="Send now" />Send to the customer now</label>
           </>}
-          <p className="text-[12.5px] text-ink-soft">The document is a snapshot of the job card right now. Later job-card changes need a new {quote.kind}.</p>
+          <p className="text-xs text-ink-soft">The document is a snapshot of the job card right now. Later job-card changes need a new {quote.kind}.</p>
         </div>
       </Modal>
 
@@ -346,10 +346,10 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
         {pay && <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Amount received (₹)"><Input type="number" min={1} value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} /></Field>
           <Field label="Method"><Select value={pay.method} onChange={(e) => setPay({ ...pay, method: e.target.value })}>{['Cash', 'UPI', 'Card', 'Bank transfer', 'Cheque', 'Finance'].map((m) => <option key={m}>{m}</option>)}</Select></Field>
-          <p className="text-[12.5px] text-ink-soft sm:col-span-2">Monthly service revenue on the dashboard counts only payments recorded here.</p>
+          <p className="text-xs text-ink-soft sm:col-span-2">Monthly service revenue on the dashboard counts only payments recorded here.</p>
         </div>}
       </Modal>
-      {!canAssign && <p className="mt-4 flex items-center gap-1.5 text-[12px] text-ink-faint"><UserCheck size={12} />Assignments are changed by the owner or your manager.</p>}
+      {!canAssign && <p className="mt-4 flex items-center gap-1.5 text-xs text-ink-faint"><UserCheck size={12} />Assignments are changed by the owner or your manager.</p>}
     </>
   );
 }

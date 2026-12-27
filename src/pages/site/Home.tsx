@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
-import { BLANK } from '@/components/site/SiteLayout';
+import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { FAQ_GROUPS } from '@/lib/faqs.js';
 import { vehiclePath } from '@/lib/vehicle-url.js';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleArrowRight, Clock, Crown, Handshake, Headset, MapPin, Navigation, Phone, Quote, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Clock, Coins, Handshake, Headset, MapPin, Navigation, Phone, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
 import { VehicleArt } from '@/components/site/VehicleArt';
@@ -19,12 +18,12 @@ import type { Vehicle, VehicleCategory } from '@/types';
 
 const CAT_NAME: Record<VehicleCategory, string> = { car: 'Car', tractor: 'Tractor', pickup: 'Pickup', jcb: 'JCB', harvester: 'Harvester', matador: 'Matador' };
 
-/** The banner photo (public/images/hero-banner.webp / .avif, see .bg-hero-banner in index.css). Each slide drifts towards a different vehicle. */
-const SLIDES: { key: DictKey; origin: string }[] = [
-  { key: 'hero.s1', origin: '62% 70%' },
-  { key: 'hero.s2', origin: '42% 75%' },
-  { key: 'hero.s3', origin: '76% 70%' },
-  { key: 'hero.s4', origin: '96% 70%' },
+/** The showroom photo; each headline moves the view to the vehicle it talks about. */
+const SLIDES: { key: DictKey; view: string }[] = [
+  { key: 'hero.s1', view: '74% 60%' },
+  { key: 'hero.s2', view: '48% 60%' },
+  { key: 'hero.s3', view: '74% 60%' },
+  { key: 'hero.s4', view: '100% 60%' },
 ];
 const SLIDE_MS = 6500;
 
@@ -43,30 +42,12 @@ const RANGE: { img: string; to: string; en: [string, string]; hi: [string, strin
 const HOME_FAQ: [string, number][] = [['buying', 0], ['buying', 3], ['finance', 1], ['service', 0]];
 const homeFaq = (lang: string) => HOME_FAQ.map(([g, n]) => { const it = FAQ_GROUPS.find((x) => x.id === g)!.items[n]; return lang === 'hi' ? it.hi : it.en; });
 
-const HAPPY = ['Ramesh Patel', 'Sunita Yadav', 'Mohan Lal', 'Kavita Sahu', 'Arjun Thakur'];
-
-function SectionTitle({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
+function SectionTitle({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p className="font-caps flex items-center gap-3 text-[12px] text-gold-700"><span className="h-px w-10 bg-gold-500" />{eyebrow}</p>
-        <h2 className="mt-3 text-[34px] leading-[1.08] sm:text-[48px]"><MixTitle>{title}</MixTitle></h2>
-        <span className="mt-4 block h-px w-28 bg-gradient-to-r from-gold-500 to-transparent" aria-hidden />
-      </div>
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8">
+      <h2 className="text-3xl sm:text-4xl"><MixTitle>{title}</MixTitle></h2>
       {action}
     </div>
-  );
-}
-
-function GoldBars({ size = 44 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
-      <defs><linearGradient id="gbars" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#F6D77A" /><stop offset="1" stopColor="#C8901F" /></linearGradient></defs>
-      <path d="M4 40 L8 30 H22 L25 40 Z" fill="url(#gbars)" stroke="#a87418" strokeWidth="1" />
-      <path d="M24 40 L28 30 H42 L45 40 Z" fill="url(#gbars)" stroke="#a87418" strokeWidth="1" />
-      <path d="M14 29 L18 19 H32 L35 29 Z" fill="url(#gbars)" stroke="#a87418" strokeWidth="1" />
-      <path d="M30 10 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4z" fill="#F6D77A" />
-    </svg>
   );
 }
 
@@ -85,111 +66,68 @@ function Hero() {
   }, [slide, paused, go]);
 
   return (
-    <section className="relative overflow-hidden rounded-b-[28px] bg-[linear-gradient(180deg,#a9cdea_0%,#d5e3ee_38%,#f6e4cf_72%,#faf3ea_100%)] hd:flex hd:aspect-[1536/480] hd:flex-col"
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel" aria-label="Highlights">
-      {/* banner photo (desktop) with a slow Ken Burns drift that changes focus per slide */}
-      <div className="absolute inset-0 hidden hd:block" aria-hidden>
-        <div key={slide} className="bg-hero-banner absolute inset-0 bg-cover bg-no-repeat"
-          style={{ backgroundPosition: 'right bottom', transformOrigin: SLIDES[slide].origin, animation: `heroFade .9s ease-out both, kenburns ${SLIDE_MS + 900}ms ease-out both` }} />
-      </div>
-
-      <div className="relative mx-auto w-full px-4 pb-8 pt-[112px] sm:px-6 lg:px-10 hd:flex hd:flex-1 hd:flex-col hd:justify-between hd:px-[3.4vw] hd:pb-[1.7vw] hd:pt-[calc(76px+1.6vw)]">
-        <div className="max-w-[600px] hd:max-w-[38vw]">
-          <p className="font-caps inline-flex items-center gap-2.5 rounded-full bg-white/55 py-1 pl-1 pr-4 text-[11.5px] text-ink shadow-[0_6px_20px_-12px_rgba(0,0,0,.4)] backdrop-blur animate-fadeUp">
-            <span className="flex h-8 w-11 items-center justify-center rounded-full bg-[linear-gradient(180deg,#F3CB62,#DBA73C)] text-ink"><Crown size={16} fill="currentColor" /></span>{t('hero.badge')}
-          </p>
-          <h1 className="mt-4 font-hero text-[40px] leading-[1.06] sm:text-[54px] hd:mt-[.9vw] hd:text-[clamp(46px,3.6vw,68px)]" aria-live="polite">
-            <span key={slide} className="block text-navy-900 animate-blurIn">{t(SLIDES[slide].key)}</span>
-            {lang === 'hi'
-              ? <span className="block" data-no-translate><span className="text-gradient-amber">लववंशी</span> <span className="font-soft-serif text-navy-900">के साथ</span></span>
-              : <span className="block"><span className="font-soft-serif text-navy-900">With</span> <span className="text-gradient-amber">Lovewanshi</span></span>}
+    <section onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel" aria-label="Highlights">
+      <div className="flex flex-col bg-navy-900 text-white lg:grid lg:min-h-[500px] lg:grid-cols-[44fr_56fr]">
+        {/* the words have their own solid area, so nothing covers the vehicles */}
+        <div className="order-2 flex flex-col justify-center px-4 pb-8 pt-7 sm:px-6 lg:order-none lg:pb-24 lg:pl-[max(2.5rem,calc((100vw-1480px)/2+2.5rem))] lg:pr-10 lg:pt-12">
+          <h1 className="min-h-[2.2em] text-4xl sm:text-5xl hd:text-6xl" aria-live="polite">
+            <span key={slide} className="block animate-blurIn">{t(SLIDES[slide].key)}</span>
+            <span className="block" data-no-translate>{lang === 'hi' ? 'लववंशी के साथ' : 'With Lovewanshi'}</span>
           </h1>
-          <p className="mt-4 text-[16px] font-normal text-ink-soft sm:text-[18.5px] hd:mt-[.9vw] hd:text-[clamp(13.5px,1.04vw,20px)]">{t('hero.services')}</p>
-          <div className="mt-7 flex flex-wrap gap-3 hd:mt-[1.4vw]">
-            <Link to="/inventory" className="btn group h-[52px] hd:h-[clamp(44px,3.3vw,56px)] bg-navy-900 px-7 font-display text-[15px] text-white shadow-[0_14px_28px_-14px_rgba(7,59,50,.9)] hover:bg-navy-800">{t('hero.explore')} <ArrowRight size={18} className="transition group-hover:translate-x-1" /></Link>
+          <p className="mt-4 max-w-[44ch] text-lg text-white/85">{t('hero.lead')}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/inventory" className="btn btn-lg btn-gold flex-1 sm:flex-none">{t('hero.explore')}</Link>
+            <Link to="/finance#emi" className="btn btn-lg btn-outline-dark flex-1 sm:flex-none">EMI calculator</Link>
           </div>
-        </div>
-
-        {/* banner photo (mobile / tablet) */}
-        {/* phones and tablets only (desktops show the banner above and do not download this one); AVIF where supported */}
-        <picture>
-          <source media="(max-width: 1359px)" type="image/avif" srcSet="/images/hero-banner-mobile.avif" />
-          <source media="(max-width: 1359px)" srcSet="/images/hero-banner-mobile.webp" />
-          <img src={BLANK} alt="Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB" width={976} height={402} fetchPriority="high" decoding="async" className="mt-8 h-auto w-full rounded-2xl shadow-lift hd:hidden" />
-        </picture>
-
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 hd:mt-0">
-          <div className="flex items-center gap-3">
-            <div className="flex -space-x-2">{HAPPY.map((n) => <span key={n} className="rounded-full ring-2 ring-white"><Avatar name={n.split(' ')[0]} size={30} /></span>)}</div>
-            <p className="font-display text-[13px] font-semibold text-ink">{t('hero.trustedBy')}</p>
-          </div>
-          <div className="flex items-center gap-4">
+          <div className="mt-6 flex items-center gap-1">
+            <button onClick={() => go(-1)} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label="Previous slide"><ChevronLeft size={20} /></button>
             <div className="flex items-center" role="tablist" aria-label="Slides">
               {SLIDES.map((s, k) => (
-                // the button is a 24px tap area around the small dot (same look, easier to tap on phones)
-                <button key={s.key} onClick={() => setSlide(k)} role="tab" aria-selected={k === slide} aria-label={`Slide ${k + 1}`} className="group flex h-6 min-w-6 items-center justify-center px-1">
-                  <span className={cn('relative block h-2.5 overflow-hidden rounded-full transition-all', k === slide ? 'w-9 bg-white/60' : 'w-2.5 bg-white/80 group-hover:bg-white')}>
-                    {k === slide && <span key={`${slide}-${paused}`} className="absolute inset-0 origin-left rounded-full bg-[#DBA73C]" style={{ animation: paused ? undefined : `progress ${SLIDE_MS}ms linear both` }} />}
-                  </span>
+                <button key={s.key} onClick={() => setSlide(k)} role="tab" aria-selected={k === slide} aria-label={`Slide ${k + 1}`} className="flex h-11 w-9 items-center justify-center">
+                  <span className={cn('block h-[3px] w-7 transition-colors duration-200', k === slide ? 'bg-gold-300' : 'bg-white/30')} />
                 </button>
               ))}
             </div>
-            <button onClick={() => go(-1)} className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-navy-900 text-white shadow-lift transition hover:bg-navy-700" aria-label="Previous slide"><ArrowRight size={18} className="rotate-180" /></button>
-            <button onClick={() => go(1)} className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-navy-900 text-white shadow-lift transition hover:bg-navy-700" aria-label="Next slide"><ArrowRight size={18} /></button>
+            <button onClick={() => go(1)} className="flex h-11 w-11 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-white" aria-label="Next slide"><ChevronRight size={20} /></button>
           </div>
+          <p className="mt-2 text-sm text-white/75">{t('hero.trustedBy')}</p>
         </div>
+        {/* the large photo is for wide screens; phones and tablets download the smaller one (same split as the preloads in index.html) */}
+        <picture className="order-1 block w-full overflow-hidden lg:order-none lg:relative">
+          <source media="(max-width: 1359px)" type="image/avif" srcSet="/images/hero-banner-mobile.avif" />
+          <source media="(max-width: 1359px)" srcSet="/images/hero-banner-mobile.webp" />
+          <source type="image/avif" srcSet="/images/hero-banner.avif" />
+          <img src="/images/hero-banner.webp" alt="Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB" width={1536} height={462} fetchPriority="high" decoding="async"
+            className="h-[210px] w-full object-cover transition-[object-position] duration-700 sm:h-[320px] lg:absolute lg:inset-0 lg:h-full" style={{ objectPosition: SLIDES[slide].view }} />
+        </picture>
       </div>
+      <VehicleTypes />
     </section>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Range carousel                                                     */
+/*  Vehicle types: every kind is one tap away from the first screen     */
 /* ------------------------------------------------------------------ */
-function RangeCarousel() {
+function VehicleTypes() {
   const { t, lang } = useI18n();
-  const ref = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-  const update = () => {
-    const el = ref.current; if (!el) return;
-    setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
-  };
-  useEffect(() => { update(); window.addEventListener('resize', update); return () => window.removeEventListener('resize', update); }, []);
-  const by = (d: number) => ref.current?.scrollBy({ left: d * Math.max(ref.current.clientWidth * 0.7, 200), behavior: 'smooth' });
   return (
-    <section className="py-10">
-      <div className="mx-auto grid w-full max-w-[1480px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-[230px_1fr] lg:px-10">
-        <Reveal>
-          <p className="font-soft-serif text-[19px] text-navy-900/85">{t('range.eyebrow')}</p>
-          <h2 className="font-elegant text-[50px] leading-[1] text-navy-900">{t('range.title')}</h2>
-          <span className="mt-3 block h-px w-24 bg-gradient-to-r from-gold-500 to-transparent" aria-hidden />
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{t('range.sub')}</p>
-          <Link to="/inventory" className="btn btn-md mt-5 bg-navy-900 pr-2 font-display text-white hover:bg-navy-800">{t('sec.viewAllVehicles')} <CircleArrowRight size={20} /></Link>
-        </Reveal>
-        <div className="relative">
-          <button onClick={() => by(-1)} disabled={edge.start} className="absolute -left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-lift transition hover:text-navy-700 disabled:opacity-0 sm:flex" aria-label="Scroll vehicle types left"><ChevronLeft size={20} /></button>
-          <div ref={ref} onScroll={update} className="no-scrollbar -my-4 flex snap-x snap-mandatory gap-3 overflow-x-auto py-4">
-            {RANGE.map((r, i) => {
-              const [title, sub] = lang === 'hi' ? r.hi : r.en;
-              return (
-                <Reveal key={r.img} delay={i * 60} className="w-[160px] shrink-0 snap-start sm:w-[168px] 2xl:w-[calc((100%-72px)/7)]">
-                  <Tilt className="h-full rounded-2xl" max={8}>
-                    <Link to={r.to} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line/70 bg-white shadow-card transition-shadow hover:shadow-lift">
-                      <div className="overflow-hidden bg-gradient-to-b from-[#eef3f8] to-white"><img src={`/images/cat-${r.img}.webp`} alt={title} loading="lazy" className="aspect-[149/104] w-full object-cover transition duration-700 group-hover:scale-110" /></div>
-                      <div className="z-pop-1 px-2 pb-3 pt-1.5 text-center">
-                        <p className="font-elegant text-[17px] text-ink">{title}</p>
-                        <p className="text-[11.5px] text-ink-soft">{sub}</p>
-                      </div>
-                    </Link>
-                  </Tilt>
-                </Reveal>
-              );
-            })}
-          </div>
-          <button onClick={() => by(1)} disabled={edge.end} className="absolute -right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-lift transition hover:text-navy-700 disabled:opacity-0 sm:flex" aria-label="Scroll vehicle types right"><ChevronRight size={20} /></button>
-        </div>
+    <div className="container-x relative max-sm:px-0 lg:-mt-12">
+      <h2 className="sr-only">{t('range.eyebrow')} {t('range.title')}</h2>
+      <div className="grid grid-cols-4 gap-px overflow-hidden border-y border-line bg-line sm:rounded-md sm:border lg:grid-cols-8">
+        {RANGE.map((r) => {
+          const [title, sub] = lang === 'hi' ? r.hi : r.en;
+          return (
+            <Link key={r.img} to={r.to} className="group flex flex-col bg-white px-1.5 pb-3 pt-2 text-center transition-colors hover:bg-brand-ivory lg:px-3 lg:pt-3">
+              <img src={`/images/cat-${r.img}.webp`} alt="" width={318} height={208} className="aspect-[149/104] w-full rounded-sm object-cover transition duration-300 group-hover:scale-[1.03]" />
+              <span className="mt-2 text-sm font-semibold text-ink lg:text-base">{title}</span>
+              <span className="mt-0.5 hidden text-xs text-ink-faint lg:block">{sub}</span>
+            </Link>
+          );
+        })}
+        <Link to="/inventory" className="flex flex-col items-center justify-center gap-2 bg-white px-1.5 py-3 text-center text-sm font-semibold text-navy-900 transition-colors hover:bg-brand-ivory lg:text-base"><ArrowRight size={20} className="text-gold-700" />{t('sec.viewAllVehicles')}</Link>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -198,24 +136,24 @@ function RangeCarousel() {
 /* ------------------------------------------------------------------ */
 function TrustStrip() {
   const { t } = useI18n();
-  const items: [React.ReactNode, DictKey, DictKey][] = [
-    [<ShieldCheck key="s" size={44} className="text-white" fill="#0f5442" strokeWidth={2.2} />, 'tr.dealer', 'tr.dealerSub'],
-    [<Wrench key="w" size={38} className="text-navy-900" strokeWidth={2.2} />, 'tr.service', 'tr.serviceSub'],
-    [<Handshake key="h" size={42} className="text-navy-700" strokeWidth={2} />, 'tr.finance', 'tr.financeSub'],
-    [<GoldBars key="g" />, 'tr.gold', 'tr.goldSub'],
-    [<Headset key="c" size={40} className="text-navy-900" strokeWidth={2} />, 'tr.support', 'tr.supportSub'],
+  const items: [LucideIcon, DictKey, DictKey][] = [
+    [ShieldCheck, 'tr.dealer', 'tr.dealerSub'],
+    [Wrench, 'tr.service', 'tr.serviceSub'],
+    [Handshake, 'tr.finance', 'tr.financeSub'],
+    [Coins, 'tr.gold', 'tr.goldSub'],
+    [Headset, 'tr.support', 'tr.supportSub'],
   ];
   return (
-    <Reveal className="container-x">
-      <div className="grid grid-cols-2 gap-y-5 rounded-2xl border border-line/70 bg-gradient-to-r from-[#f7f3ea] via-white to-[#f7f3ea] px-4 py-5 shadow-card sm:grid-cols-3 lg:grid-cols-5 lg:px-6">
-        {items.map(([icon, h, d], i) => (
-          <div key={h} className={cn('group flex items-center justify-center gap-3.5', i > 0 && 'lg:border-l lg:border-[#cfc6b4]', i === 4 && 'col-span-2 sm:col-span-1')}>
-            <span className="stage"><span className="flex transition duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(360deg)]">{icon}</span></span>
-            <div><p className="font-elegant text-[17px] text-ink">{t(h)}</p><p className="text-[13px] text-ink-soft">{t(d)}</p></div>
-          </div>
+    <div className="container-x pt-8 lg:pt-10">
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+        {items.map(([Icon, h, d]) => (
+          <li key={h} className="flex items-start gap-3">
+            <Icon size={22} className="mt-0.5 shrink-0 text-gold-700" strokeWidth={1.75} />
+            <div><p className="text-base font-semibold text-ink">{t(h)}</p><p className="text-sm text-ink-faint">{t(d)}</p></div>
+          </li>
         ))}
-      </div>
-    </Reveal>
+      </ul>
+    </div>
   );
 }
 
@@ -245,33 +183,30 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <RangeCarousel />
       <TrustStrip />
       <ApplyBanners />
 
       {/* ================= FEATURED VEHICLES ================= */}
-      <section className="pb-16 pt-10">
+      <section className="pb-12 pt-4 lg:pb-16">
         <div className="container-x">
-          <Reveal><SectionTitle eyebrow={t('sec.premium')} title={t('sec.featured')} action={<Link to="/inventory" className="btn btn-md bg-navy-900 pr-2 font-display text-white hover:bg-navy-800">{t('sec.viewAllVehicles')} <CircleArrowRight size={20} /></Link>} /></Reveal>
+          <Reveal><SectionTitle title={t('sec.featured')} action={<Link to="/inventory" className="btn btn-md btn-outline">{t('sec.viewAllVehicles')}</Link>} /></Reveal>
           {featured.length ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {featured.map((v, i) => (
                 <Reveal key={v.id} delay={i * 90}>
                   <Tilt className="h-full rounded-2xl" max={6}>
-                    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-                      <Link to={vehiclePath(v)} className="group relative block aspect-[16/11] overflow-hidden">
-                        <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene="white" className="transition duration-700 group-hover:scale-105" label={`${v.brand} ${v.model}`} />
-                        <span className={cn('absolute left-3 top-3 rounded-full px-3 py-1 text-[11.5px] font-bold', v.condition === 'new' ? 'bg-navy-900 text-white' : 'bg-gold-500 text-white')}>{v.condition === 'new' ? t('common.new') : t('common.used')}</span>
+                    <article className="group card flex h-full flex-col overflow-hidden transition-colors hover:border-navy-700">
+                      <Link to={vehiclePath(v)} className="relative block aspect-[16/11] overflow-hidden bg-brand-cream">
+                        <VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} scene="white" className="transition duration-300 group-hover:scale-[1.03]" label={`${v.brand} ${v.model}`} />
                       </Link>
-                      <div className="z-pop-1 flex flex-1 flex-col px-4 pb-4 pt-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <h3 className="truncate text-[17px] font-bold text-ink"><Link to={vehiclePath(v)} className="hover:text-navy-600">{v.brand} {v.model}</Link></h3>
-                            <p className="text-[13px] text-ink-soft">{CAT_NAME[v.category]} · {v.power} · {v.year}</p>
-                          </div>
-                          <p className="shrink-0 text-[14px] font-bold text-gold-600">{inr(v.price, true)}</p>
+                      <div className="flex flex-1 flex-col p-4">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h3 className="text-xl text-ink"><Link to={vehiclePath(v)} className="hover:text-navy-600">{v.brand} {v.model}</Link></h3>
+                          <span className="shrink-0 text-sm text-ink-faint">{v.condition === 'new' ? t('common.new') : t('common.used')}</span>
                         </div>
-                        <button onClick={() => setEnquireFor(v)} className="btn btn-md btn-navy mt-4 w-full">{t('common.enquireNow')} <ArrowRight size={15} /></button>
+                        <p className="mt-1 text-sm text-ink-faint">{CAT_NAME[v.category]} · {v.power} · {v.year}</p>
+                        <p className="figure mt-3 text-2xl text-navy-900">{inr(v.price, true)}</p>
+                        <div className="mt-auto pt-4"><button onClick={() => setEnquireFor(v)} className="btn btn-md btn-navy w-full">{t('common.enquireNow')}</button></div>
                       </div>
                     </article>
                   </Tilt>
@@ -283,43 +218,42 @@ export default function Home() {
       </section>
 
       {/* ================= 3D SHOWROOM (shown once there is real stock) ================= */}
-      {available.length > 0 && <section className="relative overflow-hidden bg-gradient-to-b from-brand-ivory to-brand-cream py-16">
+      {available.length > 0 && <section className="relative overflow-hidden border-y border-line bg-brand-cream py-12 lg:py-16">
         <div className="container-x">
-          <Reveal><SectionTitle eyebrow={t('sec.walk')} title={t('sec.showroom3d')} /></Reveal>
+          <Reveal><SectionTitle title={t('sec.showroom3d')} /></Reveal>
           <Reveal delay={120}><Suspense fallback={<div className="h-[420px]" aria-hidden />}><Showroom3D vehicles={available.filter((v) => v.featured).length >= 6 ? available.filter((v) => v.featured) : available} /></Suspense></Reveal>
         </div>
       </section>}
 
       {/* ================= BANK PARTNERS (only lenders the owner has confirmed) ================= */}
-      {confirmedBanks.length > 0 && <section className="border-b border-line bg-white py-9">
-        <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[.2em] text-gold-700">{t('sec.banks')}</p>
-        <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
-          <div className="flex w-max animate-marquee gap-12">
-            {[...confirmedBanks, ...confirmedBanks, ...confirmedBanks, ...confirmedBanks].map((b, i) => (
-              <span key={i} className="flex items-center gap-3 text-[17px] font-semibold text-ink-soft">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl text-[10px] font-bold text-white shadow-card" style={{ background: b.color }}>{b.short.slice(0, 3)}</span>{b.name}
-              </span>
+      {confirmedBanks.length > 0 && <section className="border-b border-line bg-white py-8">
+        <div className="container-x">
+          <h2 className="mb-5 text-2xl">{t('sec.banks')}</h2>
+          <ul className="flex flex-wrap gap-x-10 gap-y-4">
+            {confirmedBanks.map((b, i) => (
+              <li key={i} className="flex items-center gap-3 text-lg font-medium text-ink-soft">
+                <span className="flex h-10 w-10 items-center justify-center rounded text-xs font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 3)}</span>{b.name}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>}
 
       {/* ================= TESTIMONIALS ================= */}
-      <section className="bg-brand-ivory py-16">
+      <section className="py-12 lg:py-16">
         <div className="container-x">
-          <Reveal><SectionTitle eyebrow={t('sec.reviews')} title={t('sec.whatSay')} action={<Link to="/reviews" className="btn btn-md btn-outline">Read all &amp; write a review</Link>} /></Reveal>
+          <Reveal><SectionTitle title={t('sec.whatSay')} action={<Link to="/reviews" className="btn btn-md btn-outline">Read all &amp; write a review</Link>} /></Reveal>
           {approved.length ? (
             <div className="grid gap-5 md:grid-cols-3">
               {approved.slice(0, 3).map((r, i) => (
                 <Reveal key={r.id} delay={i * 90}>
                   <Tilt className="h-full rounded-3xl" max={5}>
-                    <figure className="relative flex h-full flex-col rounded-3xl border border-line bg-white p-6 shadow-card">
-                      <Quote size={34} className="text-gold-300" />
-                      <blockquote className="z-pop-1 mt-3 flex-1 text-[15px] leading-relaxed text-ink">“{r.text}”</blockquote>
+                    <figure className="card flex h-full flex-col p-6">
+                      <Stars value={r.rating} size={16} />
+                      <blockquote className="mt-3 flex-1 text-base text-ink">“{r.text}”</blockquote>
                       <figcaption className="mt-5 flex items-center gap-3 border-t border-line pt-4">
                         <Avatar name={r.name} size={40} />
-                        <div className="flex-1"><p className="text-[14px] font-bold">{r.name}</p><p className="text-[12px] text-ink-faint">{r.location}</p></div>
-                        <Stars value={r.rating} size={13} />
+                        <div className="flex-1"><p className="text-sm font-bold">{r.name}</p><p className="text-xs text-ink-faint">{r.location}</p></div>
                       </figcaption>
                     </figure>
                   </Tilt>
@@ -327,20 +261,19 @@ export default function Home() {
               ))}
             </div>
           ) : <p className="text-center text-ink-soft">Be the first to share your experience.</p>}
-          {approved.length > 0 && <p className="mt-6 text-center text-[14px] text-ink-soft"><b className="text-navy-900">{avg.toFixed(1)} / 5</b> from {approved.length} verified reviews</p>}
+          {approved.length > 0 && <p className="mt-6 text-center text-sm text-ink-soft"><b className="text-navy-900">{avg.toFixed(1)} / 5</b> from {approved.length} verified reviews</p>}
         </div>
       </section>
 
       {/* ================= FAQ + CONTACT ================= */}
-      <section className="bg-white py-16">
+      <section className="border-t border-line bg-white py-12 lg:py-16">
         <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <Reveal>
-            <p className="eyebrow"><span className="h-px w-8 bg-current" />Visit us</p>
-            <h2 className="mt-3 font-wide text-[34px] text-navy-900">{t('sec.visit')}</h2>
+            <h2 className="text-3xl sm:text-4xl">{t('sec.visit')}</h2>
             <div className="mt-6 space-y-4">
               {[[MapPin, state.settings.address], [Phone, state.settings.phone], [Clock, 'Mon – Sat 9:00 AM – 7:30 PM · Sun 10:00 AM – 2:00 PM']].map(([I, d], i) => {
                 const Icon = I as typeof MapPin;
-                return <p key={i} className="flex items-start gap-3 text-[15px] text-ink"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-gold-300"><Icon size={17} /></span><span className="pt-2">{d as string}</span></p>;
+                return <p key={i} className="flex items-start gap-3 text-base text-ink"><Icon size={20} className="mt-0.5 shrink-0 text-gold-700" strokeWidth={1.75} /><span>{d as string}</span></p>;
               })}
             </div>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -349,16 +282,16 @@ export default function Home() {
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <div className="divide-y divide-line rounded-3xl border border-line bg-brand-ivory">
+            <div className="divide-y divide-line border-y border-line">
               {homeFaq(lang).map(([q, a], i) => (
                 <div key={q}>
-                  <button onClick={() => setFaq(faq === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[15.5px] font-semibold text-ink" aria-expanded={faq === i}>
+                  <button onClick={() => setFaq(faq === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 min-h-14 py-4 text-left text-base font-semibold text-ink" aria-expanded={faq === i}>
                     {q}<ChevronDown size={18} className={cn('shrink-0 text-gold-600 transition', faq === i && 'rotate-180')} />
                   </button>
-                  {faq === i && <p className="px-6 pb-5 text-[14px] leading-relaxed text-ink-soft animate-fadeUp">{a}</p>}
+                  {faq === i && <p className="pb-5 text-base leading-relaxed text-ink-soft animate-fadeUp">{a}</p>}
                 </div>
               ))}
-              <p className="px-6 py-4 text-[14px]"><Link to="/faq" className="font-semibold text-navy-700 hover:underline">{lang === 'hi' ? 'सभी प्रश्न देखें' : 'See all questions'} →</Link></p>
+              <p className="py-4 text-base"><Link to="/faq" className="font-semibold text-navy-700 hover:underline">{lang === 'hi' ? 'सभी प्रश्न देखें' : 'See all questions'} →</Link></p>
             </div>
           </Reveal>
         </div>

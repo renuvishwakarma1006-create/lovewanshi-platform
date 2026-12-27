@@ -61,13 +61,13 @@ function PartnersList({ partners }: { partners: ReturnType<typeof useAsync<Partn
         <SearchBox value={q} onChange={setQ} placeholder="Search partners" className="min-w-[220px] flex-1" />
         <Button variant="gold" icon={<Plus size={15} />} onClick={() => setAdding({ display_name: '', legal_name: '', slug: '' })}>Add finance company</Button>
       </div>
-      <p className="mb-3 text-[12.5px] text-ink-soft">Public pages show a field only once it is verified: legal name and website after you confirm the legal entity; description and eligibility from “Official information verified”; products only when marked verified with their official URL; vehicle categories only when you confirm them for LOVEWANSHI.</p>
+      <p className="mb-3 text-xs text-ink-soft">Public pages show a field only once it is verified: legal name and website after you confirm the legal entity; description and eligibility from “Official information verified”; products only when marked verified with their official URL; vehicle categories only when you confirm them for LOVEWANSHI.</p>
       <TableWrap>
-        <table className="w-full min-w-[860px] text-sm">
-          <thead className="bg-surface-muted text-left text-[11.5px] uppercase tracking-wider text-ink-faint"><tr><th className="px-4 py-3 font-normal">Partner</th><th className="px-3 py-3 font-normal">Type</th><th className="px-3 py-3 font-normal">Verification</th><th className="px-3 py-3 font-normal">Partnership</th><th className="px-3 py-3 font-normal">Listed</th><th className="px-4 py-3" /></tr></thead>
+        <table className="table-x min-w-[860px]">
+          <thead className="bg-surface-muted text-left text-xs text-ink-faint"><tr><th className="px-4 py-3 font-normal">Partner</th><th className="px-3 py-3 font-normal">Type</th><th className="px-3 py-3 font-normal">Verification</th><th className="px-3 py-3 font-normal">Partnership</th><th className="px-3 py-3 font-normal">Listed</th><th className="px-4 py-3" /></tr></thead>
           <tbody>{list.map((p) => (
-            <tr key={p.id} className="cursor-pointer border-t border-[#f0f2f5] hover:bg-gold-50/40" onClick={() => nav(`/app/owner/banks/${p.id}`)}>
-              <td className="px-4 py-2.5"><div className="flex items-center gap-3"><PartnerLogo p={{ display_name: p.display_name, logo_url: p.logo_authorized ? p.logo_url : null }} size={38} /><span>{p.display_name}<span className="block text-[11.5px] text-ink-faint">{p.legal_name}{!p.identity_confirmed && ' · legal entity not confirmed'}</span></span></div></td>
+            <tr key={p.id} className="cursor-pointer border-t border-line/60 hover:bg-gold-50/40" onClick={() => nav(`/app/owner/banks/${p.id}`)}>
+              <td className="px-4 py-2.5"><div className="flex items-center gap-3"><PartnerLogo p={{ display_name: p.display_name, logo_url: p.logo_authorized ? p.logo_url : null }} size={38} /><span>{p.display_name}<span className="block text-xs text-ink-faint">{p.legal_name}{!p.identity_confirmed && ' · legal entity not confirmed'}</span></span></div></td>
               <td className="px-3 py-2.5">{typeLabel(p.company_type)}</td>
               <td className="px-3 py-2.5"><VerificationBadge status={p.verification_status} /></td>
               <td className="px-3 py-2.5">{p.partnership_status === 'confirmed' ? <Badge tone="green"><BadgeCheck size={12} />Confirmed</Badge> : p.partnership_status === 'ended' ? <Badge tone="gray">Ended</Badge> : <Badge tone="gray">Not confirmed</Badge>}</td>
@@ -88,7 +88,7 @@ function PartnersList({ partners }: { partners: ReturnType<typeof useAsync<Partn
           <Field label="Display name" required><Input value={adding.display_name} onChange={(e) => setAdding({ ...adding, display_name: e.target.value })} /></Field>
           <Field label="Legal name"><Input value={adding.legal_name} onChange={(e) => setAdding({ ...adding, legal_name: e.target.value })} /></Field>
           <Field label="Web address" hint={`/finance-partners/${(adding.slug || adding.display_name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}><Input value={adding.slug} onChange={(e) => setAdding({ ...adding, slug: e.target.value })} placeholder="auto from name" /></Field>
-          <p className="text-[12px] text-ink-faint">New partners start hidden and unverified.</p>
+          <p className="text-xs text-ink-faint">New partners start hidden and unverified.</p>
         </div>}
       </Modal>
     </>
@@ -113,9 +113,9 @@ function Performance() {
   return (
     <Card title="Partner performance" subtitle="From enquiries assigned to each partner. Approval rate counts only lender decisions recorded in the system.">
       <TableWrap>
-        <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-surface-muted text-left text-[11.5px] uppercase tracking-wider text-ink-faint"><tr><th className="px-4 py-3 font-normal">Partner</th><th className="px-3 py-3 text-right font-normal">Assigned</th><th className="px-3 py-3 text-right font-normal">Open</th><th className="px-3 py-3 text-right font-normal">Approved</th><th className="px-3 py-3 text-right font-normal">Rejected</th><th className="px-3 py-3 text-right font-normal">Disbursed</th><th className="px-3 py-3 text-right font-normal">Approval rate</th><th className="px-4 py-3 text-right font-normal">Finance requested (disbursed)</th></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.p.id} className="border-t border-[#f0f2f5]"><td className="px-4 py-2.5">{r.p.display_name}</td><td className="px-3 py-2.5 text-right">{r.total}</td><td className="px-3 py-2.5 text-right">{r.open}</td><td className="px-3 py-2.5 text-right">{r.approved}</td><td className="px-3 py-2.5 text-right">{r.rejected}</td><td className="px-3 py-2.5 text-right">{r.disbursed}</td><td className="px-3 py-2.5 text-right">{r.rate === null ? '—' : `${r.rate}%`}</td><td className="px-4 py-2.5 text-right">{r.amount ? `₹${r.amount.toLocaleString('en-IN')}` : '—'}</td></tr>)}</tbody>
+        <table className="table-x min-w-[760px]">
+          <thead className="bg-surface-muted text-left text-xs text-ink-faint"><tr><th className="px-4 py-3 font-normal">Partner</th><th className="px-3 py-3 text-right font-normal">Assigned</th><th className="px-3 py-3 text-right font-normal">Open</th><th className="px-3 py-3 text-right font-normal">Approved</th><th className="px-3 py-3 text-right font-normal">Rejected</th><th className="px-3 py-3 text-right font-normal">Disbursed</th><th className="px-3 py-3 text-right font-normal">Approval rate</th><th className="px-4 py-3 text-right font-normal">Finance requested (disbursed)</th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.p.id} className="border-t border-line/60"><td className="px-4 py-2.5">{r.p.display_name}</td><td className="px-3 py-2.5 text-right">{r.total}</td><td className="px-3 py-2.5 text-right">{r.open}</td><td className="px-3 py-2.5 text-right">{r.approved}</td><td className="px-3 py-2.5 text-right">{r.rejected}</td><td className="px-3 py-2.5 text-right">{r.disbursed}</td><td className="px-3 py-2.5 text-right">{r.rate === null ? '—' : `${r.rate}%`}</td><td className="px-4 py-2.5 text-right">{r.amount ? `₹${r.amount.toLocaleString('en-IN')}` : '—'}</td></tr>)}</tbody>
         </table>
       </TableWrap>
     </Card>
@@ -132,10 +132,10 @@ export function Audit({ partners }: { partners: { id: string; display_name: stri
   return (
     <Card title="Audit history" subtitle="Every change to RC accounts, transactions, settlements, partner profiles, products and staff access">
       {d.data.length === 0 ? <p className="text-sm text-ink-faint">No entries yet.</p> : (
-        <ul className="divide-y divide-[#f0f2f5] text-sm">{d.data.map((a) => (
+        <ul className="divide-y divide-line/60 text-sm">{d.data.map((a) => (
           <li key={a.id} className="py-2"><b className="font-medium">{what(a.table_name)}</b> {a.action === 'insert' ? 'created' : a.action === 'update' ? 'updated' : 'deleted'}{pName(a.partner_id) ? ` · ${pName(a.partner_id)}` : ''}
             {a.action === 'update' && <span className="text-ink-faint"> — {changed(a.old_data, a.new_data)}</span>}
-            <span className="block text-[11.5px] text-ink-faint">{fmtDateTime(a.created_at)} · {a.actor_name ?? 'System'}</span></li>
+            <span className="block text-xs text-ink-faint">{fmtDateTime(a.created_at)} · {a.actor_name ?? 'System'}</span></li>
         ))}</ul>
       )}
     </Card>
@@ -248,7 +248,7 @@ export function PartnerEditor() {
 
           <Card title="Finance products" subtitle="Three separate facts: advertised officially by the lender, available through LOVEWANSHI, and shown publicly" action={<Button size="sm" variant="gold" icon={<Plus size={14} />} onClick={() => setProduct({ vehicle_category: 'tractor', new_or_used: 'both', official_status: 'pending', lovewanshi_status: 'pending', public_visible: true })}>Add product</Button>}>
             {products.length === 0 ? <p className="text-sm text-ink-faint">No products yet.</p> : (
-              <ul className="divide-y divide-[#f0f2f5]">
+              <ul className="divide-y divide-line/60">
                 {products.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
                     <span><b className="font-medium">{p.product_name}</b> <span className="text-ink-faint">· {PRODUCT_CATEGORIES.find((c) => c.id === p.vehicle_category)?.label}{p.new_or_used !== 'na' ? ` · ${p.new_or_used}` : ''}</span>
@@ -257,7 +257,7 @@ export function PartnerEditor() {
                         <Badge tone={p.lovewanshi_status === 'confirmed' ? 'teal' : p.lovewanshi_status === 'not_available' ? 'red' : 'gray'}>{p.lovewanshi_status === 'confirmed' ? 'Available via LOVEWANSHI' : p.lovewanshi_status === 'not_available' ? 'Not via LOVEWANSHI' : 'LOVEWANSHI availability pending'}</Badge>
                         {p.official_status === 'verified' && p.public_visible ? <Badge tone="navy">Public</Badge> : <Badge tone="gray">Not public</Badge>}
                       </span>
-                      {p.source_note && <span className="block text-[11.5px] text-ink-faint">{p.source_note}</span>}
+                      {p.source_note && <span className="block text-xs text-ink-faint">{p.source_note}</span>}
                     </span>
                     <span className="flex gap-1"><button type="button" aria-label={`Edit ${p.product_name}`} className="p-1 text-ink-soft hover:text-navy-700" onClick={() => setProduct(p)}><Pencil size={15} /></button><button type="button" aria-label={`Delete ${p.product_name}`} className="p-1 text-ink-soft hover:text-red-600" onClick={() => { if (confirm(`Delete ${p.product_name}?`)) void run('dp', () => remove('finance_partner_products', p.id), 'Product deleted'); }}><Trash2 size={15} /></button></span>
                   </li>
@@ -268,13 +268,13 @@ export function PartnerEditor() {
 
           <Card title="Vehicle categories" subtitle="Vehicle pages show this partner only for categories you confirm and enable">
             <TableWrap>
-              <table className="w-full min-w-[560px] text-sm">
-                <thead className="bg-surface-muted text-left text-[11.5px] uppercase tracking-wider text-ink-faint"><tr><th className="px-4 py-2.5 font-normal">Category</th><th className="px-3 py-2.5 font-normal">Officially advertised</th><th className="px-3 py-2.5 font-normal">Confirmed via LOVEWANSHI</th><th className="px-3 py-2.5 font-normal">Show on vehicle pages</th></tr></thead>
+              <table className="table-x min-w-[560px]">
+                <thead className="bg-surface-muted text-left text-xs text-ink-faint"><tr><th className="px-4 py-2.5 font-normal">Category</th><th className="px-3 py-2.5 font-normal">Officially advertised</th><th className="px-3 py-2.5 font-normal">Confirmed via LOVEWANSHI</th><th className="px-3 py-2.5 font-normal">Show on vehicle pages</th></tr></thead>
                 <tbody>{FIN_CATEGORIES.map((c) => {
                   const row = categories.find((x) => x.vehicle_category === c.id) ?? { partner_id: partner.id, vehicle_category: c.id, advertised: false, owner_confirmed: false, enabled: false, notes: null };
                   const upd = (patch: Partial<typeof row>) => { const r = { ...row, ...patch }; if (!r.owner_confirmed) r.enabled = false; void run('cat' + c.id, () => saveCategory({ partner_id: partner.id, vehicle_category: c.id, advertised: r.advertised, owner_confirmed: r.owner_confirmed, enabled: r.enabled, notes: r.notes, confirmed_by: actor }), 'Saved'); };
                   return (
-                    <tr key={c.id} className="border-t border-[#f0f2f5]">
+                    <tr key={c.id} className="border-t border-line/60">
                       <td className="px-4 py-2.5">{c.label}</td>
                       <td className="px-3 py-2.5"><Toggle checked={row.advertised} onChange={(v) => upd({ advertised: v })} label={`${c.label} advertised`} /></td>
                       <td className="px-3 py-2.5"><Toggle checked={row.owner_confirmed} onChange={(v) => upd({ owner_confirmed: v })} label={`${c.label} confirmed`} /></td>
@@ -287,14 +287,14 @@ export function PartnerEditor() {
           </Card>
 
           <Card title="Lender-specific documents" subtitle="Shown publicly only when marked verified; otherwise the general checklist is shown">
-            <ul className="mb-3 divide-y divide-[#f0f2f5] text-sm">{documents.map((x) => (
+            <ul className="mb-3 divide-y divide-line/60 text-sm">{documents.map((x) => (
               <li key={x.id} className="flex items-center justify-between gap-2 py-2"><span>{x.document_name}{x.notes && <span className="text-ink-faint"> — {x.notes}</span>} {x.official_verified ? <Badge tone="green">Verified</Badge> : <Badge tone="gray">Not verified</Badge>}</span>
                 <span className="flex gap-1"><Button size="sm" variant="ghost" onClick={() => void run('dv' + x.id, () => save('finance_partner_documents', { id: x.id, official_verified: !x.official_verified }), 'Saved')}>{x.official_verified ? 'Unverify' : 'Mark verified'}</Button><button type="button" aria-label="Delete document" className="p-1 text-ink-soft hover:text-red-600" onClick={() => void run('dd' + x.id, () => remove('finance_partner_documents', x.id), 'Removed')}><Trash2 size={14} /></button></span></li>
             ))}</ul>
             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
               <Input aria-label="Document name" placeholder="Document name" value={doc.name} onChange={(e) => setDoc({ ...doc, name: e.target.value })} />
               <Input aria-label="Notes" placeholder="Notes" value={doc.notes} onChange={(e) => setDoc({ ...doc, notes: e.target.value })} />
-              <label className="flex items-center gap-2 text-[13px]"><Toggle checked={doc.verified} onChange={(v) => setDoc({ ...doc, verified: v })} label="Verified" />Verified</label>
+              <label className="flex items-center gap-2 text-sm"><Toggle checked={doc.verified} onChange={(v) => setDoc({ ...doc, verified: v })} label="Verified" />Verified</label>
               <Button disabled={doc.name.trim().length < 2} onClick={() => void run('doc', () => save('finance_partner_documents', { partner_id: partner.id, document_name: doc.name.trim(), notes: doc.notes.trim() || null, official_verified: doc.verified, sort: documents.length }), 'Document added').then((ok) => ok && setDoc({ name: '', notes: '', verified: false }))}>Add</Button>
             </div>
           </Card>
@@ -305,7 +305,7 @@ export function PartnerEditor() {
             <ol className="space-y-2">
               {VERIFICATION_STEPS.map((s, i) => (
                 <li key={s.id} className="flex items-center gap-2 text-sm">
-                  <span className={cn('flex h-6 w-6 items-center justify-center rounded-full text-[11px]', i <= idx ? 'bg-gold-500 text-white' : 'bg-surface-muted text-ink-faint')}>{i <= idx ? <Check size={13} /> : i + 1}</span>
+                  <span className={cn('flex h-6 w-6 items-center justify-center rounded-full text-xs', i <= idx ? 'bg-gold-500 text-white' : 'bg-surface-muted text-ink-faint')}>{i <= idx ? <Check size={13} /> : i + 1}</span>
                   <span className={i === idx ? 'font-medium' : i < idx ? '' : 'text-ink-faint'}>{s.label}</span>
                 </li>
               ))}
@@ -314,16 +314,16 @@ export function PartnerEditor() {
               {next && <Button size="sm" variant="gold" onClick={() => setVerify({ to: next.id, note: '', evidence: '' })}>Move to “{next.label}”</Button>}
               {idx > 0 && <Button size="sm" variant="ghost" onClick={() => setVerify({ to: VERIFICATION_STEPS[idx - 1].id, note: '', evidence: '' })}>Step back</Button>}
             </div>
-            <p className="mt-3 text-[12px] text-ink-faint">“Official information verified” needs the legal entity confirmed, a company type and the official website. “Partnership confirmed” marks the official LOVEWANSHI partner badge. Every step is recorded.</p>
-            <ul className="mt-4 space-y-2 border-t border-line pt-3 text-[12.5px]">{verifications.map((v) => (
+            <p className="mt-3 text-xs text-ink-faint">“Official information verified” needs the legal entity confirmed, a company type and the official website. “Partnership confirmed” marks the official LOVEWANSHI partner badge. Every step is recorded.</p>
+            <ul className="mt-4 space-y-2 border-t border-line pt-3 text-xs">{verifications.map((v) => (
               <li key={v.id}><b className="font-medium">{VERIFICATION_STEPS.find((x) => x.id === v.to_status)?.label ?? v.to_status}</b> · {v.actor} · {fmtDate(v.created_at)}{v.note && <span className="block text-ink-soft">{v.note}</span>}{v.evidence_url && <a href={v.evidence_url} target="_blank" rel="noreferrer" className="text-navy-700 underline">Evidence</a>}</li>
             ))}</ul>
           </Card>
 
           <Card title="Partner portal access" subtitle="Bank or NBFC staff who can see enquiries assigned to this partner and its RC accounts">
-            <ul className="mb-3 divide-y divide-[#f0f2f5] text-sm">{members.map((m) => (
+            <ul className="mb-3 divide-y divide-line/60 text-sm">{members.map((m) => (
               <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span>{m.profile?.full_name ?? '—'}<span className="block text-[11.5px] text-ink-faint">{m.profile?.email} · {m.member_role === 'partner_admin' ? 'Partner admin' : 'Partner staff'}</span></span>
+                <span>{m.profile?.full_name ?? '—'}<span className="block text-xs text-ink-faint">{m.profile?.email} · {m.member_role === 'partner_admin' ? 'Partner admin' : 'Partner staff'}</span></span>
                 <span className="flex gap-1">
                   <Button size="sm" variant="ghost" onClick={() => void run('mr' + m.id, () => setMember(m.id, m.member_role === 'partner_admin' ? 'partner_staff' : 'partner_admin', m.active), 'Role changed')}>{m.member_role === 'partner_admin' ? 'Make staff' : 'Make admin'}</Button>
                   <Button size="sm" variant={m.active ? 'ghost' : 'gold'} icon={m.active ? <EyeOff size={13} /> : <Eye size={13} />} onClick={() => void run('ma' + m.id, () => setMember(m.id, m.member_role, !m.active), m.active ? 'Access removed' : 'Access restored')}>{m.active ? 'Remove access' : 'Restore'}</Button>
@@ -341,12 +341,12 @@ export function PartnerEditor() {
               <Select aria-label="Role" value={member.role} onChange={(e) => setMemberForm({ ...member, role: e.target.value })} className="w-auto"><option value="partner_staff">Staff</option><option value="partner_admin">Admin</option></Select>
               <Button icon={<UserPlus size={14} />} disabled={!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(member.email)} onClick={() => void run('link', () => linkMember(partner.id, member.email.trim(), member.role), 'Access granted').then((ok) => ok && setMemberForm({ email: '', role: 'partner_staff' }))}>Grant access</Button>
             </div>
-            <p className="mt-2 text-[12px] text-ink-faint">The person first signs up on the website. Granting access turns their account into a partner portal account for {partner.display_name} only.</p>
+            <p className="mt-2 text-xs text-ink-faint">The person first signs up on the website. Granting access turns their account into a partner portal account for {partner.display_name} only.</p>
           </Card>
 
           <Card title="Contacts (private)" action={<Button size="sm" variant="outline" icon={<Plus size={13} />} onClick={() => setContact({ name: '', designation: '', branch: '', phone: '', email: '' })}>Add</Button>}>
-            {contacts.length === 0 ? <p className="text-sm text-ink-faint">No contacts yet.</p> : <ul className="divide-y divide-[#f0f2f5] text-sm">{contacts.map((c) => (
-              <li key={c.id} className="flex items-start justify-between gap-2 py-2"><span>{c.name}<span className="block text-[11.5px] text-ink-faint">{[c.designation, c.branch, c.phone, c.email].filter(Boolean).join(' · ')}</span></span><button type="button" aria-label="Delete contact" className="p-1 text-ink-soft hover:text-red-600" onClick={() => void run('dc' + c.id, () => remove('finance_partner_contacts', c.id), 'Contact removed')}><Trash2 size={14} /></button></li>
+            {contacts.length === 0 ? <p className="text-sm text-ink-faint">No contacts yet.</p> : <ul className="divide-y divide-line/60 text-sm">{contacts.map((c) => (
+              <li key={c.id} className="flex items-start justify-between gap-2 py-2"><span>{c.name}<span className="block text-xs text-ink-faint">{[c.designation, c.branch, c.phone, c.email].filter(Boolean).join(' · ')}</span></span><button type="button" aria-label="Delete contact" className="p-1 text-ink-soft hover:text-red-600" onClick={() => void run('dc' + c.id, () => remove('finance_partner_contacts', c.id), 'Contact removed')}><Trash2 size={14} /></button></li>
             ))}</ul>}
           </Card>
         </div>
@@ -385,7 +385,7 @@ export function PartnerEditor() {
           <Field label="Available through LOVEWANSHI?"><Select value={product.lovewanshi_status} onChange={(e) => setProduct({ ...product, lovewanshi_status: e.target.value as ProductRow['lovewanshi_status'] })}><option value="pending">Not confirmed yet</option><option value="confirmed">Confirmed by the owner</option><option value="not_available">Not available via LOVEWANSHI</option></Select></Field>
           <Field label="Source note" className="sm:col-span-2"><Input value={product.source_note ?? ''} onChange={(e) => setProduct({ ...product, source_note: e.target.value })} /></Field>
           <label className="flex items-center gap-2 pt-6 text-sm"><Toggle checked={product.public_visible ?? true} onChange={(v) => setProduct({ ...product, public_visible: v })} label="Public" />Show publicly once verified</label>
-          <p className="text-[12px] text-ink-faint sm:col-span-3">Rates and charges are shown as the lender’s published figures, never as rates offered by LOVEWANSHI. Leave anything you have not verified empty.</p>
+          <p className="text-xs text-ink-faint sm:col-span-3">Rates and charges are shown as the lender’s published figures, never as rates offered by LOVEWANSHI. Leave anything you have not verified empty.</p>
         </div>}
       </Modal>
 

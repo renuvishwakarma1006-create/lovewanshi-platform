@@ -40,7 +40,7 @@ export function CustomerOverview() {
           <div className="grid gap-3 sm:grid-cols-2">
             {[[Banknote, 'Apply for vehicle finance', '/finance'], [Wrench, 'Book a service', '/service'], [ClipboardList, 'Enquire about a vehicle', '/inventory'], [MessageSquareQuote, 'Write a review', '/app/customer/reviews']].map(([I, l, to]) => {
               const Icon = I as typeof Banknote;
-              return <Link key={l as string} to={to as string} className="flex items-center gap-3 rounded-xl border border-[#eef0f4] p-4 transition hover:border-gold-400 hover:bg-gold-50/40"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-900 text-gold-400"><Icon size={18} /></span><span className="flex-1 text-sm font-semibold">{l as string}</span><ArrowRight size={16} className="text-ink-faint" /></Link>;
+              return <Link key={l as string} to={to as string} className="flex items-center gap-3 rounded-xl border border-line/70 p-4 transition hover:border-gold-400 hover:bg-gold-50/40"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-900 text-gold-400"><Icon size={18} /></span><span className="flex-1 text-sm font-semibold">{l as string}</span><ArrowRight size={16} className="text-ink-faint" /></Link>;
             })}
           </div>
         </Card>
@@ -52,11 +52,11 @@ export function CustomerOverview() {
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <Card title="Enquiry status" action={<Link to="/app/customer/enquiries" className="text-xs font-semibold text-navy-700">All →</Link>} bodyClass="p-0">
           {scope.enquiries.length === 0 ? <EmptyState title="No enquiries yet" action={<Link to="/inventory" className="btn btn-sm btn-navy">Find a vehicle</Link>} /> : (
-            <ul>{scope.enquiries.slice(0, 5).map((e) => { const v = state.vehicles.find((x) => x.id === e.vehicleId); return <li key={e.id} className="flex items-center justify-between gap-3 border-b border-[#f0f2f5] px-5 py-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-medium">{v ? `${v.brand} ${v.model}` : <span className="capitalize">{e.type} enquiry</span>}</p><p className="text-xs text-ink-faint">{e.id} · {relTime(e.createdAt)}</p></div><StatusBadge status={e.status} /></li>; })}</ul>
+            <ul>{scope.enquiries.slice(0, 5).map((e) => { const v = state.vehicles.find((x) => x.id === e.vehicleId); return <li key={e.id} className="flex items-center justify-between gap-3 border-b border-line/60 px-5 py-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-medium">{v ? `${v.brand} ${v.model}` : <span className="capitalize">{e.type} enquiry</span>}</p><p className="text-xs text-ink-faint">{e.id} · {relTime(e.createdAt)}</p></div><StatusBadge status={e.status} /></li>; })}</ul>
           )}
         </Card>
         <Card title="Recent notifications" action={<Link to="/app/customer/notifications" className="text-xs font-semibold text-navy-700">All →</Link>} bodyClass="p-0">
-          <ul>{scope.notifications.slice(0, 4).map((n) => <li key={n.id} className="flex gap-3 border-b border-[#f0f2f5] px-5 py-3 last:border-0"><Bell size={16} className="mt-0.5 shrink-0 text-gold-600" /><div><p className="text-sm font-medium">{n.title}</p><p className="text-xs text-ink-faint">{n.body}</p></div></li>)}
+          <ul>{scope.notifications.slice(0, 4).map((n) => <li key={n.id} className="flex gap-3 border-b border-line/60 px-5 py-3 last:border-0"><Bell size={16} className="mt-0.5 shrink-0 text-gold-600" /><div><p className="text-sm font-medium">{n.title}</p><p className="text-xs text-ink-faint">{n.body}</p></div></li>)}
             {scope.notifications.length === 0 && <li className="px-5 py-8 text-center text-sm text-ink-faint">No notifications yet.</li>}</ul>
         </Card>
       </div>
@@ -91,7 +91,7 @@ export function CustomerEnquiries() {
               <Card key={e.id}>
                 <div className="flex items-start justify-between gap-3"><div><p className="font-mono text-xs text-ink-faint">{e.id}</p><p className="mt-1 font-semibold">{v ? `${v.brand} ${v.model}` : <span className="capitalize">{e.type} enquiry</span>}</p></div><StatusBadge status={e.status} /></div>
                 <p className="mt-3 text-sm text-ink-soft">“{e.message}”</p>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#eef0f4] pt-3 text-xs text-ink-faint"><span>{fmtDate(e.createdAt)} · handled by {emp?.name}</span>{e.quotedPrice && <Badge tone="gold">Quoted {inr(e.quotedPrice)}</Badge>}</div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-3 text-xs text-ink-faint"><span>{fmtDate(e.createdAt)} · handled by {emp?.name}</span>{e.quotedPrice && <Badge tone="gold">Quoted {inr(e.quotedPrice)}</Badge>}</div>
               </Card>
             );
           })}
@@ -120,7 +120,7 @@ export function CustomerReviews() {
         <Card title="Write a review"><ReviewForm /></Card>
         <Card title="My reviews">
           {mine.length === 0 ? <p className="py-6 text-center text-sm text-ink-faint">You haven’t written any reviews yet.</p> : (
-            <ul className="space-y-3">{mine.map((r) => <li key={r.id} className="rounded-xl border border-[#eef0f4] p-3"><div className="flex items-center justify-between"><Stars value={r.rating} size={13} /><StatusBadge status={r.status} /></div><p className="mt-2 text-sm text-ink-soft">{r.text}</p><p className="mt-1 text-xs text-ink-faint">{fmtDate(r.date)}</p>{r.response && <p className="mt-2 rounded-lg bg-[#f5f6f8] p-2 text-xs"><b>Lovewanshi:</b> {r.response}</p>}</li>)}</ul>
+            <ul className="space-y-3">{mine.map((r) => <li key={r.id} className="rounded-xl border border-line/70 p-3"><div className="flex items-center justify-between"><Stars value={r.rating} size={13} /><StatusBadge status={r.status} /></div><p className="mt-2 text-sm text-ink-soft">{r.text}</p><p className="mt-1 text-xs text-ink-faint">{fmtDate(r.date)}</p>{r.response && <p className="mt-2 rounded-lg bg-brand-ivory p-2 text-xs"><b>Lovewanshi:</b> {r.response}</p>}</li>)}</ul>
           )}
         </Card>
       </div>

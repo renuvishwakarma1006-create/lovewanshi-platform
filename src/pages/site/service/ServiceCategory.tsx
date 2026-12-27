@@ -3,6 +3,7 @@ import { useSeo, usePageLd } from '@/lib/seo';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck, Calculator, ChevronRight, PackageSearch } from 'lucide-react';
 import { Field, Select } from '@/components/ui';
+import { SplitHero } from '@/components/site/SplitHero';
 import { RelatedLinks } from '@/components/site/RelatedLinks';
 import { serviceNameHi } from '@/lib/related-links.js';
 import {
@@ -76,24 +77,21 @@ export default function ServiceCategory() {
 
   return (
     <>
-      <section className="relative overflow-hidden rounded-b-[32px] bg-navy-950 text-white">
-        {category.image_url && <img src={category.image_url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-50" />}
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/80 to-navy-950/20" />
-        <div className="container-x relative pb-14 pt-10 md:pb-20 md:pt-14">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-white/70"><Link to="/service" className="hover:text-white">Service centre</Link><ChevronRight size={13} /><span className="text-white">{category.name}</span></nav>
-          <h1 className="mt-4 max-w-2xl text-[40px] leading-[1.04] sm:text-[56px]">{category.name} <span className="font-elegant italic text-gold-300">service &amp; repair</span></h1>
-          <p className="mt-3 max-w-xl text-white/80">{category.description ?? category.tagline ?? 'Repairs, maintenance and spare parts.'}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to={bookHref()} className="btn btn-lg btn-gold"><CalendarCheck size={18} />Book an appointment</Link>
-            <a href="#estimate" className="btn btn-lg border border-white/30 bg-white/10 text-white hover:bg-white/20"><Calculator size={18} />Estimate charges</a>
-          </div>
-        </div>
-      </section>
+      <SplitHero
+        eyebrow={<nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-white/80"><Link to="/service" className="py-1 hover:text-white">Service centre</Link><ChevronRight size={13} /><span className="text-white">{category.name}</span></nav>}
+        title={<>{category.name} <span>service &amp; repair</span></>}
+        lead={category.description ?? category.tagline ?? 'Repairs, maintenance and spare parts.'}
+        actions={<>
+          <Link to={bookHref()} className="btn btn-lg btn-gold flex-1 sm:flex-none"><CalendarCheck size={18} />Book an appointment</Link>
+          <a href="#estimate" className="btn btn-lg btn-outline-dark flex-1 sm:flex-none"><Calculator size={18} />Estimate charges</a>
+        </>}
+        media={category.image_url && <img src={category.image_url} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />}
+      />
 
       {/* ---------- vehicle picker ---------- */}
-      <section className="relative z-[1] -mt-8">
+      <section className="pt-8">
         <div className="container-x">
-          <div className="grid gap-4 rounded-[24px] border border-line bg-white p-5 shadow-lift sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <div className="grid gap-4 rounded-xl border border-line bg-white p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <Field label="Vehicle brand">
               <Select value={brandId} onChange={(e) => { setBrandId(e.target.value); setModelId(''); }} disabled={!brands.length}>
                 <option value="">{brands.length ? 'All brands' : 'Brands not listed yet'}</option>
@@ -106,7 +104,7 @@ export default function ServiceCategory() {
                 {models.map((m) => <option key={m.id} value={m.id}>{m.name}{m.year_from ? ` (${m.year_from}${m.year_to ? `–${m.year_to}` : '+'})` : ''}</option>)}
               </Select>
             </Field>
-            <p className="pb-2.5 text-[12.5px] text-ink-soft sm:max-w-[220px]">{model ? <>Showing services and parts for <b>{brand?.name} {model.name}</b>.</> : brands.length ? 'Select your model to see what fits it.' : 'Your model not listed? You can type it when booking.'}</p>
+            <p className="pb-2.5 text-xs text-ink-soft sm:max-w-[220px]">{model ? <>Showing services and parts for <b>{brand?.name} {model.name}</b>.</> : brands.length ? 'Select your model to see what fits it.' : 'Your model not listed? You can type it when booking.'}</p>
           </div>
         </div>
       </section>
@@ -120,7 +118,7 @@ export default function ServiceCategory() {
               <div className="space-y-8">
                 {grouped.map(([g, list]) => (
                   <div key={g}>
-                    <h3 className="mb-3 font-caps text-[12px] text-gold-700">{GROUP_LABEL[g]}</h3>
+                    <h3 className="plain mb-3 text-base text-ink">{GROUP_LABEL[g]}</h3>
                     <div className="grid gap-4 sm:grid-cols-2">{list.map((s) => <ServiceCard key={s.id} s={s} selected={picked.services.includes(s.id)} onToggle={() => toggle('services', s.id)} />)}</div>
                   </div>
                 ))}
@@ -144,7 +142,7 @@ export default function ServiceCategory() {
                   <div key={p.id} className="space-y-2">
                     <PartCard part={p} categoryName={cat.partCategories.find((c) => c.id === p.category_id)?.name} onRequest={() => setRequest({ open: true, part: p })} />
                     {p.selling_price !== null || p.mrp !== null ? (
-                      <label className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted px-3 py-2 text-[12.5px]">Add to estimate
+                      <label className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted px-3 py-2 text-xs">Add to estimate
                         <input type="number" min={0} max={20} value={picked.parts[p.id] ?? 0} aria-label={`Quantity of ${p.name} for the estimate`} className="w-16 rounded-lg border border-line bg-white px-2 py-1 text-right"
                           onChange={(e) => { const n = Math.max(0, Math.min(20, Number(e.target.value) || 0)); setPicked((x) => { const parts2 = { ...x.parts }; if (n) parts2[p.id] = n; else delete parts2[p.id]; return { ...x, parts: parts2 }; }); }} />
                       </label>
@@ -161,14 +159,14 @@ export default function ServiceCategory() {
 
         {/* ---------- estimate ---------- */}
         <aside id="estimate" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[24px] border border-line bg-white p-5 shadow-card">
-            <h2 className="flex items-center gap-2 font-serif text-[22px]"><Calculator size={19} className="text-gold-600" />Estimated charges</h2>
-            <p className="mt-1 text-[12.5px] text-ink-soft">{brand && model ? `${brand.name} ${model.name}` : category.name}</p>
+          <div className="rounded-xl border border-line bg-white p-5 shadow-card">
+            <h2 className="flex items-center gap-2 font-display text-2xl"><Calculator size={19} className="text-gold-600" />Estimated charges</h2>
+            <p className="mt-1 text-xs text-ink-soft">{brand && model ? `${brand.name} ${model.name}` : category.name}</p>
             <div className="mt-4">
               {anyPicked ? <BreakdownTable b={breakdown} /> : <p className="rounded-xl bg-surface-muted p-4 text-sm text-ink-soft">Add services, a package or parts to see the breakdown of parts, labour, inspection and GST.</p>}
             </div>
             <Link to={bookHref()} className="btn btn-md btn-gold mt-5 w-full"><CalendarCheck size={16} />{anyPicked ? 'Book with this selection' : 'Book an appointment'}</Link>
-            {anyPicked && <button type="button" className="mt-2 w-full text-center text-[12.5px] text-ink-faint underline" onClick={() => setPicked({ services: [], packages: [], parts: {} })}>Clear estimate</button>}
+            {anyPicked && <button type="button" className="mt-2 w-full text-center text-xs text-ink-faint underline" onClick={() => setPicked({ services: [], packages: [], parts: {} })}>Clear estimate</button>}
           </div>
           <Link to="/service" className="mt-4 flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"><ArrowLeft size={14} />All vehicle categories</Link>
         </aside>

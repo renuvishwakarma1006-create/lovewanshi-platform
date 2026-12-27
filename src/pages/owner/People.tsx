@@ -27,12 +27,12 @@ export function ManagersList() {
           const conv = enq.filter((e) => e.status === 'converted').length;
           const ts = team.length ? teamSeries(team) : [];
           return (
-            <Link key={m.id} to={`/app/owner/managers/${m.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
+            <Link key={m.id} to={`/app/owner/managers/${m.id}`} className="card group p-5 transition">
               <div className="flex items-center gap-3"><Avatar name={m.name} hue={m.hue} size={48} /><div className="min-w-0"><p className="truncate font-semibold">{m.name}</p><p className="text-xs text-ink-faint">{m.designation}</p><p className="mt-0.5 flex items-center gap-1 text-xs text-ink-soft"><MapPin size={11} />{m.location}</p></div></div>
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-[#f5f6f8] py-2.5"><p className="font-display text-lg font-semibold">{team.length}</p><p className="text-[10.5px] text-ink-faint">Employees</p></div>
-                <div className="rounded-xl bg-[#f5f6f8] py-2.5"><p className="font-display text-lg font-semibold">{enq.length}</p><p className="text-[10.5px] text-ink-faint">Cases</p></div>
-                <div className="rounded-xl bg-[#f5f6f8] py-2.5"><p className="font-display text-lg font-semibold">{conv}</p><p className="text-[10.5px] text-ink-faint">Converted</p></div>
+                <div className="rounded-xl bg-brand-ivory py-2.5"><p className="font-display text-lg font-semibold">{team.length}</p><p className="text-xs text-ink-faint">Employees</p></div>
+                <div className="rounded-xl bg-brand-ivory py-2.5"><p className="font-display text-lg font-semibold">{enq.length}</p><p className="text-xs text-ink-faint">Cases</p></div>
+                <div className="rounded-xl bg-brand-ivory py-2.5"><p className="font-display text-lg font-semibold">{conv}</p><p className="text-xs text-ink-faint">Converted</p></div>
               </div>
               <div className="mt-4"><div className="mb-1 flex justify-between text-xs"><span className="text-ink-faint">Conversion rate</span><b>{pct(conv, enq.length)}%</b></div><Progress value={pct(conv, enq.length) * 2.5} /></div>
               {ts.length > 0 && <p className="mt-3 text-xs text-ink-soft">This month: <b>{ts[ts.length - 1].enquiriesConverted}</b> conversions · <b>{ts[ts.length - 1].totalCalls}</b> calls</p>}
@@ -124,7 +124,7 @@ export function ManagerProfileView({ managerId, owner = true }: { managerId: str
               const mm = e.metrics[e.metrics.length - 1];
               const assigned = all.filter((x) => x.employeeId === e.id);
               return (
-                <Link key={e.id} to={owner ? `/app/owner/employees/${e.id}` : `/app/manager/team/${e.id}`} className="card p-5 transition hover:shadow-lift">
+                <Link key={e.id} to={owner ? `/app/owner/employees/${e.id}` : `/app/manager/team/${e.id}`} className="card p-5 transition">
                   <div className="flex items-center gap-3"><Avatar name={e.name} hue={e.hue} size={42} /><div><p className="font-semibold">{e.name}</p><p className="text-xs text-ink-faint">{e.code} · {e.location}</p></div><StatusBadge status={e.status} className="ml-auto" /></div>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs"><div><p className="font-display text-lg font-semibold">{assigned.length}</p><p className="text-ink-faint">Assigned</p></div><div><p className="font-display text-lg font-semibold">{mm.totalCalls}</p><p className="text-ink-faint">Calls (mo)</p></div><div><p className="font-display text-lg font-semibold">{mm.enquiriesConverted}</p><p className="text-ink-faint">Converted</p></div></div>
                 </Link>
@@ -198,7 +198,7 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
             {managersWithTeams.map((m) => {
               const t = list.filter((e) => e.managerId === m.id);
               const s = sumMetrics(t.map(cur));
-              return <div key={m.id} className="rounded-xl border border-[#eef0f4] p-4"><div className="flex items-center gap-2"><Avatar name={m.name} hue={m.hue} size={28} /><p className="text-sm font-semibold">{m.name}</p></div><p className="mt-3 font-display text-2xl font-semibold">{s.enquiriesConverted}<span className="text-sm font-normal text-ink-faint"> conversions</span></p><p className="text-xs text-ink-faint">{t.length} employees · {s.totalCalls} calls · {pct(s.enquiriesConverted, s.enquiriesHandled)}% rate</p></div>;
+              return <div key={m.id} className="rounded-xl border border-line/70 p-4"><div className="flex items-center gap-2"><Avatar name={m.name} hue={m.hue} size={28} /><p className="text-sm font-semibold">{m.name}</p></div><p className="mt-3 font-display text-2xl font-semibold">{s.enquiriesConverted}<span className="text-sm font-normal text-ink-faint"> conversions</span></p><p className="text-xs text-ink-faint">{t.length} employees · {s.totalCalls} calls · {pct(s.enquiriesConverted, s.enquiriesHandled)}% rate</p></div>;
             })}
           </div>
         </Card>
@@ -211,7 +211,7 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
               const m = cur(e);
               return (
                 <tr key={e.id}>
-                  <td><div className="flex items-center gap-2.5"><Avatar name={e.name} hue={e.hue} size={32} /><div><p className="font-medium">{e.name}</p><p className="font-mono text-[11px] text-ink-faint">{e.code}</p></div></div></td>
+                  <td><div className="flex items-center gap-2.5"><Avatar name={e.name} hue={e.hue} size={32} /><div><p className="font-medium">{e.name}</p><p className="font-mono text-xs text-ink-faint">{e.code}</p></div></div></td>
                   <td className="text-sm">{state.managers.find((x) => x.id === e.managerId)?.name}</td>
                   <td>{e.location}</td>
                   <td className="text-right tabular-nums">{m.totalCalls}</td>
@@ -220,7 +220,7 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
                   <td className="text-right font-semibold tabular-nums">{m.enquiriesConverted}</td>
                   <td className="text-right tabular-nums">{m.pendingCases}</td>
                   <td className="text-right tabular-nums">{m.financeLeads}</td>
-                  <td>{!scopeManager ? <select value={e.status} onChange={(ev) => actions.setEmployeeStatus(e.id, ev.target.value as Employee['status'])} className="h-8 rounded-full border border-[#e4e7ee] bg-white px-2 text-xs font-semibold" aria-label={`Status for ${e.name}`}><option value="active">Active</option><option value="on-leave">On leave</option><option value="inactive">Inactive</option></select> : <StatusBadge status={e.status} />}</td>
+                  <td>{!scopeManager ? <select value={e.status} onChange={(ev) => actions.setEmployeeStatus(e.id, ev.target.value as Employee['status'])} className="h-8 rounded-md border border-line bg-white px-2 text-xs font-semibold" aria-label={`Status for ${e.name}`}><option value="active">Active</option><option value="on-leave">On leave</option><option value="inactive">Inactive</option></select> : <StatusBadge status={e.status} />}</td>
                   <td><Link to={`${linkBase}/${e.id}`} className="btn btn-sm btn-outline">Profile</Link></td>
                 </tr>
               );
@@ -252,7 +252,7 @@ export function EmployeeProfileView({ employeeId, backTo, backLabel }: { employe
             <p className="text-sm text-ink-soft">{e.designation} · joined {fmtDate(e.joinedAt, { month: 'short', year: 'numeric' })}</p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft"><span className="flex items-center gap-1"><Phone size={12} />{e.phone}</span><span className="flex items-center gap-1"><Mail size={12} />{e.email}</span><span className="flex items-center gap-1"><MapPin size={12} />{e.location}</span></div>
           </div>
-          <div className="rounded-xl bg-[#f5f6f8] px-4 py-3 text-sm"><p className="text-xs text-ink-faint">Assigned manager</p><div className="mt-1 flex items-center gap-2"><Avatar name={mgr?.name ?? ''} hue={mgr?.hue} size={26} /><b>{mgr?.name}</b></div></div>
+          <div className="rounded-xl bg-brand-ivory px-4 py-3 text-sm"><p className="text-xs text-ink-faint">Assigned manager</p><div className="mt-1 flex items-center gap-2"><Avatar name={mgr?.name ?? ''} hue={mgr?.hue} size={26} /><b>{mgr?.name}</b></div></div>
         </div>
       </Card>
       <Tabs className="mb-5 w-full sm:w-fit" value={tab} onChange={setTab} tabs={[{ id: 'performance', label: 'Monthly performance' }, { id: 'history', label: 'Work history', count: enq.length }, { id: 'followups', label: 'Follow-ups', count: fus.length }, { id: 'timeline', label: 'Customer interactions' }]} />

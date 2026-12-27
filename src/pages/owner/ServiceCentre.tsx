@@ -58,7 +58,7 @@ function Bars({ rows, money }: { rows: { label: string; value: number }[]; money
       {rows.map((r) => (
         <li key={r.label} className="text-sm">
           <div className="flex justify-between gap-3"><span className="truncate">{r.label}</span><span className="shrink-0 text-ink-soft">{money ? rupees(r.value) : r.value}</span></div>
-          <div className="mt-1 h-2 rounded-full bg-surface-muted"><div className="h-2 rounded-full bg-gradient-to-r from-navy-600 to-gold-500" style={{ width: `${(r.value / max) * 100}%` }} /></div>
+          <div className="mt-1 h-2 rounded-full bg-surface-muted"><div className="h-2 rounded-full bg-navy-600" style={{ width: `${(r.value / max) * 100}%` }} /></div>
         </li>
       ))}
     </ul>
@@ -104,19 +104,19 @@ function Overview({ c }: { c: Catalog }) {
         <Card title="Popular services"><Bars rows={popular} /></Card>
         <Card title="Most requested parts" subtitle="Part requests and parts used on job cards"><Bars rows={requestedParts} /></Card>
         <Card title={<span className="flex items-center gap-2"><AlertTriangle size={16} className="text-gold-600" />Low-stock alerts</span>} action={<Link to="?tab=parts" className="text-sm text-navy-700 hover:underline">Manage stock</Link>}>
-          {lowStock.length ? <ul className="divide-y divide-[#f0f2f5] text-sm">{lowStock.slice(0, 8).map((p) => <li key={p.id} className="flex justify-between gap-3 py-2"><span>{p.name} <span className="text-ink-faint" data-no-translate>({p.sku})</span></span><Badge tone={p.stock_status === 'out-of-stock' ? 'red' : 'gold'}>{p.stock_qty} left</Badge></li>)}</ul> : <p className="text-sm text-ink-faint">No parts are low on stock.</p>}
+          {lowStock.length ? <ul className="divide-y divide-line/60 text-sm">{lowStock.slice(0, 8).map((p) => <li key={p.id} className="flex justify-between gap-3 py-2"><span>{p.name} <span className="text-ink-faint" data-no-translate>({p.sku})</span></span><Badge tone={p.stock_status === 'out-of-stock' ? 'red' : 'gold'}>{p.stock_qty} left</Badge></li>)}</ul> : <p className="text-sm text-ink-faint">No parts are low on stock.</p>}
         </Card>
       </div>
       <Card title="Employee performance — service">
         {perf.length ? (
-          <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-sm">
-            <thead className="text-left text-[11px] uppercase tracking-wider text-ink-faint"><tr><th className="py-2 font-normal">Employee</th><th className="py-2 text-right font-normal">Assigned</th><th className="py-2 text-right font-normal">Open</th><th className="py-2 text-right font-normal">Completed</th><th className="py-2 text-right font-normal">Avg rating</th></tr></thead>
-            <tbody>{perf.map((r) => <tr key={r.e.id} className="border-t border-[#f0f2f5]"><td className="py-2">{r.e.name}</td><td className="py-2 text-right">{r.total}</td><td className="py-2 text-right">{r.open}</td><td className="py-2 text-right">{r.done}</td><td className="py-2 text-right">{r.rating ? r.rating.toFixed(1) + ' ★' : '—'}</td></tr>)}</tbody>
+          <div className="overflow-x-auto"><table className="table-x min-w-[520px]">
+            <thead className="text-left text-xs text-ink-faint"><tr><th className="py-2 font-normal">Employee</th><th className="py-2 text-right font-normal">Assigned</th><th className="py-2 text-right font-normal">Open</th><th className="py-2 text-right font-normal">Completed</th><th className="py-2 text-right font-normal">Avg rating</th></tr></thead>
+            <tbody>{perf.map((r) => <tr key={r.e.id} className="border-t border-line/60"><td className="py-2">{r.e.name}</td><td className="py-2 text-right">{r.total}</td><td className="py-2 text-right">{r.open}</td><td className="py-2 text-right">{r.done}</td><td className="py-2 text-right">{r.rating ? r.rating.toFixed(1) + ' ★' : '—'}</td></tr>)}</tbody>
           </table></div>
         ) : <p className="text-sm text-ink-faint">Assign bookings to employees to see their performance.</p>}
       </Card>
       <Card title="Latest bookings" action={<Link to="?tab=bookings" className="text-sm text-navy-700 hover:underline">All bookings</Link>}>
-        {bookings.length ? <ul className="divide-y divide-[#f0f2f5] text-sm">{bookings.slice(0, 6).map((b) => (
+        {bookings.length ? <ul className="divide-y divide-line/60 text-sm">{bookings.slice(0, 6).map((b) => (
           <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5"><Link to={`/app/owner/service/bookings/${b.id}`} className="font-medium text-navy-700 hover:underline">{b.ref} · {b.name}</Link><span className="text-ink-soft">{b.brand_name} {b.model_name}</span><StatusPill status={b.status} /></li>
         ))}</ul> : <p className="text-sm text-ink-faint">No bookings yet.</p>}
       </Card>
@@ -170,13 +170,13 @@ function ServicesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
         <SearchBox value={q} onChange={setQ} placeholder="Search services" className="min-w-[200px] flex-1" />
         <Button variant="gold" icon={<Plus size={15} />} onClick={() => open()}>Add service</Button>
       </div>
-      <p className="mb-3 text-[12.5px] text-ink-soft">Leave a price empty to show “Final price after inspection” on the website. Labour, inspection and package charges get GST when GST is switched on in “GST & settings”.</p>
+      <p className="mb-3 text-xs text-ink-soft">Leave a price empty to show “Final price after inspection” on the website. Labour, inspection and package charges get GST when GST is switched on in “GST & settings”.</p>
       <TableWrap>
-        <table className="w-full min-w-[820px] text-sm">
-          <thead className="bg-surface-muted text-left text-[11.5px] uppercase tracking-wider text-ink-faint"><tr><th className="px-4 py-3 font-normal">Service</th><th className="px-3 py-3 font-normal">Category</th><th className="px-3 py-3 text-right font-normal">Labour</th><th className="px-3 py-3 text-right font-normal">Inspection</th><th className="px-3 py-3 text-right font-normal">Parts est.</th><th className="px-3 py-3 font-normal">Website</th><th className="px-4 py-3" /></tr></thead>
+        <table className="table-x min-w-[820px]">
+          <thead className="bg-surface-muted text-left text-xs text-ink-faint"><tr><th className="px-4 py-3 font-normal">Service</th><th className="px-3 py-3 font-normal">Category</th><th className="px-3 py-3 text-right font-normal">Labour</th><th className="px-3 py-3 text-right font-normal">Inspection</th><th className="px-3 py-3 text-right font-normal">Parts est.</th><th className="px-3 py-3 font-normal">Website</th><th className="px-4 py-3" /></tr></thead>
           <tbody>{list.map((s) => (
-            <tr key={s.id} className="border-t border-[#f0f2f5]">
-              <td className="px-4 py-2.5">{s.name}<p className="text-[11.5px] text-ink-faint">{GROUP_LABEL[s.service_group]}{s.requires_inspection ? ' · inspection needed' : ''}</p></td>
+            <tr key={s.id} className="border-t border-line/60">
+              <td className="px-4 py-2.5">{s.name}<p className="text-xs text-ink-faint">{GROUP_LABEL[s.service_group]}{s.requires_inspection ? ' · inspection needed' : ''}</p></td>
               <td className="px-3 py-2.5">{c.categories.find((x) => x.id === s.category_id)?.name ?? 'All'}</td>
               <td className="px-3 py-2.5 text-right">{rupees(s.labour_charge, '—')}</td><td className="px-3 py-2.5 text-right">{rupees(s.inspection_charge, '—')}</td><td className="px-3 py-2.5 text-right">{rupees(s.parts_estimate, '—')}</td>
               <td className="px-3 py-2.5"><button type="button" onClick={() => quickToggle(s)} title="Publish / hide"><PublishedBadge on={s.published} /></button></td>
@@ -204,7 +204,7 @@ function ServicesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
           {catModels.length > 0 && (
             <Field label="Only for these models (optional)" hint="Leave all unticked if it applies to every model in the category" className="sm:col-span-2">
               <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-xl border border-line p-2">
-                {catModels.map((m) => <label key={m.id} className="flex items-center gap-1.5 rounded-lg bg-surface-muted px-2 py-1 text-[13px]"><input type="checkbox" className="accent-[#C5A052]" checked={form.models.includes(m.id)} onChange={() => setForm({ ...form, models: form.models.includes(m.id) ? form.models.filter((x) => x !== m.id) : [...form.models, m.id] })} />{c.brands.find((b) => b.id === m.brand_id)?.name} {m.name}</label>)}
+                {catModels.map((m) => <label key={m.id} className="flex items-center gap-1.5 rounded-lg bg-surface-muted px-2 py-1 text-sm"><input type="checkbox" className="accent-[#C5A052]" checked={form.models.includes(m.id)} onChange={() => setForm({ ...form, models: form.models.includes(m.id) ? form.models.filter((x) => x !== m.id) : [...form.models, m.id] })} />{c.brands.find((b) => b.id === m.brand_id)?.name} {m.name}</label>)}
               </div>
             </Field>
           )}
@@ -243,14 +243,14 @@ function PackagesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[12.5px] text-ink-soft">Packages stay hidden until you add what they include and activate them. Only add offers and guarantees the business actually provides.</p>
+        <p className="text-xs text-ink-soft">Packages stay hidden until you add what they include and activate them. Only add offers and guarantees the business actually provides.</p>
         <Button variant="gold" icon={<Plus size={15} />} onClick={() => open()}>New package</Button>
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {c.packages.map((p) => (
           <Card key={p.id} title={p.name} subtitle={c.categories.find((x) => x.id === p.category_id)?.name ?? 'All vehicles'} action={<PublishedBadge on={p.published} />}>
-            <p className="text-sm">{p.price !== null ? rupees(p.price) : <span className="italic text-ink-faint">No price set</span>}{p.offer_price !== null && <span className="ml-2 text-gold-700">Offer {rupees(p.offer_price)}</span>}</p>
-            <p className="mt-1 text-[12.5px] text-ink-soft">{p.inclusions.length ? `${p.inclusions.length} items included` : 'Inclusions not added yet'}</p>
+            <p className="text-sm">{p.price !== null ? rupees(p.price) : <span className="text-ink-faint">No price set</span>}{p.offer_price !== null && <span className="ml-2 text-gold-700">Offer {rupees(p.offer_price)}</span>}</p>
+            <p className="mt-1 text-xs text-ink-soft">{p.inclusions.length ? `${p.inclusions.length} items included` : 'Inclusions not added yet'}</p>
             <div className="mt-4 flex gap-2">
               <Button size="sm" variant="outline" icon={<Pencil size={13} />} onClick={() => open(p)}>Edit</Button>
               <Button size="sm" variant={p.published ? 'ghost' : 'gold'} icon={p.published ? <EyeOff size={13} /> : <Eye size={13} />} onClick={() => toggle(p)}>{p.published ? 'Deactivate' : 'Activate'}</Button>
@@ -339,13 +339,13 @@ function PartsTab({ c }: { c: Catalog }) {
         <EmptyBlock title={data.data?.parts.length ? 'No parts match' : 'No spare parts yet'} text="Add parts with their real part numbers, prices, stock and compatibility. They appear on the website once published." action={<Button variant="gold" size="sm" onClick={() => open()}>Add your first part</Button>} />
       ) : (
         <TableWrap>
-          <table className="w-full min-w-[900px] text-sm">
-            <thead className="bg-surface-muted text-left text-[11.5px] uppercase tracking-wider text-ink-faint"><tr><th className="px-4 py-3 font-normal">Part</th><th className="px-3 py-3 font-normal">Category</th><th className="px-3 py-3 text-right font-normal">MRP</th><th className="px-3 py-3 text-right font-normal">Selling</th><th className="px-3 py-3 text-center font-normal">Stock</th><th className="px-3 py-3 font-normal">Website</th><th className="px-4 py-3" /></tr></thead>
+          <table className="table-x min-w-[900px]">
+            <thead className="bg-surface-muted text-left text-xs text-ink-faint"><tr><th className="px-4 py-3 font-normal">Part</th><th className="px-3 py-3 font-normal">Category</th><th className="px-3 py-3 text-right font-normal">MRP</th><th className="px-3 py-3 text-right font-normal">Selling</th><th className="px-3 py-3 text-center font-normal">Stock</th><th className="px-3 py-3 font-normal">Website</th><th className="px-4 py-3" /></tr></thead>
             <tbody>{list.map((p) => (
-              <tr key={p.id} className="border-t border-[#f0f2f5]">
-                <td className="px-4 py-2.5"><div className="flex items-center gap-3"><span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface-muted">{p.images[0] && <img src={p.images[0]} alt="" className="h-full w-full object-cover" />}</span><span>{p.name}<span className="block text-[11.5px] text-ink-faint" data-no-translate>{p.sku}{p.brand ? ` · ${p.brand}` : ''}</span></span></div></td>
+              <tr key={p.id} className="border-t border-line/60">
+                <td className="px-4 py-2.5"><div className="flex items-center gap-3"><span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface-muted">{p.images[0] && <img src={p.images[0]} alt="" className="h-full w-full object-cover" />}</span><span>{p.name}<span className="block text-xs text-ink-faint" data-no-translate>{p.sku}{p.brand ? ` · ${p.brand}` : ''}</span></span></div></td>
                 <td className="px-3 py-2.5">{c.partCategories.find((x) => x.id === p.category_id)?.name}</td>
-                <td className="px-3 py-2.5 text-right">{rupees(p.mrp, '—')}</td><td className="px-3 py-2.5 text-right">{rupees(p.selling_price, '—')}{p.discount_pct > 0 && <span className="block text-[11px] text-gold-700">{p.discount_pct}% off</span>}</td>
+                <td className="px-3 py-2.5 text-right">{rupees(p.mrp, '—')}</td><td className="px-3 py-2.5 text-right">{rupees(p.selling_price, '—')}{p.discount_pct > 0 && <span className="block text-xs text-gold-700">{p.discount_pct}% off</span>}</td>
                 <td className="px-3 py-2.5"><div className="flex items-center justify-center gap-1.5">
                   <button type="button" aria-label={`Reduce stock of ${p.name}`} disabled={busy === p.id || p.stock_qty === 0} className="rounded-md border border-line p-1 disabled:opacity-40" onClick={() => adjust(p, -1)}><Minus size={12} /></button>
                   <span className={cn('min-w-[2.5rem] text-center font-medium', p.stock_status === 'out-of-stock' ? 'text-red-600' : p.stock_status === 'low-stock' ? 'text-gold-700' : '')}>{p.stock_qty}</span>
@@ -369,7 +369,7 @@ function PartsTab({ c }: { c: Catalog }) {
             <p className="mb-1.5 text-sm font-medium">Photos</p>
             <div className="flex flex-wrap gap-2">
               {form.images.map((src, i) => <div key={src} className="relative h-20 w-20 overflow-hidden rounded-xl border border-line"><img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" /><button type="button" aria-label="Remove photo" onClick={() => setForm({ ...form, images: form.images.filter((x) => x !== src) })} className="absolute right-1 top-1 rounded-full bg-black/60 p-0.5 text-white"><X size={12} /></button></div>)}
-              {form.images.length < 6 && <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line text-[11px] text-ink-soft hover:border-gold-500">{busy === 'img' ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={18} />}Upload<input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => { void upload(e.target.files); e.target.value = ''; }} /></label>}
+              {form.images.length < 6 && <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line text-xs text-ink-soft hover:border-gold-500">{busy === 'img' ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={18} />}Upload<input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => { void upload(e.target.files); e.target.value = ''; }} /></label>}
             </div>
           </div>
           <Field label="MRP (₹)" hint="Inclusive of taxes"><Input type="number" min={0} value={form.mrp} onChange={(e) => setForm({ ...form, mrp: e.target.value })} /></Field>
@@ -385,7 +385,7 @@ function PartsTab({ c }: { c: Catalog }) {
           </div>
           <div className="sm:col-span-2">
             <div className="mb-1.5 flex items-center justify-between"><p className="text-sm font-medium">Compatible vehicles</p><Button size="sm" variant="outline" icon={<Plus size={13} />} onClick={() => setForm({ ...form, compat: [...form.compat, { _new: true, category_id: '', brand_id: null, model_id: null, notes: '' }] })}>Add vehicle</Button></div>
-            <p className="mb-2 text-[12px] text-ink-faint">Add only vehicles you have confirmed this part fits. Leave brand/model empty to mean every brand/model in the category.</p>
+            <p className="mb-2 text-xs text-ink-faint">Add only vehicles you have confirmed this part fits. Leave brand/model empty to mean every brand/model in the category.</p>
             <div className="space-y-2">{form.compat.map((r, i) => r._del ? null : (
               <div key={r.id ?? `n${i}`} className="grid gap-2 rounded-xl bg-surface-muted p-2 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]">
                 <Select aria-label="Category" value={r.category_id ?? ''} disabled={!r._new} onChange={(e) => { const n = [...form.compat]; n[i] = { ...r, category_id: e.target.value, brand_id: null, model_id: null }; setForm({ ...form, compat: n }); }}><option value="">Category…</option>{c.categories.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
@@ -426,8 +426,8 @@ function VehiclesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
       <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
         <Card title="Brands">
           <div className="mb-3 flex gap-2"><Input placeholder="New brand name" value={brand} onChange={(e) => setBrand(e.target.value)} /><Button variant="gold" disabled={!brand.trim() || busy === 'brand'} onClick={() => void act('brand', () => saveRow('vehicle_brands', { name: brand.trim() } as never), 'Brand added').then((ok) => ok && setBrand(''))}>Add</Button></div>
-          {c.brands.length ? <ul className="divide-y divide-[#f0f2f5] text-sm">{c.brands.map((b) => (
-            <li key={b.id} className="flex items-center justify-between gap-2 py-2"><span>{b.name} <span className="text-[11.5px] text-ink-faint">· {c.models.filter((m) => m.brand_id === b.id).length} models</span></span>
+          {c.brands.length ? <ul className="divide-y divide-line/60 text-sm">{c.brands.map((b) => (
+            <li key={b.id} className="flex items-center justify-between gap-2 py-2"><span>{b.name} <span className="text-xs text-ink-faint">· {c.models.filter((m) => m.brand_id === b.id).length} models</span></span>
               <button type="button" aria-label={`Delete ${b.name}`} className="text-ink-faint hover:text-red-600" onClick={() => { if (confirm(`Delete ${b.name} and all its models?`)) void act('db', () => deleteRow('vehicle_brands', b.id), 'Brand deleted'); }}><Trash2 size={14} /></button></li>
           ))}</ul> : <p className="text-sm text-ink-faint">Add the brands you service, e.g. the tractor and vehicle makes you work on.</p>}
         </Card>
@@ -447,7 +447,7 @@ function VehiclesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
           </div>
           {c.models.length ? (
             <div className="max-h-[420px] overflow-y-auto"><table className="w-full text-sm"><tbody>{c.models.map((m) => (
-              <tr key={m.id} className="border-t border-[#f0f2f5]"><td className="py-2">{c.brands.find((b) => b.id === m.brand_id)?.name} {m.name}</td><td className="py-2 text-ink-soft">{c.categories.find((x) => x.id === m.category_id)?.name}</td><td className="py-2 text-ink-faint">{m.year_from ? `${m.year_from}–${m.year_to ?? ''}` : ''}</td>
+              <tr key={m.id} className="border-t border-line/60"><td className="py-2">{c.brands.find((b) => b.id === m.brand_id)?.name} {m.name}</td><td className="py-2 text-ink-soft">{c.categories.find((x) => x.id === m.category_id)?.name}</td><td className="py-2 text-ink-faint">{m.year_from ? `${m.year_from}–${m.year_to ?? ''}` : ''}</td>
                 <td className="py-2 text-right"><button type="button" aria-label={`Delete ${m.name}`} className="text-ink-faint hover:text-red-600" onClick={() => { if (confirm(`Delete ${m.name}?`)) void act('dm', () => deleteRow('vehicle_models', m.id), 'Model deleted'); }}><Trash2 size={14} /></button></td></tr>
             ))}</tbody></table></div>
           ) : <p className="text-sm text-ink-faint">No models yet. Customers can still type their model when booking.</p>}
@@ -488,19 +488,19 @@ function EnquiriesTab({ c }: { c: Catalog }) {
   };
   return (
     <>
-      <div className="mb-4 flex gap-1.5">{(['open', 'all'] as const).map((f) => <button key={f} type="button" onClick={() => setFilter(f)} className={cn('rounded-full px-3 py-1.5 text-[13px]', filter === f ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{f === 'open' ? 'Needs reply' : 'All'}</button>)}</div>
+      <div className="mb-4 flex gap-1.5">{(['open', 'all'] as const).map((f) => <button key={f} type="button" onClick={() => setFilter(f)} className={cn('rounded-md px-3 py-1.5 text-sm', filter === f ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{f === 'open' ? 'Needs reply' : 'All'}</button>)}</div>
       {data.loading ? <LoadingBlock /> : data.error ? <ErrorBlock message={data.error} onRetry={data.reload} /> : list.length === 0 ? <EmptyBlock title="No part requests" text="Requests from “Request this part” appear here." /> : (
         <TableWrap>
-          <table className="w-full min-w-[860px] text-sm">
-            <thead className="bg-surface-muted text-left text-[11.5px] uppercase tracking-wider text-ink-faint"><tr><th className="px-4 py-3 font-normal">Request</th><th className="px-3 py-3 font-normal">Part</th><th className="px-3 py-3 font-normal">Vehicle</th><th className="px-3 py-3 text-right font-normal">Qty</th><th className="px-3 py-3 font-normal">Customer</th><th className="px-3 py-3 font-normal">Status</th><th className="px-4 py-3" /></tr></thead>
+          <table className="table-x min-w-[860px]">
+            <thead className="bg-surface-muted text-left text-xs text-ink-faint"><tr><th className="px-4 py-3 font-normal">Request</th><th className="px-3 py-3 font-normal">Part</th><th className="px-3 py-3 font-normal">Vehicle</th><th className="px-3 py-3 text-right font-normal">Qty</th><th className="px-3 py-3 font-normal">Customer</th><th className="px-3 py-3 font-normal">Status</th><th className="px-4 py-3" /></tr></thead>
             <tbody>{list.map((e) => (
-              <tr key={e.id} className="border-t border-[#f0f2f5]">
-                <td className="px-4 py-2.5" data-no-translate>{e.ref}<p className="text-[11.5px] text-ink-faint">{relTime(e.created_at)}</p></td>
-                <td className="px-3 py-2.5">{e.part_name}{e.part_number && <p className="text-[11.5px] text-ink-faint" data-no-translate>{e.part_number}</p>}</td>
+              <tr key={e.id} className="border-t border-line/60">
+                <td className="px-4 py-2.5" data-no-translate>{e.ref}<p className="text-xs text-ink-faint">{relTime(e.created_at)}</p></td>
+                <td className="px-3 py-2.5">{e.part_name}{e.part_number && <p className="text-xs text-ink-faint" data-no-translate>{e.part_number}</p>}</td>
                 <td className="px-3 py-2.5">{[c.categories.find((x) => x.id === e.category_id)?.name, e.brand_name, e.model_name].filter(Boolean).join(' · ') || '—'}</td>
                 <td className="px-3 py-2.5 text-right">{e.quantity}</td>
-                <td className="px-3 py-2.5">{e.name}<p className="text-[11.5px] text-ink-faint" data-no-translate>{fmtPhone(e.phone)}</p></td>
-                <td className="px-3 py-2.5"><Badge tone={toneOf(e.status)}>{e.status}</Badge>{e.quoted_price !== null && <p className="text-[11.5px] text-ink-faint">{rupees(e.quoted_price)}</p>}</td>
+                <td className="px-3 py-2.5">{e.name}<p className="text-xs text-ink-faint" data-no-translate>{fmtPhone(e.phone)}</p></td>
+                <td className="px-3 py-2.5"><Badge tone={toneOf(e.status)}>{e.status}</Badge>{e.quoted_price !== null && <p className="text-xs text-ink-faint">{rupees(e.quoted_price)}</p>}</td>
                 <td className="whitespace-nowrap px-4 py-2.5 text-right">
                   <a className="mr-1 inline-flex p-1 text-[#1da851]" aria-label="WhatsApp" target="_blank" rel="noreferrer" href={waText(`91${e.phone}`, `Namaste ${e.name.split(' ')[0]}, about your spare part request ${e.ref} (${e.part_name})${e.quoted_price !== null ? `: available at ${rupees(e.quoted_price)}` : ''}.`)}><MessageCircle size={16} /></a>
                   <Button size="sm" variant="outline" onClick={() => setEdit({ ...e, qp: e.quoted_price?.toString() ?? '' })}>Respond</Button>
@@ -517,7 +517,7 @@ function EnquiriesTab({ c }: { c: Catalog }) {
           <Field label="Quoted price (₹, total)"><Input type="number" min={0} value={edit.qp} onChange={(e) => setEdit({ ...edit, qp: e.target.value })} /></Field>
           <Field label="Availability" className="sm:col-span-2"><Input value={edit.availability ?? ''} onChange={(e) => setEdit({ ...edit, availability: e.target.value })} placeholder="e.g. In stock / arrives in 3 days" /></Field>
           <Field label="Reply / notes" className="sm:col-span-2"><Textarea rows={3} value={edit.response ?? ''} onChange={(e) => setEdit({ ...edit, response: e.target.value })} /></Field>
-          <p className="text-[12px] text-ink-faint sm:col-span-2">Signed-in customers see this reply in their account. Use the WhatsApp button to send it to them directly.</p>
+          <p className="text-xs text-ink-faint sm:col-span-2">Signed-in customers see this reply in their account. Use the WhatsApp button to send it to them directly.</p>
         </div>}
       </Modal>
     </>
@@ -543,8 +543,8 @@ function FeedbackTab() {
         return (
           <Card key={x.id}>
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><Stars value={x.rating} /><p className="mt-1 text-sm">{x.comment ?? <span className="italic text-ink-faint">No comment</span>}</p>
-                <p className="mt-1 text-[12px] text-ink-faint">{bk ? <Link to={`/app/owner/service/bookings/${bk.id}`} className="hover:underline">{bk.ref} · {bk.name} · {bk.brand_name} {bk.model_name}</Link> : ''} · {fmtDate(x.created_at)}</p>
+              <div><Stars value={x.rating} /><p className="mt-1 text-sm">{x.comment ?? <span className="text-ink-faint">No comment</span>}</p>
+                <p className="mt-1 text-xs text-ink-faint">{bk ? <Link to={`/app/owner/service/bookings/${bk.id}`} className="hover:underline">{bk.ref} · {bk.name} · {bk.brand_name} {bk.model_name}</Link> : ''} · {fmtDate(x.created_at)}</p>
                 {x.reply && <p className="mt-2 rounded-xl bg-surface-muted p-2.5 text-sm"><b className="font-medium">Reply: </b>{x.reply}</p>}
               </div>
               <div className="flex gap-2">
@@ -586,13 +586,13 @@ function PricingTab({ c, reload }: { c: Catalog; reload: () => Promise<void> }) 
           <label className="flex items-center gap-2 text-sm"><Toggle checked={f.gst_registered} onChange={(v) => setF({ ...f, gst_registered: v })} label="GST registered" />The business is GST-registered — add GST to labour, inspection, package and additional charges</label>
           <Field label="GSTIN"><Input value={f.gstin} onChange={(e) => setF({ ...f, gstin: e.target.value.toUpperCase() })} placeholder="23ABCDE1234F1Z5" disabled={!f.gst_registered} /></Field>
           <Field label="GST rate on service charges (%)" hint="Confirm the correct rate with your accountant"><Input type="number" min={0} max={28} value={f.rate} onChange={(e) => setF({ ...f, rate: e.target.value })} disabled={!f.gst_registered} /></Field>
-          <p className="text-[12.5px] text-ink-soft">Spare-part prices are entered as MRP, which already includes taxes, so no GST is added to parts. Each job-card line can still use its own GST rate.</p>
+          <p className="text-xs text-ink-soft">Spare-part prices are entered as MRP, which already includes taxes, so no GST is added to parts. Each job-card line can still use its own GST rate.</p>
         </div>
       </Card>
       <Card title="Service centre details">
         <div className="space-y-4">
           <Field label="Workshop hours" hint="Shown on the service centre page"><Input value={f.hours} onChange={(e) => setF({ ...f, hours: e.target.value })} placeholder="e.g. Mon–Sat, 9 am – 7 pm" /></Field>
-          <p className="text-[12.5px] text-ink-soft">Phone and WhatsApp numbers come from Settings → Business profile.</p>
+          <p className="text-xs text-ink-soft">Phone and WhatsApp numbers come from Settings → Business profile.</p>
         </div>
       </Card>
       <Card title="Information still to publish" className="lg:col-span-2">

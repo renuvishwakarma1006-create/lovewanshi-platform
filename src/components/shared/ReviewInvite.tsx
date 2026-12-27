@@ -22,7 +22,7 @@ export function ReviewInvite() {
             <button className="btn btn-md btn-outline flex-1" onClick={close}>Maybe later</button>
             <button className="btn btn-md btn-gold flex-1" onClick={() => setWriting(true)}>Write a review</button>
           </div>
-          <p className="mt-3 text-[11px] text-ink-faint">We only ask once per visit.</p>
+          <p className="mt-3 text-xs text-ink-faint">We only ask once per visit.</p>
         </div>
       )}
     </Modal>

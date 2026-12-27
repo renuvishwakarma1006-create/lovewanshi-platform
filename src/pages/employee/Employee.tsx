@@ -48,7 +48,7 @@ export function EmployeeOverview() {
             {tasks.map((t) => {
               const d = done.includes(t.id);
               return (
-                <li key={t.id} className="flex items-center gap-3 border-b border-[#f0f2f5] px-5 py-3 last:border-0">
+                <li key={t.id} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0">
                   <button onClick={() => { setDone((x) => (d ? x.filter((y) => y !== t.id) : [...x, t.id])); if (!d && t.kind === 'call') actions.completeFollowUp(t.id); }} aria-label={d ? 'Mark not done' : 'Mark done'} className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition', d ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300 hover:border-gold-500')}>{d ? <CheckCircle2 size={14} /> : <Circle size={6} className="opacity-0" />}</button>
                   <div className="min-w-0 flex-1"><p className={cn('text-sm font-medium', d && 'text-ink-faint line-through')}>{t.text}</p><p className="truncate text-xs capitalize text-ink-faint">{t.sub}</p></div>
                   {t.overdue && <Badge tone="red">Overdue</Badge>}
@@ -56,11 +56,11 @@ export function EmployeeOverview() {
                 </li>
               );
             })}
-            {tasks.length === 0 && <li className="px-5 py-8 text-center text-sm text-ink-faint">All done for today 🎉</li>}
+            {tasks.length === 0 && <li className="px-5 py-8 text-center text-sm text-ink-faint">All done for today</li>}
           </ul>
         </Card>
         <Card title="Upcoming callbacks" action={<Link to="/app/employee/follow-ups" className="text-xs font-semibold text-navy-700">All →</Link>} bodyClass="p-0">
-          <ul>{upcoming.map((f) => <li key={f.id} className="flex items-center gap-3 border-b border-[#f0f2f5] px-5 py-3 last:border-0"><Avatar name={f.customerName} size={30} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{f.customerName}</p><p className="truncate text-xs text-ink-faint">{f.requirement}</p></div><span className="text-right text-xs font-semibold">{fmtDate(f.dueAt, { weekday: 'short', day: 'numeric' })}<br /><span className="font-normal text-ink-faint">{fmtTime(f.dueAt)}</span></span></li>)}</ul>
+          <ul>{upcoming.map((f) => <li key={f.id} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0"><Avatar name={f.customerName} size={30} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{f.customerName}</p><p className="truncate text-xs text-ink-faint">{f.requirement}</p></div><span className="text-right text-xs font-semibold">{fmtDate(f.dueAt, { weekday: 'short', day: 'numeric' })}<br /><span className="font-normal text-ink-faint">{fmtTime(f.dueAt)}</span></span></li>)}</ul>
         </Card>
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
@@ -75,7 +75,7 @@ export function EmployeeOverview() {
         </Card>
       </div>
       <Card className="mt-5" title="New enquiries assigned to you" bodyClass="p-0">
-        <ul>{newEnq.slice(0, 5).map((x) => <li key={x.id} className="flex items-center gap-3 border-b border-[#f0f2f5] px-5 py-3 last:border-0"><Avatar name={x.customerName} size={30} /><div className="min-w-0 flex-1"><p className="text-sm font-medium">{x.customerName} <span className="font-mono text-[11px] text-ink-faint">{x.id}</span></p><p className="truncate text-xs text-ink-faint">{x.message}</p></div><a href={`tel:${x.phone.replace(/\s/g, '')}`} className="btn btn-sm btn-outline"><Phone size={13} />Call</a></li>)}
+        <ul>{newEnq.slice(0, 5).map((x) => <li key={x.id} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0"><Avatar name={x.customerName} size={30} /><div className="min-w-0 flex-1"><p className="text-sm font-medium">{x.customerName} <span className="font-mono text-xs text-ink-faint">{x.id}</span></p><p className="truncate text-xs text-ink-faint">{x.message}</p></div><a href={`tel:${x.phone.replace(/\s/g, '')}`} className="btn btn-sm btn-outline"><Phone size={13} />Call</a></li>)}
           {newEnq.length === 0 && <li className="px-5 py-8 text-center text-sm text-ink-faint">No new enquiries right now.</li>}</ul>
       </Card>
       <p className="mt-6 text-center text-xs text-ink-faint">You only see customers, enquiries and leads assigned to you.</p>

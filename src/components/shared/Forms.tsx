@@ -176,7 +176,7 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
           <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
         </div>
       </div>
-      <label className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-ink-soft">
+      <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-soft">
         <input id="gold-consent" type="checkbox" className="mt-0.5 accent-[#C5A052]" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentErr(''); }} aria-invalid={!!consentErr} />
         <span>{`${GOLD_CONSENT_TEXT} See our `}<Link to="/privacy" className="underline">privacy policy</Link>.</span>
       </label>
@@ -185,7 +185,7 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
       {hero ? (
         <>
           <Button type="submit" variant="navy" size="lg" disabled={sub.busy} icon={spin(sub.busy, <Send size={16} />)}>Submit Application</Button>
-          <p className="-mt-1 flex items-center justify-center gap-1.5 text-[12px] text-ink-soft"><Lock size={12} />Your information is safe with us</p>
+          <p className="-mt-1 flex items-center justify-center gap-1.5 text-xs text-ink-soft"><Lock size={12} />Your information is safe with us</p>
         </>
       ) : (
         <Button type="submit" variant="gold" size="lg" disabled={sub.busy} icon={spin(sub.busy, <Send size={16} />)}>{t('common.submit')}</Button>

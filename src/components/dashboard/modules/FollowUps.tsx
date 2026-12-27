@@ -19,14 +19,13 @@ export function TodayCallout({ followUps, onOpen }: { followUps: FollowUp[]; onO
   if (!next) return null;
   return (
     <div className="relative overflow-hidden rounded-2xl bg-navy-900 p-5 text-white sm:p-6">
-      <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-gold-400/20 blur-2xl" />
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 animate-pulse items-center justify-center rounded-2xl bg-gold-400 text-navy-900"><PhoneCall size={22} /></span>
+          <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-md bg-gold-300 text-navy-900 sm:flex"><PhoneCall size={22} /></span>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[.16em] text-gold-300">Next callback · {isOverdue(next) ? 'overdue' : relTime(next.dueAt)}</p>
+            <p className="text-xs font-semibold text-gold-300">Next callback · {isOverdue(next) ? 'overdue' : relTime(next.dueAt)}</p>
             <p className="mt-1 font-display text-xl font-semibold sm:text-2xl">{`Call ${next.customerName} today at ${fmtTime(next.dueAt)}.`}</p>
-            <p className="mt-1 text-sm text-white/65">{next.requirement}{next.quotedPrice ? ` · last quoted ${inr(next.quotedPrice)}` : ''} · {next.nextAction}</p>
+            <p className="mt-1 text-sm text-white/80">{next.requirement}{next.quotedPrice ? ` · last quoted ${inr(next.quotedPrice)}` : ''} · {next.nextAction}</p>
           </div>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -34,7 +33,7 @@ export function TodayCallout({ followUps, onOpen }: { followUps: FollowUp[]; onO
           {onOpen && <button onClick={() => onOpen(next)} className="btn btn-md btn-outline-dark">View history</button>}
         </div>
       </div>
-      {today.length > 1 && <p className="relative mt-4 border-t border-white/10 pt-3 text-xs text-white/60">{`+${today.length - 1} more callback${today.length > 2 ? 's' : ''} today:`} {today.slice(1).map((f) => `${f.customerName} (${fmtTime(f.dueAt)})`).join(', ')}</p>}
+      {today.length > 1 && <p className="relative mt-4 border-t border-white/10 pt-3 text-sm text-white/75">{`+${today.length - 1} more callback${today.length > 2 ? 's' : ''} today:`} {today.slice(1).map((f) => `${f.customerName} (${fmtTime(f.dueAt)})`).join(', ')}</p>}
     </div>
   );
 }
@@ -94,7 +93,7 @@ function RescheduleModal({ f, onClose }: { f: FollowUp; onClose: () => void }) {
       <div className="grid gap-4">
         <div className="flex flex-wrap gap-2">
           {[['Later today', 0, '17:00'], ['Tomorrow 11 AM', 1, '11:00'], ['In 3 days', 3, '11:00'], ['Next week', 7, '11:00']].map(([l, d, t]) => (
-            <button key={l as string} onClick={() => { setDate(toInputDate(daysAhead(d as number))); setTime(t as string); }} className="chip border border-[#e4e7ee] bg-white hover:border-navy-300">{l as string}</button>
+            <button key={l as string} onClick={() => { setDate(toInputDate(daysAhead(d as number))); setTime(t as string); }} className="chip border border-line bg-white hover:border-navy-300">{l as string}</button>
           ))}
         </div>
         <div className="grid grid-cols-2 gap-3"><Field label="Date"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label="Time"><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field></div>
@@ -152,7 +151,7 @@ function FollowUpDetail({ f, showEmployee }: { f: FollowUp; showEmployee: boolea
           <InfoRow label="Next action">{f.nextAction}</InfoRow>
           <InfoRow label="Employee responsible">{emp?.name}{showEmployee ? '' : ' (you)'}</InfoRow>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-[#eef0f4] pt-4">
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-line/70 pt-4">
           <Button variant="gold" size="sm" icon={<CheckCircle2 size={14} />} disabled={f.status === 'completed'} onClick={() => actions.completeFollowUp(f.id)}>Mark as completed</Button>
           <LogCallButton customerId={f.customerId} customerName={f.customerName} enquiryId={f.enquiryId} />
           <Button variant="outline" size="sm" icon={<RefreshCw size={14} />} onClick={() => setModal('reschedule')}>Reschedule</Button>
@@ -160,7 +159,7 @@ function FollowUpDetail({ f, showEmployee }: { f: FollowUp; showEmployee: boolea
           <Button variant="outline" size="sm" icon={<CalendarPlus size={14} />} onClick={() => setModal('next')}>Create next reminder</Button>
           {cust && (
             <label className="flex items-center gap-2 text-xs text-ink-soft"><UserCheck size={14} />
-              <select value={cust.status} onChange={(e) => actions.updateCustomerStatus(cust.id, e.target.value as Customer['status'])} className="h-8 rounded-full border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-900" aria-label="Update customer status">
+              <select value={cust.status} onChange={(e) => actions.updateCustomerStatus(cust.id, e.target.value as Customer['status'])} className="h-8 rounded-md border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-900" aria-label="Update customer status">
                 {(['lead', 'active', 'customer', 'inactive'] as const).map((s) => <option key={s} value={s}>Customer: {title(s)}</option>)}
               </select>
             </label>
@@ -171,9 +170,9 @@ function FollowUpDetail({ f, showEmployee }: { f: FollowUp; showEmployee: boolea
         <Card title="Previous negotiations" subtitle="Read before contacting the customer">
           <ol className="space-y-3">
             {[...f.notes].reverse().map((n) => (
-              <li key={n.id} className="rounded-xl border border-[#eef0f4] p-3">
+              <li key={n.id} className="rounded-xl border border-line/70 p-3">
                 <p className="text-sm text-ink">{n.text}</p>
-                <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[11.5px] text-ink-faint">{fmtDateTime(n.at)} · {state.employees.find((e) => e.id === n.by)?.name ?? 'Team'}{n.amount ? <Badge tone="gold">Quoted {inr(n.amount)}</Badge> : null}</p>
+                <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-ink-faint">{fmtDateTime(n.at)} · {state.employees.find((e) => e.id === n.by)?.name ?? 'Team'}{n.amount ? <Badge tone="gold">Quoted {inr(n.amount)}</Badge> : null}</p>
               </li>
             ))}
             {f.notes.length === 0 && <p className="text-sm text-ink-faint">No negotiation notes yet.</p>}

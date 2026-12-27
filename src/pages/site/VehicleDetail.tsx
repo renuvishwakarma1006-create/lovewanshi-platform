@@ -19,7 +19,7 @@ import { MobileCtaBar } from '@/components/site/MobileCtaBar';
 import { financePathFor } from '@/lib/finance-pages.js';
 
 const VIEWS: { scene: Scene; flip?: boolean; zoom?: boolean; label: string }[] = [
-  { scene: 'studio', label: 'Studio view' }, { scene: 'day', flip: true, label: 'Left side' }, { scene: 'dusk', label: 'Evening' }, { scene: 'studio', zoom: true, label: 'Detail' }, { scene: 'field', flip: true, label: 'On site' },
+  { scene: 'white', label: 'Studio view' }, { scene: 'day', flip: true, label: 'Left side' }, { scene: 'dusk', label: 'Evening' }, { scene: 'white', zoom: true, label: 'Detail' }, { scene: 'field', flip: true, label: 'On site' },
 ];
 
 export default function VehicleDetail() {
@@ -81,7 +81,7 @@ export default function VehicleDetail() {
   // While the stock loads, the placeholder has the same shape as the page, so nothing jumps when it arrives (layout shift)
   if (!v && !publicReady) return (
     <div className="min-h-screen" aria-busy="true">
-      <div className="border-b border-[#eef0f4] bg-white"><div className="container-x py-3 text-[13px] text-ink-faint">Loading vehicle…</div></div>
+      <div className="border-b border-line/70 bg-white"><div className="container-x py-3 text-sm text-ink-faint">Loading vehicle…</div></div>
       <section className="bg-surface-muted py-8 md:py-12">
         <div className="container-x grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <div className="card p-2"><div className="aspect-[16/10] animate-pulse rounded-xl bg-navy-900/10" /></div>
@@ -104,23 +104,24 @@ export default function VehicleDetail() {
   const cur = img % count;
   return (
     <>
-      <div className="border-b border-[#eef0f4] bg-white">
-        <nav aria-label="Breadcrumb" className="container-x flex items-center gap-2 py-3 text-[13px] text-ink-faint">
+      <div className="border-b border-line/70 bg-white">
+        <nav aria-label="Breadcrumb" className="container-x flex items-center gap-2 overflow-hidden whitespace-nowrap py-3 text-sm text-ink-faint">
           <Link to="/" className="hover:text-ink">Home</Link>/<Link to="/inventory" className="hover:text-ink">Vehicles for sale</Link>/<Link to={catPage ? `/vehicles/${catPage.slug}` : `/inventory?category=${v.category}`} className="hover:text-ink">{catPage ? (lang === 'hi' ? catPage.hi.crumb : catPage.en.crumb) : cat.en}</Link>/<span className="truncate text-ink">{v.brand} {v.model}</span>
         </nav>
       </div>
       <section className="bg-surface-muted py-8 md:py-12">
-        <div className="container-x grid gap-8 lg:grid-cols-[1.5fr_1fr]">
-          <div className="min-w-0 space-y-6">
-            <div className="card overflow-hidden p-2">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-navy-900">
+        {/* phones: photos, then name and price, then the details, then the enquiry form */}
+        <div className="container-x grid gap-5 lg:grid-cols-[1.5fr_1fr] lg:gap-8">
+          <div className="min-w-0 max-lg:contents lg:space-y-6">
+            <div className="card order-1 min-w-0 overflow-hidden p-2">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-white">
                 {photos.length
                   ? <img key={cur} srcSet={photoSrcSet(photos[cur])} sizes="(min-width: 1024px) 760px, 100vw" src={photos[cur]} alt={alt(cur)} fetchPriority={cur === 0 ? 'high' : 'auto'} decoding="async" className="h-full w-full animate-fadeUp object-cover" />
                   : <VehicleArt key={cur} category={v.category} color={v.color} {...VIEWS[cur]} className="animate-fadeUp" label={`${v.brand} ${v.model} — ${VIEWS[cur].label}`} />}
                 <div className="absolute left-4 top-4 flex gap-2"><Badge tone={v.condition === 'new' ? 'gold' : 'navy'}>{v.condition === 'new' ? 'New' : `Used · ${v.year}`}</Badge>{v.financeAvailable && <Badge tone="green">Finance available</Badge>}</div>
-                <button onClick={() => setImg((cur - 1 + count) % count)} className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow" aria-label="Previous image"><ChevronLeft size={18} /></button>
-                <button onClick={() => setImg((cur + 1) % count)} className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow" aria-label="Next image"><ChevronRight size={18} /></button>
-                <span className="absolute bottom-3 right-3 rounded-full bg-navy-950/70 px-2.5 py-1 text-xs text-white">{cur + 1} / {count}</span>
+                <button onClick={() => setImg((cur - 1 + count) % count)} className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-white text-navy-900" aria-label="Previous image"><ChevronLeft size={18} /></button>
+                <button onClick={() => setImg((cur + 1) % count)} className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-white text-navy-900" aria-label="Next image"><ChevronRight size={18} /></button>
+                <span className="absolute bottom-3 right-3 rounded-md bg-navy-950/70 px-2.5 py-1 text-xs text-white">{cur + 1} / {count}</span>
               </div>
               <div className="mt-2 grid grid-cols-5 gap-2">
                 {photos.length ? photos.map((src, i) => (
@@ -135,11 +136,11 @@ export default function VehicleDetail() {
               </div>
             </div>
 
-            <div className="card p-5 sm:p-6">
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="card order-3 min-w-0 p-5 sm:p-6">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
                 {[[Calendar, 'Year', v.year], [Zap, 'Power', v.power], [Fuel, 'Fuel', v.fuel], [Gauge, 'Usage', v.usage]].map(([I, l, val]) => {
                   const Icon = I as typeof Zap;
-                  return <div key={l as string} className="rounded-xl bg-[#f5f6f8] p-3.5"><Icon size={16} className="text-gold-600" /><p className="mt-2 text-xs text-ink-faint">{l as string}</p><p className="font-semibold">{String(val)}</p></div>;
+                  return <div key={l as string} className="border-l-2 border-gold-300 pl-3"><p className="flex items-center gap-1.5 text-sm text-ink-faint"><Icon size={15} className="text-gold-700" />{l as string}</p><p className="font-semibold">{String(val)}</p></div>;
                 })}
               </div>
               <Tabs className="mt-6 w-fit max-w-full" value={tab} onChange={setTab} tabs={[{ id: 'specs', label: 'Specifications' }, { id: 'desc', label: 'Description' }, { id: 'finance', label: 'Finance' }]} />
@@ -147,12 +148,12 @@ export default function VehicleDetail() {
                 {tab === 'specs' && (
                   <dl className="grid gap-x-8 sm:grid-cols-2">
                     {Object.entries({ Brand: v.brand, Model: v.model, Category: cat.en, Condition: v.condition === 'new' ? 'New' : 'Used', ...v.specs, Location: `${v.location}, MP` }).map(([k, val]) => (
-                      <div key={k} className="flex justify-between gap-4 border-b border-[#eef0f4] py-3 text-sm"><dt className="text-ink-faint">{k}</dt><dd className="text-right font-medium">{val}</dd></div>
+                      <div key={k} className="flex justify-between gap-4 border-b border-line/70 py-3 text-sm"><dt className="text-ink-faint">{k}</dt><dd className="text-right font-medium">{val}</dd></div>
                     ))}
                   </dl>
                 )}
                 {tab === 'desc' && (
-                  <div className="space-y-4 text-[15px] leading-relaxed text-ink-soft">
+                  <div className="space-y-4 text-base leading-relaxed text-ink-soft">
                     <p>{vDesc}</p>
                     {/* only facts true for every listing; vehicle-specific promises (inspection, warranty, free service) are not shown unless recorded */}
                     <ul className="grid gap-2 sm:grid-cols-2">
@@ -164,7 +165,7 @@ export default function VehicleDetail() {
                 {tab === 'finance' && (
                   <div className="grid gap-4 sm:grid-cols-3">
                     {[['Down payment (20%)', inr(Math.round(v.price * 0.2))], ['Loan amount (80%)', inr(Math.round(v.price * 0.8))], ['EMI · 60 months', `${inr(emi)}/mo*`]].map(([l, val]) => (
-                      <div key={l} className="rounded-xl border border-[#eef0f4] p-4"><p className="text-xs text-ink-faint">{l}</p><p className="mt-1 font-display text-lg font-semibold">{val}</p></div>
+                      <div key={l} className="rounded-xl border border-line/70 p-4"><p className="text-xs text-ink-faint">{l}</p><p className="figure mt-1 text-lg">{val}</p></div>
                     ))}
                     <p className="text-xs text-ink-faint sm:col-span-2">*Example EMI at 9.5% p.a. — not a lender quote. The rate, eligibility and terms are decided by the lender.</p>
                     <Link to={`/finance?vehicle=${v.id}#emi`} className="btn btn-sm btn-navy justify-self-start sm:justify-self-end">Plan my EMI</Link>
@@ -173,38 +174,38 @@ export default function VehicleDetail() {
                 )}
               </div>
             </div>
-            <VehicleFinancePartners category={v.category} onEnquire={() => setFinanceOpen(true)} />
+            <div className="order-4 min-w-0 empty:hidden"><VehicleFinancePartners category={v.category} onEnquire={() => setFinanceOpen(true)} /></div>
           </div>
 
-          <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
-            <div className="card p-6">
+          <aside className="max-lg:contents lg:sticky lg:top-28 lg:space-y-5 lg:self-start">
+            <div className="card order-2 p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-caps text-[11.5px] text-gold-700">{v.brand}</p>
-                  <h1 className="mt-1 font-display text-2xl font-semibold leading-tight">{v.brand} {v.model}</h1>
+                  <p className="text-sm font-medium text-gold-700">{v.brand}</p>
+                  <h1 className="mt-0.5 text-3xl leading-tight">{v.brand} {v.model}</h1>
                   <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-faint"><MapPin size={14} />{v.location}, Madhya Pradesh</p>
                 </div>
                 <div className="flex gap-1.5">
-                  <button onClick={() => actions.toggleSaved(v.id)} className={cn('flex h-10 w-10 items-center justify-center rounded-full border', saved ? 'border-gold-400 bg-gold-400 text-navy-900' : 'border-[#e4e7ee]')} aria-label="Save"><Heart size={16} className={saved ? 'fill-current' : ''} /></button>
-                  <button onClick={() => { navigator.clipboard?.writeText(window.location.href); toast('Link copied to clipboard', 'info'); }} className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e4e7ee]" aria-label="Share"><Share2 size={16} /></button>
+                  <button onClick={() => actions.toggleSaved(v.id)} className={cn('flex h-11 w-11 items-center justify-center rounded-md border', saved ? 'border-gold-400 bg-gold-400 text-navy-900' : 'border-line')} aria-label="Save"><Heart size={16} className={saved ? 'fill-current' : ''} /></button>
+                  <button onClick={() => { navigator.clipboard?.writeText(window.location.href); toast('Link copied to clipboard', 'info'); }} className="flex h-11 w-11 items-center justify-center rounded-md border border-line" aria-label="Share"><Share2 size={16} /></button>
                 </div>
               </div>
-              <div className="mt-5 rounded-xl bg-navy-900 p-4 text-white">
-                <p className="text-xs text-white/60">{v.condition === 'new' ? 'Ex-showroom price' : 'Asking price'}</p>
-                <p className="font-display text-3xl font-semibold">{inr(v.price)}</p>
-                {v.financeAvailable && <p className="mt-1 text-xs text-gold-300">EMI from {inr(emi)}/month* · finance available</p>}
+              <div className="mt-5 border-y border-line py-4">
+                <p className="text-sm text-ink-faint">{v.condition === 'new' ? 'Ex-showroom price' : 'Asking price'}</p>
+                <p className="figure text-4xl text-navy-900">{inr(v.price)}</p>
+                {v.financeAvailable && <p className="mt-1 text-sm text-ink-soft">EMI from {inr(emi)}/month* · finance available</p>}
               </div>
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-ink-soft">
-                <div className="rounded-lg bg-[#f5f6f8] p-2"><ShieldCheck size={16} className="mx-auto mb-1 text-emerald-600" />{v.status === 'reserved' ? 'Reserved' : 'Available'}</div>
-                <div className="rounded-lg bg-[#f5f6f8] p-2"><Users size={16} className="mx-auto mb-1 text-navy-600" />{v.owners === 0 ? 'First owner' : `${v.owners} owner${v.owners > 1 ? 's' : ''}`}</div>
-                <div className="rounded-lg bg-[#f5f6f8] p-2"><Banknote size={16} className="mx-auto mb-1 text-gold-600" />Finance help</div>
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-soft">
+                <div className="flex items-center gap-1.5"><ShieldCheck size={16} className="shrink-0 text-emerald-700" />{v.status === 'reserved' ? 'Reserved' : 'Available'}</div>
+                <div className="flex items-center gap-1.5"><Users size={16} className="shrink-0 text-navy-700" />{v.owners === 0 ? 'First owner' : `${v.owners} owner${v.owners > 1 ? 's' : ''}`}</div>
+                <div className="flex items-center gap-1.5"><Banknote size={16} className="shrink-0 text-gold-700" />Finance help</div>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <a href={`tel:${state.settings.phone.replace(/\s/g, '')}`} className="btn btn-md btn-navy"><Phone size={15} />{t('common.call')}</a>
-                <a href={`https://wa.me/${waNumber(state.settings.whatsapp)}?text=${encodeURIComponent(`Hi, I'm interested in the ${vName} (${cond.toLowerCase()} ${kind.toLowerCase()}) listed at ${SITE_URL}${path}`)}`} target="_blank" rel="noreferrer" className="btn btn-md bg-[#25d366] text-[#063b2b] hover:bg-[#1fb857]"><MessageCircle size={15} />{t('common.whatsapp')}</a>
+                <a href={`https://wa.me/${waNumber(state.settings.whatsapp)}?text=${encodeURIComponent(`Hi, I'm interested in the ${vName} (${cond.toLowerCase()} ${kind.toLowerCase()}) listed at ${SITE_URL}${path}`)}`} target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><MessageCircle size={15} />{t('common.whatsapp')}</a>
               </div>
             </div>
-            <div ref={enquiryRef} className="card scroll-mt-24 p-6">
+            <div ref={enquiryRef} className="card order-5 scroll-mt-24 p-5 sm:p-6">
               <h2 className="font-display text-lg font-semibold">Send an enquiry</h2>
               <p className="mb-4 mt-1 text-sm text-ink-faint">Ask for the price, exchange value and finance options.</p>
               <EnquiryForm vehicle={v} compact />
@@ -217,10 +218,10 @@ export default function VehicleDetail() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <VehicleCard key={r.id} v={r} />)}</div>
           </>}
           <p className="mt-6 flex flex-wrap gap-2 text-sm">
-            {catPage && <Link to={`/vehicles/${catPage.slug}`} className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">All {catPage.en.name.toLowerCase()}</Link>}
-            <Link to="/inventory" className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">All vehicles for sale</Link>
-            <Link to={financePathFor(v.category)} className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">Finance help</Link>
-            {v.condition === 'used' && <Link to="/finance/used-vehicle-loan" className="inline-flex rounded-full border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">Used vehicle loan help</Link>}
+            {catPage && <Link to={`/vehicles/${catPage.slug}`} className="inline-flex rounded-md border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">All {catPage.en.name.toLowerCase()}</Link>}
+            <Link to="/inventory" className="inline-flex rounded-md border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">All vehicles for sale</Link>
+            <Link to={financePathFor(v.category)} className="inline-flex rounded-md border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">Finance help</Link>
+            {v.condition === 'used' && <Link to="/finance/used-vehicle-loan" className="inline-flex rounded-md border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">Used vehicle loan help</Link>}
           </p>
         </div>
       </section>

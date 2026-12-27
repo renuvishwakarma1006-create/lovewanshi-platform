@@ -174,7 +174,7 @@ export function WhatsAppSettings() {
           : <Badge tone="gray" dot>Not connected</Badge>}
       >
         {/* step 1 — credentials */}
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-faint">1 · Connect your WhatsApp Business number</p>
+        <p className="mb-3 text-xs font-semibold text-ink-faint">1 · Connect your WhatsApp Business number</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Phone number ID" hint="Meta → WhatsApp → API Setup" required>
             <Input inputMode="numeric" placeholder="e.g. 106540352242922" value={form.phone_number_id ?? ''} onChange={(e) => set('phone_number_id', e.target.value.replace(/\D/g, ''))} />
@@ -210,7 +210,7 @@ export function WhatsAppSettings() {
         </div>
 
         {/* step 2 — send test */}
-        <p className="mb-3 mt-7 text-xs font-semibold uppercase tracking-wider text-ink-faint">2 · Send a test message</p>
+        <p className="mb-3 mt-7 text-xs font-semibold text-ink-faint">2 · Send a test message</p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input inputMode="tel" placeholder="Your WhatsApp number, e.g. 9876543210" value={testTo} onChange={(e) => setTestTo(e.target.value)} />
           <Button type="button" variant="outline" disabled={!connected || busy === 'test' || testTo.replace(/\D/g, '').length < 10} onClick={sendTest} icon={busy === 'test' ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}>Send test</Button>
@@ -218,8 +218,8 @@ export function WhatsAppSettings() {
         <p className="mt-2 text-xs text-ink-faint">Sends the “{form.templates.test || 'hello_world'}” template. While your Meta app is in test mode, add this number under API Setup → “To” first.</p>
 
         {/* step 3 — automatic messages */}
-        <p className="mb-1 mt-7 text-xs font-semibold uppercase tracking-wider text-ink-faint">3 · Automatic messages</p>
-        <div className="flex items-center justify-between gap-4 border-b border-[#f0f2f5] py-3">
+        <p className="mb-1 mt-7 text-xs font-semibold text-ink-faint">3 · Automatic messages</p>
+        <div className="flex items-center justify-between gap-4 border-b border-line/60 py-3">
           <div><p className="text-sm font-medium">WhatsApp messaging</p><p className="text-xs text-ink-faint">Master switch for every automatic message below</p></div>
           <Toggle checked={form.enabled} label="WhatsApp messaging" onChange={(v) => { set('enabled', v); void saveSettings({ enabled: v }).then((ok) => ok && toast(v ? 'WhatsApp messaging switched on' : 'WhatsApp messaging switched off', v ? 'success' : 'info')); }} />
         </div>
@@ -230,7 +230,7 @@ export function WhatsAppSettings() {
           ['notify_gold', 'Gold loan enquiries', 'Confirm the gold loan enquiry'],
           ['notify_owner', 'New-lead alerts to me', 'Message the owner number below for every new lead'],
         ] as const).map(([k, l, d]) => (
-          <div key={k} className="flex items-center justify-between gap-4 border-b border-[#f0f2f5] py-3 last:border-0">
+          <div key={k} className="flex items-center justify-between gap-4 border-b border-line/60 py-3 last:border-0">
             <div><p className="text-sm font-medium">{l}</p><p className="text-xs text-ink-faint">{d}</p></div>
             <Toggle checked={form[k]} label={l} onChange={(v) => set(k, v)} />
           </div>
@@ -284,7 +284,7 @@ export function WhatsAppSettings() {
 
       <Card title="Recent WhatsApp messages" action={<Button variant="ghost" icon={<RefreshCw size={14} />} onClick={() => void load()}>Refresh</Button>}>
         {log.length === 0 ? <p className="text-sm text-ink-faint">No messages yet. They appear here as soon as WhatsApp is connected and switched on.</p> : (
-          <ul className="divide-y divide-[#f0f2f5]">
+          <ul className="divide-y divide-line/60">
             {log.map((m) => (
               <li key={m.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
                 <div className="min-w-0">
@@ -292,7 +292,7 @@ export function WhatsAppSettings() {
                   {m.body && <p className="truncate text-xs text-ink-soft" data-no-translate>{m.body}</p>}
                   {m.error && <p className="text-xs text-red-600">{m.error}</p>}
                 </div>
-                <div className="shrink-0 text-right"><Badge tone={STATUS_TONE[m.status] ?? 'gray'}>{m.status}</Badge><p className="mt-1 text-[11px] text-ink-faint">{fmtDateTime(m.created_at)}</p></div>
+                <div className="shrink-0 text-right"><Badge tone={STATUS_TONE[m.status] ?? 'gray'}>{m.status}</Badge><p className="mt-1 text-xs text-ink-faint">{fmtDateTime(m.created_at)}</p></div>
               </li>
             ))}
           </ul>

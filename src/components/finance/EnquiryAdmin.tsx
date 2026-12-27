@@ -36,8 +36,8 @@ export function EnquiryBoard({ role, detailBase, title = 'Finance enquiries', ba
     <>
       {!bare && <PageHeader title={title} sub={sub} />}
       <div className="mb-3 flex flex-wrap gap-1.5">
-        {(['open', 'all'] as const).map((s) => <button key={s} type="button" onClick={() => setStatus(s)} className={cn('rounded-full px-3 py-1.5 text-[13px]', status === s ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s === 'open' ? 'Open' : 'All'}</button>)}
-        {ENQUIRY_STATUSES.map((s) => <button key={s.id} type="button" onClick={() => setStatus(s.id)} className={cn('rounded-full px-3 py-1.5 text-[13px]', status === s.id ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s.label}</button>)}
+        {(['open', 'all'] as const).map((s) => <button key={s} type="button" onClick={() => setStatus(s)} className={cn('rounded-md px-3 py-1.5 text-sm', status === s ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s === 'open' ? 'Open' : 'All'}</button>)}
+        {ENQUIRY_STATUSES.map((s) => <button key={s.id} type="button" onClick={() => setStatus(s.id)} className={cn('rounded-md px-3 py-1.5 text-sm', status === s.id ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s.label}</button>)}
       </div>
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_240px]">
         <SearchBox value={q} onChange={setQ} placeholder="Search enquiry number, name, phone, vehicle…" />
@@ -47,18 +47,18 @@ export function EnquiryBoard({ role, detailBase, title = 'Finance enquiries', ba
       {error && <ErrorBlock message={error} onRetry={reload} />}
       {data && (list.length === 0 ? <EmptyBlock title="No enquiries here" text={data.enquiries.length ? 'Try another filter.' : role === 'bank' ? 'Enquiries assigned to you will appear here.' : 'Website finance enquiries will appear here.'} /> : (
         <TableWrap>
-          <table className="w-full min-w-[880px] text-sm">
-            <thead className="bg-surface-muted text-left text-[11.5px] uppercase tracking-wider text-ink-faint">
+          <table className="table-x min-w-[880px]">
+            <thead className="bg-surface-muted text-left text-xs text-ink-faint">
               <tr><th className="px-4 py-3 font-normal">Enquiry</th><th className="px-3 py-3 font-normal">Customer</th><th className="px-3 py-3 font-normal">Vehicle</th><th className="px-3 py-3 text-right font-normal">Finance</th>{role !== 'bank' && <th className="px-3 py-3 font-normal">Assigned to</th>}<th className="px-4 py-3 font-normal">Status</th></tr>
             </thead>
             <tbody>{list.map((e) => {
               const asg = data.assignments.filter((a) => a.enquiry_id === e.id && a.active);
               return (
-                <tr key={e.id} className="border-t border-[#f0f2f5] hover:bg-gold-50/40">
-                  <td className="px-4 py-3"><Link to={`${detailBase}/${e.id}`} className="font-medium text-navy-700 hover:underline" data-no-translate>{e.ref}</Link><p className="text-[11.5px] text-ink-faint">{relTime(e.created_at)}</p></td>
-                  <td className="px-3 py-3">{e.name}<p className="text-[11.5px] text-ink-faint">{e.city}, {e.state}</p></td>
-                  <td className="px-3 py-3">{e.vehicle_description}<p className="text-[11.5px] text-ink-faint">{catLabel(e.vehicle_category)} · {e.vehicle_condition}</p></td>
-                  <td className="px-3 py-3 text-right">{money(e.loan_amount)}<p className="text-[11.5px] text-ink-faint">of {money(e.vehicle_price)}</p></td>
+                <tr key={e.id} className="border-t border-line/60 hover:bg-gold-50/40">
+                  <td className="px-4 py-3"><Link to={`${detailBase}/${e.id}`} className="font-medium text-navy-700 hover:underline" data-no-translate>{e.ref}</Link><p className="text-xs text-ink-faint">{relTime(e.created_at)}</p></td>
+                  <td className="px-3 py-3">{e.name}<p className="text-xs text-ink-faint">{e.city}, {e.state}</p></td>
+                  <td className="px-3 py-3">{e.vehicle_description}<p className="text-xs text-ink-faint">{catLabel(e.vehicle_category)} · {e.vehicle_condition}</p></td>
+                  <td className="px-3 py-3 text-right">{money(e.loan_amount)}<p className="text-xs text-ink-faint">of {money(e.vehicle_price)}</p></td>
                   {role !== 'bank' && <td className="px-3 py-3">{asg.length ? asg.map((a) => pName(a.partner_id)).join(', ') : <Badge tone="amber">Not assigned</Badge>}</td>}
                   <td className="px-4 py-3"><EnquiryStatusPill status={e.status} /></td>
                 </tr>
@@ -122,7 +122,7 @@ export function EnquiryDetail({ role, backTo }: { role: FinRole; backTo: string 
                 </Field>
               )}
             </div>
-            <p className="mt-3 text-[12px] text-ink-faint">{staff ? 'Approved, rejected and disbursed need an assigned finance partner; approval and rejection need the lender’s decision details. Nothing is ever approved automatically.' : 'You can record documents pending, lender review, approval, rejection and disbursal for enquiries assigned to you.'}</p>
+            <p className="mt-3 text-xs text-ink-faint">{staff ? 'Approved, rejected and disbursed need an assigned finance partner; approval and rejection need the lender’s decision details. Nothing is ever approved automatically.' : 'You can record documents pending, lender review, approval, rejection and disbursal for enquiries assigned to you.'}</p>
           </Card>
 
           {staff && (
@@ -132,7 +132,7 @@ export function EnquiryDetail({ role, backTo }: { role: FinRole; backTo: string 
               <ul className="mb-4 space-y-2">
                 {assignments.map((a) => (
                   <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-muted px-3 py-2 text-sm">
-                    <span><b className="font-medium">{pName(a.partner_id)}</b>{a.lender_reference && <span className="ml-2 text-ink-faint">Lender ref: {a.lender_reference}</span>}<span className="block text-[11.5px] text-ink-faint">{a.active ? `Assigned ${fmtDate(a.assigned_at)} by ${a.assigned_by ?? '—'}` : `Withdrawn ${a.withdrawn_at ? fmtDate(a.withdrawn_at) : ''}`}</span></span>
+                    <span><b className="font-medium">{pName(a.partner_id)}</b>{a.lender_reference && <span className="ml-2 text-ink-faint">Lender ref: {a.lender_reference}</span>}<span className="block text-xs text-ink-faint">{a.active ? `Assigned ${fmtDate(a.assigned_at)} by ${a.assigned_by ?? '—'}` : `Withdrawn ${a.withdrawn_at ? fmtDate(a.withdrawn_at) : ''}`}</span></span>
                     {a.active ? <Button size="sm" variant="ghost" onClick={() => void run('w' + a.id, () => withdrawAssignment(e.id, a.partner_id), 'Assignment withdrawn')}>Withdraw</Button> : <Badge tone="gray">Withdrawn</Badge>}
                   </li>
                 ))}
@@ -157,7 +157,7 @@ export function EnquiryDetail({ role, backTo }: { role: FinRole; backTo: string 
             <div className="mb-4 space-y-2">
               <Textarea rows={2} placeholder="Add a note…" value={note.text} onChange={(ev) => setNote({ ...note, text: ev.target.value })} />
               <div className="flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-[13px]"><Toggle checked={note.visible} onChange={(v) => setNote({ ...note, visible: v })} label="Visible to customer" />Customer can see</label>
+                <label className="flex items-center gap-2 text-sm"><Toggle checked={note.visible} onChange={(v) => setNote({ ...note, visible: v })} label="Visible to customer" />Customer can see</label>
                 <Button size="sm" disabled={note.text.trim().length < 2 || busy === 'note'} onClick={() => void run('note', () => addEnquiryNote(e.id, note.text.trim(), note.visible), 'Note added').then((ok) => ok && setNote({ text: '', visible: false }))}>Add note</Button>
               </div>
             </div>
@@ -166,7 +166,7 @@ export function EnquiryDetail({ role, backTo }: { role: FinRole; backTo: string 
                 <li key={h.id} className="relative text-sm">
                   <span className={cn('absolute -left-[25px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white', h.to_status ? 'bg-gold-500' : 'bg-navy-400')} aria-hidden />
                   <p>{h.to_status && h.from_status !== h.to_status ? <b className="font-medium">{h.from_status ? `${enquiryStatusLabel(h.from_status)} → ` : ''}{enquiryStatusLabel(h.to_status)}</b> : null}{h.to_status && h.note ? ' — ' : ''}{h.note}</p>
-                  <p className="text-[11.5px] text-ink-faint">{fmtDateTime(h.created_at)} · {h.actor ?? '—'}{h.actor_role === 'bank' ? ' (lender)' : ''}{!h.visible_to_customer ? ' · internal' : ''}</p>
+                  <p className="text-xs text-ink-faint">{fmtDateTime(h.created_at)} · {h.actor ?? '—'}{h.actor_role === 'bank' ? ' (lender)' : ''}{!h.visible_to_customer ? ' · internal' : ''}</p>
                 </li>
               ))}
             </ol>
@@ -181,11 +181,11 @@ export function EnquiryDetail({ role, backTo }: { role: FinRole; backTo: string 
                 ['Finance needed', `${money(e.loan_amount)} (${Math.round((e.loan_amount / e.vehicle_price) * 100)}%)`]] as const).map(([l, v]) => <div key={l} className="flex justify-between gap-4"><dt className="text-ink-faint">{l}</dt><dd className="text-right">{v}</dd></div>)}
             </dl>
             {e.requirements && <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm"><span className="text-ink-faint">Requirements: </span>{e.requirements}</p>}
-            {e.vehicle_id && <Link to={`/vehicle/${e.vehicle_id}`} target="_blank" className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-navy-700 hover:underline"><ExternalLink size={13} />Vehicle listing</Link>}
+            {e.vehicle_id && <Link to={`/vehicle/${e.vehicle_id}`} target="_blank" className="mt-3 inline-flex items-center gap-1.5 text-sm text-navy-700 hover:underline"><ExternalLink size={13} />Vehicle listing</Link>}
           </Card>
           <Card title="Consent">
-            <p className="text-[13px] text-ink-soft">“{e.consent_text}”</p>
-            <p className="mt-1 text-[11.5px] text-ink-faint">Given {fmtDateTime(e.consent_at)}</p>
+            <p className="text-sm text-ink-soft">“{e.consent_text}”</p>
+            <p className="mt-1 text-xs text-ink-faint">Given {fmtDateTime(e.consent_at)}</p>
           </Card>
         </div>
       </div>
@@ -195,7 +195,7 @@ export function EnquiryDetail({ role, backTo }: { role: FinRole; backTo: string 
         <Button variant="gold" disabled={busy === 'status'} onClick={() => statusModal && void run('status', () => setEnquiryStatus(e.id, statusModal.status, statusModal.note.trim()), `Status: ${enquiryStatusLabel(statusModal.status)}`).then((ok) => ok && setStatusModal(null))}>Save status</Button>
       </>}>
         {statusModal && <Field label={['approved', 'rejected'].includes(statusModal.status) ? 'Lender’s decision details (required)' : 'Note (optional)'}><Textarea rows={3} value={statusModal.note} onChange={(ev) => setStatusModal({ ...statusModal, note: ev.target.value })} placeholder={statusModal.status === 'approved' ? 'e.g. Sanctioned ₹6,00,000 for 60 months — sanction letter dated …' : ''} /></Field>}
-        <p className="mt-2 text-[12px] text-ink-faint">The customer is notified and the change is recorded in the history.</p>
+        <p className="mt-2 text-xs text-ink-faint">The customer is notified and the change is recorded in the history.</p>
       </Modal>
     </>
   );
@@ -212,10 +212,10 @@ function DocumentsCard({ docs, canRequest, canReview, canUpload, enquiryId, acto
   return (
     <Card title={<span className="flex items-center gap-2"><FileText size={16} className="text-gold-600" />Documents</span>} subtitle="Stored privately. Visible only to LOVEWANSHI staff on this case, the assigned lender and the customer.">
       {docs.length === 0 ? <p className="text-sm text-ink-soft">No documents requested yet.</p> : (
-        <ul className="divide-y divide-[#f0f2f5]">
+        <ul className="divide-y divide-line/60">
           {docs.map((x) => (
             <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-              <span><b className="font-medium">{x.label}</b>{x.note && <span className="block text-[12px] text-ink-faint">{x.note}</span>}<span className="block text-[11.5px] text-ink-faint">Requested by {x.requested_by ?? '—'}{x.uploaded_at ? ` · uploaded ${fmtDate(x.uploaded_at)}` : ''}</span></span>
+              <span><b className="font-medium">{x.label}</b>{x.note && <span className="block text-xs text-ink-faint">{x.note}</span>}<span className="block text-xs text-ink-faint">Requested by {x.requested_by ?? '—'}{x.uploaded_at ? ` · uploaded ${fmtDate(x.uploaded_at)}` : ''}</span></span>
               <span className="flex flex-wrap items-center gap-2">
                 <Badge tone={x.status === 'accepted' ? 'green' : x.status === 'rejected' ? 'red' : x.status === 'uploaded' ? 'gold' : 'gray'}>{x.status}</Badge>
                 {x.storage_path && <Button size="sm" variant="outline" icon={<Download size={13} />} onClick={() => open(x.storage_path!)}>View</Button>}
@@ -236,7 +236,7 @@ function DocumentsCard({ docs, canRequest, canReview, canUpload, enquiryId, acto
           <Input aria-label="Document to request" placeholder="Document to request, e.g. PAN" value={docReq.label} onChange={(ev) => setDocReq({ ...docReq, label: ev.target.value })} />
           <Input aria-label="Instructions" placeholder="Instructions (optional)" value={docReq.note} onChange={(ev) => setDocReq({ ...docReq, note: ev.target.value })} />
           <Button icon={<Plus size={14} />} disabled={docReq.label.trim().length < 2 || busy === 'req'} onClick={() => void act('req', () => requestDocument(enquiryId, docReq.label.trim(), docReq.note.trim(), actor), 'Document requested — the customer uploads it from their account').then((ok) => ok && setDocReq({ label: '', note: '' }))}>Request</Button>
-          <p className="text-[11.5px] text-ink-faint sm:col-span-3">Request only what the lender needs. If identity proof is required, ask for a masked Aadhaar (last 4 digits visible).</p>
+          <p className="text-xs text-ink-faint sm:col-span-3">Request only what the lender needs. If identity proof is required, ask for a masked Aadhaar (last 4 digits visible).</p>
         </div>
       )}
     </Card>
@@ -275,19 +275,19 @@ export function CustomerFinanceEnquiries() {
                     <p className="mb-2 text-sm font-medium">Documents requested</p>
                     <ul className="space-y-2">{docs.map((x) => (
                       <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-muted px-3 py-2 text-sm">
-                        <span>{x.label}{x.note && <span className="block text-[12px] text-ink-faint">{x.note}</span>}</span>
+                        <span>{x.label}{x.note && <span className="block text-xs text-ink-faint">{x.note}</span>}</span>
                         {['requested', 'rejected'].includes(x.status) ? (
                           <label className="btn btn-sm btn-gold cursor-pointer">{busy === x.id ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}{x.status === 'rejected' ? 'Upload again' : 'Upload'}<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="hidden" onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) void upload(x, f); }} /></label>
                         ) : <Badge tone={x.status === 'accepted' ? 'green' : 'gold'}>{x.status === 'uploaded' ? 'Received' : 'Accepted'}</Badge>}
                       </li>
                     ))}</ul>
-                    <p className="mt-1.5 text-[11.5px] text-ink-faint">PDF, JPG, PNG or WebP · up to 10 MB · stored privately</p>
+                    <p className="mt-1.5 text-xs text-ink-faint">PDF, JPG, PNG or WebP · up to 10 MB · stored privately</p>
                   </div>
                 )}
                 <ol className="space-y-2 border-l border-line pl-4 text-sm">
-                  {hist.slice().reverse().map((h) => <li key={h.id}><b className="font-medium">{h.to_status ? enquiryStatusLabel(h.to_status) : 'Update'}</b>{h.note ? ` — ${h.note}` : ''}<span className="block text-[11.5px] text-ink-faint">{fmtDateTime(h.created_at)}</span></li>)}
+                  {hist.slice().reverse().map((h) => <li key={h.id}><b className="font-medium">{h.to_status ? enquiryStatusLabel(h.to_status) : 'Update'}</b>{h.note ? ` — ${h.note}` : ''}<span className="block text-xs text-ink-faint">{fmtDateTime(h.created_at)}</span></li>)}
                 </ol>
-                <p className="mt-3 text-[11.5px] text-ink-faint">The lender decides approval, interest rate and terms.</p>
+                <p className="mt-3 text-xs text-ink-faint">The lender decides approval, interest rate and terms.</p>
               </Card>
             );
           })}

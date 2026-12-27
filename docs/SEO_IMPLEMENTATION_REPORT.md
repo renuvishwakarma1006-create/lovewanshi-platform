@@ -362,7 +362,7 @@ Further rules:
 
    Approval and rates are the lender's decision, so these should be reworded in Stage E (finance).
 4. **Existing security advisor items** (not caused by SEO work, listed for awareness):
-   - The database function `rls_auto_enable()` can be called by anyone. This should be locked down, which is a database change and needs your approval.
+   - The database function `rls_auto_enable()` can be called by anyone. This should be locked down, which is a database change and needs your approval. *(Stage J: the call has no effect; see `docs/FINAL_PRODUCTION_READINESS_REPORT.md`, section 3.)*
    - "Leaked password protection" is off in Supabase Auth. You can switch it on: Authentication → Policies, or Security settings.
    - The public form functions (`submit_*`) are public by design.
 5. **The sitemap function is still to be deployed** at go-live.
@@ -1303,3 +1303,37 @@ Known and unchanged: on a phone, `/finance` sometimes moves slightly when the fo
 
 - Stage J was not started.
 - No merge, deployment, DNS, database, permission or repository-visibility change. No form was sent to the real database, and no account was created.
+
+---
+
+## Stage J: Final SEO, security and production-readiness audit (completed 27 December 2026, awaiting approval)
+
+Audit only, on branch `seo-enterprise`. The full report, with every finding, the deployment checklist and the open actions, is **`docs/FINAL_PRODUCTION_READINESS_REPORT.md`**.
+
+**Decision: not ready yet.** The website and its SEO are ready. One Critical and four High items in data protection, abuse protection, RC-amount checking and backups should be fixed first. They exist on the live website today and do not come from the SEO work.
+
+### SEO result
+
+| Check | Result |
+|---|---|
+| Unique titles and descriptions, canonical, Hindi/English pairs, one main heading | All 62 indexable pages correct |
+| Sitemap | 44 addresses, all open and indexable; 18 pages with nothing to show are left out |
+| Internal links | 64 checked, 0 broken |
+| Unknown, deleted, sold, reserved | 404, 404, 410, stays online |
+| Private pages | "noindex" |
+| Preferred domain | `https://www.lovewanshienterprises.com/` everywhere |
+| Lighthouse SEO, accessibility, best practices | 100 on the four pages measured |
+| Tests | 409/409, 42/42, 38/38 twice |
+
+### SEO items left
+
+1. The sign-in page promises "price-drop alerts", which do not exist. Reword it.
+2. Vehicle types without stock are marked "noindex" only after the page's script runs.
+3. 23 titles are longer than 65 characters.
+4. The old Vercel address still shows a copy of the site; a redirect in Vercel is better.
+5. Main content on a slow phone: 2.5–4.2 s (target 2.5 s).
+6. The live website keeps the old claims, "200" answers for unknown addresses and the old sitemap until the merge.
+
+### Not done
+
+No fix, migration, permission change, package update, merge or deployment. No real enquiry, email or account was used.

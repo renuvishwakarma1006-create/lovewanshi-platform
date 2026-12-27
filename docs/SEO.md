@@ -56,6 +56,6 @@ Before these changes, performance was 45–61.
   - `/`, `/finance`, `/inventory`, `/contact`, `/service/tractors`, `/finance-partners/sk-finance`, `/login`, `/privacy`, `/parts`
   - unknown and deep links fall back to the app
 - **Googlebot and WhatsApp previews** get the page-specific title and sharing tags.
-- **Redirects:** `www.` redirects to the main domain (308), and `/sitemap.xml` is served as XML from the live catalogue.
+- **Redirects:** the address without `www.` redirects to `www.` (308; checked again 27 Dec 2026), and `/sitemap.xml` is served as XML from the live catalogue.
 - **Vercel's automatic bot protection** briefly blocked our automated test browser after a fast crawl from a cloud server. Normal visitors, Googlebot and WhatsApp were not affected. If people ever report a "Vercel Security Checkpoint" page, check Vercel → project → **Firewall**: Attack Challenge Mode should be **off** and verified bots allowed.
 - **Incident:** for about 10 minutes after the first SEO deploy, deep links returned 404. The cause was Vercel `cleanUrls` combined with the app fallback rule. It was fixed in commit 6bfce64; `cleanUrls` is not used.

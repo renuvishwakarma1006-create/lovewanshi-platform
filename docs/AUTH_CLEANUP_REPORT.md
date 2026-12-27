@@ -24,7 +24,7 @@ Date: 24 Dec 2026 · Supabase project `hmvigwwbphxphrhbyjxn`
 | Demo auth data | **None** in the database (0 users). The frontend's browser-only demo mode was later removed entirely (24 Dec 2026). |
 | Legacy finance tables (`finance_applications`, `finance_documents`, `finance_notes`, `finance_status_history`) | **Still used** by the live app (`src/services/live.ts`, `AppStore.tsx`). Kept. |
 | `service_track_attempts` (RLS on, no policies) | Intentional. Only security-definer functions write to it, for rate limiting. Kept. |
-| `public.rls_auto_enable()` (advisor warning) | Supabase's own event-trigger function. It cannot be called through the API. Not ours to change. |
+| `public.rls_auto_enable()` (advisor warning) | Supabase's own event-trigger function. A call through the API has no effect, but the permission is still open (see `docs/FINAL_PRODUCTION_READINESS_REPORT.md`, section 3). |
 
 ## 3. Changes (version-controlled migrations)
 

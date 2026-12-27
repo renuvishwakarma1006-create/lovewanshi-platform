@@ -243,7 +243,7 @@ export const HI: Record<string, string> = {
     'Apply for Finance': 'फाइनेंस के लिए आवेदन', 'Calculate EMI': 'ईएमआई निकालें', 'Starting rates from partner banks': 'पार्टनर बैंकों की शुरुआती दरें',   'Multiple bank partners': 'कई बैंक पार्टनर', 'We compare offers for you': 'हम आपके लिए ऑफ़र की तुलना करते हैं', 'Flexible tenure': 'लचीली अवधि', 'Monthly, quarterly or crop cycle': 'मासिक, तिमाही या फ़सल चक्र',
   'Rates from': 'दरें शुरू', 'p.a.': 'सालाना', 'Our bank partners': 'हमारे बैंक पार्टनर', 'Our bank': 'हमारे बैंक', 'partners': 'पार्टनर', 'Your trusted partner': 'आपका भरोसेमंद साथी', 'for vehicle finance': 'वाहन फाइनेंस के लिए', 'Your trusted partner for vehicle finance': 'वाहन फाइनेंस के लिए आपका भरोसेमंद साथी',
   'Lovewanshi showroom with a tractor, JCB, SUVs and a sedan': 'ट्रैक्टर, जेसीबी, एसयूवी और सेडान के साथ लववंशी शोरूम',
-  'Follow us →': 'फ़ॉलो करें →', 'Instagram — Lovewanshi Enterprises': 'इंस्टाग्राम — लववंशी एंटरप्राइजेज',
+  'Follow us →': 'फ़ॉलो करें →', 'Instagram — Lovewanshi Enterprises': 'इंस्टाग्राम — लववंशी एंटरप्राइजेज', 'YouTube — Lovewanshi Enterprises': 'यूट्यूब — लववंशी एंटरप्राइजेज', 'Facebook — Lovewanshi Enterprises': 'फ़ेसबुक — लववंशी एंटरप्राइजेज',
   'Unlock Your Financial Dreams': 'अपने आर्थिक सपनों को साकार करें',   'Secure & Trusted': 'सुरक्षित और भरोसेमंद', 'Easy Process': 'आसान प्रक्रिया', 'Apply for Gold Loan': 'गोल्ड लोन के लिए आवेदन करें',
   'Submit Application': 'आवेदन जमा करें', 'Your information is safe with us': 'आपकी जानकारी हमारे पास सुरक्षित है', 'Why Choose Our Gold Loan?': 'हमारा गोल्ड लोन क्यों चुनें?',
     'Friendly support at every step': 'हर क़दम पर मददगार सहायता', 'We guide you from start to finish': 'शुरू से अंत तक हम आपका मार्गदर्शन करते हैं',

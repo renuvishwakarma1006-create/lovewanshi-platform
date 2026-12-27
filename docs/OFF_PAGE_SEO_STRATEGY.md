@@ -11,7 +11,7 @@ Every step outside the website needs the owner. Steps marked **Approval** must n
 | Name | LOVEWANSHI ENTERPRISES AND AUTO DEALER | Lovewanshi Enterprises and Auto Dealer | A scraped list shows "LOVEWANSHI ENTERPRISES BAWDIKHEDA" (section 2) | Same name; capitals differ. Outside the website use the name as written on the signboard |
 | Address | Main Pachore Road, Bawdikheda, Madhya Pradesh | "Main **p**achore Road…" (small p, shown in the footer) | Partly hidden in the scraped list | Correct the capital in Owner → Settings |
 | District, tehsil, pin code | Not shown | Not recorded | Several villages in Madhya Pradesh are called Bawdikheda | **Owner must confirm** (section 7) |
-| Phone / WhatsApp | +91 7697272905 | Same | Not checked | None |
+| Phone / WhatsApp | +91 7697272905 | Same | The last digits match in the scraped list | None |
 | Email, website | lovewanshienterprises@gmail.com, www.lovewanshienterprises.com | Same email | Not checked | None |
 | Opening hours | Contact page: Mon–Sat 9:00–7:30 and Sun 10:00–2:00. Footer: Mon–Sat only | Not recorded | Not checked | **Owner must confirm.** Do not enter hours on any listing before that |
 | Social | Instagram only. Facebook, YouTube and LinkedIn icons say "coming soon" | – | Instagram did not appear in our searches | Owner checks that the Instagram bio has the same name, address, phone and website |
@@ -23,7 +23,7 @@ Every step outside the website needs the owner. Steps marked **Approval** must n
 
 ### Find the existing profile first
 
-A third-party data site, rentechdigital.com, lists "LOVEWANSHI ENTERPRISES BAWDIKHEDA" with map coordinates and a rating of 4 from 4 reviews. That kind of data usually comes from Google Maps, so **a Google profile may already exist**. This is not confirmed: we saw only the search-result text, not the page or a Google profile.
+A third-party data site, [rentechdigital.com](https://rentechdigital.com/smartscraper/business-report-details/india/list-of-vehicle-examination-offices-in-madhya-pradesh), lists "LOVEWANSHI ENTERPRISES BAWDIKHEDA". We opened the page: the phone number ends in the same digits as the business number, so it is very probably this business. It shows a rating of 4 from 4 reviews, map coordinates, no website, and eight categories that mostly do not fit. That kind of data usually comes from Google Maps, so **a Google profile probably already exists**. We have not seen the Google profile itself, and the list may be out of date.
 
 1. Search Google Maps for the business name and for the phone number.
 2. If a profile exists, choose **"Own this business?" / "Claim"** and verify it. Do **not** create another one.

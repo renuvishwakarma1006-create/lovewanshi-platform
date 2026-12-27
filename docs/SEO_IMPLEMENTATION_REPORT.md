@@ -1069,8 +1069,8 @@ Work is on the `seo-enterprise` branch only. Nothing was merged or deployed. No 
 
 ### 2. Local SEO opportunities
 
-1. **A Google profile may already exist.** Search results show "LOVEWANSHI ENTERPRISES BAWDIKHEDA" on a third-party list, with a rating of 4 from 4 reviews and several categories that do not fit (vehicle examination office, insurance agency, financial institution). We saw only the search-result text, so this is **not confirmed**. The owner should search Google Maps and claim it, not create a second one.
-2. **The location is ambiguous.** Several villages in Madhya Pradesh are called Bawdikheda. District, tehsil and pin code are needed.
+1. **A Google profile probably already exists.** A third-party list (rentechdigital.com) shows "LOVEWANSHI ENTERPRISES BAWDIKHEDA" with the same last phone digits as the business, a rating of 4 from 4 reviews, no website, and categories that do not fit (vehicle examination office, insurance agency, financial institution). We have not seen the Google profile itself, so this is **not confirmed**. The owner should search Google Maps and claim it, not create a second one.
+2. **The location is ambiguous.** Several villages in Madhya Pradesh are called Bawdikheda. The map point in that list is in the Pachore area of Rajgarh district. District, tehsil and pin code are needed.
 3. **The town list in the enquiry forms may be wrong.** Betul, Multai, Chhindwara and the others are far from the Rajgarh–Pachore area. Not changed.
 4. **Opening hours still differ** between the Contact page and the footer.
 

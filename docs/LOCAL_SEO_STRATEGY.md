@@ -56,7 +56,7 @@ This is published as `AutoDealer` structured data on the home page and as the pl
 
 **This happens outside the website and needs the owner.** Do not create a listing without the owner, and never create more than one. The full checklist, descriptions and categories are in `OFF_PAGE_SEO_STRATEGY.md` section 2 (Stage H); where the two differ, that file is newer.
 
-1. **Look for an existing profile first.** A third-party list suggests one may already exist (not confirmed). Claim it if it does; create one at https://business.google.com only if it does not.
+1. **Look for an existing profile first.** A third-party list with matching phone digits suggests that one probably already exists (not confirmed on Google). Claim it if it does; create one at https://business.google.com only if it does not.
 2. **Business name:** as written on the signboard and bills (for example "Lovewanshi Enterprises and Auto Dealer"), with no extra keywords. Keywords in the name break Google's rules, and Google may question a name in full capitals.
 3. **Primary category:** "Tractor dealer" or "Used car dealer", whichever matches most sales. **Additional categories, only where true:**
    - Used truck dealer

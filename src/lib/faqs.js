@@ -10,6 +10,17 @@
 // websites, so the markup would bring nothing here.
 
 export const FAQ_GROUPS = [
+  { id: 'about', en: 'About LOVEWANSHI', hi: 'लववंशी के बारे में', items: [
+    { en: ['What is LOVEWANSHI ENTERPRISES AND AUTO DEALER?', 'A vehicle dealer on Main Pachore Road, Bawdikheda, Madhya Pradesh. We sell new and used tractors, cars, pickups, JCB and construction equipment, harvesters and matadors, run a vehicle service centre, take spare-parts enquiries, and help customers enquire about vehicle finance and gold loans. We are not a bank or lender.'],
+      hi: ['लववंशी एंटरप्राइजेज एंड ऑटो डीलर क्या है?', 'मेन पचोर रोड, बावड़ीखेड़ा, मध्य प्रदेश में एक वाहन डीलर। हम नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी और कंस्ट्रक्शन उपकरण, हार्वेस्टर और मेटाडोर बेचते हैं, वाहनों का सर्विस सेंटर चलाते हैं, स्पेयर पार्ट्स की पूछताछ लेते हैं, और वाहन लोन व गोल्ड लोन की पूछताछ में मदद करते हैं। हम बैंक या लेंडर नहीं हैं।'],
+      links: [['/inventory', 'Vehicles for sale', 'बिक्री के लिए वाहन'], ['/service', 'Service centre', 'सर्विस सेंटर']] },
+    { en: ['How are vehicle finance and gold-loan help different?', 'Vehicle finance help is for buying a vehicle: you tell us the vehicle and the loan amount you need. Gold-loan help is for borrowing against your own gold: you tell us the approximate weight and the amount you need. In both cases we help you make the enquiry, and a bank or finance company decides and gives the loan.'],
+      hi: ['वाहन लोन सहायता और गोल्ड लोन सहायता में क्या फ़र्क है?', 'वाहन लोन सहायता वाहन खरीदने के लिए है: आप वाहन और ज़रूरी लोन राशि बताते हैं। गोल्ड लोन सहायता अपने सोने पर लोन लेने के लिए है: आप सोने का अंदाज़न वज़न और ज़रूरी राशि बताते हैं। दोनों में हम पूछताछ करने में मदद करते हैं; फ़ैसला और लोन बैंक या फाइनेंस कंपनी देती है।'],
+      links: [['/finance', 'Vehicle finance', 'वाहन लोन'], ['/gold-loan', 'Gold loan assistance', 'गोल्ड लोन सहायता']] },
+    { en: ['What are the official website and contact details?', 'The official website is www.lovewanshienterprises.com and the official Instagram profile is @lovewanshi_enterprises. Our phone and WhatsApp number is +91 7697272905. If another website shows different details, please check with us on this number.'],
+      hi: ['आधिकारिक वेबसाइट और संपर्क विवरण क्या हैं?', 'आधिकारिक वेबसाइट www.lovewanshienterprises.com और आधिकारिक इंस्टाग्राम प्रोफ़ाइल @lovewanshi_enterprises है। हमारा फ़ोन और व्हाट्सऐप नंबर +91 7697272905 है। किसी दूसरी वेबसाइट पर अलग जानकारी दिखे तो कृपया इसी नंबर पर हमसे पूछ लें।'],
+      links: [['/contact', 'Contact us', 'संपर्क करें']] },
+  ] },
   { id: 'buying', en: 'Buying and selling vehicles', hi: 'वाहन खरीदना और बेचना', items: [
     { en: ['What vehicles can I buy at LOVEWANSHI?', 'New and used tractors, cars and other four-wheelers, pickups, JCB and construction equipment, harvesters and matadors that are in stock at our showroom on Main Pachore Road, Bawdikheda (MP). The vehicles for sale right now are on the website with real photos, price and condition.'],
       hi: ['लववंशी में कौन-से वाहन खरीद सकते हैं?', 'मेन पचोर रोड, बावड़ीखेड़ा (म.प्र.) के हमारे शोरूम में उपलब्ध नए और पुराने ट्रैक्टर, कार और अन्य फोर-व्हीलर, पिकअप, जेसीबी और कंस्ट्रक्शन उपकरण, हार्वेस्टर और मेटाडोर। अभी बिक्री के लिए उपलब्ध वाहन असली फोटो, कीमत और स्थिति के साथ वेबसाइट पर हैं।'],
@@ -91,7 +102,7 @@ export const FAQ_FOR_PAGE = {
   '/finance': ['finance', 'documents'],
   '/gold-loan': ['gold'],
   '/service': ['service'],
-  '/contact': ['contact'],
+  '/contact': ['about', 'contact'],
   '/vehicles/tractors': ['tractors'],
   '/vehicles/used-tractors': ['tractors'],
   '/vehicles/new-tractors': ['tractors'],

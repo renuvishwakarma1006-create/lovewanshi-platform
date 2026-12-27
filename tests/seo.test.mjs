@@ -6,12 +6,13 @@
  *   node tests/vercel-local.mjs &        # http://localhost:4173
  *   node tests/seo.test.mjs              # BASE_URL=… to test another address
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { handle, vehicleState } from '../middleware.js';
 import { stripTypeScriptTypes } from 'node:module';
 import { VEHICLE_CATEGORIES, inCategory, vehiclePath, vehicleSlug, photoVariant, VARIANT_WIDTHS } from '../src/lib/vehicle-url.js';
 import { FINANCE_PAGES } from '../src/lib/finance-pages.js';
 import { FAQ_GROUPS } from '../src/lib/faqs.js';
+import { relatedLinks } from '../src/lib/related-links.js';
 import { join as pjoin } from 'node:path';
 import { readdirSync } from 'node:fs';
 
@@ -311,6 +312,26 @@ const homeHtml = readFileSync('dist/index.html', 'utf8');
 check(/rel="preload" as="image" type="image\/avif" href="\/images\/hero-banner-mobile\.avif"/.test(homeHtml) && /rel="preconnect" href="https:\/\/hmvigwwbphxphrhbyjxn\.supabase\.co"/.test(homeHtml), 'home: AVIF banner preload and early connection to the photo server');
 const vHtml = live[0] ? readFileSync(`dist${vehiclePath(live[0])}/index.html`, 'utf8') : '';
 check(!live[0] || (/<img src="https:[^"]+catalog-media[^"]+" srcset="\/vimg\/480\/[^"]+ 480w, \/vimg\/800\/[^"]+ 800w, https:[^"]+ 1600w"[^>]*fetchpriority="high"/.test(vHtml) && !/rel="preload" as="image"[^>]*catalog-media/.test(vHtml)), 'vehicle page: the main photo is shown at once in the raw HTML with its smaller copies (downloaded once, no duplicate preload)');
+
+// 14. Stage H: business identity and topic links for search engines and AI answer systems (plain HTML, EN = HI)
+const escH = (x) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const readBuilt = (p) => readFileSync(p === '/' ? 'dist/index.html' : `dist${p}/index.html`, 'utf8');
+const site = SEOJ.site;
+const indexable = builtPages.filter((p) => !/name="robots" content="noindex/.test(readBuilt(p)));
+const noAbout = indexable.filter((p) => !readBuilt(p).includes(escH(p === '/hi' || p.startsWith('/hi/') ? site.aboutHi : site.about)));
+check(noAbout.length === 0, `identity: the business description is in the raw HTML of all ${indexable.length} indexable pages, in the page's language`, noAbout.slice(0, 4).join(', '));
+check(/is not a bank or lender/.test(site.about) && /बैंक या लेंडर नहीं/.test(site.aboutHi) && [site.street, site.locality, site.region].every((x) => site.about.includes(x)) && [site.streetHi, site.localityHi, site.regionHi].every((x) => site.aboutHi.includes(x)), 'identity: English and Hindi descriptions give the same address and both say it is not a lender');
+const homeBiz = JSON.parse(readBuilt('/').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((n) => n['@type'] === 'AutoDealer');
+check(homeBiz?.description === site.about && !homeBiz.aggregateRating && !homeBiz.openingHoursSpecification && !homeBiz.geo, 'identity: structured data uses the same description; no ratings, unconfirmed hours or coordinates');
+const missingRel = [];
+for (const p of builtPages.filter((x) => !/^\/hi(\/|$)/.test(x) && !x.startsWith('/vehicle/'))) for (const [to, en] of relatedLinks(p)) {
+  if (!readBuilt(p).includes(`<a href="${to}">${escH(en)}</a>`)) missingRel.push(`${p} → ${to}`);
+  const h = `dist/hi${p}/index.html`; if (existsSync(h) && !readFileSync(h, 'utf8').includes(`<a href="/hi${to}">`)) missingRel.push(`/hi${p} → ${to}`);
+}
+check(missingRel.length === 0, 'topic links: vehicle, finance, gold-loan and service pages link to each other in the raw HTML, EN and HI', missingRel.slice(0, 5).join(', '));
+const publicText = builtPages.map(readBuilt).join('\n').replace(/<script[\s\S]*?<\/script>/g, '');
+check(!existsSync('dist/llms.txt'), 'no special "AI" file is published: AI search uses the normal pages');
+check(!/असली पार्ट्स|साफ़ अनुमान|10,000\+|Quick Approval|100% Genuine|13 finance partners|village pickup|certified/i.test(publicText), 'no unverified claims in the crawlable text of any page, English or Hindi');
 
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);

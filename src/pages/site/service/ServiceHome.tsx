@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pic } from '@/components/site/Pic';
 import { FaqBlock } from '@/components/site/FaqList';
+import { RelatedLinks } from '@/components/site/RelatedLinks';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarCheck, ClipboardCheck, FileSearch, PackageSearch, Search, ShieldCheck, Sparkles, Wrench } from 'lucide-react';
 import { Stars } from '@/components/ui';
@@ -214,7 +215,7 @@ export default function ServiceHome() {
       </>)}
       <RequestPartModal open={requestOpen} onClose={() => setRequestOpen(false)} part={requesting} />
       {/* shown once the service catalogue above has loaded, so it is not pushed down the page while visible (layout shift) */}
-      {!loading && !parts.loading && <FaqBlock groups={['service']} />}
+      {!loading && !parts.loading && <><FaqBlock groups={['service']} /><RelatedLinks path="/service" /></>}
     </>
   );
 }

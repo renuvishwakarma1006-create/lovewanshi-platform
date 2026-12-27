@@ -40,7 +40,7 @@ export default function Contact() {
           <Card title="Send us a message"><EnquiryForm /></Card>
         </div>
       </section>
-      <FaqBlock groups={['contact']} />
+      <FaqBlock groups={['about', 'contact']} />
     </>
   );
 }

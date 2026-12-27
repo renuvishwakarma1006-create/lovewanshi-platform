@@ -26,8 +26,8 @@ This is published as `AutoDealer` structured data on the home page and as the pl
 | Item | What we found | What is needed |
 |---|---|---|
 | **Opening hours** | The Contact page shows "Mon–Sat 9:00 AM – 7:30 PM · Sun 10:00 AM – 2:00 PM". The footer shows only "Mon–Sat 9:00 AM – 7:30 PM", with no Sunday | The real hours, including Sunday and holidays. Then set `hoursConfirmed: true` in `src/lib/seo-routes.json` and make the footer match |
-| **Towns served** | The enquiry forms offer these customer locations: Bawdikheda, Betul, Multai, Amla, Chhindwara, Harda, Itarsi, Narmadapuram, Sarni, Pandhurna. Nothing confirms that the business serves them, and the forms are where customers say where *they* are, not where the business operates | The towns from which customers genuinely come and that the business serves (delivery, service visits, finance). Only those can get a mention or a location page |
-| **Pin code and district** | Not in the business settings | Pin code and district for Bawdikheda, for the address in Google Business Profile and the search data |
+| **Towns served** | The enquiry forms offer these customer locations: Bawdikheda, Betul, Multai, Amla, Chhindwara, Harda, Itarsi, Narmadapuram, Sarni, Pandhurna. Nothing confirms that the business serves them, and the forms are where customers say where *they* are, not where the business operates. Most of these towns are far from the Rajgarh–Pachore area, so the list itself may be wrong | The towns from which customers genuinely come and that the business serves (delivery, service visits, finance). Only those can get a mention or a location page |
+| **Pin code, tehsil and district** | Not in the business settings. Several villages in Madhya Pradesh are called Bawdikheda (for example in Rajgarh and Mandsaur districts), so the village name alone is ambiguous | Pin code, tehsil and district, for the address in Google Business Profile and the search data |
 | **Map position** | Not supplied | The exact pin from Google Maps, once the Business Profile is verified. It can then be added to the search data |
 | **Brands sold, authorised dealerships** | None documented | Whether LOVEWANSHI is an authorised dealer for any manufacturer. If not, never write "authorised dealer" |
 | **"Certified" used vehicles** | The website said "certified pre-owned" and "Certified used" | Whether there is an inspection or certification process. Until confirmed, the wording is "used" |
@@ -54,17 +54,17 @@ This is published as `AutoDealer` structured data on the home page and as the pl
 
 ## 5. Google Business Profile (GBP): the most important local step
 
-**This happens outside the website and needs the owner, who must create or claim the profile.** Do not create a listing without the owner, and never create more than one.
+**This happens outside the website and needs the owner.** Do not create a listing without the owner, and never create more than one. The full checklist, descriptions and categories are in `OFF_PAGE_SEO_STRATEGY.md` section 2 (Stage H); where the two differ, that file is newer.
 
-1. **Create or claim** the profile at https://business.google.com with the business Google account.
-2. **Business name:** exactly "LOVEWANSHI ENTERPRISES AND AUTO DEALER", with no extra keywords. Keywords in the name break Google's rules.
+1. **Look for an existing profile first.** A third-party list suggests one may already exist (not confirmed). Claim it if it does; create one at https://business.google.com only if it does not.
+2. **Business name:** as written on the signboard and bills (for example "Lovewanshi Enterprises and Auto Dealer"), with no extra keywords. Keywords in the name break Google's rules, and Google may question a name in full capitals.
 3. **Primary category:** "Tractor dealer" or "Used car dealer", whichever matches most sales. **Additional categories, only where true:**
    - Used truck dealer
    - Agricultural machinery supplier
    - Construction equipment supplier
    - Auto repair shop / Tractor repair shop
    - Auto parts store
-   - Loan agency *(only if the business is allowed to present itself this way; "Financial consultant" may fit better)*
+   - *Not* a bank, loan agency or financial institution category: LOVEWANSHI is not a lender (corrected in Stage H)
 4. **Address:** the same text as the website: Main Pachore Road, Bawdikheda, plus the pin code. Place the map pin exactly. Google verifies by postcard, phone or video.
 5. **Service area:** only the confirmed towns (section 2).
 6. **Hours:** the confirmed hours. Add holiday hours before festivals.
@@ -86,7 +86,7 @@ Use exactly the same name, address and phone everywhere:
 - Instagram bio
 - tractor and vehicle marketplaces where vehicles are actually listed (for example TractorJunction or CarDekho dealer pages, *if the business uses them*)
 
-Execution steps, with what is allowed and what is not, are in `OFF_PAGE_SEO_STRATEGY.md`, prepared in Stage H. No external account is created without the owner's approval.
+Execution steps, with what is allowed and what is not, are in `OFF_PAGE_SEO_STRATEGY.md`, prepared in Stage H (section 3 has priority, cost and risk for each site). No external account is created without the owner's approval.
 
 ## 7. Measuring local results
 

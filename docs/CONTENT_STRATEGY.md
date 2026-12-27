@@ -10,7 +10,7 @@
 | 9 vehicle category pages | `/vehicles/<kind>` | EN + HI |
 | 4 finance help pages (tractor, car, JCB, used vehicle) | `/finance/<loan>` | EN + HI |
 | 6 service category pages | `/service/<category>` | EN + HI |
-| **FAQ**: 23 questions in 7 topics (buying and selling, tractors, finance, gold loan, service, documents, contact) | `/faq`, plus the matching topic on home, inventory, finance, gold loan, service, contact and tractor pages | EN + HI |
+| **FAQ**: 26 questions in 8 topics (about LOVEWANSHI, buying and selling, tractors, finance, gold loan, service, documents, contact) | `/faq`, plus the matching topic on home, inventory, finance, gold loan, service, contact and tractor pages | EN + HI |
 | Vehicle listings | `/vehicle/<listing>` | EN + HI |
 
 **Where the FAQ lives.** It has one source, `src/lib/faqs.js`, so an answer is corrected once and changes everywhere. Each answer is in the page's HTML from the start, so it is readable without opening it.
@@ -65,9 +65,39 @@ The master brief asked for guides. They are **not published yet**, because each 
 | `/parts` | Empty catalogue | Clearer wording. **noindex until parts are published** |
 | Home | FAQ claimed a 120-point inspection, village pickup, on-the-spot valuation and 24–72 hours | Replaced with 4 answers from the shared FAQ |
 
-## 5. Next content steps (after Stage F)
+## 5. Publishing plan for the 10 guides (Stage H)
 
-1. The owner confirms: opening hours, towns served, brands, village pickup and valuation, lender partners.
-2. Publish guides 1, 2 and 6 first; they have the clearest search demand.
+**Nothing has been published.** The column "Can be written now" means that it needs no unconfirmed business fact. The owner still reads each one first.
+
+| Order | Guide | Can be written now? | Basis | Must stay out until confirmed |
+|---|---|---|---|---|
+| 1 | #2 Used tractor checklist | **Yes** | General buying knowledge: papers, engine, hydraulics, tyres, test drive. Ownership-transfer steps from official sources | Any inspection LOVEWANSHI does itself |
+| 2 | #3 Used car checklist | **Yes** | Same approach: papers, service history, body, test drive, loan on the RC | "Certified", "inspected", warranty |
+| 3 | #6 Documents for a vehicle loan | **Yes, in general form** | The website's existing document list, with "each lender has its own list" | Lender names and lender-specific lists |
+| 4 | #1 New or used tractor | **Yes, in general form** | Budget, hours of use, loan, repairs | Brands, "what our customers choose" |
+| 5 | #4 How a tractor finance enquiry works | **Yes, but low priority** | The four steps already on the website. `/finance/tractor-loan` covers most of it, so publish only with something new | Lenders, rates, time taken |
+| 6 | #9 How to sell your old vehicle | **No** | – | How LOVEWANSHI buys, values or exchanges; pickup |
+| 7 | #10 Tractor maintenance by season | **No** | – | Checked by the service centre's mechanic; local seasons |
+| 8 | #8 JCB / equipment finance | **No** | – | Which lenders finance equipment |
+| 9 | #7 Harvester buying guide | **No** | – | Models dealt in, stock, season |
+| 10 | #5 Pickup and matador finance | **No** | – | Confirmed lenders; otherwise it repeats #4 |
+
+**Pace:** one guide every two weeks, English and Hindi together. Quality matters more than number.
+
+**Steps for each guide**
+1. Outline of 5–8 real questions, taken from calls and WhatsApp.
+2. Draft of about 600–900 words: short answer first, then a checklist or table.
+3. For papers and ownership transfer, check the official Parivahan site or the local RTO on the day of writing. Websites we found disagree on deadlines and on when some forms are needed, so tell readers to confirm with their RTO. Give no fixed number of days or fees without an official source.
+4. The owner corrects it. For #2 and #10, a mechanic does too.
+5. Add at least one of your own photos, with permission.
+6. Publish in both languages, link to and from the matching vehicle, finance or service page, and show the author and the date.
+7. Review every 6 months, or when a rule changes.
+
+**Technical note:** the website has no `/guides` pages yet. They need new addresses in the app, the address checker, the sitemap and the tests. That is a separate piece of work and needs approval.
+
+## 6. Next content steps
+
+1. The owner confirms: opening hours, district and pin code, towns served, brands, village pickup and valuation, lender partners.
+2. After go-live, and with approval for the `/guides` pages: publish #2, then #3, then #6.
 3. Add real photos of the showroom and service centre, and of recent deliveries (with customer permission).
-4. Ask real customers for reviews on Google Business Profile and on the website.
+4. Ask every customer for an honest review (`OFF_PAGE_SEO_STRATEGY.md` section 4).

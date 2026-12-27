@@ -45,7 +45,9 @@
     "sameAs": [
       "https://www.instagram.com/lovewanshi_enterprises"
     ],
-    "areaServed": "Madhya Pradesh"
+    "areaServed": "Madhya Pradesh",
+    "about": "LOVEWANSHI ENTERPRISES AND AUTO DEALER is a vehicle dealer on Main Pachore Road, Bawdikheda, Madhya Pradesh. It sells new and used tractors, cars, pickups, JCB and construction equipment, harvesters and matadors, runs a vehicle service centre, takes spare-parts enquiries, and helps customers enquire about vehicle finance and gold loans with banks and finance companies. LOVEWANSHI is not a bank or lender.",
+    "aboutHi": "लववंशी एंटरप्राइजेज एंड ऑटो डीलर मेन पचोर रोड, बावड़ीखेड़ा, मध्य प्रदेश में वाहन डीलर है। यहाँ नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी और कंस्ट्रक्शन उपकरण, हार्वेस्टर और मेटाडोर बिकते हैं, वाहनों का सर्विस सेंटर है, स्पेयर पार्ट्स की पूछताछ ली जाती है, और बैंकों व फाइनेंस कंपनियों से वाहन लोन और गोल्ड लोन की पूछताछ में मदद की जाती है। लववंशी बैंक या लेंडर नहीं है।"
   },
   "routes": {
     "/": {

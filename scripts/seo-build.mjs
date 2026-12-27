@@ -18,6 +18,7 @@ import { VEHICLE_CATEGORIES, categoryFor, inCategory, photoSrcSet, vehiclePath }
 import { makeVehicleImages } from './vehicle-images.mjs';
 import { FINANCE_PAGES, FINANCE_STEPS } from '../src/lib/finance-pages.js';
 import { FAQ_FOR_PAGE, FAQ_GROUPS } from '../src/lib/faqs.js';
+import { categoryLinks, relatedLinks, serviceNameHi } from '../src/lib/related-links.js';
 
 const SEO = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8'));
 const SITE = SEO.site.url;
@@ -43,33 +44,32 @@ const S = SEO.site;
 
 // ---------------------------------------------------------------- the plain-HTML page summary
 const NAV = {
-  en: [['/inventory', 'Vehicles for sale'], ['/finance', 'Vehicle finance'], ['/service', 'Service centre'], ['/parts', 'Spare parts'], ['/gold-loan', 'Gold loan'], ['/finance-partners', 'Banks & finance companies'], ['/reviews', 'Reviews'], ['/contact', 'Contact']],
-  hi: [['/inventory', 'बिक्री के लिए वाहन'], ['/finance', 'वाहन लोन'], ['/service', 'सर्विस सेंटर'], ['/parts', 'स्पेयर पार्ट्स'], ['/gold-loan', 'गोल्ड लोन'], ['/finance-partners', 'बैंक और फाइनेंस कंपनियाँ'], ['/reviews', 'समीक्षाएँ'], ['/contact', 'संपर्क']],
+  en: [['/inventory', 'Vehicles for sale'], ['/finance', 'Vehicle finance'], ['/service', 'Service centre'], ['/parts', 'Spare parts'], ['/gold-loan', 'Gold loan'], ['/faq', 'FAQ'], ['/reviews', 'Reviews'], ['/contact', 'Contact']],
+  hi: [['/inventory', 'बिक्री के लिए वाहन'], ['/finance', 'वाहन लोन'], ['/service', 'सर्विस सेंटर'], ['/parts', 'स्पेयर पार्ट्स'], ['/gold-loan', 'गोल्ड लोन'], ['/faq', 'अक्सर पूछे जाने वाले प्रश्न'], ['/reviews', 'समीक्षाएँ'], ['/contact', 'संपर्क']],
 };
-const ABOUT = {
-  en: `${NAME} is a vehicle dealer on ${S.street}, ${S.locality}, ${S.region}. New and used tractors, cars, pickups, JCB and construction equipment, harvesters and matadors; vehicle finance assistance through banks and finance companies; a vehicle service centre, spare parts and gold-loan assistance.`,
-  hi: `${NAME_HI} — ${S.streetHi}, ${S.localityHi}, ${S.regionHi} में वाहन डीलर। नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी, हार्वेस्टर और मेटाडोर; बैंकों और फाइनेंस कंपनियों के माध्यम से वाहन लोन सहायता; सर्विस सेंटर, स्पेयर पार्ट्स और गोल्ड लोन सहायता।`,
-};
+// who LOVEWANSHI is and what it does: the same text as the business data on the home page (seo-routes.json "about")
+const ABOUT = { en: S.about, hi: S.aboutHi };
 const L = {
   en: { addr: 'Address', phone: 'Phone / WhatsApp', hours: 'Opening hours', home: 'Home', loading: 'The full page is loading…', hoursText: S.hoursText, address: `${S.street}, ${S.locality}, ${S.region}, India` },
   hi: { addr: 'पता', phone: 'फ़ोन / व्हाट्सऐप', hours: 'खुलने का समय', home: 'होम', loading: 'पूरा पेज लोड हो रहा है…', hoursText: S.hoursTextHi, address: `${S.streetHi}, ${S.localityHi}, ${S.regionHi}, भारत` },
 };
-function summary({ lang, h1, description, facts = [], crumbs, links = [], faq = [], hero }) {
+function summary({ lang, h1, description, facts = [], crumbs, links = [], faq = [], related = [], hero }) {
   const t = L[lang]; const p = (x) => (lang === 'hi' ? hiPath(x) : x);
   const tel = S.phone.replace(/\s+/g, '');
   const crumbHtml = crumbs?.length ? `<nav aria-label="Breadcrumb"><a href="${p('/')}">${t.home}</a>${crumbs.map(([n, href]) => ` › ${href ? `<a href="${esc(p(href))}">${esc(n)}</a>` : esc(n)}`).join('')}</nav>` : '';
   const factHtml = (facts?.length ? `<ul>${facts.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul>` : '')
     + (links?.length ? `<ul>${links.map(([label, href]) => `<li><a href="${esc(href)}">${esc(label)}</a></li>`).join('')}</ul>` : '')
     // questions and answers (src/lib/faqs.js) in the page's language
-    + (faq?.length ? FAQ_GROUPS.filter((g) => faq.includes(g.id)).map((g) => `<h2>${esc(lang === 'hi' ? g.hi : g.en)}</h2><dl>${g.items.map((it) => { const [q, a] = lang === 'hi' ? it.hi : it.en; return `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`; }).join('')}</dl>`).join('') : '');
+    + (faq?.length ? FAQ_GROUPS.filter((g) => faq.includes(g.id)).map((g) => `<h2>${esc(lang === 'hi' ? g.hi : g.en)}</h2><dl>${g.items.map((it) => { const [q, a] = lang === 'hi' ? it.hi : it.en; return `<dt>${esc(q)}</dt><dd>${esc(a)}${(it.links ?? []).map(([to, en, hiLabel]) => ` <a href="${esc(p(to))}">${esc(lang === 'hi' ? hiLabel : en)}</a>`).join('')}</dd>`; }).join('')}</dl>`).join('') : '');
+  const linkNav = (label, list) => (list.length ? `\n        <nav aria-label="${label}"><b>${label}:</b> ${list.map(([to, en, hiLabel]) => `<a href="${esc(p(to))}">${esc(lang === 'hi' ? hiLabel : en)}</a>`).join(' · ')}</nav>` : '');
   return `<div class="seo-static">
       <header><a href="${p('/')}" class="seo-brand">${esc(lang === 'hi' ? NAME_HI : NAME)}</a></header>
       <main>${crumbHtml}${hero ? heroHtml(hero) : ''}
         <h1>${esc(h1)}</h1>
-        <p>${esc(description)}</p>${factHtml}
+        <p>${esc(description)}</p>${factHtml}${linkNav(lang === 'hi' ? 'संबंधित पेज' : 'Related pages', related)}
         <p>${esc(ABOUT[lang])}</p>
         <address><b>${t.addr}:</b> ${esc(t.address)}<br><b>${t.phone}:</b> <a href="tel:${esc(tel)}">${esc(S.phone)}</a> · <a href="https://wa.me/${esc(S.whatsapp)}">WhatsApp</a> · <a href="mailto:${esc(S.email)}">${esc(S.email)}</a>${S.hoursConfirmed ? `<br><b>${t.hours}:</b> ${esc(t.hoursText)}` : ''}</address>
-        <nav aria-label="Website">${NAV[lang].map(([href, label]) => `<a href="${p(href)}">${esc(label)}</a>`).join(' · ')}</nav>
+        <nav aria-label="Website">${NAV[lang].map(([href, label]) => `<a href="${p(href)}">${esc(label)}</a>`).join(' · ')}</nav>${linkNav(lang === 'hi' ? 'वाहन के प्रकार' : 'Vehicle types', categoryLinks())}
         <p class="seo-loading">${t.loading}</p>
       </main>
     </div>`;
@@ -156,7 +156,7 @@ function page({ path, title, description, image, noindex, jsonLd, hi, h1, facts,
     if (ld && !noindex) html = html.replace('</head>', `    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n  </head>`);
     if (!noindex) {
       html = html.replace('</head>', `    ${STATIC_CSS}\n  </head>`)
-        .replace('<div id="root"></div>', `<div id="root">${summary({ lang, h1: (inHi ? hi.h1 : h1) || (inHi ? hi.title : title), description: dRaw, facts: inHi ? hi.facts : facts, crumbs: inHi ? hi.crumbs : crumbs, links: inHi ? hi.links : links, faq, hero })}</div>`);
+        .replace('<div id="root"></div>', `<div id="root">${summary({ lang, h1: (inHi ? hi.h1 : h1) || (inHi ? hi.title : title), description: dRaw, facts: inHi ? hi.facts : facts, crumbs: inHi ? hi.crumbs : crumbs, links: inHi ? hi.links : links, faq, hero, related: relatedLinks(path, boot?.[0]) })}</div>`);
     }
     if (boot?.length && !noindex) html = html.replace('</body>', `  ${bootScript(boot, path.startsWith('/vehicle/'))}\n  </body>`);
     const code = ROUTE_SRC(path) ? routeCode(ROUTE_SRC(path)) : [];
@@ -317,10 +317,10 @@ for (const c of categories) {
   // a very short text in the catalogue (e.g. "Tractors service") is replaced by a useful description
   const own = c.description || c.tagline || '';
   const desc = own.length >= 70 ? own.slice(0, 300) : `Servicing and repairs for ${c.name.toLowerCase()} at the LOVEWANSHI service centre, Bawdikheda (MP): periodic service, repairs and spare parts. Book online and track your booking.`;
-  const crumbs = [['Service centre', '/service'], [c.name]]; const crumbsHi = [['सर्विस सेंटर', '/service'], [c.name]];
+  const crumbs = [['Service centre', '/service'], [c.name]]; const nameHi = serviceNameHi(c.slug, c.name); const crumbsHi = [['सर्विस सेंटर', '/service'], [nameHi]];
   page({ path: `/service/${c.slug}`, image: c.image_url, title: `${c.name} Service & Repair`, h1: `${c.name} service & repair`, description: desc, crumbs,
-    hi: { title: `${c.name} सर्विस और रिपेयर`, h1: `${c.name} सर्विस और रिपेयर`, description: `लववंशी सर्विस सेंटर, बावड़ीखेड़ा (म.प्र.) में ${c.name} की सर्विस और रिपेयर बुक करें। साफ़ अनुमान, असली पार्ट्स और स्टेटस ट्रैकिंग।`, crumbs: crumbsHi },
-    jsonLd: graph(`/service/${c.slug}`, `${c.name} service & repair`, desc, crumbs, { image: c.image_url, hiTitle: `${c.name} सर्विस और रिपेयर`, hiCrumbs: crumbsHi, service: { name: `${c.name} service and repair`, serviceType: 'Vehicle servicing and repair' } }) });
+    hi: { title: `${nameHi} सर्विस और रिपेयर`, h1: `${nameHi} सर्विस और रिपेयर`, description: `लववंशी सर्विस सेंटर, बावड़ीखेड़ा (म.प्र.) में ${nameHi} की सर्विस और रिपेयर: नियमित सर्विस, रिपेयर और स्पेयर पार्ट्स। ऑनलाइन बुक करें और अपनी बुकिंग ट्रैक करें।`, crumbs: crumbsHi },
+    jsonLd: graph(`/service/${c.slug}`, `${c.name} service & repair`, desc, crumbs, { image: c.image_url, hiTitle: `${nameHi} सर्विस और रिपेयर`, hiCrumbs: crumbsHi, service: { name: `${c.name} service and repair`, serviceType: 'Vehicle servicing and repair' } }) });
   written++;
 }
 for (const p of parts) {

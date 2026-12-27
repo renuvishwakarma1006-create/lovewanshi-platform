@@ -3,6 +3,8 @@ import { useSeo, usePageLd } from '@/lib/seo';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck, Calculator, ChevronRight, PackageSearch } from 'lucide-react';
 import { Field, Select } from '@/components/ui';
+import { RelatedLinks } from '@/components/site/RelatedLinks';
+import { serviceNameHi } from '@/lib/related-links.js';
 import {
   BreakdownTable, EmptyBlock, ErrorBlock, LoadingBlock, PackageCard, PartCard, RequestPartModal, SectionHead, ServiceCard,
 } from '@/components/service/ServiceUi';
@@ -20,11 +22,12 @@ export default function ServiceCategory() {
   const [request, setRequest] = useState<{ open: boolean; part: SparePart | null }>({ open: false, part: null });
 
   const category = cat?.categories.find((c) => c.slug === slug && c.published);
+  const nameHi = category ? serviceNameHi(category.slug, category.name) : '';
   // a very short text in the catalogue (e.g. "Tractors service") is replaced by a useful description
   const seoDesc = category ? ((category.description || category.tagline || '').length >= 70 ? (category.description || category.tagline)!.slice(0, 300)
     : `Servicing and repairs for ${category.name.toLowerCase()} at the LOVEWANSHI service centre, Bawdikheda (MP): periodic service, repairs and spare parts. Book online and track your booking.`) : '';
   const seoLd = usePageLd(category ? { path: `/service/${category.slug}`, title: `${category.name} service & repair`, description: seoDesc, image: category.image_url,
-    crumbs: [['Service centre', '/service'], [category.name]], hiCrumbs: [['सर्विस सेंटर', '/service'], [category.name]], hiTitle: `${category.name} सर्विस और रिपेयर`,
+    crumbs: [['Service centre', '/service'], [category.name]], hiCrumbs: [['सर्विस सेंटर', '/service'], [nameHi]], hiTitle: `${nameHi} सर्विस और रिपेयर`,
     service: { name: `${category.name} service and repair`, serviceType: 'Vehicle servicing and repair' } } : null);
   useSeo({
     skip: !category,
@@ -32,7 +35,7 @@ export default function ServiceCategory() {
     description: seoDesc,
     path: `/service/${slug}`,
     image: category?.image_url ?? null,
-    hi: category ? { title: `${category.name} सर्विस और रिपेयर`, description: `लववंशी सर्विस सेंटर, बावड़ीखेड़ा (म.प्र.) में ${category.name} की सर्विस और रिपेयर बुक करें। साफ़ अनुमान, असली पार्ट्स और स्टेटस ट्रैकिंग।` } : null,
+    hi: category ? { title: `${nameHi} सर्विस और रिपेयर`, description: `लववंशी सर्विस सेंटर, बावड़ीखेड़ा (म.प्र.) में ${nameHi} की सर्विस और रिपेयर: नियमित सर्विस, रिपेयर और स्पेयर पार्ट्स। ऑनलाइन बुक करें और अपनी बुकिंग ट्रैक करें।` } : null,
     jsonLd: seoLd,
   });
   const brands = useMemo(() => (cat && category ? brandsFor(cat, category.id).filter((b) => b.published) : []), [cat, category]);
@@ -170,6 +173,7 @@ export default function ServiceCategory() {
           <Link to="/service" className="mt-4 flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"><ArrowLeft size={14} />All vehicle categories</Link>
         </aside>
       </div>
+      <RelatedLinks path={`/service/${category.slug}`} />
       <RequestPartModal key={`${brandId}-${modelId}`} open={request.open} onClose={() => setRequest({ open: false, part: null })} part={request.part}
         prefill={{ category: category.slug, brand: brand?.name, model: model?.name }} />
     </>

@@ -16,6 +16,7 @@ export function businessNode(site) {
     '@id': `${site.url}/#business`,
     name: site.name,
     alternateName: [site.short, site.nameHi],
+    ...(site.about ? { description: site.about } : {}),
     url: `${site.url}/`,
     logo: { '@type': 'ImageObject', url: `${site.url}/brand/icon-512.png`, width: 512, height: 512 },
     image: `${site.url}${site.image}`,

@@ -1047,3 +1047,96 @@ The LCP gain comes partly from showing the main photo in the plain HTML. The pho
 - Stage H was not started.
 - No deploy, merge, DNS or database change.
 - The sitemap function is still not deployed (planned for go-live).
+
+---
+
+## Stage H: Off-page SEO and AI search (completed 27 December 2026, awaiting approval)
+
+Work is on the `seo-enterprise` branch only. Nothing was merged or deployed. No listing, account, form or message was created outside the website. No database, DNS, sign-in, data-loading or image change.
+
+### 1. Work completed
+
+| Area | Result |
+|---|---|
+| Business information check | `OFF_PAGE_SEO_STRATEGY.md` section 1 |
+| Google Business Profile checklist, English and Hindi descriptions, categories | Section 2 |
+| Directory plan with priority, cost and risk | Section 3 |
+| Review collection process and message | Section 4 |
+| Backlink opportunities and what to refuse | Section 5 |
+| Publishing plan for the 10 guides | `CONTENT_STRATEGY.md` section 5 |
+| AI search improvements | On the website (section 4 below) |
+| `LOCAL_SEO_STRATEGY.md` | Corrected: look for an existing profile first; use the signboard name; no lender or loan-agency category |
+
+### 2. Local SEO opportunities
+
+1. **A Google profile may already exist.** Search results show "LOVEWANSHI ENTERPRISES BAWDIKHEDA" on a third-party list, with a rating of 4 from 4 reviews and several categories that do not fit (vehicle examination office, insurance agency, financial institution). We saw only the search-result text, so this is **not confirmed**. The owner should search Google Maps and claim it, not create a second one.
+2. **The location is ambiguous.** Several villages in Madhya Pradesh are called Bawdikheda. District, tehsil and pin code are needed.
+3. **The town list in the enquiry forms may be wrong.** Betul, Multai, Chhindwara and the others are far from the Rajgarh–Pachore area. Not changed.
+4. **Opening hours still differ** between the Contact page and the footer.
+
+### 3. Backlink opportunities and risks
+
+- **Best:** claimed listings with the same details, a confirmed lender's dealer list, real suppliers, farmer events, trade association membership.
+- **Risky:** paid plans on JustDial and IndiaMART (sales calls, unrelated leads), and TractorJunction's broker terms (read them first).
+- **Refuse:** link packages, private blog networks, automated submissions, paid guest posts, bulk link exchanges.
+- **Finance directories:** skipped. They would make LOVEWANSHI look like a lender.
+- **Not verified:** dealer listings on OLX, CarDekho, CarTrade, Truck Junction, Infra Junction, Sulekha and Apple; Bing Places availability in India; and the dealer registration costs of the tractor sites.
+
+### 4. AI search improvements (on the branch)
+
+| Change | File |
+|---|---|
+| One verified business description, English and Hindi, used in the plain HTML of every page and in the home page's business data. The Hindi text had left out construction equipment; the two now match | `seo-routes.json`, `seo-schema.js`, `seo-build.mjs` |
+| New FAQ topic "About LOVEWANSHI", 3 questions: who we are, vehicle finance compared with gold loan, official website and contacts. FAQ total: 26 | `faqs.js`; shown on `/faq` and `/contact` |
+| Vehicle, finance, gold-loan and service pages link to each other in the plain HTML, in both languages | new `related-links.js`, `seo-build.mjs` |
+| Service pages had no visible link to the matching vehicles or loan help. A small "Vehicles and finance help" row was added at the bottom | new `RelatedLinks.tsx`, `ServiceHome.tsx`, `ServiceCategory.tsx` |
+| FAQ answers now show their links in the plain HTML, as they already did on the visible page | `seo-build.mjs` |
+| The plain-HTML menu links to `/faq` and the six vehicle types. The link to `/finance-partners` was removed from it, because that page is hidden from Google | `seo-build.mjs` |
+| Hindi service pages: the Hindi description promised "genuine parts" and "clear estimates", which the English did not and nobody has confirmed. Both now say the same. Vehicle names are now in Hindi | `ServiceCategory.tsx`, `seo-build.mjs` |
+
+**Visible changes are limited to** the new link row on the service pages, and the three new questions on `/faq` and `/contact`.
+
+No `llms.txt` or "AI markup" was added: Google says neither is needed. Being mentioned in AI answers cannot be promised.
+
+### 5. Content publishing recommendations
+
+- **Can be written now, with the owner's check:** #2 used tractor checklist, #3 used car checklist, #6 loan documents (general), #1 new or used tractor (general), and #4 how a finance enquiry works (low priority; mostly covered already).
+- **Must wait for facts:** #5, #7, #8, #9 and #10.
+- Nothing was published. The website needs new `/guides` addresses first, which is separate work needing approval.
+
+### 6. Tests
+
+| Check | Result |
+|---|---|
+| Production build and build checker | ✅ |
+| TypeScript | ✅ no errors |
+| SEO suite | ✅ **369/369** (6 new: business description on all 62 indexable pages, English and Hindi agree, business data, topic links, no unverified claims in the plain text, no special AI file) |
+| Browser smoke test | ✅ 36/36 on the build and 36/36 on the dev server |
+| Changed pages: 8 addresses × phone and desktop | ✅ one main heading each, no sideways scrolling, no page errors, layout shift 0.023 or less |
+| Phone layout, 3 phones × 10 pages | ✅ 30/30 |
+| Lighthouse | SEO 100 on `/service`, `/service/tractors`, `/contact` and `/faq`. Accessibility 100, except `/service` 96 (gold step numbers, known since Stage G) |
+
+Loading speed was not measured again in this stage.
+
+### 7. Unresolved questions and problems found
+
+**For the owner**
+1. Does a Google profile exist, and who controls it?
+2. District, tehsil, pin code, map position, opening hours, towns served.
+3. Main part of sales (tractors, cars or equipment), for the Google category.
+4. Confirmed lenders and any authorised dealerships.
+5. **The GitHub repository is public** and was a top search result for the business name. Making it private is recommended, after checking that Vercel and the tests still work. Not changed.
+
+**Found, not changed**
+1. **The live website still shows old claims** ("10,000+", "100% Genuine", "Quick Approval", "Certified", "leading banks") until this branch goes live. This is what Google and AI tools read today.
+2. **Unknown file addresses** (for example `/anything.txt`) answer "200 OK" with the app page instead of 404. The address checker skips addresses that look like files. Low impact; suggested for Stage I.
+3. **Desktop header at 1280 px wide:** "Home" overlaps the logo by about 40 px. The live site does the same. It is fine at 1366 px and wider.
+4. **Hindi service pages** still have some English text, such as "Book an appointment".
+5. The website's review pop-up can appear after an enquiry, not only after a completed sale.
+6. "Main pachore Road" in the business settings has a small "p".
+7. Still open from earlier stages: the tractor listing says "Certified", the footer's "About" link opens Reviews, the gold-loan consent proposal, and the sitemap function to deploy at go-live.
+
+### 8. Not done
+
+- Stage I was not started.
+- No merge, deployment, external submission, contact, or database or DNS change.

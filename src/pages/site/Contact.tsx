@@ -28,7 +28,7 @@ export default function Contact() {
           <div className="space-y-4">
             {/* gives the page a proper heading order (h1 → h2 → card titles) for screen readers and search engines */}
             <h2 className="sr-only">Contact details</h2>
-            {[[MapPin, 'Showroom address', state.settings.address], [Phone, 'Phone / WhatsApp', state.settings.phone], [Mail, 'Email', state.settings.email], [Clock, 'Hours', 'Mon – Sat, 9:00 AM – 7:30 PM · Sun, 10:00 AM – 2:00 PM']].map(([I, h, d]) => {
+            {[[MapPin, 'Showroom address', state.settings.address], [Phone, 'Phone / WhatsApp', state.settings.phone], [Mail, 'Email', state.settings.email], [Clock, 'Hours', 'Mon–Sat 9:00 AM – 7:30 PM']].map(([I, h, d]) => {
               const Icon = I as typeof MapPin;
               return <div key={h as string} data-m="up" className="card flex gap-4 p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-navy-900 text-gold-300"><Icon size={18} /></span><div className="min-w-0"><p className="text-xs font-semibold text-ink-faint">{h as string}</p><p className="mt-1 font-medium [overflow-wrap:anywhere]">{d as string}</p></div></div>;
             })}

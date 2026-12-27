@@ -13,7 +13,7 @@ Every step outside the website needs the owner. Steps marked **Approval** must n
 | District, tehsil, pin code | Not shown | Not recorded | Several villages in Madhya Pradesh are called Bawdikheda | **Owner must confirm** (section 7) |
 | Phone / WhatsApp | +91 7697272905 | Same | The last digits match in the scraped list | None |
 | Email, website | lovewanshienterprises@gmail.com, www.lovewanshienterprises.com | Same email | Not checked | None |
-| Opening hours | Contact page: Mon–Sat 9:00–7:30 and Sun 10:00–2:00. Footer: Mon–Sat only | Not recorded | Not checked | **Owner must confirm.** Do not enter hours on any listing before that |
+| Opening hours | Mon–Sat 9:00 AM – 7:30 PM (everywhere on the website) | Not recorded | Not checked | Confirmed by the owner on 27 December 2026. Use these on every listing |
 | Social | Instagram only. Facebook, YouTube and LinkedIn icons say "coming soon" | – | Instagram did not appear in our searches | Owner checks that the Instagram bio has the same name, address, phone and website |
 | Services | Sales, service centre, parts enquiries, finance and gold-loan enquiry help | – | The scraped list shows "vehicle examination office", "auto tag agency", "insurance agency" and "financial institution" | If a Google profile has these categories, remove the ones that are not true |
 
@@ -40,7 +40,7 @@ A third-party data site, [rentechdigital.com](https://rentechdigital.com/smartsc
 | 3 | Other categories | As few as describe the business (below) | Owner decides |
 | 4 | Address and pin | Same as the website, plus the confirmed pin code; pin on the showroom door | Needs district and pin code |
 | 5 | Service area | Only places really served | Needs confirmation |
-| 6 | Hours, holiday hours | The real hours | Needs confirmation |
+| 6 | Hours, holiday hours | Mon–Sat 9:00 AM – 7:30 PM | Confirmed; holiday hours still needed |
 | 7 | Phone and website | +91 7697272905 and https://www.lovewanshienterprises.com | Ready (website after go-live) |
 | 8 | Appointment link | https://www.lovewanshienterprises.com/service/book | Ready after go-live |
 | 9 | Description | Text below | Ready |
@@ -150,7 +150,7 @@ Google's [own guide](https://developers.google.com/search/docs/fundamentals/ai-o
 
 1. Does a Google profile exist, and who controls it?
 2. District, tehsil, pin code and exact map position.
-3. Opening hours, including Sunday.
+3. Holiday opening hours (the weekly hours are confirmed: Mon–Sat 9:00 AM – 7:30 PM).
 4. Name exactly as on the signboard and bills.
 5. Largest part of sales: tractors, cars or equipment?
 6. Towns really served. The enquiry forms offer Betul, Multai, Amla, Chhindwara, Harda, Itarsi, Narmadapuram, Sarni and Pandhurna. The places we found on or near a Pachore road are in Rajgarh district, a different part of the state. Is the town list right?

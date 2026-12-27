@@ -18,6 +18,8 @@ import { readdirSync } from 'node:fs';
 
 const BASE = (process.env.BASE_URL || 'http://localhost:4173').replace(/\/$/, '');
 const SITE = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8')).site.url;
+const SITE_INFO = JSON.parse(readFileSync('src/lib/seo-routes.json', 'utf8')).site;
+const HOURS_OK = SITE_INFO.hoursConfirmed === true;
 const results = [];
 const check = (ok, name, extra = '') => { results.push({ ok, name }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !extra ? '' : `  → ${extra}`}`); };
 const get = async (p) => { const r = await fetch(BASE + p, { redirect: 'manual' }); return { status: r.status, headers: r.headers, html: r.status < 300 ? await r.text() : '' }; };
@@ -129,9 +131,9 @@ for (const p of [...PAGES, ...PAGES.map((x) => (x === '/' ? '/hi' : `/hi${x}`))]
   try { graph = JSON.parse(lds[0])['@graph'] ?? []; } catch { ok = false; }
   const types = graph.map((n) => n['@type']);
   check(ok && types.some((t) => /Page$/.test(t)), `${p}: one valid JSON-LD block with a page node (${types.join(', ')})`);
-  check(!/aggregateRating|"review"|openingHours/i.test(lds[0] ?? ''), `${p}: no ratings, reviews or unconfirmed opening hours in structured data`);
+  check(!/aggregateRating|"review"/i.test(lds[0] ?? '') && (HOURS_OK || !/openingHours/.test(lds[0] ?? '')), `${p}: no ratings, reviews or unconfirmed opening hours in structured data`);
   if (p !== '/' && p !== '/hi') check(types.includes('BreadcrumbList'), `${p}: breadcrumb data`);
-  check(!/Opening hours|खुलने का समय/.test(html), `${p}: unconfirmed opening hours not in the page summary`);
+  check(HOURS_OK ? html.includes(p === '/hi' || p.startsWith('/hi/') ? SITE_INFO.hoursTextHi : SITE_INFO.hoursText) : !/Opening hours|खुलने का समय/.test(html), `${p}: page summary shows the opening hours only as confirmed by the owner`);
 }
 const homeGraph = JSON.parse((await get('/')).html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
 const biz = homeGraph.find((n) => n['@type'] === 'AutoDealer');
@@ -229,7 +231,7 @@ for (const p of builtPages) {
   if (new Set(ids).size !== ids.length) ldProblems.push(`${p}: duplicate @id`);
   const json = blocks[0];
   for (const f of FORBIDDEN) if (new RegExp(`"@type":"${f}"`).test(json)) ldProblems.push(`${p}: forbidden type ${f}`);
-  if (/openingHours|"geo"|aggregateRating|"review"/.test(json)) ldProblems.push(`${p}: unconfirmed hours / coordinates / ratings`);
+  if (/"geo"|aggregateRating|"review"/.test(json) || (!HOURS_OK && /openingHours/.test(json))) ldProblems.push(`${p}: unconfirmed hours / coordinates / ratings`);
   const page = nodes.find((n) => /Page$/.test(n['@type']));
   if (!page || page.url !== url || !page.name || page.inLanguage !== (lang === 'hi' ? 'hi-IN' : 'en-IN') || page.isPartOf?.['@id'] !== `${SITE}/#website`) ldProblems.push(`${p}: page node (url/name/language/isPartOf)`);
   for (const n of nodes) {
@@ -322,7 +324,7 @@ const noAbout = indexable.filter((p) => !readBuilt(p).includes(escH(p === '/hi' 
 check(noAbout.length === 0, `identity: the business description is in the raw HTML of all ${indexable.length} indexable pages, in the page's language`, noAbout.slice(0, 4).join(', '));
 check(/is not a bank or lender/.test(site.about) && /बैंक या लेंडर नहीं/.test(site.aboutHi) && [site.street, site.locality, site.region].every((x) => site.about.includes(x)) && [site.streetHi, site.localityHi, site.regionHi].every((x) => site.aboutHi.includes(x)), 'identity: English and Hindi descriptions give the same address and both say it is not a lender');
 const homeBiz = JSON.parse(readBuilt('/').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((n) => n['@type'] === 'AutoDealer');
-check(homeBiz?.description === site.about && !homeBiz.aggregateRating && !homeBiz.openingHoursSpecification && !homeBiz.geo, 'identity: structured data uses the same description; no ratings, unconfirmed hours or coordinates');
+check(homeBiz?.description === site.about && !homeBiz.aggregateRating && (site.hoursConfirmed ? JSON.stringify(homeBiz.openingHoursSpecification?.map((h) => [h.dayOfWeek, h.opens, h.closes])) === JSON.stringify(site.hours.map((h) => [h.days, h.opens, h.closes])) : !homeBiz.openingHoursSpecification) && !homeBiz.geo, 'identity: structured data uses the same description; no ratings or coordinates, and only confirmed opening hours');
 const missingRel = [];
 for (const p of builtPages.filter((x) => !/^\/hi(\/|$)/.test(x) && !x.startsWith('/vehicle/'))) for (const [to, en] of relatedLinks(p)) {
   if (!readBuilt(p).includes(`<a href="${to}">${escH(en)}</a>`)) missingRel.push(`${p} → ${to}`);

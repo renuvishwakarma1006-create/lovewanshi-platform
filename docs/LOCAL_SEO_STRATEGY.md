@@ -25,7 +25,7 @@ This is published as `AutoDealer` structured data on the home page and as the pl
 
 | Item | What we found | What is needed |
 |---|---|---|
-| **Opening hours** | The Contact page shows "Mon–Sat 9:00 AM – 7:30 PM · Sun 10:00 AM – 2:00 PM". The footer shows only "Mon–Sat 9:00 AM – 7:30 PM", with no Sunday | The real hours, including Sunday and holidays. Then set `hoursConfirmed: true` in `src/lib/seo-routes.json` and make the footer match |
+| **Opening hours** | **Confirmed by the owner (27 December 2026): Mon–Sat 9:00 AM – 7:30 PM.** Same on the footer, Home, Contact and in the search data | Holiday hours, when there are any |
 | **Towns served** | The enquiry forms offer these customer locations: Bawdikheda, Betul, Multai, Amla, Chhindwara, Harda, Itarsi, Narmadapuram, Sarni, Pandhurna. Nothing confirms that the business serves them, and the forms are where customers say where *they* are, not where the business operates. Most of these towns are far from the Rajgarh–Pachore area, so the list itself may be wrong | The towns from which customers genuinely come and that the business serves (delivery, service visits, finance). Only those can get a mention or a location page |
 | **Pin code, tehsil and district** | Not in the business settings. Several villages in Madhya Pradesh are called Bawdikheda (for example in Rajgarh and Mandsaur districts), so the village name alone is ambiguous | Pin code, tehsil and district, for the address in Google Business Profile and the search data |
 | **Map position** | Not supplied | The exact pin from Google Maps, once the Business Profile is verified. It can then be added to the search data |

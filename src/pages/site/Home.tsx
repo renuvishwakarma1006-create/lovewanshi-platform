@@ -327,7 +327,7 @@ export default function Home() {
           <Reveal>
             <h2 className="m-dash text-3xl sm:text-4xl">{t('sec.visit')}</h2>
             <div className="mt-6 space-y-4" data-m="list">
-              {[[MapPin, state.settings.address], [Phone, state.settings.phone], [Clock, 'Mon – Sat 9:00 AM – 7:30 PM · Sun 10:00 AM – 2:00 PM']].map(([I, d], i) => {
+              {[[MapPin, state.settings.address], [Phone, state.settings.phone], [Clock, 'Mon–Sat 9:00 AM – 7:30 PM']].map(([I, d], i) => {
                 const Icon = I as typeof MapPin;
                 return <p key={i} className="flex items-start gap-3 text-base text-ink"><Icon size={20} className="mt-0.5 shrink-0 text-gold-700" strokeWidth={1.75} /><span>{d as string}</span></p>;
               })}

@@ -78,9 +78,11 @@ try {
   await page.evaluate(() => localStorage.setItem('lw.lang', 'en'));
 
   // a page file that cannot be downloaded: a message with a way on, never an empty page or an endless reload; the next page works
-  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  blocking = true; let loads = 0; page.on('load', () => { loads++; });
+  // (withheld before the home page opens, because the website now fetches the pages people open most ahead of time)
+  blocking = true;
   await page.route(/\/(assets\/Contact-[^/]*\.js|src\/pages\/site\/Contact\.tsx)/, (r) => r.fulfill({ status: 404, body: 'x' }));
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  let loads = 0; page.on('load', () => { loads++; });
   await page.locator('header a[href="/contact"]').first().click();
   await page.getByText('This page did not load').waitFor({ timeout: 15000 }).catch(() => undefined);
   check(/This page did not load/.test(await page.innerText('body')) && loads <= 2, `a missing page file shows a message (${loads} automatic reload)`);

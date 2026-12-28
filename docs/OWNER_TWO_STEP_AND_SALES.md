@@ -1,6 +1,6 @@
 # Two-step login for the owner, and the sales list
 
-**Status, 28 December 2026:** built and tested with invented data. **Nothing has been applied to the live database, and no live Edge Function was changed.** Each step below needs the owner's approval.
+**Status, 28 December 2026:** live. Both database files are applied, `staff-admin` and `whatsapp` are updated, and the website is published. The table below is kept as a record of what each part needed.
 
 ## 1. What each part needs
 

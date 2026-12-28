@@ -134,6 +134,9 @@ Run in reverse order: `…27`, `…26`, `…25`, `…24`, `…23`, `…22`, `…
 | `…27` | Yes | Brings weaker rules back |
 | `…28` | 0 | 0 | Same. Accounts with two-step login count only after the code |
 | `…29` | 0 | 1 new, on the new table | Sales list: only the owner |
+| `…30` | 0 | 0 | Eight new, empty columns (customer details, promised date) and four functions. See `OFFICE_FEATURES.md` |
+
+`…28` and `…29` were applied to the live database on 28 December 2026. `…20` to `…27` and `…30` are not applied.
 
 A rollback brings the original problem back. Use it only if something important stops working.
 

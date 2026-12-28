@@ -45,11 +45,17 @@ export function prefetch(address: string): Promise<unknown> {
   return load().catch(() => { asked.delete(load); });
 }
 
+/** A dashboard opened by its address or reloaded: its frame and page are fetched together with the login check, not after it. */
+export function startWith(path: string) {
+  if (/^\/app\//.test(path)) { void layout().catch(() => undefined); void prefetch(path); }
+}
+
 const idle = (fn: () => void) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 2000));
 let warmed = '';
 /** One page after the other, so nothing the visitor is waiting for gets slower. */
 export function warmUp(path: string) {
   const role = /^\/app\/(\w+)/.exec(path)?.[1];
+  if (/^\/(login|staff-login)/.test(path) && !saving()) idle(() => void layout().catch(() => undefined)); // the next thing after signing in
   const area = role ?? 'site';
   if (warmed === area || saving()) return;
   warmed = area;

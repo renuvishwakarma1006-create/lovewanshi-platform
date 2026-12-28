@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import './styles/index.css';
 import './styles/motion.css';
 import { startMotion } from './motion/motion';
-import { watchLinks } from './lib/prefetch';
+import { startWith, watchLinks } from './lib/prefetch';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppStoreProvider } from './store/AppStore';
@@ -14,6 +14,7 @@ try { ['lw.mode', 'lw.demo.state.v4', 'lw.demo.state.v3', 'lw.demo.state.v2', 'l
 
 startMotion();
 watchLinks();
+startWith(window.location.pathname);
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <I18nProvider>

@@ -84,7 +84,7 @@ function WalkInModal({ onClose }: { onClose: () => void }) {
         <Part>What they promised</Part>
         <Field label="Date they said they will come, decide or pay (optional)" className="sm:col-span-2" hint={promisedOn ? undefined : 'Choosing a date also switches on a reminder for that day'}>
           <Input type="date" value={promisedOn} min={today} onChange={(e) => { const x = e.target.value; setPromisedOn(x); if (x) setRemind((r) => ({ ...r, on: true, date: x })); }} /></Field>
-        <div className="sm:col-span-2"><Toggle checked={remind.on} onChange={(on) => setRemind((r) => ({ ...r, on, date: r.date || promisedOn }))} label="Set a reminder" /> <span className="ml-2 align-middle text-sm font-medium">Set a reminder</span></div>
+        <div className="flex items-center gap-3 sm:col-span-2"><Toggle checked={remind.on} onChange={(on) => setRemind((r) => ({ ...r, on, date: r.date || promisedOn }))} label="Set a reminder" /><span className="text-sm font-medium">Set a reminder</span></div>
         {remind.on && <>
           <Field label="Reminder date" error={more.date} required><Input type="date" value={remind.date} min={today} invalid={!!more.date} onChange={(e) => { setRemind({ ...remind, date: e.target.value }); setMore((s) => ({ ...s, date: undefined })); }} /></Field>
           <Field label="Reminder time"><Input type="time" value={remind.time} onChange={(e) => setRemind({ ...remind, time: e.target.value })} /></Field>

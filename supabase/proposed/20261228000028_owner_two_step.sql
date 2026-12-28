@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Guide: docs/OWNER_TWO_STEP_AND_SALES.md
+-- APPLIED to the live database on 28 December 2026. Guide: docs/OWNER_TWO_STEP_AND_SALES.md
 --
 -- Two-step login, checked by the database.
 --

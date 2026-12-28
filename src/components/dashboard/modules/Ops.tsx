@@ -158,7 +158,7 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
           <tbody>
             {list.slice(0, limit).map((c) => (
               <tr key={c.id}>
-                <td><div className="flex items-center gap-2.5"><Avatar name={c.name} size={32} /><div><p className="font-medium">{c.name}</p>{c.fatherName && <p className="text-xs text-ink-soft">{`Father: ${c.fatherName}`}</p>}<p className="text-xs text-ink-faint">{c.phone}</p></div></div></td>
+                <td><div className="flex items-center gap-2.5"><Avatar name={c.name} size={32} /><div><p className="font-medium">{c.name}</p>{c.fatherName && <p className="text-xs text-ink-soft">{`Father: ${c.fatherName}`}</p>}<p className="whitespace-nowrap text-xs text-ink-faint">{c.phone}</p></div></div></td>
                 <td>{fullAddress(c) ? <span className="block max-w-[240px] text-sm" data-no-translate>{fullAddress(c)}</span> : c.location}</td>
                 <td className="capitalize">{c.interest}</td>
                 <td><Badge className="capitalize">{c.source}</Badge></td>

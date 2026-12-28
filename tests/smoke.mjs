@@ -20,7 +20,8 @@ const GUARDED = [['/app/owner', '/staff-login'], ['/app/manager', '/staff-login'
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
 const errors = [];
-page.on('pageerror', (e) => errors.push(`${page.url()} :: ${e.message}`));
+let blocking = false; // true while a page file is withheld on purpose (the development server reports that as a page error)
+page.on('pageerror', (e) => { if (!(blocking && /dynamically imported module.*Contact/.test(e.message))) errors.push(`${page.url()} :: ${e.message}`); });
 try {
   for (const p of PUBLIC_PAGES) {
     await page.goto(BASE + p, { waitUntil: 'networkidle' });
@@ -78,15 +79,16 @@ try {
 
   // a page file that cannot be downloaded: a message with a way on, never an empty page or an endless reload; the next page works
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-  let loads = 0; page.on('load', () => { loads++; });
-  await page.route(/assets\/Contact-.*\.js/, (r) => r.fulfill({ status: 404, body: 'x' }));
+  blocking = true; let loads = 0; page.on('load', () => { loads++; });
+  await page.route(/\/(assets\/Contact-[^/]*\.js|src\/pages\/site\/Contact\.tsx)/, (r) => r.fulfill({ status: 404, body: 'x' }));
   await page.locator('header a[href="/contact"]').first().click();
   await page.getByText('This page did not load').waitFor({ timeout: 15000 }).catch(() => undefined);
   check(/This page did not load/.test(await page.innerText('body')) && loads <= 2, `a missing page file shows a message (${loads} automatic reload)`);
   await page.locator('header a[href="/inventory"]').first().click();
   await page.waitForTimeout(1500);
   check(!/This page did not load/.test(await page.innerText('body')), 'the next page opens normally after that');
-  await page.unroute(/assets\/Contact-.*\.js/);
+  blocking = false;
+  await page.unroute(/\/(assets\/Contact-[^/]*\.js|src\/pages\/site\/Contact\.tsx)/);
 
   check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
 } finally {

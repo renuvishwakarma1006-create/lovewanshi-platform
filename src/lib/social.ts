@@ -1,4 +1,4 @@
-/** Official social profiles. Leave a link empty to show the icon as "coming soon". */
+/** Official social profiles. An icon appears in the footer only when its link is filled in. */
 export const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/lovewanshi_enterprises',
   instagramHandle: '@lovewanshi_enterprises',

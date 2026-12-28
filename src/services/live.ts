@@ -7,9 +7,9 @@ import { supabase } from '@/lib/supabase';
 import { guarded } from '@/lib/formPass';
 import { GOLD_CONSENT_TEXT, PRIVACY_VERSION } from '@/lib/privacy';
 import { trackLead, trackReview, type LeadForm } from '@/lib/track';
-import { lastMonths } from '@/lib/date';
+import { lastMonths, monthKey, now, toInputDate } from '@/lib/date';
 import type {
-  ActivityLog, AppNotification, Bank, Customer, DailyActivity, Employee, Enquiry, EnquiryStatus, FinanceApplication, FinanceStatus,
+  ActivityLog, AppNotification, Bank, Customer, DailyActivity, Employee, Enquiry, EnquiryStatus, FinanceApplication, FinanceLead, FinanceStatus,
   FollowUp, GoldLead, Interaction, Manager, MonthlyMetrics, Review, Role, ServiceRequest, Session, Vehicle,
 } from '@/types';
 
@@ -51,19 +51,55 @@ const mapManager = (r: Row): Manager => ({ id: r.id, name: r.name, phone: r.phon
 const fmt10 = (p: string) => (p && p.length === 10 ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : p);
 const mapCustomer = (r: Row): Customer => ({ id: r.id, name: r.name, phone: fmt10(r.phone), email: r.email ?? undefined, location: r.location, joinedAt: r.joined_at, source: r.source, status: r.status, employeeId: r.employee_id ?? '', interest: r.interest });
 
-function metricsFor(rows: Row[]): MonthlyMetrics[] {
+/** Steps of the older finance applications, in the words of the current finance enquiries. */
+const FIN_STATUS_NOW: Record<string, string> = { submitted: 'new', 'documents-required': 'documents-pending', completed: 'disbursed' };
+
+/** The records an employee's figures are counted from. */
+interface Work { enquiries: Row[]; followUps: Row[]; finance: FinanceLead[]; services: Row[] }
+const worked = (e: Row) => e.status !== 'new';
+const OPEN = ['contacted', 'negotiation', 'pending'];
+/** A follow-up has no "completed on" date: it counts on the day it was due, or today when it was completed early. */
+const doneAt = (f: Row) => { const d = new Date(f.due_at); return d > now() ? now() : d; };
+
+/**
+ * Six months of figures for one employee. Calls come from the monthly table (filled by "Log call"); everything else is
+ * counted from the enquiries, follow-ups, finance enquiries and bookings assigned to them, by the month each was received.
+ * A larger figure already stored in the monthly table is kept.
+ */
+function metricsFor(rows: Row[], w: Work): MonthlyMetrics[] {
   return lastMonths(6).map((month) => {
     const r = rows.find((x) => String(x.month).startsWith(month));
+    const inMonth = (iso: string | Date) => monthKey(new Date(iso)) === month;
+    const enq = w.enquiries.filter((e) => inMonth(e.created_at));
+    const most = (stored: number | undefined, counted: number) => Math.max(stored ?? 0, counted);
     return {
       month, totalCalls: r?.total_calls ?? 0, successfulCalls: r?.successful_calls ?? 0, unansweredCalls: r?.unanswered_calls ?? 0,
-      newEnquiries: r?.new_enquiries ?? 0, enquiriesHandled: r?.enquiries_handled ?? 0, enquiriesConverted: r?.enquiries_converted ?? 0,
-      pendingCases: r?.pending_cases ?? 0, followUpsCompleted: r?.follow_ups_completed ?? 0, financeLeads: r?.finance_leads ?? 0, serviceLeads: r?.service_leads ?? 0,
+      newEnquiries: most(r?.new_enquiries, enq.length), enquiriesHandled: most(r?.enquiries_handled, enq.filter(worked).length), enquiriesConverted: most(r?.enquiries_converted, enq.filter((e) => e.status === 'converted').length),
+      pendingCases: most(r?.pending_cases, enq.filter((e) => OPEN.includes(e.status)).length), followUpsCompleted: most(r?.follow_ups_completed, w.followUps.filter((f) => f.status === 'completed' && inMonth(doneAt(f))).length),
+      financeLeads: most(r?.finance_leads, w.finance.filter((f) => inMonth(f.createdAt)).length), serviceLeads: most(r?.service_leads, w.services.filter((s) => inMonth(s.created_at)).length),
     };
   });
 }
-const mapEmployee = (r: Row, metrics: Row[]): Employee => ({
+/** The daily work log: stored rows (calls), completed with the enquiries received and follow-ups done on each of the last 30 days. */
+function dailyFor(stored: DailyActivity[], employeeId: string, w: Work): DailyActivity[] {
+  const byDay = new Map(stored.map((d) => [d.date.slice(0, 10), { ...d }]));
+  const from = now(); from.setDate(from.getDate() - 30);
+  const count = (at: string | Date, key: 'enquiries' | 'followUps', seen: Record<string, number>) => {
+    if (new Date(at) < from) return;
+    const day = toInputDate(new Date(at).toISOString());
+    const row = byDay.get(day) ?? { date: `${day}T10:00:00`, employeeId, calls: 0, connected: 0, enquiries: 0, followUps: 0, visits: 0 };
+    seen[day] = (seen[day] ?? 0) + 1;
+    row[key] = Math.max(row[key], seen[day]);
+    byDay.set(day, row);
+  };
+  const seenE: Record<string, number> = {}; const seenF: Record<string, number> = {};
+  w.enquiries.forEach((e) => count(e.created_at, 'enquiries', seenE));
+  w.followUps.filter((f) => f.status === 'completed').forEach((f) => count(doneAt(f), 'followUps', seenF));
+  return [...byDay.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+const mapEmployee = (r: Row, metrics: Row[], w: Work): Employee => ({
   id: r.id, code: r.code, name: r.name, managerId: r.manager_id, location: r.location, phone: r.phone, email: r.email ?? '', status: r.status,
-  joinedAt: r.joined_at, hue: r.hue, designation: r.designation, metrics: metricsFor(metrics.filter((m) => m.employee_id === r.id)),
+  joinedAt: r.joined_at, hue: r.hue, designation: r.designation, metrics: metricsFor(metrics.filter((m) => m.employee_id === r.id), w),
 });
 
 /**
@@ -110,14 +146,14 @@ export function sessionFromProfile(p: Profile, method: Session['method']): Sessi
 
 export interface ScopedData {
   customers: Customer[]; managers: Manager[]; employees: Employee[]; enquiries: Enquiry[]; followUps: FollowUp[]; interactions: Interaction[];
-  financeApps: FinanceApplication[]; serviceRequests: ServiceRequest[]; goldLeads: GoldLead[]; notifications: AppNotification[]; activity: ActivityLog[];
+  financeApps: FinanceApplication[]; financeLeads: FinanceLead[]; serviceRequests: ServiceRequest[]; goldLeads: GoldLead[]; notifications: AppNotification[]; activity: ActivityLog[];
   dailyActivity: DailyActivity[]; business: { month: string; revenue: number; unitsSold: number }[]; saved: string[];
 }
 
 /** Everything the signed-in role may see (RLS decides). Tables the role can't read simply come back empty. */
 export async function fetchScoped(): Promise<ScopedData> {
   const all = <T extends Row>(q: PromiseLike<{ data: T[] | null; error: unknown }>) => Promise.resolve(q).then((r) => r.data ?? []);
-  const [cust, mgr, emp, met, enq, fu, notes, inter, fin, docs, hist, fnotes, srv, gold, nts, act, daily, biz, saved] = await Promise.all([
+  const [cust, mgr, emp, met, enq, fu, notes, inter, fin, docs, hist, fnotes, srv, gold, nts, act, daily, biz, saved, finEnq, finAsg] = await Promise.all([
     all(supabase.from('customers').select('*').order('joined_at', { ascending: false })),
     all(supabase.from('managers').select('*').order('name')),
     all(supabase.from('employees').select('*').order('code')),
@@ -137,12 +173,26 @@ export async function fetchScoped(): Promise<ScopedData> {
     all(supabase.from('employee_daily_activity').select('*').order('day', { ascending: false }).limit(1000)),
     all(supabase.from('business_monthly').select('*').order('month')),
     all(supabase.from('saved_vehicles').select('vehicle_id')),
+    all(supabase.from('finance_enquiries').select('id, ref, customer_id, employee_id, status, loan_amount, created_at').order('created_at', { ascending: false }).limit(3000)),
+    all(supabase.from('finance_enquiry_assignments').select('enquiry_id, partner_id, active')),
   ]);
   const custById = new Map(cust.map((c) => [c.id, c]));
+  // the current finance enquiries and the older applications, as one list for counts and reports
+  const financeLeads: FinanceLead[] = [
+    ...finEnq.map((f) => ({ id: f.ref ?? f.id, customerId: f.customer_id, employeeId: f.employee_id ?? '', partnerIds: finAsg.filter((a) => a.enquiry_id === f.id && a.active).map((a) => a.partner_id as string),
+      status: f.status, loanAmount: Number(f.loan_amount) || 0, createdAt: f.created_at })),
+    ...fin.map((f) => ({ id: f.ref ?? f.id, customerId: f.customer_id, employeeId: f.employee_id ?? '', partnerIds: f.bank_id ? [f.bank_id as string] : [],
+      status: FIN_STATUS_NOW[f.status as string] ?? f.status, loanAmount: Number(f.loan_amount) || 0, createdAt: f.applied_at })),
+  ];
+  const workOf = (id: string): Work => ({ enquiries: enq.filter((e) => e.employee_id === id), followUps: fu.filter((f) => f.employee_id === id),
+    finance: financeLeads.filter((f) => f.employeeId === id), services: srv.filter((s) => s.employee_id === id) });
+  const work = new Map(emp.map((e) => [e.id as string, workOf(e.id)]));
+  const dailyRows: DailyActivity[] = daily.map((d) => ({ date: `${d.day}T10:00:00`, employeeId: d.employee_id, calls: d.calls, connected: d.connected, enquiries: d.enquiries, followUps: d.follow_ups, visits: d.visits }));
   return {
     customers: cust.map(mapCustomer),
     managers: mgr.map(mapManager),
-    employees: emp.map((e) => mapEmployee(e, met)),
+    employees: emp.map((e) => mapEmployee(e, met, work.get(e.id)!)),
+    financeLeads,
     enquiries: enq.map((e) => ({
       id: remember(e), customerId: e.customer_id, customerName: custById.get(e.customer_id)?.name ?? 'Customer', phone: fmt10(custById.get(e.customer_id)?.phone ?? ''),
       vehicleId: e.vehicle_id ?? undefined, category: e.category, type: e.type, source: e.source, status: e.status, managerId: e.manager_id ?? '',
@@ -176,7 +226,7 @@ export async function fetchScoped(): Promise<ScopedData> {
     })),
     notifications: nts.map((n) => ({ id: n.id, role: n.recipient_role, userId: n.recipient_id ?? undefined, title: n.title, body: n.body, kind: n.kind, at: n.created_at, read: n.read, link: n.link ?? undefined })),
     activity: act.map((a) => ({ id: a.id, actor: a.actor, role: a.actor_role, action: a.action, target: a.target, at: a.created_at })),
-    dailyActivity: daily.map((d) => ({ date: `${d.day}T10:00:00`, employeeId: d.employee_id, calls: d.calls, connected: d.connected, enquiries: d.enquiries, followUps: d.follow_ups, visits: d.visits })),
+    dailyActivity: emp.flatMap((e) => dailyFor(dailyRows.filter((d) => d.employeeId === e.id), e.id, work.get(e.id)!)),
     business: biz.map((b) => ({ month: String(b.month).slice(0, 7), revenue: Number(b.revenue), unitsSold: b.units_sold })),
     saved: saved.map((s) => s.vehicle_id),
   };
@@ -214,6 +264,25 @@ export const api = {
   update: async (table: string, id: string, patch: Row, key = 'id') => { check(await supabase.from(table).update(patch).eq(key, rowId(id))); },
   insert: async (table: string, row: Row | Row[]) => { check(await supabase.from(table).insert(row)); },
   remove: async (table: string, match: Row) => { check(await supabase.from(table).delete().match(match)); },
+  /** Adds a sale to the month's totals. The old figures must still be the same, so two sales saved together are never lost. */
+  addToMonth: async (month: string, amount: number, units: number) => {
+    for (let i = 0; i < 4; i++) {
+      const cur = check(await supabase.from('business_monthly').select('revenue, units_sold').eq('month', `${month}-01`).maybeSingle()) as Row | null;
+      if (!cur) {
+        const r = await supabase.from('business_monthly').insert({ month: `${month}-01`, revenue: amount, units_sold: units });
+        if (!r.error) return;
+        if (r.error.code !== '23505') throw new Error(r.error.message); // 23505: another sale opened this month just now
+      } else {
+        const done = check(await supabase.from('business_monthly').update({ revenue: Number(cur.revenue) + amount, units_sold: cur.units_sold + units })
+          .eq('month', `${month}-01`).eq('revenue', cur.revenue).eq('units_sold', cur.units_sold).select('month')) as Row[] | null;
+        if (done?.length) return;
+      }
+    }
+    throw new Error('The monthly total could not be saved. Please try again.');
+  },
+  setMonth: async (month: string, revenue: number, units: number) => { check(await supabase.from('business_monthly').upsert({ month: `${month}-01`, revenue, units_sold: units }, { onConflict: 'month' })); },
+  /** The customer with this mobile number, if the signed-in person may see them. */
+  customerByPhone: async (phone: string) => check(await supabase.from('customers').select('id, name, employee_id').eq('phone', digits(phone)).maybeSingle()) as Row | null,
   insertReturning: async (table: string, row: Row) => check(await supabase.from(table).insert(row).select().single()) as Row,
 
   setEnquiryStatus: (ref: string, status: EnquiryStatus) => api.update('enquiries', ref, { status }),

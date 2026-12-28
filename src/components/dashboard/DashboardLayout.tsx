@@ -98,7 +98,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
     followups: scope.followUps.filter((f) => f.status !== 'completed' && new Date(f.dueAt) <= new Date(now().getTime() + 864e5 * 0.6)).length,
     newEnquiries: scope.enquiries.filter((e) => e.status === 'new').length,
     pendingReviews: state.reviews.filter((r) => r.status === 'pending').length,
-    newApps: scope.financeApps.filter((f) => f.status === 'submitted').length,
+    newApps: scope.financeLeads.filter((f) => f.status === 'new').length,
   };
   const who = scope.session;
   const { box, bar } = useGlide<HTMLElement>(useLocation().pathname, 'y');

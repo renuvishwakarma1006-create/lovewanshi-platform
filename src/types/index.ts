@@ -61,6 +61,17 @@ export interface MonthlyMetrics {
   serviceLeads: number;
 }
 
+/** One finance enquiry, whichever list it is stored in (the current finance enquiries or the older applications), for counts and reports. */
+export interface FinanceLead {
+  id: string;
+  customerId: string;
+  employeeId: string;
+  partnerIds: string[];
+  status: string; // a status id from ENQUIRY_STATUSES (src/services/financePartners.ts)
+  loanAmount: number;
+  createdAt: string;
+}
+
 export interface Employee {
   id: string;
   code: string;

@@ -10,12 +10,15 @@ import { Toaster } from '@/components/ui';
 import type { Role } from '@/types';
 import { initialAuthUrl, supabase } from '@/lib/supabase';
 import Home from '@/pages/site/Home';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 const Inventory = lazy(() => import('@/pages/site/Inventory'));
 const VehicleDetail = lazy(() => import('@/pages/site/VehicleDetail'));
 const VehicleCategory = lazy(() => import('@/pages/site/VehicleCategory'));
 const FinanceTopic = lazy(() => import('@/pages/site/FinanceTopic'));
 const Faq = lazy(() => import('@/pages/site/Faq'));
+const About = lazy(() => import('@/pages/site/About'));
+const Terms = lazy(() => import('@/pages/site/Terms'));
 const Finance = lazy(() => import('@/pages/site/Finance'));
 const ServiceHome = lazy(() => import('@/pages/site/service/ServiceHome'));
 const ServiceCategory = lazy(() => import('@/pages/site/service/ServiceCategory'));
@@ -82,10 +85,11 @@ function Loading() {
   // full height, so the footer does not jump down when the page arrives (layout shift)
   return <div className="flex min-h-screen items-center justify-center text-ink-faint" role="status" aria-label="Loading"><RoadLoader wide /></div>;
 }
-const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loading />}>{children}</Suspense>;
+/** A page that is still loading shows the loader; one that cannot be shown gives a message (a new address starts afresh). */
+const S = ({ children }: { children: ReactNode }) => <ErrorBoundary at={useLocation().pathname}><Suspense fallback={<Loading />}>{children}</Suspense></ErrorBoundary>;
 /** Dashboards load only when someone opens one, keeping the public website quick. */
 const DashboardLayoutLazy = lazy(() => import('@/components/dashboard/DashboardLayout').then((m) => ({ default: m.DashboardLayout })));
-const DashboardLayout = ({ role }: { role: Role }) => <S><DashboardLayoutLazy role={role} /></S>;
+const DashboardLayout = ({ role }: { role: Role }) => <ErrorBoundary full><Suspense fallback={<Loading />}><DashboardLayoutLazy role={role} /></Suspense></ErrorBoundary>;
 
 /**
  * Keeps the language and the address in step: a /hi/… address always shows Hindi, and a visitor who chose
@@ -138,6 +142,8 @@ const siteRoutes = (
     <Route path="reviews" element={<S><Reviews /></S>} />
     <Route path="contact" element={<S><Contact /></S>} />
     <Route path="faq" element={<S><Faq /></S>} />
+    <Route path="about" element={<S><About /></S>} />
+    <Route path="terms" element={<S><Terms /></S>} />
     <Route path="*" element={<NotFound />} />
   </>
 );

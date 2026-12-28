@@ -15,6 +15,7 @@ import { EmptyState, Modal, SearchBox, Select } from '@/components/ui';
 import { FinanceForm } from '@/components/shared/Forms';
 import { cn, inr } from '@/lib/format';
 import type { Vehicle, VehicleCategory } from '@/types';
+import { firstOwner } from '@/lib/owners';
 
 const CAT_IMG: Record<VehicleCategory, string> = { car: 'cars', tractor: 'tractor', pickup: 'pickup', matador: 'matador', jcb: 'jcb', harvester: 'harvester' };
 const LAKH = 100000;
@@ -157,7 +158,7 @@ export default function Inventory() {
       year: (v: Vehicle) => !year || v.year >= year,
       price: (v: Vehicle) => v.price >= pmin && (!pmax || v.price <= pmax),
       emi: (v: Vehicle) => !emiMax || estEmi(v) <= emiMax,
-      owner1: (v: Vehicle) => !owner1 || v.owners <= 1,
+      owner1: (v: Vehicle) => !owner1 || firstOwner(v),
       fin: (v: Vehicle) => !fin || v.financeAvailable,
       ready: (v: Vehicle) => !ready || v.status === 'available',
     };

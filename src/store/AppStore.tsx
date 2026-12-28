@@ -6,14 +6,14 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type {
-  ActivityLog, AppNotification, Bank, Customer, DailyActivity, Employee, Enquiry, EnquiryStatus, FinanceApplication, FinanceStatus, FollowUp,
-  GoldLead, Interaction, Manager, Review, Role, ServiceRequest, Session, Vehicle,
+  ActivityLog, AppNotification, Bank, Customer, DailyActivity, Employee, Enquiry, EnquiryStatus, EnquiryType, FinanceApplication, FinanceLead, FinanceStatus, FollowUp,
+  GoldLead, Interaction, LeadSource, Manager, Review, Role, ServiceRequest, Session, Vehicle, VehicleCategory,
 } from '@/types';
 import { publicError } from '@/lib/errors';
-import { now } from '@/lib/date';
+import { fmtDate, now } from '@/lib/date';
 import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
 import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile } from '@/services/live';
-import { uid } from '@/lib/format';
+import { inr, uid } from '@/lib/format';
 
 export interface DataState {
   vehicles: Vehicle[];
@@ -27,6 +27,8 @@ export interface DataState {
   followUps: FollowUp[];
   interactions: Interaction[];
   financeApps: FinanceApplication[];
+  /** every finance enquiry (current and older lists) in one short form, for counts and reports */
+  financeLeads: FinanceLead[];
   serviceRequests: ServiceRequest[];
   goldLeads: GoldLead[];
   reviews: Review[];
@@ -42,7 +44,7 @@ const SAVED_KEY = 'lw.live.saved';
 /** Empty until the database answers; business details come from the settings table. */
 const emptyState = (): DataState => ({
   vehicles: [], banks: [], dailyActivity: [], business: [], customers: [], managers: [], employees: [], enquiries: [], followUps: [],
-  interactions: [], financeApps: [], serviceRequests: [], goldLeads: [], reviews: [], notifications: [], activity: [],
+  interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], reviews: [], notifications: [], activity: [],
   saved: (() => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; } })(),
   session: null,
   settings: { businessName: 'Lovewanshi Enterprises and Auto Dealer', phone: '', whatsapp: '', email: '', address: '', autoAssign: true, reviewInvites: true, overdueAlerts: true },
@@ -52,6 +54,11 @@ export interface Toast { id: string; text: string; kind: 'success' | 'info' | 'e
 export interface ReviewInvite { topic: Review['topic']; reason: string }
 
 type NewEnquiry = Pick<Enquiry, 'customerName' | 'phone' | 'type' | 'message'> & Partial<Pick<Enquiry, 'vehicleId' | 'category' | 'location' | 'budget' | 'source'>>;
+
+export interface WalkIn {
+  name: string; phone: string; location: string; source: LeadSource; type: EnquiryType; category: VehicleCategory; message: string;
+  vehicleId?: string; budget?: number; employeeId?: string;
+}
 
 function toVehicleRow(v: Partial<Vehicle>) {
   const m: Record<string, string> = { brand: 'brand', model: 'model', category: 'category', condition: 'condition', year: 'year', price: 'price', location: 'location', fuel: 'fuel', power: 'power', transmission: 'transmission', usage: 'usage', owners: 'owners', color: 'color', specs: 'specs', description: 'description', featured: 'featured', financeAvailable: 'finance_available', status: 'status', photos: 'photo_urls' };
@@ -132,6 +139,68 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       const ref = await api.submitEnquiry({ name: e.customerName, phone: e.phone, type: e.type, message: e.message, vehicleId: e.vehicleId, location: e.location, budget: e.budget });
       await reload();
       return ref;
+    },
+    /**
+     * A customer who visited, phoned or wrote directly: staff save the person (or find them by mobile number) and what they
+     * asked for. Uses the tables and permissions staff already have; throws a sentence for the form when it cannot be saved.
+     */
+    async addWalkIn(w: WalkIn): Promise<void> {
+      const s = get();
+      const phone = w.phone.replace(/\D/g, '').slice(-10);
+      let found = await api.customerByPhone(phone);
+      const employeeId = w.employeeId || (found?.employee_id as string | undefined) || '';
+      const emp = s.employees.find((e) => e.id === employeeId);
+      const vehicle = s.vehicles.find((v) => v.id === w.vehicleId);
+      if (!found) {
+        // the id is made here: the database does not have to show the new row back to the person saving it
+        found = { id: crypto.randomUUID(), name: w.name.trim() };
+        try {
+          await api.insert('customers', { id: found.id, name: w.name.trim(), phone, location: w.location, source: w.source, status: 'lead', employee_id: employeeId || null, interest: vehicle?.category ?? (w.type === 'purchase' || w.type === 'sell' || w.type === 'general' ? w.category : w.type) });
+        } catch (e) {
+          if (/duplicate key/i.test((e as Error).message)) throw new Error('This mobile number already belongs to a customer another colleague looks after. Ask the owner or your manager to assign them to you.');
+          throw new Error(errText(e));
+        }
+      }
+      try {
+        await api.insert('enquiries', { customer_id: found.id, vehicle_id: vehicle?.id ?? null, category: vehicle?.category ?? w.category, type: w.type, source: w.source, employee_id: employeeId || null, manager_id: emp?.managerId || null,
+          location: w.location, budget: w.budget ?? null, message: w.message.trim() });
+      } catch (e) { throw new Error(errText(e)); }
+      // the visit is saved now; the history, the log and the message to the employee must not turn it into an error
+      await interaction(found.id, w.source === 'walk-in' ? 'visit' : w.source === 'phone' ? 'call' : w.source === 'whatsapp' ? 'whatsapp' : 'enquiry', w.message.trim()).catch(() => undefined);
+      if (employeeId && employeeId !== s.session?.userId) await api.insert('notifications', { recipient_role: 'employee', recipient_id: employeeId, title: 'New enquiry assigned', body: `${found.name} assigned to you.`, kind: 'enquiry', link: '/app/employee/enquiries' }).catch(() => undefined);
+      await api.log(me(), myRole(), 'added a customer enquiry for', found.name);
+      toast('Customer enquiry saved');
+      await reload();
+    },
+    /**
+     * Owner: a completed sale. Marks the vehicle as sold, adds the price to that month's total and notes it on the buyer.
+     * Nothing about the buyer goes into the public vehicle record.
+     */
+    async recordSale(x: { vehicleId?: string; title: string; price: number; date: string; customerId?: string; closeEnquiries: boolean }): Promise<void> {
+      const s = get();
+      try {
+        // the total first: if this fails, nothing else has changed and the owner can simply try again
+        await api.addToMonth(x.date.slice(0, 7), x.price, 1);
+      } catch (e) { throw new Error(errText(e)); }
+      const missed: string[] = [];
+      const step = async (label: string, fn: () => Promise<unknown>) => { try { await fn(); } catch { missed.push(label); } };
+      if (x.vehicleId) await step('vehicle status', () => api.update('vehicles', x.vehicleId!, { status: 'sold' }));
+      if (x.customerId) {
+        await step('customer status', () => api.update('customers', x.customerId!, { status: 'customer' }));
+        await step('customer history', () => interaction(x.customerId!, 'note', `Bought ${x.title} on ${fmtDate(x.date)}`, x.price));
+        if (x.closeEnquiries && x.vehicleId) for (const e of s.enquiries.filter((q) => q.customerId === x.customerId && q.vehicleId === x.vehicleId && !['converted', 'lost'].includes(q.status))) await step(`enquiry ${e.id}`, () => api.setEnquiryStatus(e.id, 'converted'));
+      }
+      await api.log(me(), myRole(), 'recorded the sale of', `${x.title} (${inr(x.price)})`);
+      if (missed.length) toast(`The sale is in the monthly total, but this was not updated: ${missed.join(', ')}. Please change it by hand.`, 'error');
+      else toast('Sale recorded');
+      await reload();
+    },
+    /** Owner: enter or correct one month's sales total. */
+    async setMonthlySales(month: string, revenue: number, units: number): Promise<void> {
+      try { await api.setMonth(month, revenue, units); } catch (e) { throw new Error(errText(e)); }
+      await api.log(me(), myRole(), 'updated the sales total for', month);
+      toast('Monthly figures saved');
+      await reload();
     },
     updateEnquiryStatus(id: string, status: EnquiryStatus) {
       const enq = get().enquiries.find((e) => e.id === id);
@@ -392,7 +461,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setPublicReady(true);
       const profile = await fetchProfile();
       if (!profile) {
-        setState((s) => ({ ...s, session: null, customers: [], managers: [], employees: [], enquiries: [], followUps: [], interactions: [], financeApps: [], serviceRequests: [], goldLeads: [], notifications: [], activity: [], dailyActivity: [], business: [] }));
+        setState((s) => ({ ...s, session: null, customers: [], managers: [], employees: [], enquiries: [], followUps: [], interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], notifications: [], activity: [], dailyActivity: [], business: [] }));
         return;
       }
       const { data } = await supabase.auth.getUser();

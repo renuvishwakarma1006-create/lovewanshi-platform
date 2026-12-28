@@ -14,7 +14,7 @@ const results = [];
 const check = (ok, name) => { results.push({ ok, name }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); };
 const path = (page) => new URL(page.url()).pathname;
 
-const PUBLIC_PAGES = ['/', '/inventory', '/vehicles/tractors', '/vehicles/used-cars', '/vehicles/jcb', '/finance/tractor-loan', '/finance/used-vehicle-loan', '/faq', '/finance', '/finance-partners', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', '/privacy', '/login', '/signup', '/staff-login', '/recover'];
+const PUBLIC_PAGES = ['/', '/inventory', '/vehicles/tractors', '/vehicles/used-cars', '/vehicles/jcb', '/finance/tractor-loan', '/finance/used-vehicle-loan', '/faq', '/finance', '/finance-partners', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', '/privacy', '/about', '/terms', '/login', '/signup', '/staff-login', '/recover'];
 const GUARDED = [['/app/owner', '/staff-login'], ['/app/manager', '/staff-login'], ['/app/employee', '/staff-login'], ['/app/owner/staff', '/staff-login'], ['/app/customer', '/login'], ['/app/bank', '/login']];
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -75,6 +75,18 @@ try {
   await page.waitForTimeout(1500);
   check(/[\u0900-\u097F]{3,}/.test(await page.innerText('body')), 'Hindi translation loads when Hindi is chosen');
   await page.evaluate(() => localStorage.setItem('lw.lang', 'en'));
+
+  // a page file that cannot be downloaded: a message with a way on, never an empty page or an endless reload; the next page works
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  let loads = 0; page.on('load', () => { loads++; });
+  await page.route(/assets\/Contact-.*\.js/, (r) => r.fulfill({ status: 404, body: 'x' }));
+  await page.locator('header a[href="/contact"]').first().click();
+  await page.getByText('This page did not load').waitFor({ timeout: 15000 }).catch(() => undefined);
+  check(/This page did not load/.test(await page.innerText('body')) && loads <= 2, `a missing page file shows a message (${loads} automatic reload)`);
+  await page.locator('header a[href="/inventory"]').first().click();
+  await page.waitForTimeout(1500);
+  check(!/This page did not load/.test(await page.innerText('body')), 'the next page opens normally after that');
+  await page.unroute(/assets\/Contact-.*\.js/);
 
   check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
 } finally {

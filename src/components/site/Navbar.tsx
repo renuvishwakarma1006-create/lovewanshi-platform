@@ -36,7 +36,10 @@ function useMenus(): MenuDef[] {
       { label: lang === 'hi' ? 'फाइनेंस और ईएमआई' : 'Finance & EMI planner', to: '/finance' }, { label: lang === 'hi' ? 'हमारे फाइनेंस पार्टनर' : 'Our finance partners', to: '/finance-partners' },
     ] },
     { label: t('nav.gold'), to: '/gold-loan' },
-    { label: lang === 'hi' ? 'हमारे बारे में' : 'About', to: '/reviews' },
+    { label: lang === 'hi' ? 'हमारे बारे में' : 'About', to: '/about', items: [
+      { label: lang === 'hi' ? 'हमारे बारे में' : 'About us', to: '/about' }, { label: lang === 'hi' ? 'ग्राहकों की समीक्षाएँ' : 'Customer reviews', to: '/reviews' },
+      { label: lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Common questions', to: '/faq' },
+    ] },
     { label: t('nav.contact'), to: '/contact' },
   ];
 }

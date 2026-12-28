@@ -15,6 +15,7 @@ import { fmtDate } from '@/lib/date';
 import { CATEGORIES } from '@/data/catalog';
 import { useSeo, usePageLd, SITE_URL, isHindiPath } from '@/lib/seo';
 import { categoryFor, photoSrcSet, photoVariant, vehicleIdFrom, vehiclePath } from '@/lib/vehicle-url.js';
+import { ownersLabel } from '@/lib/owners';
 import { MobileCtaBar } from '@/components/site/MobileCtaBar';
 import { financePathFor } from '@/lib/finance-pages.js';
 
@@ -202,7 +203,7 @@ export default function VehicleDetail() {
               </div>
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-soft">
                 <div className="flex items-center gap-1.5"><ShieldCheck size={16} className="shrink-0 text-emerald-700" />{v.status === 'reserved' ? 'Reserved' : 'Available'}</div>
-                <div className="flex items-center gap-1.5"><Users size={16} className="shrink-0 text-navy-700" />{v.owners === 0 ? 'First owner' : `${v.owners} owner${v.owners > 1 ? 's' : ''}`}</div>
+                {ownersLabel(v) && <div className="flex items-center gap-1.5"><Users size={16} className="shrink-0 text-navy-700" />{ownersLabel(v)}</div>}
                 <div className="flex items-center gap-1.5"><Banknote size={16} className="shrink-0 text-gold-700" />Finance help</div>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2">

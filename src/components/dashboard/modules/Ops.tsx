@@ -11,6 +11,7 @@ import { fmtDate, fmtDateTime, relTime } from '@/lib/date';
 import { cn, inr, title } from '@/lib/format';
 import { dashboardLink } from '@/lib/links';
 import { LogCallButton } from './LogCall';
+import { WalkInButton } from './WalkIn';
 
 export const SV_STATUSES: ServiceRequest['status'][] = ['requested', 'scheduled', 'in-progress', 'completed', 'cancelled'];
 export const GOLD_STATUSES: GoldLead['status'][] = ['new', 'contacted', 'referred', 'disbursed', 'closed'];
@@ -142,6 +143,7 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
         <SearchBox value={q} onChange={setQ} placeholder="Search name, phone, village…" className="sm:w-72" />
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 sm:w-44" aria-label="Status"><option value="">All statuses</option>{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</Select>
         <span className="text-xs text-ink-faint sm:ml-auto">{list.length} customers</span>
+        <WalkInButton />
       </FilterBar>
       <TableWrap>
         <table className="table-x min-w-[820px]">

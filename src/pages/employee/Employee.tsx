@@ -27,7 +27,7 @@ export function EmployeeOverview() {
   const tasks = [
     ...todayFU.map((f) => ({ id: f.id, text: `Call ${f.customerName} at ${fmtTime(f.dueAt)}`, sub: f.nextAction, done: false, kind: 'call' as const, overdue: isOverdue(f) })),
     ...newEnq.slice(0, 3).map((x) => ({ id: x.id, text: `First contact: ${x.customerName}`, sub: `${x.id} · ${x.type}`, done: false, kind: 'enquiry' as const, overdue: false })),
-    ...scope.financeApps.filter((f) => f.status === 'documents-required').slice(0, 2).map((f) => ({ id: f.id, text: `Collect documents — ${f.customerName}`, sub: `${f.id} · bank requested`, done: false, kind: 'finance' as const, overdue: false })),
+    ...scope.financeLeads.filter((f) => f.status === 'documents-pending').slice(0, 2).map((f) => ({ id: f.id, text: `Collect documents — ${state.customers.find((c) => c.id === f.customerId)?.name ?? 'Customer'}`, sub: `${f.id} · bank requested`, done: false, kind: 'finance' as const, overdue: false })),
   ];
   const [done, setDone] = useState<string[]>([]);
   return (

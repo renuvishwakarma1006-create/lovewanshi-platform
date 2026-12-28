@@ -4,6 +4,7 @@ import './styles/index.css';
 import './styles/motion.css';
 import { startMotion } from './motion/motion';
 import App from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppStoreProvider } from './store/AppStore';
 import { I18nProvider } from './i18n/I18nProvider';
 
@@ -15,7 +16,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <I18nProvider>
       <AppStoreProvider>
-        <App />
+        <ErrorBoundary full><App /></ErrorBoundary>
       </AppStoreProvider>
     </I18nProvider>
   </React.StrictMode>,

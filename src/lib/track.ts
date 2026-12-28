@@ -55,7 +55,7 @@ const allowed = () => analyticsEnabled && analyticsChoice() === 'yes';
 function block(off: boolean) { (window as unknown as Record<string, boolean>)[`ga-disable-${GA_ID}`] = off; }
 
 // ---------------------------------------------------------------- page addresses without personal data
-const PAGES = /^\/(inventory|vehicle|vehicles|finance|finance-partners|privacy|service|parts|gold-loan|reviews|contact|faq)(\/[a-z0-9-]{1,140})?$/;
+const PAGES = /^\/(inventory|vehicle|vehicles|finance|finance-partners|privacy|service|parts|gold-loan|reviews|contact|faq|about|terms)(\/[a-z0-9-]{1,140})?$/;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const categoryOf = (x?: string | null) => (x ? VEHICLE_CATEGORIES.find((c) => c.slug === x || c.category === x)?.category : undefined);
 

@@ -26,7 +26,7 @@ export function CustomerOverview() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Saved vehicles" value={saved.length} icon={<Heart size={17} />} tone="red" />
         <StatCard label="My enquiries" value={scope.enquiries.length} icon={<ClipboardList size={17} />} />
-        <StatCard label="Finance applications" value={scope.financeApps.length} icon={<FileText size={17} />} tone="gold" />
+        <StatCard label="Finance applications" value={scope.financeLeads.length} icon={<FileText size={17} />} tone="gold" />
         <StatCard label="Service requests" value={scope.serviceRequests.length} icon={<Wrench size={17} />} tone="violet" />
       </div>
       {latestApp && (

@@ -2,7 +2,8 @@
   "git": {
     "deploymentEnabled": {
       "seo-enterprise": false,
-      "ui-premium-transformation": false
+      "ui-premium-transformation": false,
+      "fix-faults": false
     }
   },
   "rewrites": [

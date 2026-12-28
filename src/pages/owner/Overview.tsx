@@ -1,12 +1,14 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, CheckCircle2, ClipboardList, Hourglass, Inbox } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ClipboardList, Hourglass, Inbox, Pencil } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Avatar, Card, EmptyState, StatCard, StatStrip, StatusBadge } from '@/components/ui';
+import { Avatar, Button, Card, EmptyState, StatCard, StatStrip, StatusBadge } from '@/components/ui';
 import { BarChart, DonutChart, HBarChart, LineChart, SERIES } from '@/components/charts';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { TodayCallout, isOverdue } from '@/components/dashboard/modules/FollowUps';
+import { MonthlySalesModal } from '@/components/dashboard/modules/Sales';
 import { CAT_LABEL, SOURCE_LABEL, countBy, enquiriesByMonth } from '@/lib/analytics';
 import { fmtTime, monthLabel, now, relTime, fmtDate } from '@/lib/date';
 import { inr, pct } from '@/lib/format';
@@ -16,6 +18,7 @@ export default function OwnerOverview() {
   const { state } = useStore();
   const nav = useNavigate();
   const { t } = useI18n();
+  const [editSales, setEditSales] = useState(false);
   const E = state.enquiries;
   const byMonth = enquiriesByMonth(E);
   const cur = byMonth[byMonth.length - 1], prev = byMonth[byMonth.length - 2];
@@ -26,7 +29,7 @@ export default function OwnerOverview() {
   const lastMonth = team[team.length - 1] ?? { month: byMonth[byMonth.length - 1].month };
   const topEmps = [...state.employees].sort((a, b) => b.metrics[b.metrics.length - 1].enquiriesConverted - a.metrics[a.metrics.length - 1].enquiriesConverted).slice(0, 8);
   const upcoming = state.followUps.filter((f) => f.status !== 'completed').sort((a, b) => a.dueAt.localeCompare(b.dueAt)).slice(0, 6);
-  const rev = state.business;
+  const rev = state.business.slice(-12);
   const revLast = rev[rev.length - 1];
   const revPrev = rev[rev.length - 2];
   const revDelta = revLast && revPrev && revPrev.revenue ? Math.round(((revLast.revenue - revPrev.revenue) / revPrev.revenue) * 100) : 0;
@@ -47,7 +50,7 @@ export default function OwnerOverview() {
           { label: 'Vehicles in stock', value: state.vehicles.filter((v) => v.status !== 'sold').length, onClick: () => nav('/app/owner/vehicles') },
           { label: 'Active managers', value: state.managers.length, onClick: () => nav('/app/owner/managers') },
           { label: 'Active employees', value: `${activeEmps.length}/${state.employees.length}`, onClick: () => nav('/app/owner/employees') },
-          { label: 'Finance applications', value: state.financeApps.length, hint: `${state.financeApps.filter((f) => f.status === 'approved' || f.status === 'completed').length} approved / completed`, onClick: () => nav('/app/owner/finance') },
+          { label: 'Finance applications', value: state.financeLeads.length, hint: `${state.financeLeads.filter((f) => f.status === 'approved' || f.status === 'disbursed').length} approved / completed`, onClick: () => nav('/app/owner/finance') },
           { label: 'Service requests', value: state.serviceRequests.length, hint: `${state.serviceRequests.filter((s) => s.status === 'requested' || s.status === 'scheduled').length} open`, onClick: () => nav('/app/owner/service') },
         ]} />
       </div>
@@ -55,9 +58,10 @@ export default function OwnerOverview() {
       <div className="mt-5"><TodayCallout followUps={state.followUps} onOpen={() => nav('/app/owner/follow-ups')} /></div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        <Card className="xl:col-span-2" title="Monthly business performance" subtitle="Sales value (₹) from monthly figures" action={revLast && <div className="text-right"><p className="font-display text-xl font-semibold">{inr(revLast.revenue, true)}</p><p className={`text-xs ${revDelta >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{revDelta >= 0 ? '▲' : '▼'} {Math.abs(revDelta)}% vs last month · {revLast.unitsSold} units</p></div>}>
+        <Card className="xl:col-span-2" title="Monthly business performance" subtitle="Sales value (₹) from monthly figures" action={revLast && <div className="text-right"><p className="font-display text-xl font-semibold">{inr(revLast.revenue, true)}</p><p className={`text-xs ${revDelta >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{revPrev ? <>{revDelta >= 0 ? '▲' : '▼'} {Math.abs(revDelta)}% vs {monthLabel(revPrev.month)} · </> : null}{revLast.unitsSold} units</p></div>}>
           {rev.length ? <BarChart labels={rev.map((r) => monthLabel(r.month))} series={[{ name: 'Sales value', values: rev.map((r) => r.revenue) }]} format={(v) => inr(v, true)} height={250} />
-            : <EmptyState title="No sales figures yet" text="Monthly sales totals will appear here once they are recorded in the business_monthly table." />}
+            : <EmptyState title="No sales figures yet" text="Record a sale on the Vehicles page, or enter a month's total here." />}
+          <div className="mt-3 flex flex-wrap justify-end gap-2"><Link to="/app/owner/vehicles?sale=1" className="btn btn-sm btn-outline">Record a sale</Link><Button size="sm" variant="outline" icon={<Pencil size={13} />} onClick={() => setEditSales(true)}>Edit monthly figures</Button></div>
         </Card>
         <Card title="Lead sources" subtitle="Where enquiries come from">
           <DonutChart data={(Object.keys(sources) as LeadSource[]).sort((a, b) => sources[b] - sources[a]).map((k) => ({ name: SOURCE_LABEL[k], value: sources[k] }))} center={<><span className="font-display text-2xl font-semibold">{E.length}</span><span className="text-xs text-ink-faint">enquiries</span></>} />
@@ -124,6 +128,7 @@ export default function OwnerOverview() {
           <Link to="/app/owner/activity" className="mt-4 flex items-center gap-1 text-xs font-semibold text-navy-700">Open activity log <ArrowUpRight size={13} /></Link>
         </Card>
       </div>
+      {editSales && <MonthlySalesModal onClose={() => setEditSales(false)} />}
     </>
   );
 }

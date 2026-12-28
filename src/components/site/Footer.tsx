@@ -20,16 +20,16 @@ export function Footer() {
     <footer className="relative overflow-hidden bg-navy-900 text-white/75">
       <div className="container-x relative grid items-center gap-8 py-12 lg:grid-cols-[auto_1fr_auto] lg:gap-16">
         <Logo dark />
-        <nav data-m="fade" className="grid grid-cols-2 gap-x-8 text-base sm:grid-cols-3 md:grid-cols-5" aria-label="Footer">
-          {[['/', t('nav.home')], ['/inventory', t('nav.inventory')], ['/service', 'Services'], ['/finance', t('nav.finance')], ['/gold-loan', 'Gold loan'], ['/parts', 'Spare parts'], ['/faq', 'FAQ'], ['/reviews', 'About'], ['/contact', t('nav.contact')], ['/privacy', 'Privacy']].map(([to, l]) => (
+        <nav data-m="fade" className="grid grid-cols-2 gap-x-8 text-base sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6" aria-label="Footer">
+          {[['/', t('nav.home')], ['/inventory', t('nav.inventory')], ['/service', 'Services'], ['/finance', t('nav.finance')], ['/gold-loan', 'Gold loan'], ['/parts', 'Spare parts'], ['/faq', 'FAQ'], ['/about', 'About'], ['/reviews', 'Reviews'], ['/contact', t('nav.contact')], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([to, l]) => (
             <Link key={to} to={to} className="foot-link flex min-h-11 items-center transition-colors hover:text-gold-300">{l}</Link>
           ))}
         </nav>
         <div className="flex gap-2">
-          {SOCIAL.map((s) => (
-            <a key={s.label} href={s.href || '#'} {...(s.href ? { target: '_blank', rel: 'noopener noreferrer', title: s.label === 'Instagram' ? `Instagram ${SOCIAL_LINKS.instagramHandle}` : s.label } : { onClick: (e: React.MouseEvent) => e.preventDefault() })}
-              aria-label={s.href ? `${s.label} — Lovewanshi Enterprises` : `${s.label} (coming soon)`}
-              className={s.href ? 'flex h-11 w-11 items-center justify-center tap rounded-md bg-white/10 text-white hover:bg-gold-300 hover:text-navy-900' : 'flex h-11 w-11 cursor-default items-center justify-center rounded-md bg-white/5 text-white/50'}>
+          {SOCIAL.filter((s) => s.href).map((s) => (
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" title={s.label === 'Instagram' ? `Instagram ${SOCIAL_LINKS.instagramHandle}` : s.label}
+              aria-label={`${s.label} — Lovewanshi Enterprises`}
+              className="flex h-11 w-11 items-center justify-center tap rounded-md bg-white/10 text-white hover:bg-gold-300 hover:text-navy-900">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={s.d} /></svg>
             </a>
           ))}

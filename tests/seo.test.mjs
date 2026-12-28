@@ -120,7 +120,7 @@ for (const p of ['/finance/', '/service/book', '/service/tractors', '/hi/service
 
 // 7. Stage C: titles unique and short enough, structured data valid and honest
 // (the lender list and lender pages are noindex while no partnership is confirmed: checked in section 9)
-const PAGES = ['/', '/inventory', '/finance', '/gold-loan', '/service', '/service/book', '/parts', '/reviews', '/contact', '/privacy', '/service/tractors', '/finance/tractor-loan', '/finance/car-loan', '/finance/jcb-loan', '/finance/used-vehicle-loan', '/vehicles/tractors'];
+const PAGES = ['/', '/inventory', '/finance', '/gold-loan', '/service', '/service/book', '/parts', '/reviews', '/contact', '/privacy', '/about', '/terms', '/service/tractors', '/finance/tractor-loan', '/finance/car-loan', '/finance/jcb-loan', '/finance/used-vehicle-loan', '/vehicles/tractors'];
 const titles = new Map();
 for (const p of [...PAGES, ...PAGES.map((x) => (x === '/' ? '/hi' : `/hi${x}`))]) {
   const { html } = await get(p);

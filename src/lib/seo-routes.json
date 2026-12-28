@@ -238,6 +238,28 @@
         "description": "आपको लववंशी खाते में लॉगिन किया जा रहा है।"
       }
     },
+    "/about": {
+      "title": "About LOVEWANSHI – Vehicle Dealer in Bawdikheda (MP)",
+      "description": "Who we are and what we do: new and used vehicles, a service centre, spare parts, and help with vehicle finance and gold-loan enquiries on Main Pachore Road, Bawdikheda.",
+      "type": "AboutPage",
+      "crumb": "About us",
+      "hi": {
+        "title": "लववंशी के बारे में – बावड़ीखेड़ा (म.प्र.) में वाहन डीलर",
+        "description": "हम कौन हैं और क्या करते हैं: नए और पुराने वाहन, सर्विस सेंटर, स्पेयर पार्ट्स, और वाहन लोन व गोल्ड लोन की पूछताछ में मदद। मेन पचोर रोड, बावड़ीखेड़ा।",
+        "crumb": "हमारे बारे में"
+      }
+    },
+    "/terms": {
+      "title": "Terms & Conditions",
+      "description": "The terms for using the LOVEWANSHI ENTERPRISES AND AUTO DEALER website: vehicle listings, enquiries, service bookings, finance help, accounts and reviews.",
+      "type": "WebPage",
+      "crumb": "Terms & conditions",
+      "hi": {
+        "title": "नियम और शर्तें",
+        "description": "लववंशी एंटरप्राइजेज एंड ऑटो डीलर की वेबसाइट के उपयोग की शर्तें: वाहन सूची, पूछताछ, सर्विस बुकिंग, लोन सहायता, खाता और समीक्षाएँ।",
+        "crumb": "नियम और शर्तें"
+      }
+    },
     "/faq": {
       "title": "FAQ – Vehicles, Finance Help, Gold Loan & Service",
       "description": "Answers about buying and selling vehicles, tractors, vehicle finance assistance, gold-loan assistance, the service centre, documents and how to contact LOVEWANSHI in Bawdikheda (MP).",

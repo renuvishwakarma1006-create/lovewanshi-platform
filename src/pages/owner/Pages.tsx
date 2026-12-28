@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { vehicleSlug } from '@/lib/vehicle-url.js';
-import { Link } from 'react-router-dom';
-import { Download, Eye, EyeOff, MessageSquareReply, Pencil, Plus, Star, Trash2, Check, Plug } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Download, Eye, EyeOff, IndianRupee, MessageSquareReply, Pencil, Plus, Star, Trash2, Check, Plug } from 'lucide-react';
 import type { Role, Vehicle, VehicleCategory } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
@@ -9,7 +9,9 @@ import { Avatar, Badge, Button, Card, Field, Input, Modal, SearchBox, Select, St
 import { BarChart, DonutChart, HBarChart, LineChart, SERIES } from '@/components/charts';
 import { EnquiriesView } from '@/components/dashboard/modules/Enquiries';
 import { FollowUpWorkspace } from '@/components/dashboard/modules/FollowUps';
-import { FIN_STATUSES } from '@/components/dashboard/modules/Finance';
+import { RecordSaleModal } from '@/components/dashboard/modules/Sales';
+import { ENQUIRY_STATUSES } from '@/services/financePartners';
+import { OWNER_CHOICES } from '@/lib/owners';
 import { CustomersView, GoldTable, NotificationsView } from '@/components/dashboard/modules/Ops';
 import { FilterBar, TableWrap } from '@/components/dashboard/modules/common';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
@@ -46,7 +48,9 @@ export function OwnerGold() {
 }
 
 // ---------------- Vehicles ----------------
-const emptyVehicle = { brand: '', model: '', category: 'tractor' as VehicleCategory, condition: 'new' as const, year: String(new Date().getFullYear()), price: '', location: 'Bawdikheda', fuel: 'Diesel', power: '', transmission: '', usage: '0 hrs', color: '#c8262c', photos: [] as string[] };
+/** The text a listing gets when none was written. */
+const autoDescription = (v: { condition: string; brand: string; model: string; year: string | number; location: string }) => `${v.condition === 'new' ? 'New' : 'Used'} ${v.brand} ${v.model}${String(v.model).includes(String(v.year)) ? '' : ` (${v.year})`} available at ${v.location}.`;
+const emptyVehicle = { brand: '', model: '', category: 'tractor' as VehicleCategory, condition: 'new' as const, year: String(new Date().getFullYear()), price: '', location: 'Bawdikheda', fuel: 'Diesel', power: '', transmission: '', usage: '0 hrs', owners: '', color: '#c8262c', photos: [] as string[] };
 export function OwnerVehicles() {
   const { state, actions } = useStore();
   const [q, setQ] = useState('');
@@ -55,6 +59,9 @@ export function OwnerVehicles() {
   const [form, setForm] = useState<typeof emptyVehicle | null>(null);
   const [editing, setEditing] = useState<Vehicle | null>(null);
   const [err, setErr] = useState<Record<string, string>>({});
+  const [params, setParams] = useSearchParams();
+  const [sale, setSale] = useState<Vehicle | 'other' | null>(params.get('sale') ? 'other' : null);
+  const closeSale = () => { setSale(null); if (params.get('sale')) setParams({}, { replace: true }); };
   const list = state.vehicles.filter((v) => (!cat || v.category === cat) && (!st || v.status === st) && (!q || `${v.brand} ${v.model}`.toLowerCase().includes(q.toLowerCase())));
   const save = () => {
     if (!form) return;
@@ -68,13 +75,21 @@ export function OwnerVehicles() {
     if (!(Number(form.price) > 0)) e.price = 'Enter a price';
     setErr(e);
     if (Object.keys(e).length) return;
-    const payload = { ...form, year: Number(form.year), price: Number(form.price), owners: form.condition === 'new' ? 0 : 1, specs: { Fuel: form.fuel, Power: form.power, Transmission: form.transmission, Usage: form.usage }, description: `${form.condition === 'new' ? 'New' : 'Used'} ${form.brand} ${form.model}${String(form.model).includes(String(form.year)) ? '' : ` (${form.year})`} available at ${form.location}.`, featured: false, financeAvailable: true, status: 'available' as const };
-    if (editing) actions.updateVehicle(editing.id, payload); else actions.addVehicle(payload);
+    // owners: shown on the website only when chosen here (specs.Owners); never filled in automatically
+    const ownersText = (form.condition as string) === 'used' ? form.owners : '';
+    const { Owners: _old, ...specsBefore } = editing?.specs ?? {}; void _old;
+    const payload = { ...form, year: Number(form.year), price: Number(form.price), owners: form.condition === 'new' ? 0 : Number(ownersText.charAt(0)) || 1,
+      specs: { ...specsBefore, Fuel: form.fuel, Power: form.power, Transmission: form.transmission, Usage: form.usage, ...(ownersText ? { Owners: ownersText } : {}) } };
+    if (editing) {
+      // an edit keeps what the form does not ask for: status, featured, finance, and a description someone wrote
+      const written = editing.description && editing.description !== autoDescription(editing) && !/^Certified pre-owned\b/i.test(editing.description);
+      actions.updateVehicle(editing.id, { ...payload, description: written ? editing.description : autoDescription(form) });
+    } else actions.addVehicle({ ...payload, description: autoDescription(form), featured: false, financeAvailable: true, status: 'available' });
     setForm(null); setEditing(null);
   };
   return (
     <>
-      <PageHeader title="Vehicles" sub={`${state.vehicles.length} vehicles · ${inr(state.vehicles.reduce((s, v) => s + v.price, 0), true)} stock value`} actions={<Button variant="gold" icon={<Plus size={15} />} onClick={() => { setEditing(null); setForm(emptyVehicle); }}>Add vehicle</Button>} />
+      <PageHeader title="Vehicles" sub={`${state.vehicles.length} vehicles · ${inr(state.vehicles.reduce((s, v) => s + v.price, 0), true)} stock value`} actions={<><Button variant="outline" icon={<IndianRupee size={15} />} onClick={() => setSale('other')}>Record a sale</Button><Button variant="gold" icon={<Plus size={15} />} onClick={() => { setEditing(null); setErr({}); setForm(emptyVehicle); }}>Add vehicle</Button></>} />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search brand or model…" className="sm:w-64" />
         <Select value={cat} onChange={(e) => setCat(e.target.value)} className="h-10 sm:w-44" aria-label="Category"><option value="">All categories</option>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.en}</option>)}</Select>
@@ -95,8 +110,9 @@ export function OwnerVehicles() {
                 <td className="tabular-nums">{state.enquiries.filter((e) => e.vehicleId === v.id).length}</td>
                 <td><Toggle checked={v.featured} onChange={(x) => actions.updateVehicle(v.id, { featured: x })} label="Featured" /></td>
                 <td><select value={v.status} onChange={(e) => actions.updateVehicle(v.id, { status: e.target.value as Vehicle['status'] })} className="h-8 rounded-md border border-line bg-white px-2.5 text-xs font-semibold" aria-label="Status"><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option></select></td>
-                <td><div className="flex gap-1">
-                  <button className="rounded-lg p-2 text-ink-faint hover:bg-brand-cream/70 hover:text-ink" aria-label="Edit" onClick={() => { setEditing(v); setForm({ brand: v.brand, model: v.model, category: v.category, condition: v.condition as 'new', year: String(v.year), price: String(v.price), location: v.location, fuel: v.fuel, power: v.power, transmission: v.transmission, usage: v.usage, color: v.color, photos: v.photos ?? [] }); }}><Pencil size={15} /></button>
+                <td><div className="flex items-center gap-1">
+                  {v.status !== 'sold' && <button className="rounded-lg p-2 text-ink-faint hover:bg-brand-cream/70 hover:text-ink" aria-label="Record sale" title="Record sale" onClick={() => setSale(v)}><IndianRupee size={15} /></button>}
+                  <button className="rounded-lg p-2 text-ink-faint hover:bg-brand-cream/70 hover:text-ink" aria-label="Edit" onClick={() => { setEditing(v); setErr({}); setForm({ brand: v.brand, model: v.model, category: v.category, condition: v.condition as 'new', year: String(v.year), price: String(v.price), location: v.location, fuel: v.fuel, power: v.power, transmission: v.transmission, usage: v.usage, owners: v.condition === 'used' ? v.specs.Owners ?? '' : '', color: v.color, photos: v.photos ?? [] }); }}><Pencil size={15} /></button>
                   <button className="rounded-lg p-2 text-ink-faint hover:bg-red-50 hover:text-red-600" aria-label="Remove" onClick={() => { if (confirm(`Remove ${v.brand} ${v.model} from inventory?`)) actions.removeVehicle(v.id); }}><Trash2 size={15} /></button>
                 </div></td>
               </tr>
@@ -118,6 +134,7 @@ export function OwnerVehicles() {
               <Field label="Power"><Input value={form.power} onChange={(e) => setForm({ ...form, power: e.target.value })} placeholder="e.g. 47 HP" /></Field>
               <Field label="Transmission"><Input value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })} /></Field>
               <Field label="Usage" hint="Hours for tractors, JCB and harvesters; km for cars and pickups"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} placeholder={['tractor', 'jcb', 'harvester'].includes(form.category) ? 'e.g. 800 hours' : 'e.g. 45,000 km'} /></Field>
+              {(form.condition as string) === 'used' && <Field label="Number of owners" hint="Shown to customers only when you choose it here"><Select value={form.owners} onChange={(e) => setForm({ ...form, owners: e.target.value })}><option value="">Not stated</option>{OWNER_CHOICES.map((o) => <option key={o} value={o}>{o}</option>)}</Select></Field>}
               {/* what customers and Google will see, so mistakes are noticed before saving */}
               <div className="rounded-xl border border-line bg-surface-muted p-3 text-xs text-ink-soft sm:col-span-2">
                 <p className="font-semibold text-ink">Your listing will show as</p>
@@ -139,6 +156,7 @@ export function OwnerVehicles() {
           </div>
         )}
       </Modal>
+      {sale && <RecordSaleModal vehicle={sale === 'other' ? undefined : sale} onClose={closeSale} />}
     </>
   );
 }
@@ -227,7 +245,8 @@ export function OwnerReports() {
   const cats = countBy(E.filter((e) => e.category !== 'other'), (e) => e.category as VehicleCategory);
   const locs = countBy(E, (e) => e.location);
   const srcs = countBy(E, (e) => e.source);
-  const fin = state.financeApps.filter((f) => inRange(f.appliedAt, range));
+  const fin = state.financeLeads.filter((f) => inRange(f.createdAt, range));
+  const okd = (f: { status: string }) => ['approved', 'disbursed'].includes(f.status);
   const managerPerf = state.managers.map((m) => { const x = E.filter((e) => e.managerId === m.id); return { m, total: x.length, conv: x.filter((e) => e.status === 'converted').length }; });
   const empPerf = state.employees.map((e) => { const x = E.filter((q) => q.employeeId === e.id); return { e, total: x.length, conv: x.filter((q) => q.status === 'converted').length }; }).sort((a, b) => b.conv - a.conv);
   const custActive = new Set(state.interactions.filter((i) => inRange(i.at, range)).map((i) => i.customerId)).size;
@@ -243,7 +262,7 @@ export function OwnerReports() {
         <StatCard label="Enquiries" value={E.length} />
         <StatCard label="Converted" value={conv} tone="green" />
         <StatCard label="Conversion rate" value={`${pct(conv, E.length)}%`} tone="gold" />
-        <StatCard label="Finance applications" value={fin.length} tone="blue" hint={`${pct(fin.filter((f) => ['approved', 'completed'].includes(f.status)).length, fin.length)}% approved`} />
+        <StatCard label="Finance applications" value={fin.length} tone="blue" hint={`${pct(fin.filter(okd).length, fin.length)}% approved`} />
         <StatCard label="Service requests" value={state.serviceRequests.filter((s) => inRange(s.createdAt, range)).length} tone="violet" />
         <StatCard label="Active customers" value={custActive} hint="with an interaction" />
       </div>
@@ -256,10 +275,10 @@ export function OwnerReports() {
         <Card title="Location-wise enquiries"><HBarChart items={Object.entries(locs).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v }))} color={SERIES[0]} /></Card>
         <Card title="Manager performance" subtitle="Cases vs converted in range"><BarChart labels={managerPerf.map((x) => x.m.name.split(' ')[0])} series={[{ name: 'Cases', values: managerPerf.map((x) => x.total) }, { name: 'Converted', values: managerPerf.map((x) => x.conv) }]} height={220} /></Card>
         <Card title="Employee performance" subtitle="Top converters in range"><HBarChart items={empPerf.slice(0, 8).map((x) => ({ label: x.e.name, value: x.conv, sub: `of ${x.total}` }))} color={SERIES[1]} /></Card>
-        <Card title="Finance application statistics"><BarChart labels={FIN_STATUSES.map((s) => title(s).replace('Documents ', 'Docs '))} series={[{ name: 'Applications', values: FIN_STATUSES.map((s) => fin.filter((f) => f.status === s).length) }]} height={220} /></Card>
-        <Card title="Bank partner performance" bodyClass="p-0 overflow-x-auto">
+        <Card title="Finance application statistics"><HBarChart items={ENQUIRY_STATUSES.map((s) => ({ label: s.label, value: fin.filter((f) => f.status === s.id).length }))} color={SERIES[0]} /></Card>
+        <Card title="Bank partner performance" subtitle="Finance enquiries assigned to each bank or finance company in range" bodyClass="p-0 overflow-x-auto">
           <table className="table-x"><thead><tr><th>Bank</th><th className="text-right">Leads</th><th className="text-right">Approved</th><th className="text-right">Rejected</th><th className="text-right">Value</th></tr></thead>
-            <tbody>{state.banks.map((b) => { const x = state.financeApps.filter((f) => f.bankId === b.id); return <tr key={b.id}><td className="font-medium">{b.short}</td><td className="text-right tabular-nums">{x.length}</td><td className="text-right tabular-nums">{x.filter((f) => ['approved', 'completed'].includes(f.status)).length}</td><td className="text-right tabular-nums">{x.filter((f) => f.status === 'rejected').length}</td><td className="text-right tabular-nums">{inr(x.reduce((s, f) => s + f.loanAmount, 0), true)}</td></tr>; })}</tbody>
+            <tbody>{state.banks.map((b) => { const x = fin.filter((f) => f.partnerIds.includes(b.id)); return <tr key={b.id}><td className="font-medium">{b.short}</td><td className="text-right tabular-nums">{x.length}</td><td className="text-right tabular-nums">{x.filter(okd).length}</td><td className="text-right tabular-nums">{x.filter((f) => f.status === 'rejected').length}</td><td className="text-right tabular-nums">{inr(x.reduce((s, f) => s + f.loanAmount, 0), true)}</td></tr>; })}</tbody>
           </table>
         </Card>
       </div>

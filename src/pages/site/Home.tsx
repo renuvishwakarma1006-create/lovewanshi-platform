@@ -29,7 +29,7 @@ const CAT_NAME: Record<VehicleCategory, string> = { car: 'Car', tractor: 'Tracto
  */
 const SLIDES: { key: DictKey; img: string; alt: string; wide: string; small: string; zoom?: string }[] = [
   { key: 'hero.s1', img: 'showroom', alt: 'Cars for sale in front of the Lovewanshi Enterprises shop in Bawdikheda', wide: '78% 100%', small: '75% 75%' },
-  { key: 'hero.s2', img: 'tractors', alt: 'A row of red and blue tractors parked along the road', wide: '85% 20%', small: '100% 45%' },
+  { key: 'hero.s6', img: 'team', alt: 'Group photo at a finance company event, with a framed certificate', wide: '42% 45%', small: '50% 40%' },
   { key: 'hero.s3', img: 'office', alt: 'Three people with a 2025 calendar at the desk in the Lovewanshi office', wide: '92% 30%', small: '60% 25%' },
   { key: 'hero.s4', img: 'sign', alt: 'Lovewanshi Enterprises painted in gold on the office wall, with flower garlands', wide: '55% 40%', small: '30% 35%' },
   { key: 'hero.s5', img: 'greeting', alt: 'Two people shaking hands in the Lovewanshi office', wide: '50% 12%', small: '50% 20%', zoom: '0% 40%' },

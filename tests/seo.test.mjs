@@ -299,7 +299,7 @@ if (photos[0]) {
   const orig = await fetch(photos[0], { method: 'HEAD' });
   check(orig.status === 200, 'original photos in storage are untouched and still load');
 }
-for (const f of [...['showroom', 'tractors', 'office', 'sign', 'greeting'].flatMap((n) => [`home-hd/${n}`, `home-hd/${n}-m`]), 'hero-banner-mobile', 'hero-banner', 'finance-hero-mobile', 'finance-hero', 'gold-jewellery', 'showroom']) {
+for (const f of [...['showroom', 'team', 'office', 'sign', 'greeting'].flatMap((n) => [`home-hd/${n}`, `home-hd/${n}-m`]), 'hero-banner-mobile', 'hero-banner', 'finance-hero-mobile', 'finance-hero', 'gold-jewellery', 'showroom']) {
   const a = await fetch(`${BASE}/images/${f}.avif`); const w = await fetch(`${BASE}/images/${f}.webp`);
   check(a.status === 200 && /avif/.test(a.headers.get('content-type') ?? '') && w.status === 200, `/images/${f}: AVIF copy and original WebP both served`);
 }

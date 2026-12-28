@@ -1,3 +1,4 @@
+import { LenderLogos } from '@/components/site/LenderLogos';
 import { CheckCircle2, Circle, FileText } from 'lucide-react';
 import { FaqBlock } from '@/components/site/FaqList';
 import { FinanceHero } from '@/components/site/FinanceHero';
@@ -104,6 +105,7 @@ export default function Finance() {
           <div data-m="logos" className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
             {confirmed.map((b) => <Link key={b.id} to="/finance-partners" className="card p-4 text-sm font-semibold leading-tight hover:border-gold-400">{b.name}{b.rate && <span className="mt-1 block text-xs font-normal text-ink-faint">{b.rate}</span>}</Link>)}
           </div>
+          <LenderLogos heading={false} className="mt-5" />
           <p className="mt-5 rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed text-ink-soft">{DISCLAIMER}</p>
         </div>
       </section>

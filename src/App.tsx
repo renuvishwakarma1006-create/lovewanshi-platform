@@ -5,6 +5,7 @@ import { SiteLayout, ScrollToTop } from '@/components/site/SiteLayout';
 import { RouteSeo, useSeo, hasHindiPage, isHindiPath, toHindi } from '@/lib/seo';
 import { useI18n } from '@/i18n/I18nProvider';
 import { trackPageView } from '@/lib/track';
+import { warmUp } from '@/lib/prefetch';
 import { ReviewInvite } from '@/components/shared/ReviewInvite';
 import { Toaster } from '@/components/ui';
 import type { Role } from '@/types';
@@ -59,6 +60,7 @@ const bk = () => import('@/pages/bank/Bank');
 const cu = () => import('@/pages/customer/Customer');
 const rcs = () => import('@/components/rc/RcScreens');
 const OwnerSales = lazy(() => import('@/pages/owner/Sales'));
+const Downloads = lazy(() => import('@/pages/shared/Downloads'));
 const OwnerAutomation = lazy(() => import('@/pages/owner/Automation'));
 
 const Owner = {
@@ -68,7 +70,7 @@ const Owner = {
   Reports: lz(op, 'OwnerReports'), Activity: lz(op, 'OwnerActivity'), Settings: lz(op, 'OwnerSettings'), Notifications: lz(op, 'OwnerNotifications'), Rc: lz(rcs, 'OwnerRcPage'), RcAccount: lz(rcs, 'OwnerRcAccount'),
 };
 const Mgr = {
-  Overview: lz(mg, 'ManagerOverview'), Cases: lz(mg, 'ManagerCases'), Team: lz(mg, 'ManagerTeam'), Member: lz(mg, 'ManagerTeamMember'), FollowUps: lz(mg, 'ManagerFollowUps'),
+  Overview: lz(mg, 'ManagerOverview'), Customers: lz(mg, 'ManagerCustomers'), Cases: lz(mg, 'ManagerCases'), Team: lz(mg, 'ManagerTeam'), Member: lz(mg, 'ManagerTeamMember'), FollowUps: lz(mg, 'ManagerFollowUps'),
   Performance: lz(mg, 'ManagerPerformance'), Service: lz(sr, 'ManagerServiceRoute'), Finance: lz(fr, 'ManagerFinanceRoute'), FinanceDetail: lz(fr, 'ManagerFinanceDetailRoute'), Booking: lz(sr, 'ManagerBookingRoute'), Notifications: lz(mg, 'ManagerNotifications'), Profile: lz(mg, 'ManagerProfile'), Vehicles: lz(op, 'OwnerVehicles'), Rc: lz(rcs, 'ManagerRcPage'), RcAccount: lz(rcs, 'ManagerRcAccount'),
 };
 const Emp = {
@@ -106,6 +108,7 @@ function LanguageAddress() {
     if (lang === 'hi' && hasHindiPage(pathname)) navigate(`${toHindi(pathname)}${search}${hash}`, { replace: true });
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { trackPageView(pathname, search); }, [pathname, search]);
+  useEffect(() => { warmUp(pathname); }, [pathname]);
   return null;
 }
 
@@ -199,11 +202,14 @@ export default function App() {
           <Route path="staff" element={<S><StaffAccounts /></S>} />
           <Route path="rc" element={<S><Owner.Rc /></S>} />
           <Route path="automation" element={<S><OwnerAutomation /></S>} />
+          <Route path="downloads" element={<S><Downloads /></S>} />
           <Route path="rc/:id" element={<S><Owner.RcAccount /></S>} />
         </Route>
         <Route path="app/manager" element={<DashboardLayout role="manager" />}>
           <Route index element={<S><Mgr.Overview /></S>} />
           <Route path="cases" element={<S><Mgr.Cases /></S>} />
+          <Route path="customers" element={<S><Mgr.Customers /></S>} />
+          <Route path="downloads" element={<S><Downloads /></S>} />
           <Route path="team" element={<S><Mgr.Team /></S>} />
           <Route path="team/:id" element={<S><Mgr.Member /></S>} />
           <Route path="vehicles" element={<S><Mgr.Vehicles /></S>} />

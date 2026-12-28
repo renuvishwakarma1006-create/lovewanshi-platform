@@ -4,7 +4,8 @@
       "seo-enterprise": false,
       "ui-premium-transformation": false,
       "fix-faults": false,
-      "owner-2step-sales": false
+      "owner-2step-sales": false,
+      "office-features": false
     }
   },
   "rewrites": [

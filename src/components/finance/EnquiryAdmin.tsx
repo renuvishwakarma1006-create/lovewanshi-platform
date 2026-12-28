@@ -4,6 +4,8 @@ import { ArrowLeft, Download, ExternalLink, FileText, Loader2, Phone, Plus, Uplo
 import { Badge, Button, Card, Field, Input, Modal, SearchBox, Select, Textarea, Toggle } from '@/components/ui';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
+import { CustomerDetails } from '@/components/dashboard/modules/CustomerDetails';
+import { RequestActions } from '@/components/customer/RequestActions';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
 import { useStore } from '@/store/AppStore';
 import { fmtDate, fmtDateTime, relTime } from '@/lib/date';
@@ -19,7 +21,7 @@ export const EnquiryStatusPill = ({ status }: { status: string }) => <Badge tone
 
 // ---------------------------------------------------------------- board
 export function EnquiryBoard({ role, detailBase, title = 'Finance enquiries', bare }: { role: FinRole; detailBase: string; title?: string; bare?: boolean }) {
-  const { data, error, loading, reload } = useAsync(fetchEnquiryBoard, []);
+  const { data, error, loading, reload } = useAsync(fetchEnquiryBoard, [], 'finance-board');
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<'open' | 'all' | EnquiryStatus>('open');
   const [partner, setPartner] = useState('');
@@ -77,7 +79,7 @@ export function EnquiryDetail({ role, backTo }: { role: FinRole; backTo: string 
   const nav = useNavigate();
   const { toast, state } = useStore();
   const d = useAsync(() => fetchEnquiry(id), [id]);
-  const board = useAsync(fetchEnquiryBoard, []);
+  const board = useAsync(fetchEnquiryBoard, [], 'finance-board');
   const [busy, setBusy] = useState('');
   const [statusModal, setStatusModal] = useState<{ status: EnquiryStatus; note: string } | null>(null);
   const [assign, setAssign] = useState({ partner: '', note: '' });
@@ -182,6 +184,7 @@ export function EnquiryDetail({ role, backTo }: { role: FinRole; backTo: string 
             </dl>
             {e.requirements && <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm"><span className="text-ink-faint">Requirements: </span>{e.requirements}</p>}
             {e.vehicle_id && <Link to={`/vehicle/${e.vehicle_id}`} target="_blank" className="mt-3 inline-flex items-center gap-1.5 text-sm text-navy-700 hover:underline"><ExternalLink size={13} />Vehicle listing</Link>}
+            {role !== 'bank' && <CustomerDetails customerId={e.customer_id} className="mt-4" />}
           </Card>
           <Card title="Consent">
             <p className="text-sm text-ink-soft">“{e.consent_text}”</p>
@@ -288,6 +291,8 @@ export function CustomerFinanceEnquiries() {
                   {hist.slice().reverse().map((h) => <li key={h.id}><b className="font-medium">{h.to_status ? enquiryStatusLabel(h.to_status) : 'Update'}</b>{h.note ? ` — ${h.note}` : ''}<span className="block text-xs text-ink-faint">{fmtDateTime(h.created_at)}</span></li>)}
                 </ol>
                 <p className="mt-3 text-xs text-ink-faint">The lender decides approval, interest rate and terms.</p>
+                <RequestActions kind="finance" id={e.id} onChanged={() => void data.reload()} canEdit={['new', 'under-review'].includes(e.status)} canCancel={['new', 'under-review', 'contacted'].includes(e.status)}
+                  values={{ vehicle_description: e.vehicle_description, vehicle_price: Math.round(Number(e.vehicle_price)), loan_amount: Math.round(Number(e.loan_amount)), employment_type: e.employment_type, city: e.city, requirements: e.requirements }} />
               </Card>
             );
           })}

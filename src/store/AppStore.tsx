@@ -14,7 +14,9 @@ import { fmtDate, now } from '@/lib/date';
 import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
 import { cancelSale, fetchSales, saveSale, type Sale, type SaleInput } from '@/services/sales';
 import { secondStepMissing } from '@/lib/mfa';
-import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile } from '@/services/live';
+import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile, type Profile, type RequestKind } from '@/services/live';
+import { forgetLists } from '@/lib/useAsync';
+import { detailRow, type CustomerFields } from '@/lib/customer';
 import { inr, uid } from '@/lib/format';
 
 export interface DataState {
@@ -66,6 +68,11 @@ type NewEnquiry = Pick<Enquiry, 'customerName' | 'phone' | 'type' | 'message'> &
 export interface WalkIn {
   name: string; phone: string; location: string; source: LeadSource; type: EnquiryType; category: VehicleCategory; message: string;
   vehicleId?: string; budget?: number; employeeId?: string;
+  /** father's name and address, as far as the customer told them */
+  details?: CustomerFields;
+  /** the day the customer said they will come, decide or pay (YYYY-MM-DD) */
+  promisedOn?: string;
+  reminder?: { dueAt: string; nextAction: string };
 }
 
 function toVehicleRow(v: Partial<Vehicle>) {
@@ -159,25 +166,37 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       const employeeId = w.employeeId || (found?.employee_id as string | undefined) || '';
       const emp = s.employees.find((e) => e.id === employeeId);
       const vehicle = s.vehicles.find((v) => v.id === w.vehicleId);
+      const details = detailRow(w.details ?? {}, true);
+      const known = !!found;
       if (!found) {
         // the id is made here: the database does not have to show the new row back to the person saving it
         found = { id: crypto.randomUUID(), name: w.name.trim() };
         try {
-          await api.insert('customers', { id: found.id, name: w.name.trim(), phone, location: w.location, source: w.source, status: 'lead', employee_id: employeeId || null, interest: vehicle?.category ?? (w.type === 'purchase' || w.type === 'sell' || w.type === 'general' ? w.category : w.type) });
+          await api.insert('customers', { id: found.id, name: w.name.trim(), phone, location: w.location, source: w.source, status: 'lead', employee_id: employeeId || null, interest: vehicle?.category ?? (w.type === 'purchase' || w.type === 'sell' || w.type === 'general' ? w.category : w.type), ...details });
         } catch (e) {
           if (/duplicate key/i.test((e as Error).message)) throw new Error('This mobile number already belongs to a customer another colleague looks after. Ask the owner or your manager to assign them to you.');
           throw new Error(errText(e));
         }
       }
+      const enquiryId = crypto.randomUUID();
       try {
-        await api.insert('enquiries', { customer_id: found.id, vehicle_id: vehicle?.id ?? null, category: vehicle?.category ?? w.category, type: w.type, source: w.source, employee_id: employeeId || null, manager_id: emp?.managerId || null,
-          location: w.location, budget: w.budget ?? null, message: w.message.trim() });
+        if (known && Object.keys(details).length) await api.update('customers', found.id, details);
+        await api.insert('enquiries', { id: enquiryId, customer_id: found.id, vehicle_id: vehicle?.id ?? null, category: vehicle?.category ?? w.category, type: w.type, source: w.source, employee_id: employeeId || null, manager_id: emp?.managerId || null,
+          location: w.location, budget: w.budget ?? null, message: w.message.trim(), ...(w.promisedOn ? { promised_on: w.promisedOn } : {}) });
       } catch (e) { throw new Error(errText(e)); }
       // the visit is saved now; the history, the log and the message to the employee must not turn it into an error
       await interaction(found.id, w.source === 'walk-in' ? 'visit' : w.source === 'phone' ? 'call' : w.source === 'whatsapp' ? 'whatsapp' : 'enquiry', w.message.trim()).catch(() => undefined);
       if (employeeId && employeeId !== s.session?.userId) await api.insert('notifications', { recipient_role: 'employee', recipient_id: employeeId, title: 'New enquiry assigned', body: `${found.name} assigned to you.`, kind: 'enquiry', link: '/app/employee/enquiries' }).catch(() => undefined);
+      let reminded = true;
+      if (w.reminder && employeeId) {
+        try {
+          await api.insert('follow_ups', { customer_id: found.id, enquiry_id: enquiryId, employee_id: employeeId, requirement: vehicle ? `${vehicle.brand} ${vehicle.model}` : w.message.trim().slice(0, 200), due_at: w.reminder.dueAt, next_action: w.reminder.nextAction, priority: 'medium' });
+          await interaction(found.id, 'reminder', `Reminder set: ${new Date(w.reminder.dueAt).toLocaleString('en-IN', { weekday: 'long', hour: 'numeric', minute: '2-digit' })} — ${w.reminder.nextAction}`).catch(() => undefined);
+        } catch { reminded = false; }
+      }
       await api.log(me(), myRole(), 'added a customer enquiry for', found.name);
-      toast('Customer enquiry saved');
+      if (reminded) toast(w.reminder ? 'Customer enquiry and reminder saved' : 'Customer enquiry saved');
+      else toast('The enquiry is saved, but the reminder is not. Please add it under Follow-ups.', 'error');
       await reload();
     },
     /**
@@ -258,6 +277,43 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       remote(() => api.update('customers', id, { status }), 'Customer status updated');
       set((s) => log({ ...s, customers: s.customers.map((c) => (c.id === id ? { ...c, status } : c)) }, `updated customer status to ${status} for`, s.customers.find((c) => c.id === id)?.name ?? id));
       toast('Customer status updated');
+    },
+
+    /** Staff: correct a customer's name, village, father's name and address. Throws a sentence for the form. */
+    async updateCustomer(id: string, x: { name: string; location: string; details: CustomerFields }): Promise<void> {
+      try { await api.update('customers', id, { name: x.name.trim().replace(/\s+/g, ' '), location: x.location, ...detailRow(x.details) }); } catch (e) { throw new Error(errText(e)); }
+      await api.log(me(), myRole(), 'updated the details of', x.name.trim());
+      toast('Customer details saved');
+      await reload();
+    },
+    /** The day the customer promised; empty takes it away. */
+    setPromisedDate(id: string, date: string) {
+      set((s) => ({ ...s, enquiries: s.enquiries.map((e) => (e.id === id ? { ...e, promisedOn: date || undefined } : e)) }));
+      remote(() => api.update('enquiries', id, { promised_on: date || null }), 'Promised date saved');
+    },
+    /** Owner or manager: a client, or all clients and open work of an employee, goes to another employee. */
+    async moveClients(to: string, x: { customerId?: string; fromId?: string }): Promise<number> {
+      let n: number;
+      try { n = await api.moveClients(to, x); } catch (e) { throw new Error(errText(e)); }
+      if (x.customerId) toast('Client moved');
+      await reload();
+      return n;
+    },
+    /** The signed-in customer changes or cancels something they sent. Throws a sentence for the form. */
+    async editRequest(kind: RequestKind, id: string, values: Record<string, string>): Promise<void> {
+      try { await api.editRequest(kind, id, values); } catch (e) { throw new Error(errText(e)); }
+      toast('Your changes are saved');
+      await reload();
+    },
+    async cancelRequest(kind: RequestKind, id: string, reason: string): Promise<void> {
+      try { await api.cancelRequest(kind, id, reason); } catch (e) { throw new Error(errText(e)); }
+      toast(kind === 'review' ? 'Your review is deleted' : 'Your request is cancelled');
+      await reload();
+    },
+    async saveMyDetails(name: string, v: CustomerFields): Promise<void> {
+      try { await api.saveMyDetails(name, v); } catch (e) { throw new Error(errText(e)); }
+      toast('Your details have been saved');
+      await reload();
     },
 
     // ---------- follow-ups ----------
@@ -431,6 +487,17 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       set((s) => log({ ...s, employees: s.employees.map((e) => (e.id === id ? { ...e, status } : e)) }, `set status ${status} for`, s.employees.find((e) => e.id === id)?.name ?? id));
       toast('Employee status updated');
     },
+    /** Owner: hands over the clients, then closes the login (the database signs them out and keeps their history). */
+    async removeEmployee(id: string, to?: string): Promise<void> {
+      const e = get().employees.find((x) => x.id === id);
+      try {
+        if (to) await api.moveClients(to, { fromId: id });
+        await api.update('employees', id, { status: 'inactive' });
+      } catch (x) { throw new Error(errText(x)); }
+      await api.log(me(), myRole(), 'removed employee', `${e?.name ?? ''} (${e?.code ?? ''})`);
+      toast('Employee removed');
+      await reload();
+    },
     addManager(m: Pick<Manager, 'name' | 'phone' | 'email' | 'location' | 'designation'>) {
       return remote(() => api.insert('managers', { name: m.name, phone: m.phone, email: m.email || null, location: m.location, designation: m.designation }), 'Manager added', ['added manager', m.name]);
     },
@@ -471,32 +538,45 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
   const [authReady, setAuthReady] = useState(false);
   const [publicReady, setPublicReady] = useState(false);
+  const shownTo = useRef<string | undefined>(undefined);
 
-  /** (Re)load everything this visitor may see. */
+  /**
+   * (Re)load everything this visitor may see. The questions to the database go out together instead of one after another:
+   * from India each round trip costs about a fifth of a second. Nothing is shown until the server has confirmed the login.
+   */
   const reload = useCallback(async () => {
-    try {
-      const pub = await fetchPublic();
-      const st = pub.settings;
-      setState((s) => ({
-        ...s, vehicles: pub.vehicles, banks: pub.banks, reviews: pub.reviews,
-        settings: st ? { businessName: st.business_name, phone: st.phone, whatsapp: st.whatsapp, email: st.email, address: st.address, autoAssign: st.auto_assign, reviewInvites: st.review_invites, overdueAlerts: st.overdue_alerts } : s.settings,
-      }));
-      setPublicReady(true);
-      const { data } = await supabase.auth.getUser();
-      const codeNeeded = !!data.user && await secondStepMissing(data.user);
-      const profile = !data.user || codeNeeded ? null : await fetchProfile();
-      if (!profile) {
-        setState((s) => ({ ...s, codeNeeded, sales: null, session: null, customers: [], managers: [], employees: [], enquiries: [], followUps: [], interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], notifications: [], activity: [], dailyActivity: [], business: [] }));
-        return;
-      }
-      const provider = data.user?.app_metadata?.provider;
-      const session = sessionFromProfile(profile, provider === 'google' ? 'google' : provider === 'phone' ? 'otp' : 'email');
-      const [scoped, sales] = await Promise.all([fetchScoped(), session.role === 'owner' ? fetchSales().catch(() => 'failed' as const) : null]);
-      setState((s) => ({ ...s, ...scoped, sales: sales === 'failed' ? s.sales ?? [] : sales, salesFailed: sales === 'failed', codeNeeded: false, saved: scoped.saved.length || session.role === 'customer' ? scoped.saved : s.saved, session }));
-    } catch (e) {
-      setPublicReady(true);
-      console.error(e);
-    }
+    const loadPublic = async () => {
+      try {
+        const pub = await fetchPublic();
+        const st = pub.settings;
+        setState((s) => ({
+          ...s, vehicles: pub.vehicles, banks: pub.banks, reviews: pub.reviews,
+          settings: st ? { businessName: st.business_name, phone: st.phone, whatsapp: st.whatsapp, email: st.email, address: st.address, autoAssign: st.auto_assign, reviewInvites: st.review_invites, overdueAlerts: st.overdue_alerts } : s.settings,
+        }));
+      } catch (e) { console.error(e); } finally { setPublicReady(true); }
+    };
+    const loadMine = async () => {
+      try {
+        const known = (await supabase.auth.getSession()).data.session?.user.id;
+        const salesFor = (p: Profile | null) => (p?.role === 'owner' ? fetchSales().catch(() => 'failed' as const) : null);
+        let early: ReturnType<typeof salesFor> = null;
+        const [{ data }, mine, scoped] = await Promise.all([supabase.auth.getUser(), known ? fetchProfile(known).then((p) => { early = salesFor(p); return p; }) : null, known ? fetchScoped() : null]);
+        const codeNeeded = !!data.user && await secondStepMissing(data.user);
+        const same = !!data.user && data.user.id === known;
+        const profile = !data.user || codeNeeded ? null : same ? mine : await fetchProfile();
+        if (profile?.id !== shownTo.current) { forgetLists(); shownTo.current = profile?.id; }
+        if (!profile) {
+          setState((s) => ({ ...s, codeNeeded, sales: null, session: null, customers: [], managers: [], employees: [], enquiries: [], followUps: [], interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], notifications: [], activity: [], dailyActivity: [], business: [] }));
+          return;
+        }
+        const provider = data.user?.app_metadata?.provider;
+        const session = sessionFromProfile(profile, provider === 'google' ? 'google' : provider === 'phone' ? 'otp' : 'email');
+        const own = same && scoped ? scoped : await fetchScoped();
+        const sales = await (same ? early : salesFor(profile));
+        setState((s) => ({ ...s, ...own, sales: sales === 'failed' ? s.sales ?? [] : sales, salesFailed: sales === 'failed', codeNeeded: false, saved: own.saved.length || session.role === 'customer' ? own.saved : s.saved, session }));
+      } catch (e) { console.error(e); }
+    };
+    await Promise.all([loadPublic(), loadMine()]);
   }, []);
 
   useEffect(() => {

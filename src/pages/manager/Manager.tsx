@@ -7,7 +7,7 @@ import { Avatar, Card, StatCard, StatusBadge } from '@/components/ui';
 import { BarChart, LineChart } from '@/components/charts';
 import { EnquiriesView } from '@/components/dashboard/modules/Enquiries';
 import { FollowUpWorkspace, isOverdue } from '@/components/dashboard/modules/FollowUps';
-import { NotificationsView } from '@/components/dashboard/modules/Ops';
+import { CustomersView, NotificationsView } from '@/components/dashboard/modules/Ops';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { EmployeesList, EmployeeProfileView, ManagerProfileView } from '@/pages/owner/People';
 import { ProfilePage } from '@/pages/shared/Profile';
@@ -58,6 +58,7 @@ export function ManagerOverview() {
 }
 
 export const ManagerCases = () => (<><PageHeader title="Team cases" sub="Enquiries assigned to your team — reassign or update status" /><EnquiriesView canAssign /></>);
+export const ManagerCustomers = () => (<><PageHeader title="Customers" sub="Your team’s customers and who looks after them" /><CustomersView /></>);
 export function ManagerTeam() { const { uid } = useScope(); return <EmployeesList scopeManager={uid} />; }
 export function ManagerTeamMember() { const { id } = useParams(); return <EmployeeProfileView employeeId={id!} backTo="/app/manager/team" backLabel="My team" />; }
 export const ManagerFollowUps = () => (<><PageHeader title="Team follow-ups" sub="Callbacks scheduled by your team" /><FollowUpWorkspace /></>);

@@ -9,6 +9,7 @@ import { guarded } from '@/lib/formPass';
 import { GOLD_CONSENT_TEXT, PRIVACY_VERSION } from '@/lib/privacy';
 import { trackLead, trackReview, type LeadForm } from '@/lib/track';
 import { lastMonths, monthKey, now, toInputDate } from '@/lib/date';
+import { CUSTOMER_FIELDS, detailRow, type CustomerFields } from '@/lib/customer';
 import type {
   ActivityLog, AppNotification, Bank, Customer, DailyActivity, Employee, Enquiry, EnquiryStatus, FinanceApplication, FinanceLead, FinanceStatus,
   FollowUp, GoldLead, Interaction, Manager, MonthlyMetrics, Review, Role, ServiceRequest, Session, Vehicle,
@@ -50,7 +51,8 @@ const mapBank = (r: Row): Bank => {
 const mapReview = (r: Row): Review => ({ id: r.id, name: r.name, location: r.location, rating: r.rating, text: r.text, topic: r.topic, date: r.created_at, status: r.status, response: r.response ?? undefined, customerId: r.customer_id ?? undefined });
 const mapManager = (r: Row): Manager => ({ id: r.id, name: r.name, phone: r.phone, email: r.email ?? '', location: r.location, joinedAt: r.joined_at, hue: r.hue, designation: r.designation, code: r.code ?? undefined });
 const fmt10 = (p: string) => (p && p.length === 10 ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : p);
-const mapCustomer = (r: Row): Customer => ({ id: r.id, name: r.name, phone: fmt10(r.phone), email: r.email ?? undefined, location: r.location, joinedAt: r.joined_at, source: r.source, status: r.status, employeeId: r.employee_id ?? '', interest: r.interest });
+const mapCustomer = (r: Row): Customer => ({ id: r.id, name: r.name, phone: fmt10(r.phone), email: r.email ?? undefined, location: r.location, joinedAt: r.joined_at, source: r.source, status: r.status, employeeId: r.employee_id ?? '', interest: r.interest,
+  ...Object.fromEntries(CUSTOMER_FIELDS.map((f) => [f.key, r[f.col] ?? undefined])) });
 
 /** Steps of the older finance applications, in the words of the current finance enquiries. */
 const FIN_STATUS_NOW: Record<string, string> = { submitted: 'new', 'documents-required': 'documents-pending', completed: 'disbursed' };
@@ -130,10 +132,10 @@ export async function fetchPublic(): Promise<PublicData> {
 
 export interface Profile { id: string; role: Role; full_name: string | null; phone: string | null; email: string | null; manager_id: string | null; employee_id: string | null; bank_id: string | null; customer_id: string | null; date_of_birth?: string | null; avatar_url?: string | null; phone_verified?: boolean; email_verified?: boolean; staff_code?: string | null; is_active?: boolean }
 
-export async function fetchProfile(): Promise<Profile | null> {
-  const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return null;
-  const { data } = await supabase.from('profiles').select('*').eq('id', u.user.id).maybeSingle();
+export async function fetchProfile(userId?: string): Promise<Profile | null> {
+  const id = userId ?? (await supabase.auth.getUser()).data.user?.id;
+  if (!id) return null;
+  const { data } = await supabase.from('profiles').select('*').eq('id', id).maybeSingle();
   // a deactivated account is signed out everywhere it is still open
   if (data && (data as Profile).is_active === false) { await supabase.auth.signOut(); return null; }
   return (data as Profile) ?? null;
@@ -197,7 +199,7 @@ export async function fetchScoped(): Promise<ScopedData> {
     enquiries: enq.map((e) => ({
       id: remember(e), customerId: e.customer_id, customerName: custById.get(e.customer_id)?.name ?? 'Customer', phone: fmt10(custById.get(e.customer_id)?.phone ?? ''),
       vehicleId: e.vehicle_id ?? undefined, category: e.category, type: e.type, source: e.source, status: e.status, managerId: e.manager_id ?? '',
-      employeeId: e.employee_id ?? '', location: e.location, createdAt: e.created_at, budget: e.budget ?? undefined, quotedPrice: e.quoted_price ?? undefined, message: e.message,
+      employeeId: e.employee_id ?? '', location: e.location, createdAt: e.created_at, budget: e.budget ?? undefined, quotedPrice: e.quoted_price ?? undefined, message: e.message, promisedOn: e.promised_on ?? undefined,
     })),
     followUps: fu.map((f) => ({
       id: f.id, customerId: f.customer_id, enquiryId: f.enquiry_id ?? undefined, customerName: custById.get(f.customer_id)?.name ?? 'Customer',
@@ -245,6 +247,7 @@ export const BOOKING_STATUS_FROM_LEGACY: Record<ServiceRequest['status'], string
 /** Counts a sent form in Google Analytics (kind of form only, never the person's details) and passes the result through. */
 const lead = <T,>(form: LeadForm, category: string | undefined, result: T): T => { trackLead(form, category); return result; };
 
+export type RequestKind = 'enquiry' | 'finance' | 'service' | 'gold' | 'part' | 'review';
 export const api = {
   submitEnquiry: async (a: { name: string; phone: string; type: string; message: string; vehicleId?: string; location?: string; budget?: number }) =>
     lead(a.type === 'general' && !a.vehicleId ? 'general_enquiry' : 'vehicle_enquiry', undefined, check(await guarded('vehicle_enquiry', supabase.rpc('submit_enquiry', { p_name: a.name, p_phone: digits(a.phone), p_type: a.type, p_message: a.message, p_vehicle_id: a.vehicleId ?? null, p_location: a.location ?? null, p_budget: a.budget ?? null })))) as string,
@@ -289,5 +292,11 @@ export const api = {
   setEnquiryStatus: (ref: string, status: EnquiryStatus) => api.update('enquiries', ref, { status }),
   setFinanceStatus: async (ref: string, status: FinanceStatus, note?: string) => { check(await supabase.rpc('update_finance_status', { p_application_id: rowId(ref), p_status: status, p_note: note ?? null })); },
   setDocument: async (ref: string, name: string, status: string) => { check(await supabase.from('finance_documents').update({ status, updated_at: new Date().toISOString() }).match({ application_id: rowId(ref), name })); },
+  /** One client (customerId) or everything of one employee (fromId) goes to another employee, in one step. */
+  moveClients: async (to: string, x: { customerId?: string; fromId?: string }) => check(await supabase.rpc('move_clients', { p_to: to, p_customer: x.customerId ?? null, p_from: x.fromId ?? null })) as number,
+  /** The signed-in customer: own details and own requests. The database checks whose they are and whether they can still be changed. */
+  saveMyDetails: async (name: string, v: CustomerFields) => { check(await supabase.rpc('save_my_details', { p: { name, ...detailRow(v) } })); },
+  editRequest: async (kind: RequestKind, id: string, values: Record<string, string>) => { check(await supabase.rpc('edit_my_request', { p_kind: kind, p_id: rowId(id), p: values })); },
+  cancelRequest: async (kind: RequestKind, id: string, reason: string) => { check(await supabase.rpc('cancel_my_request', { p_kind: kind, p_id: rowId(id), p_reason: reason || null })); },
   log: (actor: string, role: string, action: string, target: string) => supabase.from('activity_logs').insert({ actor, actor_role: role, action, target }).then(() => undefined),
 };

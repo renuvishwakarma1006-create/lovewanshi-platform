@@ -67,7 +67,7 @@ const en = {
   // dashboard
   'dash.overview': 'Overview', 'dash.enquiries': 'Enquiries', 'dash.customers': 'Customers', 'dash.vehicles': 'Vehicles', 'dash.sales': 'Sales', 'dash.managers': 'Managers',
   'dash.employees': 'Employees', 'dash.banks': 'Finance Partners', 'dash.finance': 'Finance Applications', 'dash.service': 'Service Centre',
-  'dash.gold': 'Gold Loan Leads', 'dash.followups': 'Follow-up Reminders', 'dash.reviews': 'Reviews & Feedback', 'dash.reports': 'Reports & Analytics',
+  'dash.gold': 'Gold Loan Leads', 'dash.followups': 'Follow-up Reminders', 'dash.reviews': 'Reviews & Feedback', 'dash.reports': 'Reports & Analytics', 'dash.downloads': 'Excel downloads',
   'dash.activity': 'Activity Logs', 'dash.settings': 'Settings', 'dash.staffAccounts': 'Staff Accounts', 'dash.myEnquiries': 'My Enquiries', 'dash.myCustomers': 'My Customers',
   'dash.negotiations': 'Negotiation History', 'dash.financeLeads': 'Finance Leads', 'dash.serviceLeads': 'Service Leads',
   'dash.myPerformance': 'My Performance', 'dash.notifications': 'Notifications', 'dash.profile': 'My Profile', 'dash.team': 'My Team',
@@ -136,7 +136,7 @@ const hi: Partial<Record<DictKey, string>> = {
   'auth.noAccount': 'लववंशी पर नए हैं?', 'auth.haveAccount': 'पहले से खाता है?', 'auth.trouble': 'लॉगिन में समस्या?', 'auth.staff': 'स्टाफ और पार्टनर डेमो एक्सेस',
   'dash.overview': 'अवलोकन', 'dash.enquiries': 'पूछताछ', 'dash.customers': 'ग्राहक', 'dash.vehicles': 'वाहन', 'dash.sales': 'बिक्री', 'dash.managers': 'मैनेजर',
   'dash.employees': 'कर्मचारी', 'dash.banks': 'बैंक पार्टनर', 'dash.finance': 'फाइनेंस आवेदन', 'dash.service': 'सर्विस सेंटर',
-  'dash.gold': 'गोल्ड लोन लीड', 'dash.followups': 'फॉलो-अप रिमाइंडर', 'dash.reviews': 'समीक्षा और फीडबैक', 'dash.reports': 'रिपोर्ट और विश्लेषण',
+  'dash.gold': 'गोल्ड लोन लीड', 'dash.followups': 'फॉलो-अप रिमाइंडर', 'dash.reviews': 'समीक्षा और फीडबैक', 'dash.reports': 'रिपोर्ट और विश्लेषण', 'dash.downloads': 'एक्सेल डाउनलोड',
   'dash.activity': 'गतिविधि लॉग', 'dash.settings': 'सेटिंग्स', 'dash.staffAccounts': 'स्टाफ खाते', 'dash.myEnquiries': 'मेरी पूछताछ', 'dash.myCustomers': 'मेरे ग्राहक',
   'dash.negotiations': 'बातचीत इतिहास', 'dash.financeLeads': 'फाइनेंस लीड', 'dash.serviceLeads': 'सर्विस लीड', 'dash.myPerformance': 'मेरा प्रदर्शन',
   'dash.rc': 'आरसी लिमिट', 'dash.automation': 'ऑटोमेशन', 'dash.audit': 'ऑडिट इतिहास', 'dash.enquiriesAssigned': 'सौंपी गई पूछताछ', 'dash.financeEnquiries': 'फाइनेंस पूछताछ', 'dash.notifications': 'सूचनाएँ', 'dash.profile': 'मेरी प्रोफ़ाइल', 'dash.team': 'मेरी टीम', 'dash.cases': 'टीम केस', 'dash.performance': 'प्रदर्शन',

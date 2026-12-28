@@ -4,6 +4,7 @@ import { ArrowLeft, Camera, ClipboardList, ExternalLink, FileText, Loader2, Phon
 import { Badge, Button, Card, Field, Input, Modal, SearchBox, Select, Stars, Textarea, Toggle } from '@/components/ui';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
+import { CustomerDetails } from '@/components/dashboard/modules/CustomerDetails';
 import { useStore } from '@/store/AppStore';
 import { fmtDate, fmtDateTime, relTime } from '@/lib/date';
 import { cn, fmtPhone } from '@/lib/format';
@@ -18,7 +19,7 @@ type StaffRole = 'owner' | 'manager' | 'employee';
 
 // ---------------------------------------------------------------- list
 export function BookingsBoard({ role, detailBase, title = 'Service bookings', sub, bare }: { role: StaffRole; detailBase: string; title?: string; sub?: string; bare?: boolean }) {
-  const { data, error, loading, reload } = useAsync(fetchBookings, []);
+  const { data, error, loading, reload } = useAsync(fetchBookings, [], 'bookings');
   const cat = useAsync(() => loadCatalog(), []);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<'open' | 'all' | BookingStatus>('open');
@@ -87,8 +88,8 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
   const { toast, state } = useStore();
   const bundle = useAsync(() => fetchBookingBundle(id), [id]);
   const cat = useAsync(() => loadCatalog(), []);
-  const parts = useAsync(fetchParts, []);
-  const staff = useAsync(fetchBookings, []);
+  const parts = useAsync(fetchParts, [], 'parts');
+  const staff = useAsync(fetchBookings, [], 'bookings');
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [busy, setBusy] = useState('');
   const [cancel, setCancel] = useState<{ open: boolean; reason: string }>({ open: false, reason: '' });
@@ -287,6 +288,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
               </div>
             )}
             <Link to={`/service/track?ref=${b.ref}`} target="_blank" className="mt-4 inline-flex items-center gap-1.5 text-sm text-navy-700 hover:underline"><ExternalLink size={13} />Customer’s tracking page</Link>
+            <CustomerDetails customerId={b.customer_id} className="mt-4" />
           </Card>
 
           {feedback && (

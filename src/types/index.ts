@@ -98,6 +98,14 @@ export interface Customer {
   status: 'lead' | 'active' | 'customer' | 'inactive';
   employeeId: string;
   interest: VehicleCategory | 'service' | 'gold' | 'finance';
+  fatherName?: string;
+  /** house number, street or landmark */
+  address?: string;
+  village?: string;
+  tehsil?: string;
+  district?: string;
+  state?: string;
+  pincode?: string;
 }
 
 export type LeadSource = 'website' | 'walk-in' | 'phone' | 'whatsapp' | 'referral' | 'facebook';
@@ -121,6 +129,8 @@ export interface Enquiry {
   budget?: number;
   quotedPrice?: number;
   message: string;
+  /** the day the customer said they will come, decide or pay (YYYY-MM-DD) */
+  promisedOn?: string;
 }
 
 export interface NegotiationNote {

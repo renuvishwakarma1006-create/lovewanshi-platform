@@ -1,11 +1,13 @@
 // Service centre & spare parts — Supabase data layer.
 // Public pages read only published rows (RLS); staff/owner writes go through RLS-checked
 // table calls or the security-definer RPCs in migration 20261223000008_service_centre.sql.
-import { useCallback, useEffect, useState } from 'react';
 import { trackLead } from '@/lib/track';
 import { publicError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { guarded } from '@/lib/formPass';
+import { useAsync } from '@/lib/useAsync';
+
+export { useAsync };
 
 // ---------------------------------------------------------------- types
 export interface ServiceCategory { id: string; slug: string; vehicle_category: string | null; name: string; tagline: string | null; description: string | null; image_url: string | null; sort: number; published: boolean }
@@ -144,20 +146,7 @@ export function loadCatalog(force = false): Promise<Catalog> {
 }
 
 /** Generic loader hook with loading / error / reload. */
-export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const run = useCallback(fn, deps);
-  const reload = useCallback(async () => {
-    setLoading(true); setError('');
-    try { setData(await run()); } catch (e) { setError(errMessage(e)); } finally { setLoading(false); }
-  }, [run]);
-  useEffect(() => { void reload(); }, [reload]);
-  return { data, error, loading, reload, setData };
-}
-export const useCatalog = () => useAsync(() => loadCatalog(), []);
+export const useCatalog = () => useAsync(() => loadCatalog(), [], 'catalog');
 
 /** Services that apply to a category (and model, when one is chosen and the service is model-specific). */
 export function servicesFor(c: Catalog, categoryId: string, modelId?: string | null) {

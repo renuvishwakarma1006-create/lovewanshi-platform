@@ -7,6 +7,7 @@ import { Badge, Card } from '@/components/ui';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { BookingDetail, BookingsBoard } from '@/components/service/BookingAdmin';
 import { EmptyBlock, ErrorBlock, LoadingBlock, StatusPill, TrackedBookingView } from '@/components/service/ServiceUi';
+import { RequestActions } from '@/components/customer/RequestActions';
 import ServiceCentreAdmin from '@/pages/owner/ServiceCentre';
 import { fmtDate, relTime } from '@/lib/date';
 import { cn } from '@/lib/format';
@@ -44,12 +45,16 @@ function CustomerServiceLive() {
             {data.data.bookings.length === 0 ? (
               <EmptyBlock icon={<Wrench />} title="No service bookings yet" text="Bookings made with your mobile number appear here." action={<Link to="/service/book" className="btn btn-sm btn-navy">Book a service</Link>} />
             ) : data.data.bookings.map((b) => (
-              <button key={b.id} type="button" onClick={() => setOpen(b.ref)} className={cn('w-full rounded-2xl border bg-white p-4 text-left shadow-card transition hover:border-gold-400', open === b.ref ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>
+              <div key={b.id}>
+              <button type="button" onClick={() => setOpen(b.ref)} className={cn('w-full rounded-2xl border bg-white p-4 text-left shadow-card transition hover:border-gold-400', open === b.ref ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>
                 <div className="flex items-center justify-between gap-2"><span className="font-medium" data-no-translate>{b.ref}</span><StatusPill status={b.status} /></div>
                 <p className="mt-1 text-sm">{b.brand_name} {b.model_name}</p>
                 <p className="flex items-center justify-between text-xs text-ink-faint">{b.service_summary}<ChevronRight size={14} /></p>
                 <p className="text-xs text-ink-faint">Preferred {fmtDate(b.preferred_date)}</p>
               </button>
+              <RequestActions kind="service" id={b.id} onChanged={() => { void data.reload(); void detail.reload(); }} canEdit={['new', 'under-review'].includes(b.status)} canCancel={['new', 'under-review', 'confirmed'].includes(b.status)}
+                values={{ preferred_date: b.preferred_date, preferred_time: b.preferred_time, registration_no: b.registration_no, problem: b.problem }} />
+              </div>
             ))}
             {data.data.enquiries.length > 0 && (
               <Card title={<span className="flex items-center gap-2"><PackageSearch size={16} className="text-gold-600" />My part requests</span>}>
@@ -58,6 +63,7 @@ function CustomerServiceLive() {
                     <div className="flex justify-between gap-2"><span>{e.part_name} × {e.quantity}</span><Badge tone={e.status === 'new' ? 'blue' : e.status === 'unavailable' ? 'red' : e.status === 'closed' ? 'gray' : 'green'}>{e.status === 'new' ? 'Checking' : e.status}</Badge></div>
                     <p className="text-xs text-ink-faint" data-no-translate>{e.ref} · {relTime(e.created_at)}</p>
                     {(e.availability || e.quoted_price !== null || e.response) && <p className="mt-1 rounded-lg bg-surface-muted p-2 text-sm">{[e.availability, e.quoted_price !== null ? `Price ${rupees(Number(e.quoted_price))}` : null, e.response].filter(Boolean).join(' · ')}</p>}
+                    <RequestActions kind="part" id={e.id} onChanged={() => void data.reload()} values={{ quantity: e.quantity, message: e.message }} canEdit={e.status === 'new'} canCancel={e.status !== 'closed'} />
                   </li>
                 ))}</ul>
               </Card>

@@ -8,11 +8,16 @@
  * stored, listed or shown again, and the form is cleared as soon as it is sent.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Loader2, Pencil, Power, RefreshCw, ShieldCheck, UserPlus } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { KeyRound, Loader2, Pencil, Power, RefreshCw, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Badge, Button, Card, Field, Input, Modal } from '@/components/ui';
+import { Badge, Button, Card, Field, Input, Modal, Select } from '@/components/ui';
 import { TableWrap } from '@/components/dashboard/modules/common';
+import { RemoveEmployeeModal } from '@/components/dashboard/modules/Team';
+import { LOCATIONS } from '@/data/catalog';
+import { api } from '@/services/live';
+import type { Employee } from '@/types';
 import { FormError, PasswordInput } from '@/pages/auth/live/authKit';
 import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
 
@@ -38,7 +43,10 @@ const PW_RULE = 'At least 10 characters, with letters and at least one number.';
 const pwProblem = (p: string, c: string) => (p.length < 10 ? 'Use at least 10 characters.' : !/[A-Za-z]/.test(p) || !/\d/.test(p) ? 'Use letters and at least one number.' : p.length > 72 ? 'Use at most 72 characters.' : p !== c ? 'The passwords do not match.' : '');
 
 export default function StaffAccounts() {
-  const { toast, reload } = useStore();
+  const { state, toast, reload } = useStore();
+  const [params, setParams] = useSearchParams();
+  const adding = params.get('add') === 'employee' || params.get('add') === 'manager' ? (params.get('add') as 'employee' | 'manager') : null;
+  const [leaving, setLeaving] = useState<Employee | null>(null);
   const [rows, setRows] = useState<StaffRow[] | null>(null);
   const [loadErr, setLoadErr] = useState('');
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -69,7 +77,7 @@ export default function StaffAccounts() {
   return (
     <>
       <PageHeader title="Staff accounts" sub="Activate staff IDs, set passwords and control who can sign in"
-        actions={<Button variant="outline" icon={<RefreshCw size={15} />} onClick={() => void load()}>Refresh</Button>} />
+        actions={<><Button variant="outline" icon={<RefreshCw size={15} />} onClick={() => void load()}>Refresh</Button><Button variant="gold" icon={<UserPlus size={15} />} onClick={() => setParams({ add: 'employee' })}>Add employee</Button></>} />
       <Card className="mb-5">
         <div className="flex flex-col gap-2 text-sm text-ink-soft sm:flex-row sm:items-start sm:gap-3">
           <ShieldCheck size={18} className="mt-0.5 shrink-0 text-navy-700" />
@@ -103,6 +111,7 @@ export default function StaffAccounts() {
                             <Button size="sm" variant="outline" icon={<KeyRound size={14} />} onClick={() => setDialog({ mode: 'password', row: r })}>Set new password</Button>
                             <Button size="sm" variant="outline" icon={<Pencil size={14} />} onClick={() => setDialog({ mode: 'edit', row: r })}>Edit</Button>
                             <Button size="sm" variant="outline" className={r.active ? 'text-red-600' : ''} disabled={busyCode === r.code} icon={busyCode === r.code ? <Loader2 size={14} className="animate-spin" /> : <Power size={14} />} onClick={() => void toggle(r)}>{r.active ? 'Deactivate' : 'Reactivate'}</Button>
+                            {r.kind === 'employee' && r.active && state.employees.some((e) => e.code === r.code) && <Button size="sm" variant="outline" className="text-red-600" icon={<UserMinus size={14} />} onClick={() => setLeaving(state.employees.find((e) => e.code === r.code)!)}>Remove</Button>}
                           </>
                         )}
                       </div>
@@ -114,6 +123,8 @@ export default function StaffAccounts() {
           </table>
         </TableWrap>
       )}
+      {leaving && <RemoveEmployeeModal e={leaving} onClose={() => { setLeaving(null); void load(); }} />}
+      {adding && rows && <AddStaffDialog kind={adding} rows={rows} onClose={() => setParams({}, { replace: true })} onDone={(msg) => { setParams({}, { replace: true }); toast(msg); void load(); void reload(); }} />}
       {dialog && <StaffDialog dialog={dialog} onClose={() => setDialog(null)} onDone={(msg, patch) => {
         setDialog(null);
         if (patch) setRows((rs) => rs?.map((r) => (r.code === dialog.row.code ? { ...r, ...patch } : r)) ?? rs);
@@ -176,6 +187,61 @@ function StaffDialog({ dialog, onClose, onDone }: { dialog: NonNullable<Dialog>;
           </div>
         )}
         <FormError text={err} />
+        <button type="submit" hidden />
+      </form>
+    </Modal>
+  );
+}
+
+/**
+ * A new person: the next free Staff ID is used, or a new one is made, and the account is opened in the same step.
+ * If opening fails, the ID stays free and the next try uses it again.
+ */
+function AddStaffDialog({ kind: first, rows, onClose, onDone }: { kind: 'employee' | 'manager'; rows: StaffRow[]; onClose: () => void; onDone: (msg: string) => void }) {
+  const { state } = useStore();
+  const [kind, setKind] = useState(first);
+  const managers = state.managers.filter((m) => m.code);
+  const [v, setV] = useState({ name: '', phone: '', recovery: '', location: LOCATIONS[0] as string, designation: '', manager: managers[0]?.code ?? '' });
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [made, setMade] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const put = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }));
+  const free = rows.find((r) => r.kind === kind && !r.has_account)?.code;
+  const submit = async () => {
+    setErr('');
+    const phone = v.phone.replace(/\D/g, '');
+    if (v.name.trim().length < 2) return setErr('Enter the staff member’s name.');
+    if (phone && !/^[6-9]\d{9}$/.test(phone)) return setErr('Enter a valid 10-digit mobile number, or leave it empty.');
+    if (kind === 'employee' && !v.manager) return setErr('Choose the manager for this employee.');
+    const p = pwProblem(pw, pw2); if (p) return setErr(p);
+    setBusy(true);
+    try {
+      const code = made || free || (await staffAdmin<{ code: string }>('add-slot', { kind, manager_code: v.manager })).code;
+      setMade(code);
+      await staffAdmin('activate', { code, name: v.name.trim(), phone, recovery_email: v.recovery.trim(), password: pw });
+      setPw(''); setPw2('');
+      const mgr = managers.find((m) => m.code === v.manager);
+      // the account works already; if only this small step fails, the owner is told what to check
+      const extra = await api.update(kind === 'manager' ? 'managers' : 'employees', code, { location: v.location, ...(v.designation.trim() ? { designation: v.designation.trim().slice(0, 80) } : {}), ...(kind === 'employee' && mgr ? { manager_id: mgr.id } : {}) }, 'code').then(() => true, () => false);
+      onDone(extra ? `${code} is active — share the password with them in person` : `${code} is active, but the manager and location could not be saved. Please check the profile.`);
+    } catch (e) { setErr((e as Error).message); setBusy(false); }
+  };
+  return (
+    <Modal open onClose={onClose} size="lg" title={kind === 'manager' ? 'Add manager' : 'Add employee'} subtitle={made || free ? `Staff ID ${made || free}` : 'A new Staff ID is made for them'}
+      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="gold" disabled={busy} icon={busy ? <Loader2 size={15} className="animate-spin" /> : undefined} onClick={() => void submit()}>Create account</Button></>}>
+      <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void submit(); }} autoComplete="off">
+        <Field label="Role"><Select value={kind} disabled={!!made} onChange={(e) => setKind(e.target.value as 'employee')}><option value="employee">Employee</option><option value="manager">Manager</option></Select></Field>
+        {kind === 'employee' && <Field label="Manager" required><Select value={v.manager} onChange={put('manager')}>{managers.map((m) => <option key={m.id} value={m.code}>{m.name} · {m.code}</option>)}</Select></Field>}
+        <Field label="Full name" required className={kind === 'manager' ? undefined : 'sm:col-span-2'}><Input value={v.name} onChange={put('name')} maxLength={100} autoComplete="off" /></Field>
+        <Field label="Mobile number"><Input value={v.phone} onChange={(e) => setV((s) => ({ ...s, phone: e.target.value.replace(/[^\d\s]/g, '') }))} inputMode="tel" autoComplete="off" placeholder="98XXX XXXXX" /></Field>
+        <Field label="Work location"><Select value={v.location} onChange={put('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+        <Field label="Job title (optional)"><Input value={v.designation} onChange={put('designation')} maxLength={80} autoComplete="off" /></Field>
+        <Field label="Recovery email (optional)" hint="Only needed if this person should reset their own password by email"><Input type="email" value={v.recovery} onChange={put('recovery')} autoComplete="off" placeholder="name@gmail.com" /></Field>
+        <Field label="Password" hint={PW_RULE}><PasswordInput value={pw} onChange={setPw} autoComplete="new-password" showMeter /></Field>
+        <Field label="Confirm password"><PasswordInput value={pw2} onChange={setPw2} autoComplete="new-password" /></Field>
+        <div className="sm:col-span-2"><FormError text={err} /></div>
         <button type="submit" hidden />
       </form>
     </Modal>

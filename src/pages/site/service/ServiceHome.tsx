@@ -18,7 +18,7 @@ import { SplitHero } from '@/components/site/SplitHero';
 export default function ServiceHome() {
   const { state } = useStore();
   const { data: cat, error, loading, reload } = useCatalog();
-  const parts = useAsync(fetchParts, []);
+  const parts = useAsync(fetchParts, [], 'parts');
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [requesting, setRequesting] = useState<SparePart | null>(null);
   const [requestOpen, setRequestOpen] = useState(false);

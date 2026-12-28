@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Mail, MapPin, Phone, Plus, Send, UserPlus } from 'lucide-react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Mail, MapPin, Phone, Plus, Send, UserMinus, UserPlus } from 'lucide-react';
 import type { Employee } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
@@ -9,6 +9,8 @@ import { BarChart } from '@/components/charts';
 import { FilterBar, TableWrap, Timeline } from '@/components/dashboard/modules/common';
 import { PerformancePanel, sumMetrics, teamSeries } from '@/components/dashboard/modules/Performance';
 import { EnquiryDetail } from '@/components/dashboard/modules/Enquiries';
+import { CustomersView } from '@/components/dashboard/modules/Ops';
+import { RemoveEmployeeModal, clientsOf } from '@/components/dashboard/modules/Team';
 import { fmtDate, inRangeDays, monthLabel, relTime } from './peopleUtils';
 import { inr, pct } from '@/lib/format';
 import type { Enquiry } from '@/types';
@@ -169,7 +171,11 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
   const [q, setQ] = useState('');
   const [mgr, setMgr] = useState(scopeManager ?? '');
   const [loc, setLoc] = useState('');
-  const base = state.employees.filter((e) => !scopeManager || e.managerId === scopeManager);
+  const mine = state.employees.filter((e) => !scopeManager || e.managerId === scopeManager);
+  // people who left (and Staff IDs nobody uses yet) are kept out of the way, but stay one click away
+  const [show, setShow] = useState<'on' | 'off' | 'all'>(mine.some((e) => e.status !== 'inactive') ? 'on' : 'all');
+  const [leaving, setLeaving] = useState<Employee | null>(null);
+  const base = mine.filter((e) => show === 'all' || (e.status === 'inactive') === (show === 'off'));
   const list = base.filter((e) => (!mgr || e.managerId === mgr) && (!loc || e.location === loc) && (!q || `${e.name} ${e.code}`.toLowerCase().includes(q.toLowerCase())));
   const cur = (e: Employee) => e.metrics[e.metrics.length - 1];
   const linkBase = scopeManager ? '/app/manager/team' : '/app/owner/employees';
@@ -177,11 +183,12 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
   const total = sumMetrics(list.map(cur));
   return (
     <>
-      <PageHeader title={scopeManager ? 'My team' : 'Employees'} sub="Monthly work, calls and conversions for every team member" actions={scopeManager ? undefined : <Button variant="gold" icon={<Plus size={15} />} onClick={() => nav('/app/owner/staff')}>Add employee</Button>} />
+      <PageHeader title={scopeManager ? 'My team' : 'Employees'} sub="Monthly work, calls and conversions for every team member" actions={scopeManager ? undefined : <Button variant="gold" icon={<Plus size={15} />} onClick={() => nav('/app/owner/staff?add=employee')}>Add employee</Button>} />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search name or employee ID…" className="sm:w-64" />
         {!scopeManager && <Select value={mgr} onChange={(e) => setMgr(e.target.value)} className="h-10 sm:w-52" aria-label="Manager"><option value="">All managers</option>{state.managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>}
         <Select value={loc} onChange={(e) => setLoc(e.target.value)} className="h-10 sm:w-44" aria-label="Location"><option value="">All locations</option>{Array.from(new Set(base.map((e) => e.location))).map((l) => <option key={l}>{l}</option>)}</Select>
+        <Select value={show} onChange={(e) => setShow(e.target.value as 'on')} className="h-10 sm:w-52" aria-label="Show"><option value="on">Working now</option><option value="off">Removed or not set up</option><option value="all">Everyone</option></Select>
       </FilterBar>
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Calls this month" value={total.totalCalls} hint={`${pct(total.successfulCalls, total.totalCalls)}% connected`} />
@@ -204,8 +211,8 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
         </Card>
       )}
       <TableWrap>
-        <table className="table-x min-w-[1000px]">
-          <thead><tr><th>Employee</th><th>Manager</th><th>Location</th><th className="text-right">Calls</th><th className="text-right">Connected</th><th className="text-right">Handled</th><th className="text-right">Converted</th><th className="text-right">Pending</th><th className="text-right">Fin. leads</th><th>Status</th><th /></tr></thead>
+        <table className="table-x min-w-[1080px]">
+          <thead><tr><th>Employee</th><th>Manager</th><th className="text-right">Clients</th><th>Location</th><th className="text-right">Calls</th><th className="text-right">Connected</th><th className="text-right">Handled</th><th className="text-right">Converted</th><th className="text-right">Pending</th><th className="text-right">Fin. leads</th><th>Status</th><th /></tr></thead>
           <tbody>
             {list.map((e) => {
               const m = cur(e);
@@ -213,6 +220,7 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
                 <tr key={e.id}>
                   <td><div className="flex items-center gap-2.5"><Avatar name={e.name} hue={e.hue} size={32} /><div><p className="font-medium">{e.name}</p><p className="font-mono text-xs text-ink-faint">{e.code}</p></div></div></td>
                   <td className="text-sm">{state.managers.find((x) => x.id === e.managerId)?.name}</td>
+                  <td className="text-right font-semibold tabular-nums"><Link to={`${linkBase}/${e.id}?tab=clients`} className="text-navy-700 hover:underline" aria-label={`Clients of ${e.name}`}>{clientsOf(state, e.id).length}</Link></td>
                   <td>{e.location}</td>
                   <td className="text-right tabular-nums">{m.totalCalls}</td>
                   <td className="text-right tabular-nums">{pct(m.successfulCalls, m.totalCalls)}%</td>
@@ -221,13 +229,14 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
                   <td className="text-right tabular-nums">{m.pendingCases}</td>
                   <td className="text-right tabular-nums">{m.financeLeads}</td>
                   <td>{!scopeManager ? <select value={e.status} onChange={(ev) => actions.setEmployeeStatus(e.id, ev.target.value as Employee['status'])} className="h-8 rounded-md border border-line bg-white px-2 text-xs font-semibold" aria-label={`Status for ${e.name}`}><option value="active">Active</option><option value="on-leave">On leave</option><option value="inactive">Inactive</option></select> : <StatusBadge status={e.status} />}</td>
-                  <td><Link to={`${linkBase}/${e.id}`} className="btn btn-sm btn-outline">Profile</Link></td>
+                  <td><div className="flex gap-2"><Link to={`${linkBase}/${e.id}`} className="btn btn-sm btn-outline">Profile</Link>{!scopeManager && e.status !== 'inactive' && <Button size="sm" variant="outline" className="text-red-600" icon={<UserMinus size={13} />} aria-label={`Remove ${e.name}`} onClick={() => setLeaving(e)}>Remove</Button>}</div></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </TableWrap>
+      {leaving && <RemoveEmployeeModal e={leaving} onClose={() => setLeaving(null)} />}
     </>
   );
 }
@@ -235,12 +244,14 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
 export function EmployeeProfileView({ employeeId, backTo, backLabel }: { employeeId: string; backTo: string; backLabel: string }) {
   const { state } = useStore();
   const e = state.employees.find((x) => x.id === employeeId);
-  const [tab, setTab] = useState<'performance' | 'history' | 'followups' | 'timeline'>('performance');
+  const [tab, setTab] = useState<'performance' | 'clients' | 'history' | 'followups' | 'timeline'>(useSearchParams()[0].get('tab') === 'clients' ? 'clients' : 'performance');
+  const [leaving, setLeaving] = useState(false);
   const enq = useMemo(() => state.enquiries.filter((x) => x.employeeId === employeeId), [state.enquiries, employeeId]);
   if (!e) return <Card><EmptyState title="Employee not found" /></Card>;
   const mgr = state.managers.find((m) => m.id === e.managerId);
   const fus = state.followUps.filter((f) => f.employeeId === e.id);
-  const custIds = new Set(state.customers.filter((c) => c.employeeId === e.id).map((c) => c.id));
+  const clients = clientsOf(state, e.id);
+  const custIds = new Set(clients.map((c) => c.id));
   return (
     <>
       <Link to={backTo} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink"><ArrowLeft size={15} />{backLabel}</Link>
@@ -253,10 +264,13 @@ export function EmployeeProfileView({ employeeId, backTo, backLabel }: { employe
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft"><span className="flex items-center gap-1"><Phone size={12} />{e.phone}</span><span className="flex items-center gap-1"><Mail size={12} />{e.email}</span><span className="flex items-center gap-1"><MapPin size={12} />{e.location}</span></div>
           </div>
           <div className="rounded-xl bg-brand-ivory px-4 py-3 text-sm"><p className="text-xs text-ink-faint">Assigned manager</p><div className="mt-1 flex items-center gap-2"><Avatar name={mgr?.name ?? ''} hue={mgr?.hue} size={26} /><b>{mgr?.name}</b></div></div>
+          {state.session?.role === 'owner' && e.status !== 'inactive' && <Button size="sm" variant="outline" className="text-red-600" icon={<UserMinus size={14} />} onClick={() => setLeaving(true)}>Remove employee</Button>}
         </div>
       </Card>
-      <Tabs className="mb-5 w-full sm:w-fit" value={tab} onChange={setTab} tabs={[{ id: 'performance', label: 'Monthly performance' }, { id: 'history', label: 'Work history', count: enq.length }, { id: 'followups', label: 'Follow-ups', count: fus.length }, { id: 'timeline', label: 'Customer interactions' }]} />
+      <Tabs className="mb-5 w-full sm:w-fit" value={tab} onChange={setTab} tabs={[{ id: 'performance', label: 'Monthly performance' }, { id: 'clients', label: 'Clients', count: clients.length }, { id: 'history', label: 'Work history', count: enq.length }, { id: 'followups', label: 'Follow-ups', count: fus.length }, { id: 'timeline', label: 'Customer interactions' }]} />
+      {leaving && <RemoveEmployeeModal e={e} onClose={() => setLeaving(false)} />}
       {tab === 'performance' && <PerformancePanel employee={e} />}
+      {tab === 'clients' && <CustomersView base={clients} />}
       {tab === 'history' && (
         <TableWrap>
           <table className="table-x min-w-[720px]">

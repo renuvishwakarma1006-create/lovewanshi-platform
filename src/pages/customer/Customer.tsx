@@ -11,7 +11,9 @@ import { ReviewForm } from '@/components/shared/Forms';
 import { VehicleCard } from '@/components/site/VehicleCard';
 import { ProfilePage } from '@/pages/shared/Profile';
 import { fmtDate, relTime } from '@/lib/date';
-import { inr } from '@/lib/format';
+import { inr, title } from '@/lib/format';
+import { RequestActions } from '@/components/customer/RequestActions';
+import { MyDetails } from '@/components/customer/MyDetails';
 
 export function CustomerOverview() {
   const { state } = useStore();
@@ -78,10 +80,11 @@ export function CustomerSaved() {
 
 export function CustomerEnquiries() {
   const { state } = useStore();
-  const { enquiries } = useScope();
+  const { enquiries, uid } = useScope();
+  const gold = state.goldLeads.filter((g) => g.customerId === uid);
   return (
     <>
-      <PageHeader title="My enquiries" sub="Status of every enquiry you’ve made" actions={<Link to="/inventory" className="btn btn-md btn-gold"><Plus size={15} />New enquiry</Link>} />
+      <PageHeader title="My enquiries" sub="Status of every enquiry you’ve made. You can change or cancel one until it is finished." actions={<Link to="/inventory" className="btn btn-md btn-gold"><Plus size={15} />New enquiry</Link>} />
       {enquiries.length === 0 ? <Card><EmptyState title="No enquiries yet" action={<Link to="/inventory" className="btn btn-md btn-navy">Find a vehicle</Link>} /></Card> : (
         <div className="grid gap-4 md:grid-cols-2">
           {enquiries.map((e) => {
@@ -92,10 +95,25 @@ export function CustomerEnquiries() {
                 <div className="flex items-start justify-between gap-3"><div><p className="font-mono text-xs text-ink-faint">{e.id}</p><p className="mt-1 font-semibold">{v ? `${v.brand} ${v.model}` : <span className="capitalize">{e.type} enquiry</span>}</p></div><StatusBadge status={e.status} /></div>
                 <p className="mt-3 text-sm text-ink-soft">“{e.message}”</p>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-3 text-xs text-ink-faint"><span>{fmtDate(e.createdAt)} · handled by {emp?.name}</span>{e.quotedPrice && <Badge tone="gold">Quoted {inr(e.quotedPrice)}</Badge>}</div>
+                <RequestActions kind="enquiry" id={e.id} values={{ message: e.message, budget: e.budget }} canEdit={!['converted', 'lost'].includes(e.status)} canCancel={!['converted', 'lost'].includes(e.status)} />
               </Card>
             );
           })}
         </div>
+      )}
+      {gold.length > 0 && (
+        <>
+          <h2 className="mb-4 mt-8 font-display text-lg font-semibold">Gold loan requests</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            {gold.map((g) => (
+              <Card key={g.id}>
+                <div className="flex items-start justify-between gap-3"><div><p className="font-mono text-xs text-ink-faint">{g.id}</p><p className="mt-1 font-semibold">{`${g.goldGrams} g · ${inr(g.loanAmount)}`}</p></div><Badge tone={g.status === 'closed' ? 'gray' : g.status === 'new' ? 'blue' : 'gold'}>{title(g.status)}</Badge></div>
+                <p className="mt-3 text-xs text-ink-faint">{fmtDate(g.createdAt)}</p>
+                <RequestActions kind="gold" id={g.id} values={{ gold_grams: g.goldGrams, loan_amount: g.loanAmount }} canEdit={g.status === 'new'} canCancel={['new', 'contacted'].includes(g.status)} />
+              </Card>
+            ))}
+          </div>
+        </>
       )}
     </>
   );
@@ -120,7 +138,7 @@ export function CustomerReviews() {
         <Card title="Write a review"><ReviewForm /></Card>
         <Card title="My reviews">
           {mine.length === 0 ? <p className="py-6 text-center text-sm text-ink-faint">You haven’t written any reviews yet.</p> : (
-            <ul className="space-y-3">{mine.map((r) => <li key={r.id} className="rounded-xl border border-line/70 p-3"><div className="flex items-center justify-between"><Stars value={r.rating} size={13} /><StatusBadge status={r.status} /></div><p className="mt-2 text-sm text-ink-soft">{r.text}</p><p className="mt-1 text-xs text-ink-faint">{fmtDate(r.date)}</p>{r.response && <p className="mt-2 rounded-lg bg-brand-ivory p-2 text-xs"><b>Lovewanshi:</b> {r.response}</p>}</li>)}</ul>
+            <ul className="space-y-3">{mine.map((r) => <li key={r.id} className="rounded-xl border border-line/70 p-3"><div className="flex items-center justify-between"><Stars value={r.rating} size={13} /><StatusBadge status={r.status} /></div><p className="mt-2 text-sm text-ink-soft">{r.text}</p><p className="mt-1 text-xs text-ink-faint">{fmtDate(r.date)}</p>{r.response && <p className="mt-2 rounded-lg bg-brand-ivory p-2 text-xs"><b>Lovewanshi:</b> {r.response}</p>}<RequestActions kind="review" id={r.id} values={{ rating: r.rating, text: r.text }} /></li>)}</ul>
           )}
         </Card>
       </div>
@@ -132,5 +150,5 @@ export const CustomerNotifications = () => (<><PageHeader title="Notifications" 
 export function CustomerProfile() {
   const { customer } = useScope();
   const { state } = useStore();
-  return <ProfilePage details={[['Customer ID', customer?.id.toUpperCase()], ['Location', customer?.location], ['Member since', customer ? fmtDate(customer.joinedAt) : '—'], ['Sales executive', state.employees.find((e) => e.id === customer?.employeeId)?.name]]} />;
+  return <ProfilePage more={<MyDetails key={customer?.id ?? 'new'} />} details={[['Customer ID', customer?.id.toUpperCase()], ['Location', customer?.location], ['Member since', customer ? fmtDate(customer.joinedAt) : '—'], ['Sales executive', state.employees.find((e) => e.id === customer?.employeeId)?.name]]} />;
 }

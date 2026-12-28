@@ -67,7 +67,7 @@ function PartnersList({ partners }: { partners: ReturnType<typeof useAsync<Partn
           <thead className="bg-surface-muted text-left text-xs text-ink-faint"><tr><th className="px-4 py-3 font-normal">Partner</th><th className="px-3 py-3 font-normal">Type</th><th className="px-3 py-3 font-normal">Verification</th><th className="px-3 py-3 font-normal">Partnership</th><th className="px-3 py-3 font-normal">Listed</th><th className="px-4 py-3" /></tr></thead>
           <tbody>{list.map((p) => (
             <tr key={p.id} className="cursor-pointer border-t border-line/60 hover:bg-gold-50/40" onClick={() => nav(`/app/owner/banks/${p.id}`)}>
-              <td className="px-4 py-2.5"><div className="flex items-center gap-3"><PartnerLogo p={{ display_name: p.display_name, logo_url: p.logo_authorized ? p.logo_url : null }} size={38} /><span>{p.display_name}<span className="block text-xs text-ink-faint">{p.legal_name}{!p.identity_confirmed && ' · legal entity not confirmed'}</span></span></div></td>
+              <td className="px-4 py-2.5"><div className="flex items-center gap-3"><PartnerLogo p={{ display_name: p.display_name, slug: p.slug, logo_url: p.logo_authorized ? p.logo_url : null }} size={38} /><span>{p.display_name}<span className="block text-xs text-ink-faint">{p.legal_name}{!p.identity_confirmed && ' · legal entity not confirmed'}</span></span></div></td>
               <td className="px-3 py-2.5">{typeLabel(p.company_type)}</td>
               <td className="px-3 py-2.5"><VerificationBadge status={p.verification_status} /></td>
               <td className="px-3 py-2.5">{p.partnership_status === 'confirmed' ? <Badge tone="green"><BadgeCheck size={12} />Confirmed</Badge> : p.partnership_status === 'ended' ? <Badge tone="gray">Ended</Badge> : <Badge tone="gray">Not confirmed</Badge>}</td>
@@ -224,7 +224,7 @@ export function PartnerEditor() {
               <Field label="Official contact page URL" className="sm:col-span-2"><Input disabled={!form} value={f.official_contact_url ?? ''} onChange={(e) => setForm({ ...f, official_contact_url: e.target.value })} /></Field>
               <Field label="Verified description" className="sm:col-span-2" hint="Shown publicly from “Official information verified”. Use only facts from the lender’s official sources."><Textarea disabled={!form} rows={4} value={f.description ?? ''} onChange={(e) => setForm({ ...f, description: e.target.value })} /></Field>
               <div className="flex items-center gap-3 sm:col-span-2">
-                <PartnerLogo p={{ display_name: f.display_name, logo_url: f.logo_url }} size={56} />
+                <PartnerLogo p={{ display_name: f.display_name, slug: f.slug, logo_url: f.logo_url }} size={56} />
                 {form && <label className="btn btn-sm btn-outline cursor-pointer">{busy === 'logo' ? <Loader2 size={13} className="animate-spin" /> : <ImagePlus size={13} />}Upload logo<input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={async (e) => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setBusy('logo'); try { const url = await uploadLogo(file); setForm((x) => x && { ...x, logo_url: url }); } catch (er) { toast(errMessage(er), 'error'); } finally { setBusy(''); } }} /></label>}
                 {form && f.logo_url && <Button size="sm" variant="ghost" onClick={() => setForm({ ...f, logo_url: null, logo_authorized: false })}>Remove</Button>}
               </div>

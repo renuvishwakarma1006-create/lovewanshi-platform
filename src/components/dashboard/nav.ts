@@ -1,5 +1,5 @@
 import {
-  Activity, BarChart3, Bell, Building2, Car, ClipboardList, Coins, FileText, Gauge, Handshake, Heart, History, IndianRupee, Landmark, LayoutDashboard,
+  Activity, BarChart3, Bell, Building2, Car, ClipboardList, Coins, FileSpreadsheet, FileText, Gauge, Handshake, Heart, History, IndianRupee, Landmark, LayoutDashboard,
   MessageSquareQuote, PhoneCall, Settings, ShieldCheck, Star, User, UserCog, Users, Wrench, ScrollText, Wallet, Workflow, type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/types';
@@ -12,14 +12,14 @@ const owner: NavItem[] = [
   { to: 'customers', k: 'dash.customers', icon: Users }, { to: 'vehicles', k: 'dash.vehicles', icon: Car }, { to: 'sales', k: 'dash.sales', icon: IndianRupee }, { to: 'managers', k: 'dash.managers', icon: UserCog },
   { to: 'employees', k: 'dash.employees', icon: Users }, { to: 'banks', k: 'dash.banks', icon: Landmark }, { to: 'rc', k: 'dash.rc', icon: Wallet }, { to: 'finance', k: 'dash.finance', icon: FileText },
   { to: 'service', k: 'dash.service', icon: Wrench }, { to: 'gold', k: 'dash.gold', icon: Coins }, { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall },
-  { to: 'reviews', k: 'dash.reviews', icon: Star, badge: 'pendingReviews' }, { to: 'reports', k: 'dash.reports', icon: BarChart3 },
+  { to: 'reviews', k: 'dash.reviews', icon: Star, badge: 'pendingReviews' }, { to: 'reports', k: 'dash.reports', icon: BarChart3 }, { to: 'downloads', k: 'dash.downloads', icon: FileSpreadsheet },
   { to: 'activity', k: 'dash.activity', icon: Activity }, { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' },
   { to: 'staff', k: 'dash.staffAccounts', icon: ShieldCheck }, { to: 'automation', k: 'dash.automation', icon: Workflow }, { to: 'settings', k: 'dash.settings', icon: Settings },
 ];
 const manager: NavItem[] = [
-  { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'cases', k: 'dash.cases', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'team', k: 'dash.team', icon: Users },
+  { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'cases', k: 'dash.cases', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'customers', k: 'dash.customers', icon: Users }, { to: 'team', k: 'dash.team', icon: UserCog },
   { to: 'vehicles', k: 'dash.vehicles', icon: Car }, { to: 'rc', k: 'dash.rc', icon: Wallet }, { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall }, { to: 'service', k: 'dash.service', icon: Wrench },
-  { to: 'finance', k: 'dash.financeEnquiries', icon: FileText }, { to: 'performance', k: 'dash.performance', icon: BarChart3 },
+  { to: 'finance', k: 'dash.financeEnquiries', icon: FileText }, { to: 'performance', k: 'dash.performance', icon: BarChart3 }, { to: 'downloads', k: 'dash.downloads', icon: FileSpreadsheet },
   { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'profile', k: 'dash.profile', icon: User },
 ];
 const employee: NavItem[] = [

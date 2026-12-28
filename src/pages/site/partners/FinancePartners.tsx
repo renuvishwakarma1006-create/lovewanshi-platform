@@ -19,13 +19,18 @@ import {
   type DirectoryPartner, type DirectoryProduct, type FinCategory,
 } from '@/services/financePartners';
 import { waText } from '@/services/serviceCentre';
+import { lenderLogo } from '@/lib/partner-logos';
 
 export const CAT_ICON: Record<string, typeof Tractor> = { tractor: Tractor, car: Car, harvester: Wheat, jcb: Construction, pickup: Truck, matador: Bus, commercial: Truck };
 
-export function PartnerLogo({ p, size = 56 }: { p: Pick<DirectoryPartner, 'display_name' | 'logo_url'>; size?: number }) {
-  return p.logo_url
-    ? <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-white p-1.5" style={{ width: size, height: size }}><img src={p.logo_url} alt={`${p.display_name} logo`} className="max-h-full max-w-full object-contain" /></span>
-    : <span aria-hidden className="flex shrink-0 items-center justify-center rounded-md bg-navy-900 font-display text-gold-200" style={{ width: size, height: size, fontSize: size * 0.34 }}>{initials(p.display_name)}</span>;
+export function PartnerLogo({ p, size = 56 }: { p: Pick<DirectoryPartner, 'display_name' | 'logo_url'> & { slug?: string }; size?: number }) {
+  const own = p.logo_url ? null : lenderLogo(p.slug); // these pictures are wide, so they get a wide box
+  if (p.logo_url || own) return (
+    <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-white p-1.5" style={{ width: own ? size * 2 : size, height: size }}>
+      <img src={p.logo_url ?? own!} alt={`${p.display_name} logo`} loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />
+    </span>
+  );
+  return <span aria-hidden className="flex shrink-0 items-center justify-center rounded-md bg-navy-900 font-display text-gold-200" style={{ width: size, height: size, fontSize: size * 0.34 }}>{initials(p.display_name)}</span>;
 }
 
 export function Disclaimer({ className }: { className?: string }) {
@@ -61,7 +66,7 @@ function EnquireModal({ partner, open, onClose }: { partner?: DirectoryPartner; 
 // ================================================================ directory
 export default function FinancePartnersDirectory() {
   const { lang } = useI18n();
-  const dir = useAsync(() => loadDirectory(true), []);
+  const dir = useAsync(() => loadDirectory(true), [], 'lenders');
   const [q, setQ] = useState('');
   const [type, setType] = useState<'' | 'bank' | 'nbfc' | 'other'>('');
   const [cat, setCat] = useState<'' | FinCategory>('');
@@ -199,7 +204,7 @@ function ProductCard({ x }: { x: DirectoryProduct }) {
 export function FinancePartnerProfile() {
   const { slug = '' } = useParams();
   const { state } = useStore();
-  const dir = useAsync(() => loadDirectory(true), [slug]);
+  const dir = useAsync(() => loadDirectory(true), [slug], 'lenders');
   const [enquire, setEnquire] = useState<{ open: boolean; callback?: boolean }>({ open: false });
   const p = dir.data?.find((x) => x.slug === slug);
   const profileLd = usePageLd(p ? { path: `/finance-partners/${p.slug}`, title: p.display_name, description: `Vehicle loan information: ${p.display_name}.`,
@@ -335,7 +340,7 @@ export function FinancePartnerProfile() {
 const FIN_LINK: Partial<Record<string, string>> = Object.fromEntries(FINANCE_PAGES.filter((f) => f.category).map((f) => [f.category, `/finance/${f.slug}`]));
 
 export function VehicleFinancePartners({ category, onEnquire }: { category: string; onEnquire: () => void }) {
-  const dir = useAsync(() => loadDirectory(true), [category]);
+  const dir = useAsync(() => loadDirectory(true), [category], 'lenders');
   const fin = (['tractor', 'car', 'harvester', 'jcb', 'pickup', 'matador'].includes(category) ? category : 'commercial') as FinCategory;
   // only lenders the owner has confirmed as partners are named on vehicle pages
   const list = (dir.data ?? []).filter((p) => p.official_partner && p.categories.includes(fin));

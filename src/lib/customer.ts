@@ -1,0 +1,24 @@
+/** The customer details asked at the office and in the customer's own profile. All of them may stay empty. */
+import type { Customer } from '@/types';
+
+export type CustomerField = 'fatherName' | 'address' | 'village' | 'tehsil' | 'district' | 'state' | 'pincode';
+export type CustomerFields = Partial<Record<CustomerField, string>>;
+
+export const CUSTOMER_FIELDS: { key: CustomerField; col: string; label: string; max: number; placeholder?: string; wide?: boolean }[] = [
+  { key: 'fatherName', col: 'father_name', label: 'Father’s name', max: 100, wide: true },
+  { key: 'address', col: 'address', label: 'House number or landmark', max: 200, wide: true },
+  { key: 'village', col: 'village', label: 'Village or town', max: 80 },
+  { key: 'tehsil', col: 'tehsil', label: 'Tehsil', max: 80 },
+  { key: 'district', col: 'district', label: 'District', max: 80 },
+  { key: 'state', col: 'state', label: 'State', max: 60 },
+  { key: 'pincode', col: 'pincode', label: 'PIN code', max: 6 },
+];
+
+/** An empty form, or the details already saved. */
+export const detailValues = (c?: Partial<Customer>) => Object.fromEntries(CUSTOMER_FIELDS.map((f) => [f.key, c?.[f.key] ?? ''])) as Record<CustomerField, string>;
+export const pinProblem = (pin: string) => (pin && !/^[1-9]\d{5}$/.test(pin) ? 'Enter the 6-digit PIN code, or leave it empty' : undefined);
+/** For the database: tidy text, empty boxes as null. onlyFilled leaves empty boxes out, so nothing already saved is erased. */
+export const detailRow = (v: CustomerFields, onlyFilled = false): Record<string, string | null> =>
+  Object.fromEntries(CUSTOMER_FIELDS.map((f) => [f.col, (v[f.key] ?? '').trim().replace(/\s+/g, ' ').slice(0, f.max) || null]).filter(([, x]) => !onlyFilled || x));
+/** "House 4, Khujner, Tehsil Khujner, District Rajgarh, Madhya Pradesh 465687", or empty. */
+export const fullAddress = (c?: CustomerFields) => (c ? [c.address, c.village, c.tehsil && `Tehsil ${c.tehsil}`, c.district && `District ${c.district}`, [c.state, c.pincode].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '');

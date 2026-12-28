@@ -12,6 +12,8 @@ import { cn, inr, title } from '@/lib/format';
 import { dashboardLink } from '@/lib/links';
 import { LogCallButton } from './LogCall';
 import { WalkInButton } from './WalkIn';
+import { CustomerDetails, HandledBySelect } from './CustomerDetails';
+import { fullAddress } from '@/lib/customer';
 
 export const SV_STATUSES: ServiceRequest['status'][] = ['requested', 'scheduled', 'in-progress', 'completed', 'cancelled'];
 export const GOLD_STATUSES: GoldLead['status'][] = ['new', 'contacted', 'referred', 'disbursed', 'closed'];
@@ -134,29 +136,34 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
   const rows = base ?? scope.customers;
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
+  const [emp, setEmp] = useState('');
   const [open, setOpen] = useState<Customer | null>(null);
-  const list = rows.filter((c) => (!status || c.status === status) && (!q || `${c.name} ${c.phone} ${c.location}`.toLowerCase().includes(q.toLowerCase())));
+  const [limit, setLimit] = useState(50);
+  const team = state.employees.filter((e) => rows.some((c) => c.employeeId === e.id));
+  const count = useMemo(() => { const m = new Map<string, number>(); for (const e of state.enquiries) m.set(e.customerId, (m.get(e.customerId) ?? 0) + 1); return m; }, [state.enquiries]);
+  const list = rows.filter((c) => (!status || c.status === status) && (!emp || (emp === 'none' ? !c.employeeId : c.employeeId === emp)) && (!q || `${c.name} ${c.phone} ${c.phone.replace(/\D/g, '')} ${c.location} ${c.fatherName ?? ''} ${fullAddress(c)}`.toLowerCase().includes(q.toLowerCase())));
   const live = open ? state.customers.find((c) => c.id === open.id) ?? open : null;
   return (
     <>
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search name, phone, village…" className="sm:w-72" />
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 sm:w-44" aria-label="Status"><option value="">All statuses</option>{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</Select>
+        {showOwner && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-52" aria-label="Handled by"><option value="">Handled by anyone</option>{team.map((e) => <option key={e.id} value={e.id}>{e.name} · {e.code}</option>)}{rows.some((c) => !c.employeeId) && <option value="none">Nobody yet</option>}</Select>}
         <span className="text-xs text-ink-faint sm:ml-auto">{list.length} customers</span>
         <WalkInButton />
       </FilterBar>
-      <TableWrap>
+      <TableWrap footer={list.length > limit ? <button className="font-semibold text-navy-700" onClick={() => setLimit((l) => l + 50)}>Show more ({list.length - limit} remaining)</button> : undefined}>
         <table className="table-x min-w-[820px]">
-          <thead><tr><th>Customer</th><th>Location</th><th>Interest</th><th>Source</th>{showOwner && <th>Executive</th>}<th>Enquiries</th><th>Since</th><th>Status</th><th /></tr></thead>
+          <thead><tr><th>Customer</th><th>Location</th><th>Interest</th><th>Source</th>{showOwner && <th>Handled by</th>}<th>Enquiries</th><th>Since</th><th>Status</th><th /></tr></thead>
           <tbody>
-            {list.map((c) => (
+            {list.slice(0, limit).map((c) => (
               <tr key={c.id}>
-                <td><div className="flex items-center gap-2.5"><Avatar name={c.name} size={32} /><div><p className="font-medium">{c.name}</p><p className="text-xs text-ink-faint">{c.phone}</p></div></div></td>
-                <td>{c.location}</td>
+                <td><div className="flex items-center gap-2.5"><Avatar name={c.name} size={32} /><div><p className="font-medium">{c.name}</p>{c.fatherName && <p className="text-xs text-ink-soft">{`Father: ${c.fatherName}`}</p>}<p className="text-xs text-ink-faint">{c.phone}</p></div></div></td>
+                <td>{fullAddress(c) ? <span className="block max-w-[240px] text-sm" data-no-translate>{fullAddress(c)}</span> : c.location}</td>
                 <td className="capitalize">{c.interest}</td>
                 <td><Badge className="capitalize">{c.source}</Badge></td>
-                {showOwner && <td className="text-sm">{state.employees.find((e) => e.id === c.employeeId)?.name}</td>}
-                <td className="tabular-nums">{state.enquiries.filter((e) => e.customerId === c.id).length}</td>
+                {showOwner && <td className="text-sm">{state.employees.find((e) => e.id === c.employeeId)?.name ?? 'Nobody yet'}</td>}
+                <td className="tabular-nums">{count.get(c.id) ?? 0}</td>
                 <td className="whitespace-nowrap text-xs text-ink-soft">{fmtDate(c.joinedAt, { month: 'short', year: 'numeric' })}</td>
                 <td><StatusBadge status={c.status} /></td>
                 <td><button onClick={() => setOpen(c)} className="btn btn-sm btn-outline"><Eye size={13} />View</button></td>
@@ -174,8 +181,9 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
               <InfoRow label="Email">{live.email ?? '—'}</InfoRow>
               <InfoRow label="Source"><span className="capitalize">{live.source}</span></InfoRow>
               <InfoRow label="Interest"><span className="capitalize">{live.interest}</span></InfoRow>
-              <InfoRow label="Executive">{state.employees.find((e) => e.id === live.employeeId)?.name}</InfoRow>
+              <InfoRow label="Handled by"><HandledBySelect c={live} /></InfoRow>
               <InfoRow label="Customer since">{fmtDate(live.joinedAt)}</InfoRow>
+              <CustomerDetails customerId={live.id} className="mt-4" />
               <p className="label mt-5">Enquiries</p>
               <ul className="space-y-2">{state.enquiries.filter((e) => e.customerId === live.id).slice(0, 5).map((e) => <li key={e.id} className="flex items-center justify-between rounded-lg bg-brand-ivory px-3 py-2 text-sm"><span><b className="font-mono text-xs">{e.id}</b> · <span className="capitalize">{e.type}</span></span><StatusBadge status={e.status} /></li>)}</ul>
             </div>

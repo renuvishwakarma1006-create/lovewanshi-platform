@@ -25,7 +25,7 @@ const Verified = ({ ok }: { ok?: boolean }) => ok
   ? <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700"><BadgeCheck size={12} />Verified</span>
   : <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700"><ShieldAlert size={12} />Not verified</span>;
 
-export function LiveAccount({ details, extra }: { details?: [string, ReactNode][]; extra?: ReactNode }) {
+export function LiveAccount({ details, extra, more }: { details?: [string, ReactNode][]; extra?: ReactNode; more?: ReactNode }) {
   const { state, actions, toast, reload } = useStore();
   const nav = useNavigate();
   const loc = useLocation();
@@ -183,6 +183,8 @@ export function LiveAccount({ details, extra }: { details?: [string, ReactNode][
             </div>
             <div className="mt-5 flex justify-end"><Button variant="gold" disabled={savingDetails} icon={savingDetails ? <Spin /> : undefined} onClick={() => void saveDetails()}>Save changes</Button></div>
           </Card>
+
+          {more}
 
           {/* ---------- contact & sign-in ---------- */}
           {ownerManaged ? (

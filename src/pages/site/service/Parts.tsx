@@ -12,7 +12,7 @@ type Sort = 'relevance' | 'price-asc' | 'price-desc' | 'name' | 'discount' | 'ne
 export default function Parts() {
   const [params, setParams] = useSearchParams();
   const cat = useCatalog();
-  const parts = useAsync(fetchParts, []);
+  const parts = useAsync(fetchParts, [], 'parts');
   const [q, setQ] = useState(params.get('q') ?? '');
   const [sort, setSort] = useState<Sort>('relevance');
   const [showFilters, setShowFilters] = useState(false);
@@ -135,7 +135,7 @@ export default function Parts() {
 export function PartDetail() {
   const { id } = useParams();
   const cat = useCatalog();
-  const parts = useAsync(fetchParts, []);
+  const parts = useAsync(fetchParts, [], 'parts');
   const [img, setImg] = useState(0);
   const [requestOpen, setRequestOpen] = useState(false);
   const seoPart = parts.data?.parts.find((p) => p.id === id && p.published);

@@ -10,10 +10,19 @@ import { FilterBar, InfoRow, TableWrap, Timeline } from './common';
 import { NewReminderModal } from './FollowUps';
 import { LogCallButton } from './LogCall';
 import { WalkInButton } from './WalkIn';
+import { CustomerDetails } from './CustomerDetails';
 import { fmtDate, relTime } from '@/lib/date';
 import { inr, title } from '@/lib/format';
 
 export const ENQ_STATUSES: EnquiryStatus[] = ['new', 'contacted', 'negotiation', 'pending', 'converted', 'lost'];
+
+/** Saved when the box is left, so a year can be typed digit by digit. */
+function PromisedDate({ enq }: { enq: Enquiry }) {
+  const { actions } = useStore();
+  const [d, setD] = useState(enq.promisedOn ?? '');
+  const save = () => { if (d !== (enq.promisedOn ?? '') && (!d || (d >= '2020' && d < '2100'))) actions.setPromisedDate(enq.id, d); };
+  return <input type="date" value={d} onChange={(e) => setD(e.target.value)} onBlur={save} className="h-9 rounded-md border border-line bg-white px-2.5 text-xs font-semibold" aria-label="Date the customer promised" />;
+}
 
 export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClose: () => void; canAssign?: boolean }) {
   const { state, actions } = useStore();
@@ -39,7 +48,9 @@ export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClo
           <InfoRow label="Budget">{live.budget ? inr(live.budget) : '—'}</InfoRow>
           <InfoRow label="Quoted price">{live.quotedPrice ? inr(live.quotedPrice) : '—'}</InfoRow>
           <InfoRow label="Manager">{mgr?.name}</InfoRow>
+          <InfoRow label="Promised date"><PromisedDate key={live.promisedOn ?? ''} enq={live} /></InfoRow>
           <div className="mt-4 rounded-xl bg-brand-ivory p-3 text-sm text-ink-soft">“{live.message}”</div>
+          <CustomerDetails customerId={live.customerId} className="mt-4" />
         </div>
         <div className="space-y-4">
           <div>
@@ -105,7 +116,7 @@ export function EnquiriesView({ canAssign, showTeam = true }: { canAssign?: bool
                     <td><p className="font-medium capitalize">{e.type}</p><p className="max-w-[200px] truncate text-xs text-ink-faint">{v ? `${v.brand} ${v.model}` : e.message}</p></td>
                     <td><Badge tone="gray" className="capitalize">{e.source}</Badge></td>
                     {showTeam && <td className="text-sm">{em?.name}</td>}
-                    <td className="whitespace-nowrap text-xs text-ink-soft">{fmtDate(e.createdAt, { day: 'numeric', month: 'short' })}<br /><span className="text-ink-faint">{relTime(e.createdAt)}</span></td>
+                    <td className="whitespace-nowrap text-xs text-ink-soft">{fmtDate(e.createdAt, { day: 'numeric', month: 'short' })}<br /><span className="text-ink-faint">{relTime(e.createdAt)}</span>{e.promisedOn && !['converted', 'lost'].includes(e.status) && <span className="block font-semibold text-gold-800">{`Promised ${fmtDate(e.promisedOn, { day: 'numeric', month: 'short' })}`}</span>}</td>
                     <td>
                       <StatusBadge status={e.status} />
                     </td>

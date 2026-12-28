@@ -16,7 +16,7 @@ import {
 export default function ServiceCategory() {
   const { slug } = useParams();
   const { data: cat, error, loading, reload } = useCatalog();
-  const parts = useAsync(fetchParts, []);
+  const parts = useAsync(fetchParts, [], 'parts');
   const [brandId, setBrandId] = useState('');
   const [modelId, setModelId] = useState('');
   const [picked, setPicked] = useState<{ services: string[]; packages: string[]; parts: Record<string, number> }>({ services: [], packages: [], parts: {} });

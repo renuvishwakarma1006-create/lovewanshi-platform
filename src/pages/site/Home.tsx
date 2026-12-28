@@ -1,3 +1,4 @@
+import { LenderLogos } from '@/components/site/LenderLogos';
 import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { FAQ_GROUPS } from '@/lib/faqs.js';
 import { vehiclePath } from '@/lib/vehicle-url.js';
@@ -311,6 +312,9 @@ export default function Home() {
           </ul>
         </div>
       </section>}
+
+      {/* ================= LENDER LOGOS (supplied by the owner; no partnership claim) ================= */}
+      <section className="border-b border-line bg-brand-cream py-10"><div className="container-x"><LenderLogos /></div></section>
 
       {/* ================= TESTIMONIALS ================= */}
       <section className="py-12 lg:py-16">

@@ -7,7 +7,9 @@ import { Avatar, Badge, Button, Card, EmptyState, Field, Input, Modal, Select, S
 import { InfoRow, Timeline } from './common';
 import { daysAhead, fmtDate, fmtDateTime, fmtTime, fmtWeekday, fromInputs, isToday, now, relTime, toInputDate, toInputTime } from '@/lib/date';
 import { cn, inr, title } from '@/lib/format';
+import { rowId } from '@/services/live';
 import { LogCallButton } from './LogCall';
+import { CustomerDetails } from './CustomerDetails';
 
 export const isOverdue = (f: FollowUp) => f.status !== 'completed' && new Date(f.dueAt) < now();
 export const fuState = (f: FollowUp) => (f.status === 'completed' ? 'completed' : isOverdue(f) ? 'overdue' : f.status);
@@ -50,7 +52,7 @@ export function NewReminderModal({ onClose, preset }: { onClose: () => void; pre
   const [quoted, setQuoted] = useState(preset?.quotedPrice ? String(preset.quotedPrice) : '');
   const [priority, setPriority] = useState<FollowUp['priority']>('medium');
   const [note, setNote] = useState('');
-  const [employeeId, setEmployeeId] = useState(preset?.employeeId ?? (scope.role === 'employee' ? scope.uid : state.customers.find((c) => c.id === customerId)?.employeeId ?? 'e1'));
+  const [employeeId, setEmployeeId] = useState(preset?.employeeId ?? (scope.role === 'employee' ? scope.uid : state.customers.find((c) => c.id === customerId)?.employeeId ?? ''));
   const [err, setErr] = useState<Record<string, string>>({});
   const save = () => {
     const e: Record<string, string> = {};
@@ -58,6 +60,7 @@ export function NewReminderModal({ onClose, preset }: { onClose: () => void; pre
     if (!requirement.trim()) e.requirement = 'Describe the requirement';
     if (!date) e.date = 'Pick a date';
     if (!nextAction.trim()) e.nextAction = 'What should happen next?';
+    if (!employeeId) e.employee = 'Choose who will be reminded';
     setErr(e);
     if (Object.keys(e).length) return;
     const c = state.customers.find((x) => x.id === customerId)!;
@@ -75,7 +78,7 @@ export function NewReminderModal({ onClose, preset }: { onClose: () => void; pre
         <Field label="Next action" error={err.nextAction}><Input value={nextAction} onChange={(e) => setNextAction(e.target.value)} invalid={!!err.nextAction} /></Field>
         <Field label="Previous quoted price (₹)"><Input value={quoted} onChange={(e) => setQuoted(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="Optional" /></Field>
         <Field label="Priority"><Select value={priority} onChange={(e) => setPriority(e.target.value as FollowUp['priority'])}><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></Select></Field>
-        {scope.role !== 'employee' && <Field label="Employee responsible"><Select value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}>{state.employees.filter((e) => scope.role === 'owner' || scope.teamIds.includes(e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select></Field>}
+        {scope.role !== 'employee' && <Field label="Employee responsible" error={err.employee}><Select value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}><option value="" disabled>Not chosen</option>{state.employees.filter((e) => scope.role === 'owner' || scope.teamIds.includes(e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select></Field>}
         <Field label="Negotiation note (optional)" className="sm:col-span-2"><Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="What was discussed so far?" /></Field>
       </div>
     </Modal>
@@ -125,6 +128,7 @@ function FollowUpDetail({ f, showEmployee }: { f: FollowUp; showEmployee: boolea
   const cust = state.customers.find((c) => c.id === f.customerId);
   const emp = state.employees.find((e) => e.id === f.employeeId);
   const st = fuState(f);
+  const promised = state.enquiries.find((e) => (f.enquiryId ? rowId(e.id) === f.enquiryId : false))?.promisedOn;
   return (
     <div className="space-y-5">
       <Card>
@@ -149,6 +153,7 @@ function FollowUpDetail({ f, showEmployee }: { f: FollowUp; showEmployee: boolea
           <InfoRow label="Reminder date">{fmtDate(f.dueAt)}</InfoRow>
           <InfoRow label="Reminder time">{fmtTime(f.dueAt)}</InfoRow>
           <InfoRow label="Next action">{f.nextAction}</InfoRow>
+          {promised && <InfoRow label="Promised date">{fmtDate(promised)}</InfoRow>}
           <InfoRow label="Employee responsible">{emp?.name}{showEmployee ? '' : ' (you)'}</InfoRow>
         </div>
         <div className="mt-5 flex flex-wrap gap-2 border-t border-line/70 pt-4">
@@ -177,6 +182,7 @@ function FollowUpDetail({ f, showEmployee }: { f: FollowUp; showEmployee: boolea
             ))}
             {f.notes.length === 0 && <p className="text-sm text-ink-faint">No negotiation notes yet.</p>}
           </ol>
+          <CustomerDetails customerId={f.customerId} className="mt-5" />
         </Card>
         <Card title="Customer interaction timeline" subtitle="Chronological history across all channels">
           <div className="scrollbar-thin max-h-[420px] overflow-y-auto pr-1"><Timeline items={state.interactions.filter((i) => i.customerId === f.customerId)} /></div>

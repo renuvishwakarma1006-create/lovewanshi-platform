@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import './styles/index.css';
 import './styles/motion.css';
 import { startMotion } from './motion/motion';
+import { watchLinks } from './lib/prefetch';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppStoreProvider } from './store/AppStore';
@@ -12,6 +13,7 @@ import { I18nProvider } from './i18n/I18nProvider';
 try { ['lw.mode', 'lw.demo.state.v4', 'lw.demo.state.v3', 'lw.demo.state.v2', 'lw.demo.state'].forEach((k) => localStorage.removeItem(k)); } catch { /* storage blocked */ }
 
 startMotion();
+watchLinks();
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <I18nProvider>

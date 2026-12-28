@@ -524,7 +524,7 @@ section('9. Sales list');
   await save(1, 80, { vehicle_id: V1, customer_id: 'd0000000-0000-0000-0000-000000000001', title: 'ZZ kept' });
   admin(`delete from public.vehicles where id = '${V1}'`);
   ok('removing the vehicle later keeps the sale', row(80, `title || '|' || coalesce(vehicle_id::text, 'none')`) === 'ZZ kept|none');
-  let kept = false; try { file(join(SB, 'proposed/rollback', proposed.at(-1))); } catch (z) { kept = /not empty/.test(String(z.stderr)); }
+  let kept = false; try { file(join(SB, 'proposed/rollback', proposed.find((x) => /sales_list/.test(x)))); } catch (z) { kept = /not empty/.test(String(z.stderr)); }
   ok('the rollback stops while the list contains sales', kept && admin('select count(*) from public.sales') === String(Number(all) + 1));
   admin('delete from public.sales');
 }

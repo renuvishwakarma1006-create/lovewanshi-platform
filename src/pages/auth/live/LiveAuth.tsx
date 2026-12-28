@@ -11,6 +11,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useI18n } from '@/i18n/I18nProvider';
 import { ArrowLeft, BadgeCheck, Camera, CheckCircle2, KeyRound, Loader2, Mail, MailCheck, ShieldCheck, UserRound } from 'lucide-react';
 import { AuthLayout } from '../AuthLayout';
 import { Button, Field, Input } from '@/components/ui';
@@ -251,6 +252,7 @@ function AvatarPicker({ file, onFile }: { file: File | null; onFile: (f: File | 
 }
 
 export function LiveSignup() {
+  const { lang } = useI18n();
   const requested = useRequestedPath();
   useAfterSignIn(requested);
   const { toast } = useStore();
@@ -337,6 +339,9 @@ export function LiveSignup() {
         {errs.agree && <p className="-mt-2 text-xs text-red-600">{errs.agree}</p>}
         <FormError text={errs.form} action={/already exists/.test(errs.form ?? '') ? <Link to={`/login?email=${encodeURIComponent(email.trim())}`} className="font-semibold underline">Log in instead</Link> : null} />
         <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Create account</Button>
+        <p className="text-center text-xs text-ink-faint" data-no-translate>{lang === 'hi'
+          ? <>खाता बनाने से पहले हमारे <Link to="/terms" target="_blank" className="underline">नियम और शर्तें</Link> और <Link to="/privacy" target="_blank" className="underline">गोपनीयता नीति</Link> पढ़ें।</>
+          : <>Before you create an account, please read our <Link to="/terms" target="_blank" className="underline">terms</Link> and <Link to="/privacy" target="_blank" className="underline">privacy policy</Link>.</>}</p>
       </form>
       <p className="mt-7 text-center text-sm text-ink-soft">Already have an account? <Link to="/login" className="font-semibold text-navy-900 hover:underline">Log in</Link></p>
     </AuthLayout>

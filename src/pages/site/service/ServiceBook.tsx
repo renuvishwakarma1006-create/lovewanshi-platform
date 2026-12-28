@@ -230,7 +230,7 @@ export default function ServiceBook() {
             </div>
             <label className="mt-4 flex items-start gap-2.5 text-sm text-ink-soft">
               <input id="bk-consent" type="checkbox" className="mt-0.5 accent-[#C5A052]" checked={f.consent} onChange={(e) => set('consent', e.target.checked)} />
-              I agree to be contacted by Lovewanshi about this booking by call, SMS or WhatsApp.
+              <span><span>I agree to be contacted by Lovewanshi about this booking by call, SMS or WhatsApp.</span> <Link to="/privacy" target="_blank" className="underline">Privacy policy</Link></span>
             </label>
             {errors.consent && <p className="mt-1 text-sm text-red-600">{errors.consent}</p>}
           </fieldset>

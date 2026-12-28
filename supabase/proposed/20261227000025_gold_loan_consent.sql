@@ -57,7 +57,7 @@ begin
     raise exception 'Please reload the page and try again' using errcode = '22023';
   end if;
   -- published versions of the privacy policy (the date shown on the privacy page)
-  if p_privacy_version is null or p_privacy_version not in ('2026-12-27') then
+  if p_privacy_version is null or p_privacy_version not in ('2026-12-27', '2026-12-29') then
     raise exception 'Please reload the page and try again' using errcode = '22023';
   end if;
   if not coalesce(p_gold_grams > 0 and p_gold_grams <= 10000 and p_loan_amount > 0 and p_loan_amount <= 1000000000, false) then

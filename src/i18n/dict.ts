@@ -1,7 +1,7 @@
 export type Lang = 'en' | 'hi';
 
 const en = {
-  'hero.badge': 'Your Trusted Auto Partner', 'hero.with': 'With Lovewanshi', 'hero.s1': 'Drive Your Dreams', 'hero.s2': 'Power Your Fields', 'hero.s3': 'Finance Made Easy', 'hero.s4': 'Built For Hard Work',
+  'hero.badge': 'Your Trusted Auto Partner', 'hero.with': 'With Lovewanshi', 'hero.s1': 'Drive Your Dreams', 'hero.s2': 'Power Your Fields', 'hero.s3': 'Finance Made Easy', 'hero.s4': 'Built For Hard Work', 'hero.s5': 'At Every Step',
   'hero.services': 'New & Used Tractors, Cars & JCB | Service Centre | Finance & Gold Loan', 'hero.trustedBy': 'Serving customers across Madhya Pradesh',
   'range.eyebrow': 'Our Wide Range Of', 'range.title': 'Vehicles', 'range.sub': 'From new to used, we have everything you need!',
   'tr.dealer': 'Trusted Dealer', 'tr.dealerSub': 'New & Used Vehicles', 'tr.service': 'Service Centre', 'tr.serviceSub': 'Expert Care', 'tr.finance': 'Finance Help', 'tr.financeSub': 'Banks & NBFCs',
@@ -80,7 +80,7 @@ const en = {
 export type DictKey = keyof typeof en;
 
 const hi: Partial<Record<DictKey, string>> = {
-  'hero.badge': 'आपका भरोसेमंद ऑटो पार्टनर', 'hero.with': 'लववंशी के साथ', 'hero.s1': 'अपने सपनों की सवारी', 'hero.s2': 'खेतों को दें ताकत', 'hero.s3': 'आसान फाइनेंस', 'hero.s4': 'मेहनत के लिए बने',
+  'hero.badge': 'आपका भरोसेमंद ऑटो पार्टनर', 'hero.with': 'लववंशी के साथ', 'hero.s1': 'अपने सपनों की सवारी', 'hero.s2': 'खेतों को दें ताकत', 'hero.s3': 'आसान फाइनेंस', 'hero.s4': 'मेहनत के लिए बने', 'hero.s5': 'हर कदम पर',
   'hero.services': 'नए और पुराने ट्रैक्टर, कार और जेसीबी | सर्विस सेंटर | फाइनेंस और गोल्ड लोन', 'hero.trustedBy': 'पूरे मध्य प्रदेश के ग्राहकों की सेवा में',
   'range.eyebrow': 'हमारी विस्तृत रेंज', 'range.title': 'वाहन', 'range.sub': 'नए से लेकर पुराने तक, आपकी हर ज़रूरत के लिए!',
   'tr.dealer': 'भरोसेमंद डीलर', 'tr.dealerSub': 'नए और पुराने वाहन', 'tr.service': 'सर्विस सेंटर', 'tr.serviceSub': 'विशेषज्ञ देखभाल', 'tr.finance': 'लोन सहायता', 'tr.financeSub': 'बैंक और NBFC',

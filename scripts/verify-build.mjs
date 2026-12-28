@@ -41,7 +41,7 @@ for (const [path, meta] of Object.entries({ ...SEO.routes, ...SEO.extra })) {
     } else {
       need(canon === `${SEO.site.url}${p}`, `${p}: canonical is ${canon}, expected ${SEO.site.url}${p}`);
       need(html.includes('class="seo-static"') && /<div id="root">\s*<div class="seo-static">[\s\S]*<h1>/.test(html), `${p}: no page summary with a heading inside #root`);
-      need(!/hero-banner/.test(html) || p === '/' || p === '/hi', `${p}: preloads the home banner`);
+      need(!/images\/home\//.test(html) || p === '/' || p === '/hi', `${p}: preloads the home banner`);
     }
   }
 }

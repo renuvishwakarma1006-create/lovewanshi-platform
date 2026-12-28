@@ -83,9 +83,9 @@ function heroHtml(h) {
   if (h.sources) return `<picture>${h.sources.map((x) => `<source${x.media ? ` media="${x.media}"` : ''}${x.type ? ` type="${x.type}"` : ''} srcset="${esc(x.srcset)}">`).join('')}<img src="${esc(h.src)}" alt="${esc(h.alt)}" width="${h.w}" height="${h.h}" fetchpriority="high" decoding="async" style="${IMG_STYLE}${h.max ? `;max-width:${h.max}px;margin-left:auto;margin-right:auto` : ''}"></picture>`;
   return `<img src="${esc(h.src)}"${h.srcset ? ` srcset="${esc(h.srcset)}" sizes="${esc(h.sizes)}"` : ''} alt="${esc(h.alt)}" fetchpriority="high" decoding="async" style="${IMG_STYLE};aspect-ratio:16/10;object-fit:cover">`;
 }
-const HOME_HERO = { src: '/images/hero-banner-mobile.webp', w: 976, h: 402, alt: 'Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB', sources: [
-  { media: '(min-width: 1360px)', type: 'image/avif', srcset: '/images/hero-banner.avif' }, { media: '(min-width: 1360px)', srcset: '/images/hero-banner.webp' },
-  { type: 'image/avif', srcset: '/images/hero-banner-mobile.avif' }] };
+const HOME_HERO = { src: '/images/home/showroom-m.webp', w: 860, h: 432, alt: 'Cars for sale in front of the Lovewanshi Enterprises shop in Bawdikheda', sources: [
+  { media: '(min-width: 1024px)', type: 'image/avif', srcset: '/images/home/showroom.avif' }, { media: '(min-width: 1024px)', srcset: '/images/home/showroom.webp' },
+  { type: 'image/avif', srcset: '/images/home/showroom-m.avif' }] };
 const GOLD_HERO = { src: '/images/gold-jewellery.webp', w: 852, h: 1028, max: 300, alt: 'Gold necklace, earrings, bangles and a ring on an emerald display', sources: [{ type: 'image/avif', srcset: '/images/gold-jewellery.avif' }] };
 const FIN_HERO = { src: '/images/finance-hero-mobile.webp', w: 1156, h: 540, alt: 'Lovewanshi showroom with a tractor, JCB, SUVs and a sedan', sources: [
   { media: '(min-width: 1024px)', type: 'image/avif', srcset: '/images/finance-hero.avif' }, { media: '(min-width: 1024px)', srcset: '/images/finance-hero.webp' },
@@ -96,7 +96,7 @@ const FIN_HERO = { src: '/images/finance-hero-mobile.webp', w: 1156, h: 540, alt
 const STATIC_CSS = `<style>.seo-static{max-width:760px;margin:0 auto;padding:28px 16px 48px;font:16px/1.6 Georgia,'Times New Roman',serif;color:#1f2a26;background:#fbf8f1;min-height:100vh}.seo-static a{color:#073B32}.seo-static .seo-brand{font-weight:700;letter-spacing:.02em;text-decoration:none;font-size:18px}.seo-static h1{font-size:30px;line-height:1.15;color:#073B32;margin:22px 0 10px}.seo-static nav{font-size:14px;margin:10px 0}.seo-static address{font-style:normal;margin:14px 0}.seo-static ul{padding-left:20px;list-style:disc;margin:0 0 12px}.seo-static p{margin:0 0 12px}.seo-static h2{font-size:20px;color:#073B32;margin:18px 0 6px}.seo-static dt{font-weight:700;margin-top:8px}.seo-static dd{margin:0 0 6px}.seo-static .seo-loading{color:#6b726e;font-size:13px}</style>`;
 
 // ---------------------------------------------------------------- one HTML file (English, plus Hindi when it has Hindi text)
-const HERO_PRELOADS = /\s*<link rel="preload" as="image"(?: type="image\/avif")? href="\/images\/hero-banner(?:-mobile)?\.(?:webp|avif)"[^>]*\/>/g;
+const HERO_PRELOADS = /\s*<link rel="preload" as="image"(?: type="image\/avif")? href="\/images\/home\/showroom(?:-m)?\.(?:webp|avif)"[^>]*\/>/g;
 // each page's own code (its route file and what it imports), preloaded in its HTML so it downloads together with the
 // main code instead of after it (vite manifest; the manifest file is removed at the end of this script)
 const MANIFEST_FILE = join(DIST, '.vite', 'manifest.json');

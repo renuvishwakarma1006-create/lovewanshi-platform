@@ -101,11 +101,11 @@ check(noShell.status === 404 && /no longer available/.test(await noShell.text())
 
 // 5. other pages: the home banner is preloaded on the home page only; dashboards get the plain shell
 const fin = (await get('/finance')).html;
-check(!/hero-banner/.test(fin) && /<source type="image\/avif" srcset="\/images\/finance-hero-mobile\.avif">/.test(fin), '/finance: shows its own photo at once (AVIF, WebP fallback), not the home banner');
+check(!/images\/home\//.test(fin) && /<source type="image\/avif" srcset="\/images\/finance-hero-mobile\.avif">/.test(fin), '/finance: shows its own photo at once (AVIF, WebP fallback), not the home banner');
 const home = (await get('/')).html;
-check(/rel="preload" as="image" type="image\/avif" href="\/images\/hero-banner-mobile\.avif"/.test(home), '/: preloads the home banner (AVIF)');
+check(/rel="preload" as="image" type="image\/avif" href="\/images\/home\/showroom-m\.avif"/.test(home), '/: preloads the home banner (AVIF)');
 const app = await get('/app/owner');
-check(!/seo-static/.test(app.html) && !/hero-banner/.test(app.html) && !/application\/ld\+json/.test(app.html), '/app/…: plain app shell (no page summary, banner or business data)');
+check(!/seo-static/.test(app.html) && !/images\/home\//.test(app.html) && !/application\/ld\+json/.test(app.html), '/app/…: plain app shell (no page summary, banner or business data)');
 
 // 6. Stage C: every unknown address answers 404 (the app still opens for people); real pages and files stay 200
 for (const p of ['/no-such-page', '/hi/no-such-page', '/inventory/extra', '/hi/login', '/service/not-a-service', '/finance-partners/not-a-lender', '/parts/not-a-part', '/hi/app/owner']) {
@@ -297,7 +297,7 @@ if (photos[0]) {
   const orig = await fetch(photos[0], { method: 'HEAD' });
   check(orig.status === 200, 'original photos in storage are untouched and still load');
 }
-for (const f of ['hero-banner-mobile', 'hero-banner', 'finance-hero-mobile', 'finance-hero', 'gold-jewellery', 'showroom']) {
+for (const f of [...['showroom', 'tractors', 'office', 'sign', 'greeting'].flatMap((n) => [`home/${n}`, `home/${n}-m`]), 'hero-banner-mobile', 'hero-banner', 'finance-hero-mobile', 'finance-hero', 'gold-jewellery', 'showroom']) {
   const a = await fetch(`${BASE}/images/${f}.avif`); const w = await fetch(`${BASE}/images/${f}.webp`);
   check(a.status === 200 && /avif/.test(a.headers.get('content-type') ?? '') && w.status === 200, `/images/${f}: AVIF copy and original WebP both served`);
 }
@@ -311,7 +311,7 @@ const badImg = [];
 for (const u of imgUrls) { const r = await fetch(u.startsWith('http') ? u : BASE + u, { method: 'GET' }); if (r.status !== 200) badImg.push(`${u} → ${r.status}`); }
 check(badImg.length === 0, `image addresses: all ${imgUrls.size} images, sources and preloads in the raw HTML load`, badImg.join(', '));
 const homeHtml = readFileSync('dist/index.html', 'utf8');
-check(/rel="preload" as="image" type="image\/avif" href="\/images\/hero-banner-mobile\.avif"/.test(homeHtml) && /rel="preconnect" href="https:\/\/hmvigwwbphxphrhbyjxn\.supabase\.co"/.test(homeHtml), 'home: AVIF banner preload and early connection to the photo server');
+check(/rel="preload" as="image" type="image\/avif" href="\/images\/home\/showroom-m\.avif"/.test(homeHtml) && /rel="preconnect" href="https:\/\/hmvigwwbphxphrhbyjxn\.supabase\.co"/.test(homeHtml), 'home: AVIF banner preload and early connection to the photo server');
 const vHtml = live[0] ? readFileSync(`dist${vehiclePath(live[0])}/index.html`, 'utf8') : '';
 check(!live[0] || (/<img src="https:[^"]+catalog-media[^"]+" srcset="\/vimg\/480\/[^"]+ 480w, \/vimg\/800\/[^"]+ 800w, https:[^"]+ 1600w"[^>]*fetchpriority="high"/.test(vHtml) && !/rel="preload" as="image"[^>]*catalog-media/.test(vHtml)), 'vehicle page: the main photo is shown at once in the raw HTML with its smaller copies (downloaded once, no duplicate preload)');
 

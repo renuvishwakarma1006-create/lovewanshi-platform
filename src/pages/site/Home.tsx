@@ -22,13 +22,29 @@ import type { Vehicle, VehicleCategory } from '@/types';
 
 const CAT_NAME: Record<VehicleCategory, string> = { car: 'Car', tractor: 'Tractor', pickup: 'Pickup', jcb: 'JCB', harvester: 'Harvester', matador: 'Matador' };
 
-/** The showroom photo; each headline moves the view to the vehicle it talks about. */
-const SLIDES: { key: DictKey; view: string }[] = [
-  { key: 'hero.s1', view: '60% 60%' },
-  { key: 'hero.s2', view: '38% 60%' },
-  { key: 'hero.s3', view: '80% 60%' },
-  { key: 'hero.s4', view: '100% 60%' },
+/**
+ * The business's own photos, one for each headline (public/images/home). `name-m` is the crop for phones and tablets;
+ * `wide` and `small` say which part stays in view when the screen is narrower than the photo.
+ */
+const SLIDES: { key: DictKey; img: string; alt: string; wide: string; small: string }[] = [
+  { key: 'hero.s1', img: 'showroom', alt: 'Cars for sale in front of the Lovewanshi Enterprises shop in Bawdikheda', wide: '78% 100%', small: '75% 75%' },
+  { key: 'hero.s2', img: 'tractors', alt: 'A row of red and blue tractors parked along the road', wide: '85% 20%', small: '100% 45%' },
+  { key: 'hero.s3', img: 'office', alt: 'Three people with a 2025 calendar at the desk in the Lovewanshi office', wide: '92% 30%', small: '60% 25%' },
+  { key: 'hero.s4', img: 'sign', alt: 'Lovewanshi Enterprises painted in gold on the office wall, with flower garlands', wide: '55% 40%', small: '30% 35%' },
+  { key: 'hero.s5', img: 'greeting', alt: 'Two people shaking hands in the Lovewanshi office', wide: '55% 20%', small: '50% 8%' },
 ];
+/** Same split as the preloads in index.html: the layout with the photo beside the words starts at 1024px. */
+function SlidePhoto({ s, first, hidden }: { s: (typeof SLIDES)[number]; first?: boolean; hidden?: boolean }) {
+  const src = `/images/home/${s.img}`;
+  return (
+    <>
+      <source media="(max-width: 1023px)" type="image/avif" srcSet={`${src}-m.avif`} />
+      <source media="(max-width: 1023px)" srcSet={`${src}-m.webp`} />
+      <source type="image/avif" srcSet={`${src}.avif`} />
+      <img src={`${src}.webp`} alt={hidden ? '' : s.alt} fetchPriority={first ? 'high' : hidden ? 'low' : undefined} decoding={first || hidden ? 'async' : 'sync'} style={{ '--wide': s.wide, '--small': s.small } as React.CSSProperties} />
+    </>
+  );
+}
 const SLIDE_MS = 6500;
 
 /** Category cards of the template, with photos cut from the banner artwork. */
@@ -73,6 +89,9 @@ function Hero() {
   // visitors who ask for reduced motion start with the slides standing still
   const [stopped, setStopped] = useState(() => !motionOk());
   const still = paused || stopped;
+  // the other photos are fetched once the page has settled, so a slide never opens on an empty picture
+  const [fetchRest, setFetchRest] = useState(false);
+  useEffect(() => { const id = window.setTimeout(() => setFetchRest(true), 2500); return () => window.clearTimeout(id); }, []);
   // the pause button also stops the slow lights and lines behind the words
   useEffect(() => {
     document.documentElement.classList.toggle('m-still', stopped);
@@ -123,16 +142,13 @@ function Hero() {
             {layers.map((l, i) => {
               const top = i === layers.length - 1;
               return (
-                /* the large photo is for wide screens; phones and tablets download the smaller one (same split as the preloads in index.html) */
                 <picture key={l.n} className={cn('hero-layer block', l.n > 0 && 'next')} aria-hidden={!top || undefined}>
-                  <source media="(max-width: 1359px)" type="image/avif" srcSet="/images/hero-banner-mobile.avif" />
-                  <source media="(max-width: 1359px)" srcSet="/images/hero-banner-mobile.webp" />
-                  <source type="image/avif" srcSet="/images/hero-banner.avif" />
-                  <img src="/images/hero-banner.webp" alt="Lovewanshi showroom with a tractor, cars, an SUV, a utility vehicle and a JCB" width={1536} height={462} fetchPriority="high" decoding={l.n ? 'sync' : 'async'} style={{ objectPosition: SLIDES[l.slide].view }} />
+                  <SlidePhoto s={SLIDES[l.slide]} first={l.n === 0} />
                 </picture>
               );
             })}
           </div>
+          {fetchRest && <div hidden aria-hidden>{SLIDES.slice(1).map((s) => <picture key={s.img}><SlidePhoto s={s} hidden /></picture>)}</div>}
         </div>
       </div>
       <VehicleTypes />

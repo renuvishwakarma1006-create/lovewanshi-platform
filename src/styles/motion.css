@@ -103,7 +103,8 @@ html[lang='hi'] .m-words .w { padding-block: .3em; margin-block: -.3em; }
 }
 @keyframes heroLean { from { transform: translate3d(-24%, 0, 0); } }
 .hero-layer { position: absolute; inset: 0; overflow: hidden; }
-.hero-layer img { width: 100%; height: 100%; object-fit: cover; }
+.hero-layer img { width: 100%; height: 100%; object-fit: cover; object-position: var(--small); }
+@media (min-width: 1024px) { .hero-layer img { object-position: var(--wide); } }
 .m-on .hero-layer img { animation: heroDrift 9s cubic-bezier(.2, .6, .3, 1) both; }
 .m-on .hero-layer.next { animation: heroWipe 1.2s var(--e-drive) both; }
 .m-on .hero-layer.next::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 38%, rgba(255, 246, 222, .5) 50%, transparent 62%); animation: heroLight 1.3s var(--e-drive) both; }

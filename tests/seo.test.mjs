@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { handle, vehicleState } from '../middleware.js';
 import { stripTypeScriptTypes } from 'node:module';
-import { VEHICLE_CATEGORIES, inCategory, vehiclePath, vehicleSlug, photoVariant, VARIANT_WIDTHS } from '../src/lib/vehicle-url.js';
+import { VEHICLE_CATEGORIES, inCategory, vehiclePath, vehicleSlug, photoVariant, usageText, VARIANT_WIDTHS } from '../src/lib/vehicle-url.js';
 import { FINANCE_PAGES } from '../src/lib/finance-pages.js';
 import { FAQ_GROUPS } from '../src/lib/faqs.js';
 import { relatedLinks } from '../src/lib/related-links.js';
@@ -98,6 +98,8 @@ const down = await handle(new Request(`https://x.test${fakePath}`), fakeDb([], f
 check(down.headers.get('x-middleware-next') === '1', 'middleware: if the database is down, the page is served normally (never hidden by mistake)');
 const noShell = await handle(new Request(`https://x.test${fakePath}`), async (u) => (String(u).includes('/rest/v1/') ? new Response('[]') : new Response('', { status: 401 })));
 check(noShell.status === 404 && /no longer available/.test(await noShell.text()), 'middleware: if the app page cannot be read, a small 404 page with links is served');
+
+check(['0 hrs', '0', '0 KM', '0 hours', '', null, ' 0.0 hrs '].every((x) => usageText(x) === '') && ['800 HRS', '65000 KM', '10 hrs', '2,100 hrs'].every((x) => usageText(x) === x), 'usage: "0 hrs" is not shown, real hours and km are kept');
 
 // 5. other pages: the home banner is preloaded on the home page only; dashboards get the plain shell
 const fin = (await get('/finance')).html;

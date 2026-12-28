@@ -4,6 +4,7 @@
  * to what the signed-in role may see, so these functions never filter by role themselves.
  */
 import { supabase } from '@/lib/supabase';
+import { usageText } from '@/lib/vehicle-url.js';
 import { guarded } from '@/lib/formPass';
 import { GOLD_CONSENT_TEXT, PRIVACY_VERSION } from '@/lib/privacy';
 import { trackLead, trackReview, type LeadForm } from '@/lib/track';
@@ -28,8 +29,8 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 // ---------------- mappers ----------------
 const mapVehicle = (r: Row): Vehicle => ({
   id: r.id, brand: r.brand, model: r.model, category: r.category, condition: r.condition, year: r.year, price: r.price,
-  location: r.location, fuel: r.fuel, power: r.power ?? '', transmission: r.transmission ?? '', usage: r.usage ?? '', owners: r.owners,
-  color: r.color, specs: r.specs ?? {}, description: r.description ?? '', featured: r.featured, financeAvailable: r.finance_available,
+  location: r.location, fuel: r.fuel, power: r.power ?? '', transmission: r.transmission ?? '', usage: usageText(r.usage), owners: r.owners,
+  color: r.color, specs: { ...(r.specs ?? {}), ...(r.specs?.Usage !== undefined ? { Usage: usageText(r.specs.Usage) } : {}) }, description: r.description ?? '', featured: r.featured, financeAvailable: r.finance_available,
   listedAt: r.listed_at, status: r.status, photos: (r.photo_urls ?? []).filter(Boolean),
 });
 /**

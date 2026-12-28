@@ -144,7 +144,7 @@ export default function VehicleDetail() {
 
             <div className="card order-3 min-w-0 p-5 sm:p-6">
               <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
-                {[[Calendar, 'Year', v.year], [Zap, 'Power', v.power], [Fuel, 'Fuel', v.fuel], [Gauge, 'Usage', v.usage]].map(([I, l, val]) => {
+                {[[Calendar, 'Year', v.year], [Zap, 'Power', v.power], [Fuel, 'Fuel', v.fuel], [Gauge, 'Usage', v.usage]].filter(([, , val]) => String(val ?? '').trim()).map(([I, l, val]) => {
                   const Icon = I as typeof Zap;
                   return <div key={l as string} className="border-l-2 border-gold-300 pl-3"><p className="flex items-center gap-1.5 text-sm text-ink-faint"><Icon size={15} className="text-gold-700" />{l as string}</p><p className="font-semibold">{String(val)}</p></div>;
                 })}
@@ -153,7 +153,7 @@ export default function VehicleDetail() {
               <div className="mt-5">
                 {tab === 'specs' && (
                   <dl className="grid gap-x-8 sm:grid-cols-2">
-                    {Object.entries({ Brand: v.brand, Model: v.model, Category: cat.en, Condition: v.condition === 'new' ? 'New' : 'Used', ...v.specs, Location: `${v.location}, MP` }).map(([k, val]) => (
+                    {Object.entries({ Brand: v.brand, Model: v.model, Category: cat.en, Condition: v.condition === 'new' ? 'New' : 'Used', ...v.specs, Location: `${v.location}, MP` }).filter(([, val]) => String(val ?? '').trim()).map(([k, val]) => (
                       <div key={k} className="flex justify-between gap-4 border-b border-line/70 py-3 text-sm"><dt className="text-ink-faint">{k}</dt><dd className="text-right font-medium">{val}</dd></div>
                     ))}
                   </dl>

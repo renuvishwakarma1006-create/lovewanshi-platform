@@ -50,7 +50,7 @@ export function OwnerGold() {
 // ---------------- Vehicles ----------------
 /** The text a listing gets when none was written. */
 const autoDescription = (v: { condition: string; brand: string; model: string; year: string | number; location: string }) => `${v.condition === 'new' ? 'New' : 'Used'} ${v.brand} ${v.model}${String(v.model).includes(String(v.year)) ? '' : ` (${v.year})`} available at ${v.location}.`;
-const emptyVehicle = { brand: '', model: '', category: 'tractor' as VehicleCategory, condition: 'new' as const, year: String(new Date().getFullYear()), price: '', location: 'Bawdikheda', fuel: 'Diesel', power: '', transmission: '', usage: '0 hrs', owners: '', color: '#c8262c', photos: [] as string[] };
+const emptyVehicle = { brand: '', model: '', category: 'tractor' as VehicleCategory, condition: 'new' as const, year: String(new Date().getFullYear()), price: '', location: 'Bawdikheda', fuel: 'Diesel', power: '', transmission: '', usage: '', owners: '', color: '#c8262c', photos: [] as string[] };
 export function OwnerVehicles() {
   const { state, actions } = useStore();
   const [q, setQ] = useState('');

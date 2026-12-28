@@ -32,7 +32,7 @@ export function VehicleCard({ v, onFinance, layout = 'grid', priority }: { v: Ve
         <p className="text-sm font-medium text-gold-700">{v.brand}</p>
         <h3 className="mt-0.5 text-2xl text-ink"><Link to={vehiclePath(v)} className="hover:text-navy-600">{v.model}</Link></h3>
         <ul className="mt-2 flex flex-wrap gap-x-2 text-sm text-ink-faint [&>li+li]:before:mr-2 [&>li+li]:before:text-gold-500 [&>li+li]:before:content-['|']">
-          <li>{v.year}</li><li>{v.power}</li><li>{v.fuel}</li><li>{v.usage}</li>
+          {[v.year, v.power, v.fuel, v.usage].filter((x) => String(x ?? '').trim()).map((x, i) => <li key={i}>{x}</li>)}
         </ul>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-faint"><MapPin size={14} />{v.location}, MP</p>
         <div className="mt-auto pt-4">

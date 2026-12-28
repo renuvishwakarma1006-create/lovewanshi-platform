@@ -3,6 +3,8 @@ type VehicleLike = { id: string; brand: string; model: string; year: number | st
 type Lang = { name: string; title: string; h1: string; crumb: string; description: string; intro: string };
 export type VehicleCategoryPage = { slug: string; category: string; condition: 'new' | 'used' | null; service: string; en: Lang; hi: Lang };
 export const CATEGORY_WORD: Record<string, string>;
+/** Hours or km for visitors; '' when nothing was stated or the value is only a zero ("0 hrs"). */
+export function usageText(u: unknown): string;
 export function vehicleSlug(v: VehicleLike): string;
 export function vehiclePath(v: VehicleLike): string;
 export function vehicleIdFrom(param: string | undefined | null): string | null;

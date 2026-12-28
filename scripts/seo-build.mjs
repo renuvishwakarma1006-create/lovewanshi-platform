@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { existsSync, rmSync } from 'node:fs';
 import { pageGraph } from '../src/lib/seo-schema.js';
-import { VEHICLE_CATEGORIES, categoryFor, inCategory, photoSrcSet, vehiclePath } from '../src/lib/vehicle-url.js';
+import { VEHICLE_CATEGORIES, categoryFor, inCategory, photoSrcSet, usageText, vehiclePath } from '../src/lib/vehicle-url.js';
 import { makeVehicleImages } from './vehicle-images.mjs';
 import { FINANCE_PAGES, FINANCE_STEPS } from '../src/lib/finance-pages.js';
 import { FAQ_FOR_PAGE, FAQ_GROUPS } from '../src/lib/faqs.js';
@@ -240,6 +240,7 @@ const graph = (path, title, description, crumbs, extra = {}) => (lang) => pageGr
   service: extra.service, extra: extra.nodes ?? [] });
 
 for (const v of vehicles) {
+  v.usage = usageText(v.usage);
   const kind = CAT[v.category] ?? v.category; const kindHi = CAT_HI[v.category] ?? kind;
   // the model text sometimes already contains the year ("605 NOVO 2025"): do not repeat it
   const name = String(v.model).includes(String(v.year)) ? `${v.brand} ${v.model}` : `${v.year} ${v.brand} ${v.model}`;

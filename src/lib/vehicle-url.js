@@ -26,6 +26,9 @@ export function vehicleSlug(v) {
   return out.join('-').slice(0, 90).replace(/-+$/, '') || 'vehicle';
 }
 
+/** Hours or km as shown to visitors. "0 hrs" was once filled in by the form itself, so a zero means "not stated" and is left out. */
+export const usageText = (u) => (/^[\s0.,]*(?:hrs?|hours?|kms?|kilomet(?:er|re)s?)?\.?\s*$/i.test(String(u ?? '')) ? '' : String(u).trim());
+
 /** /vehicle/used-mahindra-605-novo-2025-tractor-<id>. The id at the end keeps every address unique and stable. */
 export const vehiclePath = (v) => `/vehicle/${vehicleSlug(v)}-${v.id}`;
 

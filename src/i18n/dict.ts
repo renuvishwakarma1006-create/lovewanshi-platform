@@ -65,7 +65,7 @@ const en = {
   'auth.noAccount': 'New to Lovewanshi?', 'auth.haveAccount': 'Already have an account?', 'auth.trouble': 'Trouble signing in?',
   'auth.staff': 'Staff login',
   // dashboard
-  'dash.overview': 'Overview', 'dash.enquiries': 'Enquiries', 'dash.customers': 'Customers', 'dash.vehicles': 'Vehicles', 'dash.managers': 'Managers',
+  'dash.overview': 'Overview', 'dash.enquiries': 'Enquiries', 'dash.customers': 'Customers', 'dash.vehicles': 'Vehicles', 'dash.sales': 'Sales', 'dash.managers': 'Managers',
   'dash.employees': 'Employees', 'dash.banks': 'Finance Partners', 'dash.finance': 'Finance Applications', 'dash.service': 'Service Centre',
   'dash.gold': 'Gold Loan Leads', 'dash.followups': 'Follow-up Reminders', 'dash.reviews': 'Reviews & Feedback', 'dash.reports': 'Reports & Analytics',
   'dash.activity': 'Activity Logs', 'dash.settings': 'Settings', 'dash.staffAccounts': 'Staff Accounts', 'dash.myEnquiries': 'My Enquiries', 'dash.myCustomers': 'My Customers',
@@ -134,7 +134,7 @@ const hi: Partial<Record<DictKey, string>> = {
   'auth.welcome': 'फिर से स्वागत है', 'auth.create': 'अपना खाता बनाएँ', 'auth.mobile': 'मोबाइल से जारी रखें', 'auth.google': 'Google से जारी रखें',
   'auth.sendOtp': 'OTP भेजें', 'auth.verify': 'सत्यापित करें', 'auth.otpSent': 'हमने 6 अंकों का कोड भेजा है', 'auth.resend': 'कोड दोबारा भेजें',
   'auth.noAccount': 'लववंशी पर नए हैं?', 'auth.haveAccount': 'पहले से खाता है?', 'auth.trouble': 'लॉगिन में समस्या?', 'auth.staff': 'स्टाफ और पार्टनर डेमो एक्सेस',
-  'dash.overview': 'अवलोकन', 'dash.enquiries': 'पूछताछ', 'dash.customers': 'ग्राहक', 'dash.vehicles': 'वाहन', 'dash.managers': 'मैनेजर',
+  'dash.overview': 'अवलोकन', 'dash.enquiries': 'पूछताछ', 'dash.customers': 'ग्राहक', 'dash.vehicles': 'वाहन', 'dash.sales': 'बिक्री', 'dash.managers': 'मैनेजर',
   'dash.employees': 'कर्मचारी', 'dash.banks': 'बैंक पार्टनर', 'dash.finance': 'फाइनेंस आवेदन', 'dash.service': 'सर्विस सेंटर',
   'dash.gold': 'गोल्ड लोन लीड', 'dash.followups': 'फॉलो-अप रिमाइंडर', 'dash.reviews': 'समीक्षा और फीडबैक', 'dash.reports': 'रिपोर्ट और विश्लेषण',
   'dash.activity': 'गतिविधि लॉग', 'dash.settings': 'सेटिंग्स', 'dash.staffAccounts': 'स्टाफ खाते', 'dash.myEnquiries': 'मेरी पूछताछ', 'dash.myCustomers': 'मेरे ग्राहक',

@@ -12,6 +12,8 @@ import type {
 import { publicError } from '@/lib/errors';
 import { fmtDate, now } from '@/lib/date';
 import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
+import { cancelSale, fetchSales, saveSale, type Sale, type SaleInput } from '@/services/sales';
+import { secondStepMissing } from '@/lib/mfa';
 import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile } from '@/services/live';
 import { inr, uid } from '@/lib/format';
 
@@ -36,6 +38,12 @@ export interface DataState {
   activity: ActivityLog[];
   saved: string[];
   session: Session | null;
+  /** the password was right, but this account uses two-step login and the code is still missing: treated as signed out */
+  codeNeeded: boolean;
+  /** single sales, for the owner; null while the database has no sales list (then only monthly totals are kept) */
+  sales: Sale[] | null;
+  /** the list exists but could not be loaded this time */
+  salesFailed: boolean;
   settings: { businessName: string; phone: string; whatsapp: string; email: string; address: string; autoAssign: boolean; reviewInvites: boolean; overdueAlerts: boolean };
 }
 
@@ -46,7 +54,7 @@ const emptyState = (): DataState => ({
   vehicles: [], banks: [], dailyActivity: [], business: [], customers: [], managers: [], employees: [], enquiries: [], followUps: [],
   interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], reviews: [], notifications: [], activity: [],
   saved: (() => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; } })(),
-  session: null,
+  session: null, codeNeeded: false, sales: null, salesFailed: false,
   settings: { businessName: 'Lovewanshi Enterprises and Auto Dealer', phone: '', whatsapp: '', email: '', address: '', autoAssign: true, reviewInvites: true, overdueAlerts: true },
 });
 
@@ -106,7 +114,7 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       } catch { /* storage blocked */ }
       if (token) void fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, keepalive: true }).catch(() => undefined);
       void supabase.auth.signOut({ scope: 'local' });
-      set((s) => ({ ...s, session: null }));
+      set((s) => ({ ...s, session: null, codeNeeded: false, sales: null }));
       toast('You have been logged out', 'info');
     },
     updateProfile(patch: Partial<Session>) {
@@ -176,23 +184,38 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
      * Owner: a completed sale. Marks the vehicle as sold, adds the price to that month's total and notes it on the buyer.
      * Nothing about the buyer goes into the public vehicle record.
      */
-    async recordSale(x: { vehicleId?: string; title: string; price: number; date: string; customerId?: string; closeEnquiries: boolean }): Promise<void> {
+    async recordSale(x: { vehicleId?: string; title: string; price: number; date: string; customerId?: string; closeEnquiries: boolean; list?: SaleInput & { id: string } }): Promise<void> {
       const s = get();
+      let listed = false;
       try {
-        // the total first: if this fails, nothing else has changed and the owner can simply try again
-        await api.addToMonth(x.date.slice(0, 7), x.price, 1);
+        // with the sales list, the database saves the sale, the month's total and the vehicle's status in one step
+        if (x.list) listed = (await saveSale(x.list.id, x.list, true)) !== null;
+        // without it: the total first. If this fails, nothing else has changed and the owner can simply try again
+        if (!listed) await api.addToMonth(x.date.slice(0, 7), x.price, 1);
       } catch (e) { throw new Error(errText(e)); }
       const missed: string[] = [];
       const step = async (label: string, fn: () => Promise<unknown>) => { try { await fn(); } catch { missed.push(label); } };
-      if (x.vehicleId) await step('vehicle status', () => api.update('vehicles', x.vehicleId!, { status: 'sold' }));
+      if (x.vehicleId && !listed) await step('vehicle status', () => api.update('vehicles', x.vehicleId!, { status: 'sold' }));
       if (x.customerId) {
         await step('customer status', () => api.update('customers', x.customerId!, { status: 'customer' }));
         await step('customer history', () => interaction(x.customerId!, 'note', `Bought ${x.title} on ${fmtDate(x.date)}`, x.price));
         if (x.closeEnquiries && x.vehicleId) for (const e of s.enquiries.filter((q) => q.customerId === x.customerId && q.vehicleId === x.vehicleId && !['converted', 'lost'].includes(q.status))) await step(`enquiry ${e.id}`, () => api.setEnquiryStatus(e.id, 'converted'));
       }
-      await api.log(me(), myRole(), 'recorded the sale of', `${x.title} (${inr(x.price)})`);
-      if (missed.length) toast(`The sale is in the monthly total, but this was not updated: ${missed.join(', ')}. Please change it by hand.`, 'error');
+      if (!listed) await api.log(me(), myRole(), 'recorded the sale of', `${x.title} (${inr(x.price)})`);
+      if (missed.length) toast(`The sale is ${listed ? 'saved' : 'in the monthly total'}, but this was not updated: ${missed.join(', ')}. Please change it by hand.`, 'error');
       else toast('Sale recorded');
+      await reload();
+    },
+    /** Owner: correct a sale in the list, for example when the buyer pays the rest. */
+    async updateSale(id: string, x: SaleInput): Promise<void> {
+      try { await saveSale(id, x, false); } catch (e) { throw new Error(errText(e)); }
+      toast('Sale updated');
+      await reload();
+    },
+    /** Owner: cancel a sale entered by mistake or taken back. It stays in the list as cancelled. */
+    async cancelSale(id: string, reason: string, available: boolean): Promise<void> {
+      try { await cancelSale(id, reason, available); } catch (e) { throw new Error(errText(e)); }
+      toast('Sale cancelled');
       await reload();
     },
     /** Owner: enter or correct one month's sales total. */
@@ -459,16 +482,17 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         settings: st ? { businessName: st.business_name, phone: st.phone, whatsapp: st.whatsapp, email: st.email, address: st.address, autoAssign: st.auto_assign, reviewInvites: st.review_invites, overdueAlerts: st.overdue_alerts } : s.settings,
       }));
       setPublicReady(true);
-      const profile = await fetchProfile();
+      const { data } = await supabase.auth.getUser();
+      const codeNeeded = !!data.user && await secondStepMissing(data.user);
+      const profile = !data.user || codeNeeded ? null : await fetchProfile();
       if (!profile) {
-        setState((s) => ({ ...s, session: null, customers: [], managers: [], employees: [], enquiries: [], followUps: [], interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], notifications: [], activity: [], dailyActivity: [], business: [] }));
+        setState((s) => ({ ...s, codeNeeded, sales: null, session: null, customers: [], managers: [], employees: [], enquiries: [], followUps: [], interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], notifications: [], activity: [], dailyActivity: [], business: [] }));
         return;
       }
-      const { data } = await supabase.auth.getUser();
       const provider = data.user?.app_metadata?.provider;
       const session = sessionFromProfile(profile, provider === 'google' ? 'google' : provider === 'phone' ? 'otp' : 'email');
-      const scoped = await fetchScoped();
-      setState((s) => ({ ...s, ...scoped, saved: scoped.saved.length || session.role === 'customer' ? scoped.saved : s.saved, session }));
+      const [scoped, sales] = await Promise.all([fetchScoped(), session.role === 'owner' ? fetchSales().catch(() => 'failed' as const) : null]);
+      setState((s) => ({ ...s, ...scoped, sales: sales === 'failed' ? s.sales ?? [] : sales, salesFailed: sales === 'failed', codeNeeded: false, saved: scoped.saved.length || session.role === 'customer' ? scoped.saved : s.saved, session }));
     } catch (e) {
       setPublicReady(true);
       console.error(e);

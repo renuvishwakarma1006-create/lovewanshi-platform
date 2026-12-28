@@ -58,6 +58,7 @@ const em = () => import('@/pages/employee/Employee');
 const bk = () => import('@/pages/bank/Bank');
 const cu = () => import('@/pages/customer/Customer');
 const rcs = () => import('@/components/rc/RcScreens');
+const OwnerSales = lazy(() => import('@/pages/owner/Sales'));
 const OwnerAutomation = lazy(() => import('@/pages/owner/Automation'));
 
 const Owner = {
@@ -174,6 +175,7 @@ export default function App() {
           <Route path="enquiries" element={<S><Owner.Enquiries /></S>} />
           <Route path="customers" element={<S><Owner.Customers /></S>} />
           <Route path="vehicles" element={<S><Owner.Vehicles /></S>} />
+          <Route path="sales" element={<S><OwnerSales /></S>} />
           <Route path="managers" element={<S><Owner.Managers /></S>} />
           <Route path="managers/:id" element={<S><Owner.Manager /></S>} />
           <Route path="employees" element={<S><Owner.Employees /></S>} />

@@ -23,6 +23,7 @@ import {
   callbackUrl, friendlyAuthError, isNewAccount, landingFor, mmss, passwordStrength, peekNext,
   rememberNext, safePath, takeNext, useCountdown, welcomeOnce,
 } from './authKit';
+import { CodeStep } from './CodeStep';
 
 /* ================================================================== */
 /* Shared pieces                                                       */
@@ -103,7 +104,7 @@ function RememberMe() {
 /* CUSTOMER LOGIN — email and password                                 */
 /* ================================================================== */
 export function LiveLogin() {
-  const { toast } = useStore();
+  const { toast, state } = useStore();
   const requested = useRequestedPath();
   useAfterSignIn(requested);
   const [params] = useSearchParams();
@@ -136,6 +137,7 @@ export function LiveLogin() {
     setErr(/Invalid login credentials/i.test(error.message) ? 'Email or password is incorrect.' : friendlyAuthError(error));
   };
 
+  if (state.codeNeeded) return <CodeStep />;
   return (
     <AuthLayout>
       <Heading title="Welcome back" sub="Log in to track your enquiries, finance applications and service bookings." />
@@ -161,6 +163,7 @@ export function LiveLogin() {
 const STAFF_ID_RE = /^(OWN|MGR|EMP)-\d{3}$/;
 
 export function StaffLogin() {
+  const { state } = useStore();
   const requested = useRequestedPath();
   useAfterSignIn(requested);
   const [staffId, setStaffId] = useState('');
@@ -202,6 +205,7 @@ export function StaffLogin() {
     } catch { setErr('We couldn’t reach the server. Please try again.'); } finally { setBusy(false); }
   };
 
+  if (state.codeNeeded) return <CodeStep />;
   return (
     <AuthLayout>
       <Heading icon={<ShieldCheck size={22} />} title="Staff login" sub="For Lovewanshi owner, managers and employees." />
@@ -368,6 +372,7 @@ export function AuthCallback() {
   }, [url.type, nav]);
   useEffect(() => { const t = window.setTimeout(() => setTimedOut(true), 9000); return () => window.clearTimeout(t); }, []);
 
+  if (state.codeNeeded) return <CodeStep />;
   const failed = url.error || (timedOut && !state.session);
   if (failed) {
     const cancelled = url.error === 'access_denied' && !/expired/i.test(url.desc ?? '') && url.code !== 'otp_expired';
@@ -512,6 +517,7 @@ export function LiveResetPassword() {
     toast('Your password has been changed');
     nav(landingFor(state.session?.role ?? 'customer', null), { replace: true });
   };
+  if (state.codeNeeded) return <CodeStep />; // two-step login: the code first, then the new password
   if (ready === false) return (
     <AuthLayout>
       <Heading icon={<KeyRound size={22} />} title="This reset link has expired" sub="Password reset links work once and expire after a while. Please request a new one." />

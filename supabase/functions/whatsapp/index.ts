@@ -165,12 +165,20 @@ async function handleWebhook(req: Request, url: URL) {
   return new Response('ok', { status: 200 });
 }
 
+/**
+ * Two-step login: an account that has set it up counts only after the 6-digit code was entered.
+ * The token was already checked by getUser, so its "aal" can be trusted here.
+ */
+function secondStepOk(user: { factors?: { status: string }[] }, jwt: string) {
+  if (!user.factors?.some((f) => f.status === 'verified')) return true;
+  try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; }
+}
 /** Signed-in caller's role, from their own JWT. */
 async function callerRole(req: Request): Promise<string | null> {
   const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!jwt) return null;
   const { data } = await admin.auth.getUser(jwt);
-  if (!data.user) return null;
+  if (!data.user || !secondStepOk(data.user, jwt)) return null;
   const { data: p } = await admin.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
   return p?.role ?? null;
 }

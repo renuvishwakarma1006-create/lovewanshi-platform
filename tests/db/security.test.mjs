@@ -33,7 +33,7 @@ const nextIp = () => `198.51.${100 + Math.floor(++ipSeq / 250)}.${1 + (ipSeq % 2
 function prefix(who, headers = {}) {
   const h = { 'cf-connecting-ip': headers.ip ?? nextIp(), ...(headers.pass ? { 'x-form-pass': headers.pass } : {}) };
   const role = who === 'anon' ? 'anon' : who === 'service' ? 'service_role' : 'authenticated';
-  return `select set_config('request.jwt.claim.sub', '${typeof who === 'number' ? uid(who) : ''}', false), set_config('request.headers', '${JSON.stringify(h)}', false); set role ${role};`;
+  return `select set_config('request.jwt.claims', '${JSON.stringify({ aal: headers.aal ?? 'aal1' })}', false), set_config('request.jwt.claim.sub', '${typeof who === 'number' ? uid(who) : ''}', false), set_config('request.headers', '${JSON.stringify(h)}', false); set role ${role};`;
 }
 function as(who, sql, headers) {
   return new Promise((res) => execFile('psql', [...base, '-d', DB, '-c', prefix(who, headers), '-c', sql], { encoding: 'utf8' }, (e, out, err) => {
@@ -93,7 +93,7 @@ section('Existing data and rules');
 ok('no existing customer, enquiry, finance, gold, notification or RC row changed', admin(SNAP) === rowsBefore);
 const polAfter = admin(POLICIES).split('\n');
 const changedPol = polAfter.filter((p) => !polBefore.includes(p)).map((p) => p.split('|').slice(0, 2).join('|'));
-ok('only the two notification write policies and the booking photo upload are different', polAfter.length === polBefore.length && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload', changedPol.join());
+ok('only the two notification write policies and the booking photo upload are different, and the sales list has one new', polAfter.length === polBefore.length + 1 && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload,sales|sales: owner reads', changedPol.join());
 ok('row level security is on for every public table', admin(`select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`) === '0');
 
 // ================================================================= 1. customer ownership
@@ -427,9 +427,111 @@ section('7. Activity log, booking photos, partner staff');
   admin(`update auth.users set email_confirmed_at = now() where id = '${uid(9)}'`);
 }
 
-// ================================================================= 8. rollback
+// ================================================================= 8. two-step login
+section('8. Two-step login of the owner');
 {
-  section('8. Rollback and second application');
+  const owner = (sql, aal) => as(1, sql, { aal });
+  const see = async (aal) => (await owner(`select (select count(*) from public.customers) || '/' || (select count(*) from public.enquiries) || '/' || (select count(*) from public.gold_leads) || '/' || (select count(*) from public.business_monthly) || '/' || (select count(*) from public.staff_login_attempts)`, aal)).out;
+  admin(`insert into public.business_monthly values ('2026-01-01', 100000, 2) on conflict do nothing`);
+  const full = await see('aal1');
+  ok('without two-step login the owner works as before', /^[1-9]/.test(full) && (await owner('select private.is_owner()', 'aal1')).out === 't', full);
+  admin(`insert into auth.mfa_factors (user_id, status) values ('${uid(1)}', 'unverified')`);
+  ok('an unfinished set-up changes nothing', (await see('aal1')) === full);
+  admin(`update auth.mfa_factors set status = 'verified' where user_id = '${uid(1)}'`);
+  ok('with the password alone the owner sees no business data', (await see('aal1')) === '0/0/0/0/0', await see('aal1'));
+  ok('after the code everything is there again', (await see('aal2')) === full, await see('aal2'));
+  for (const fn of ['is_owner()', 'is_staff()', 'is_owner_or_manager()', `can_see_employee('b0000000-0000-0000-0000-000000000001')`]) {
+    ok(`${fn.split('(')[0]}: no before the code, yes after it`, (await owner(`select private.${fn}`, 'aal1')).out === 'f' && (await owner(`select private.${fn}`, 'aal2')).out === 't');
+  }
+  ok('the role is not given before the code', (await owner(`select coalesce(private.my_profile_role()::text, 'none')`, 'aal1')).out === 'none' && (await owner('select private.my_profile_role()', 'aal2')).out === 'owner');
+  for (const [what, sql] of [['add a vehicle', `insert into public.vehicles (brand, model, category, condition, year, price, location) values ('ZZ', 'TEST', 'tractor', 'used', 2020, 1000, 'X')`],
+    ['change an enquiry', `do $$ declare n int; begin update public.enquiries set status = 'lost'; get diagnostics n = row_count; if n = 0 then raise exception 'nothing changed'; end if; end $$`],
+    ['record an RC amount', `select public.rc_record('${RC}', 'utilization', 1, current_date)`], ['link partner staff', `select public.link_partner_member('${P2}', 'u7@test.invalid')`],
+    ['change settings', `do $$ declare n int; begin update public.settings set phone = 'x'; get diagnostics n = row_count; if n = 0 then raise exception 'nothing changed'; end if; end $$`]]) ok(`before the code it is refused: ${what}`, !(await owner(sql, 'aal1')).ok);
+  ok('a made-up level is refused', (await see('aal3')) === '0/0/0/0/0' && (await see('')) === '0/0/0/0/0');
+  ok('other accounts are not affected', (await as(2, 'select private.is_owner_or_manager()')).out === 't' && (await as(4, 'select private.is_staff()')).out === 't' && (await as(6, `select private.my_bank_id() is not null`)).out === 't');
+  ok('an account cannot read the list of set-ups', !(await as(4, 'select count(*) from auth.mfa_factors')).ok);
+  // the same rule holds for any staff or partner account that has it
+  admin(`insert into auth.mfa_factors (user_id, status) select ('c0000000-0000-0000-0000-00000000000' || n)::uuid, 'verified' from unnest(array[2, 4, 6]) n`);
+  for (const [n, fn] of [[2, 'my_manager_id()'], [4, 'my_employee_id()'], [6, 'my_bank_id()']]) ok(`${fn}: only after the code`, (await as(n, `select private.${fn} is null`)).out === 't' && (await as(n, `select private.${fn} is null`, { aal: 'aal2' })).out === 'f');
+  ok('is_partner_admin: only after the code', (await as(6, `select private.is_partner_admin('${P1}')`)).out === 'f' && (await as(6, `select private.is_partner_admin('${P1}')`, { aal: 'aal2' })).out === 't');
+  admin('delete from auth.mfa_factors');
+  ok('after switching it off the password is enough again', (await see('aal1')) === full);
+}
+
+// ================================================================= 9. sales list
+section('9. Sales list');
+{
+  const id = (n) => `e0000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+  const V1 = admin(`insert into public.vehicles (brand, model, category, condition, year, price, location, status) values ('ZZ', 'TEST 1', 'tractor', 'used', 2020, 500000, 'X', 'available') returning id`);
+  const save = (who, n, o = {}, isNew = true) => as(who, `select public.save_sale('${id(n)}', ${q(JSON.stringify({ sale_date: '2026-03-10', title: 'ZZ TEST 1', price: 500000, received: 200000, payment_type: 'cash', ...o }))}::jsonb, ${isNew})`);
+  const cancel = (who, n, reason = 'Entered by mistake', back = true) => as(who, `select public.cancel_sale('${id(n)}', ${q(reason)}, ${back})`);
+  const month = (m) => admin(`select coalesce((select revenue || '/' || units_sold from public.business_monthly where month = '${m}-01'), 'none')`);
+  const row = (n, c) => admin(`select ${c} from public.sales where id = '${id(n)}'`);
+  admin(`insert into public.business_monthly values ('2026-03-01', 1000000, 3) on conflict (month) do update set revenue = 1000000, units_sold = 3`);
+  r = await save(1, 1, { vehicle_id: V1, customer_id: 'd0000000-0000-0000-0000-000000000002', employee_id: 'b0000000-0000-0000-0000-000000000001', notes: ' Balance after harvest ' });
+  ok('the owner records a sale', r.ok && /^SAL-\d+$/.test(r.out), r.err); const ref = r.out;
+  ok('all details are kept', row(1, `sale_date || '|' || title || '|' || buyer_name || '|' || price || '|' || received || '|' || payment_type || '|' || notes || '|' || (created_by = '${uid(1)}')`) === '2026-03-10|ZZ TEST 1|Cust B|500000|200000|cash|Balance after harvest|true', row(1, 'notes'));
+  ok('the month’s total grows by this sale', month('2026-03') === '1500000/4', month('2026-03'));
+  ok('the vehicle is marked as sold', admin(`select status from public.vehicles where id = '${V1}'`) === 'sold');
+  ok('it is in the activity log', admin(`select count(*) from public.activity_logs where action = 'recorded the sale of' and target like '%${ref}%' and actor = 'Owner Test'`) === '1');
+  r = await save(1, 1, { price: 999999 });
+  ok('the same save sent twice records one sale', r.out === ref && month('2026-03') === '1500000/4' && row(1, 'price') === '500000', r.err);
+  const both = await Promise.all([1, 2, 3, 4].map(() => save(1, 2, { title: 'ZZ at once', price: 100000, received: 0 })));
+  ok('also when they arrive at the same moment', new Set(both.map((x) => x.out)).size === 1 && both.every((x) => x.ok) && month('2026-03') === '1600000/5', both.map((x) => x.err).join() + month('2026-03'));
+  await Promise.all([11, 12, 13, 14, 15, 16].map((n) => save(1, n, { title: 'ZZ many', price: 10000, received: 0 })));
+  ok('six different sales at the same moment are all counted', month('2026-03') === '1660000/11', month('2026-03'));
+
+  r = await save(1, 1, { price: 450000, received: 450000 }, false);
+  ok('a correction changes the sale and the total', r.ok && row(1, `price || '/' || received`) === '450000/450000' && month('2026-03') === '1610000/11', r.err + month('2026-03'));
+  r = await save(1, 1, { sale_date: '2026-02-05', price: 450000, received: 450000 }, false);
+  ok('a corrected date moves it to the other month', month('2026-03') === '1160000/10' && month('2026-02') === '450000/1', month('2026-03') + ' ' + month('2026-02'));
+  ok('a correction does not touch vehicle or totals setting', row(1, `vehicle_id || '|' || in_totals`) === `${V1}|true`);
+  r = await save(1, 3, { title: 'ZZ older sale', in_totals: false });
+  ok('an older sale can be listed without counting it again', r.ok && month('2026-03') === '1160000/10', r.err);
+  await save(1, 3, { title: 'ZZ older sale', price: 700000 }, false);
+  ok('correcting that one leaves the totals alone', month('2026-03') === '1160000/10');
+
+  ok('a cancellation needs a reason', !(await cancel(1, 1, ' ')).ok);
+  r = await cancel(1, 1);
+  ok('a cancelled sale leaves the total but stays in the list', r.ok && month('2026-02') === '0/0' && row(1, `status || '|' || cancel_reason`) === 'cancelled|Entered by mistake', r.err);
+  ok('its vehicle is offered again', admin(`select status from public.vehicles where id = '${V1}'`) === 'available');
+  await cancel(1, 1); ok('cancelling twice counts once', month('2026-02') === '0/0');
+  ok('a cancelled sale cannot be changed', !(await save(1, 1, {}, false)).ok);
+  admin(`update public.business_monthly set revenue = 5000, units_sold = 0 where month = '2026-03-01'`);
+  await cancel(1, 2); ok('a total never goes below zero', month('2026-03') === '0/0', month('2026-03'));
+
+  for (const [what, o] of [['no price', { price: null }], ['a price of 0', { price: 0 }], ['a negative price', { price: -5 }], ['a price that is too large', { price: 10000000000 }], ['a price that is not a number', { price: 'NaN' }],
+    ['more received than the price', { received: 500001 }], ['a negative amount received', { received: -1 }], ['a date in the future', { sale_date: '2099-01-01' }], ['no date', { sale_date: null }], ['a very old date', { sale_date: '1990-01-01' }],
+    ['no title', { title: ' ' }], ['a title that is too long', { title: 'x'.repeat(161) }], ['an unknown payment type', { payment_type: 'gold' }], ['an unknown customer', { customer_id: id(99) }], ['notes that are too long', { notes: 'x'.repeat(1001) }]])
+    ok(`refused: ${what}`, !(await save(1, 50, o)).ok);
+  ok('nothing was saved or counted by the refused ones', row(50, 'count(*)') === '0' && month('2026-03') === '0/0');
+  ok('a correction of a sale that does not exist is refused', !(await save(1, 51, {}, false)).ok);
+
+  const all = admin('select count(*) from public.sales');
+  ok('the owner sees the whole list', (await as(1, 'select count(*) from public.sales')).out === all);
+  for (const [who, name] of [[2, 'a manager'], [4, 'an employee'], [6, 'a finance partner'], [8, 'a customer']]) {
+    ok(`${name} sees no sale`, (await as(who, 'select count(*) from public.sales')).out === '0');
+    ok(`${name} cannot record or cancel one`, !(await save(who, 60)).ok && !(await cancel(who, 3)).ok);
+  }
+  ok('a visitor has no access at all', !(await as('anon', 'select count(*) from public.sales')).ok && !(await save('anon', 61)).ok && !(await cancel('anon', 3)).ok);
+  ok('even the owner cannot write past the checks', !(await as(1, `insert into public.sales (id, sale_date, title, price) values ('${id(70)}', '2026-01-01', 'x y', 1)`)).ok && !(await as(1, `update public.sales set price = 1`)).ok && !(await as(1, 'delete from public.sales')).ok);
+  ok('nobody can call the totals helper', !(await as(1, `select private.sale_month_add('2026-01-01', 1, 1)`)).ok);
+  admin(`insert into auth.mfa_factors (user_id, status) values ('${uid(1)}', 'verified')`);
+  ok('with two-step login on, the list needs the code too', (await as(1, 'select count(*) from public.sales')).out === '0' && !(await save(1, 62)).ok && (await as(1, 'select count(*) from public.sales', { aal: 'aal2' })).out === all);
+  admin('delete from auth.mfa_factors');
+
+  await save(1, 80, { vehicle_id: V1, customer_id: 'd0000000-0000-0000-0000-000000000001', title: 'ZZ kept' });
+  admin(`delete from public.vehicles where id = '${V1}'`);
+  ok('removing the vehicle later keeps the sale', row(80, `title || '|' || coalesce(vehicle_id::text, 'none')`) === 'ZZ kept|none');
+  let kept = false; try { file(join(SB, 'proposed/rollback', proposed.at(-1))); } catch (z) { kept = /not empty/.test(String(z.stderr)); }
+  ok('the rollback stops while the list contains sales', kept && admin('select count(*) from public.sales') === String(Number(all) + 1));
+  admin('delete from public.sales');
+}
+
+// ================================================================= 10. rollback
+{
+  section('10. Rollback and second application');
   const snap = admin(SNAP); const undo = [...proposed].reverse();
   let refusedOrder = false; try { file(join(SB, 'proposed/rollback', proposed[2])); } catch { refusedOrder = true; }
   ok('a rollback in the wrong order stops without changes', refusedOrder);

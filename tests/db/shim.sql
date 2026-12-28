@@ -14,6 +14,7 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 create table auth.users(id uuid primary key default gen_random_uuid(), email text, phone text, encrypted_password text, email_confirmed_at timestamptz, phone_confirmed_at timestamptz, confirmed_at timestamptz, last_sign_in_at timestamptz, raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}', banned_until timestamptz, created_at timestamptz default now(), updated_at timestamptz default now(), deleted_at timestamptz, is_anonymous boolean default false);
 create table auth.sessions(id uuid primary key default gen_random_uuid(), user_id uuid);
+create table auth.mfa_factors(id uuid primary key default gen_random_uuid(), user_id uuid, friendly_name text, factor_type text default 'totp', status text);
 create table auth.refresh_tokens(id bigserial primary key, user_id varchar, session_id uuid);
 create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
 create function auth.role() returns text language sql stable as $$ select current_setting('request.jwt.claim.role',true) $$;

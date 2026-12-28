@@ -54,6 +54,25 @@ try {
   rows.length = 0;
   for (let i = 0; i < 20; i++) await login(`EMP-${800 + i}`, 'wrong', NEW);
   ok('one address: 20 wrong attempts over all IDs, as before', await login('EMP-901', GOOD, NEW) === 429);
+
+  // two-step login: the owner-only functions want the code once the account has a phone set up
+  const load = async (name) => {
+    writeFileSync(join(dir, `${name}.mjs`), stripTypeScriptTypes(readFileSync(join(ROOT, `supabase/functions/${name}/index.ts`), 'utf8').replace("'npm:@supabase/supabase-js@2'", "'./mock.mjs'"), { mode: 'transform' }));
+    await import(pathToFileURL(join(dir, `${name}.mjs`)).href); return handler;
+  };
+  const token = (claims) => `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.x`;
+  // answers every query with the owner's row, or with an empty list
+  const owner = new Proxy({}, { get: (_, k) => (k === 'then' ? (done) => done({ data: [], error: null }) : k === 'maybeSingle' ? async () => ({ data: { role: 'owner', is_active: true } }) : () => owner) });
+  let factors;
+  globalThis.mock = { from: () => owner, rpc: async () => ({ data: [], error: null }), auth: { getUser: async () => ({ data: { user: { id: 'o', factors } } }), admin: { listUsers: async () => ({ data: { users: [] } }) } } };
+  for (const [name, path, refused] of [['staff-admin', 'list', 401], ['whatsapp', 'check', 403]]) {
+    const fn = await load(name);
+    const call = async (t) => (await fn(new Request(`http://f.invalid/${name}/${path}`, { method: 'POST', headers: { authorization: `Bearer ${t}` }, body: '{}' }))).status;
+    factors = undefined; ok(`${name}: works as before without two-step login`, await call(token({ aal: 'aal1' })) === 200, await call(token({ aal: 'aal1' })));
+    factors = [{ status: 'unverified' }]; ok(`${name}: an unfinished set-up changes nothing`, await call(token({ aal: 'aal1' })) === 200);
+    factors = [{ status: 'verified' }]; ok(`${name}: the password alone is refused`, await call(token({ aal: 'aal1' })) === refused && await call(token({})) === refused && await call('broken') === refused);
+    ok(`${name}: works after the code`, await call(token({ aal: 'aal2' })) === 200);
+  }
 } finally { rmSync(dir, { recursive: true, force: true }); }
 console.log(`${pass} of ${pass + fail} staff sign-in checks passed.`);
 if (fail) process.exit(1);

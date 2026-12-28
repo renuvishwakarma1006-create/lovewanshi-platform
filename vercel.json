@@ -3,7 +3,8 @@
     "deploymentEnabled": {
       "seo-enterprise": false,
       "ui-premium-transformation": false,
-      "fix-faults": false
+      "fix-faults": false,
+      "owner-2step-sales": false
     }
   },
   "rewrites": [

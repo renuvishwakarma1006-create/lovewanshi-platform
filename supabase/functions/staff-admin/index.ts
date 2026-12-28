@@ -31,10 +31,19 @@ function checkPassword(pw: unknown) {
   if (!/[A-Za-z]/.test(p) || !/\d/.test(p)) throw new Fail('Use letters and at least one number in the password.');
   return p;
 }
+/**
+ * Two-step login: an account that has set it up counts only after the 6-digit code was entered.
+ * The token was already checked by getUser, so its "aal" can be trusted here.
+ */
+function secondStepOk(user: { factors?: { status: string }[] }, jwt: string) {
+  if (!user.factors?.some((f) => f.status === 'verified')) return true;
+  try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; }
+}
 async function ownerFrom(req: Request) {
   const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   const { data } = await admin.auth.getUser(jwt);
   if (!data.user) throw new Fail('Please sign in again.', 401);
+  if (!secondStepOk(data.user, jwt)) throw new Fail('Please sign in again and enter the code from your app.', 401);
   const { data: p } = await admin.from('profiles').select('id, role, is_active, full_name').eq('id', data.user.id).maybeSingle();
   if (!p || p.role !== 'owner' || !p.is_active) throw new Fail('Only the owner can manage staff accounts.', 403);
   return p;

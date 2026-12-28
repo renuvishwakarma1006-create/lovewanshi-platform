@@ -15,6 +15,7 @@ import { OWNER_CHOICES } from '@/lib/owners';
 import { CustomersView, GoldTable, NotificationsView } from '@/components/dashboard/modules/Ops';
 import { FilterBar, TableWrap } from '@/components/dashboard/modules/common';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
+import { TwoStepCard } from '@/components/dashboard/modules/TwoStep';
 import { WhatsAppSettings } from '@/components/dashboard/modules/WhatsAppSettings';
 import { VehicleArt } from '@/components/site/VehicleArt';
 import { CATEGORIES, LOCATIONS } from '@/data/catalog';
@@ -331,6 +332,7 @@ export function OwnerSettings() {
           <div className="mt-5 flex justify-end"><Button variant="gold" onClick={() => actions.updateSettings(f)}>Save changes</Button></div>
         </Card>
         <div className="space-y-5">
+          <TwoStepCard />
           <Card title="Automation">
             {([['autoAssign', 'Auto-assign new enquiries', 'Round-robin to active employees by location'], ['overdueAlerts', 'Overdue follow-up alerts', 'Notify managers when callbacks are missed'], ['reviewInvites', 'Review invitations', 'Ask for a review after completed activities']] as const).map(([k, l, d]) => (
               <div key={k} className="flex items-center justify-between gap-4 border-b border-line/60 py-3 last:border-0">

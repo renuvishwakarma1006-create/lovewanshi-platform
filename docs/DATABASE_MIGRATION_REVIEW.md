@@ -18,6 +18,10 @@ All in `supabase/proposed/`. Each has a rollback with the same name in `supabase
 | `20261227000025_gold_loan_consent.sql` | Consent, step 1 | `…22` |
 | `20261227000026_gold_loan_consent_required.sql` | Consent, step 2 | `…25` and the new website live |
 | `20261227000027_smaller_rules.sql` | Activity log, booking photos, partner staff | – |
+| `20261228000028_owner_two_step.sql` | Two-step login checked by the database | – |
+| `20261228000029_sales_list.sql` | List of single sales, owner only (new table) | – |
+
+The last two are explained in [OWNER_TWO_STEP_AND_SALES.md](OWNER_TWO_STEP_AND_SALES.md).
 
 Each file runs as one transaction: it applies completely or not at all. It waits at most a few seconds for a table and then gives up. A file that depends on another one stops if the other is missing.
 
@@ -128,6 +132,8 @@ Run in reverse order: `…27`, `…26`, `…25`, `…24`, `…23`, `…22`, `…
 | `…25` | Yes | Consent columns and their protection stay, so no evidence is lost |
 | `…26` | Yes | – |
 | `…27` | Yes | Brings weaker rules back |
+| `…28` | 0 | 0 | Same. Accounts with two-step login count only after the code |
+| `…29` | 0 | 1 new, on the new table | Sales list: only the owner |
 
 A rollback brings the original problem back. Use it only if something important stops working.
 

@@ -51,6 +51,8 @@ jobs:
         run: npm run test:analytics
       - name: Form protection checks (bot-check service, notification links; everything outside is mocked)
         run: npm run test:forms
+      - name: Staff sign-in and server function checks (invented staff, nothing is sent)
+        run: npm run test:staff
       - name: Database access checks (throwaway database in this runner, invented data)
         run: |
           sudo systemctl start postgresql.service

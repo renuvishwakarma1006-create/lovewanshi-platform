@@ -376,6 +376,22 @@ const missing = indexable.filter((p) => !inMap.has(p === '/' ? '' : p) && !mayBe
 check(missing.length === 0 && new Set(locs).size === locs.length, `sitemap: every indexable page that has something to show is listed, none twice`, missing.join(', '));
 check(!locs.some((l) => /\/(app|login|signup|staff-login|verify|recover|reset-password|welcome|auth|demo)(\/|$)|track/.test(l)), 'sitemap: no private page is listed');
 
+// security headers: enforced on every page, and every inline handler of the built pages is allowed by its fingerprint
+{
+  const { createHash } = await import('node:crypto');
+  for (const p of ['/', '/hi', '/contact', '/login', '/app/owner', '/nothing-here']) {
+    const h = (await get(p)).headers, csp = h.get('content-security-policy') ?? '';
+    const script = csp.match(/script-src ([^;]*)/)?.[1] ?? '';
+    check(/default-src 'self'/.test(csp) && /object-src 'none'/.test(csp) && /frame-ancestors 'none'/.test(csp) && script && !/'unsafe-inline'|'unsafe-eval'|\*|(^| )(https?|data|blob):( |$)/.test(script) && !h.get('content-security-policy-report-only'), `${p}: content security policy is enforced`, csp.slice(0, 160));
+    check(h.get('x-frame-options') === 'DENY' && h.get('x-content-type-options') === 'nosniff' && /max-age=63072000/.test(h.get('strict-transport-security') ?? '') && /camera=\(\)/.test(h.get('permissions-policy') ?? '') && !!h.get('cross-origin-opener-policy') && !!h.get('referrer-policy'), `${p}: security headers`);
+  }
+  const csp = (await get('/')).headers.get('content-security-policy') ?? ''; const page = readBuilt('/');
+  const inline = [...page.matchAll(/\son[a-z]+="([^"]*)"/g)].map((m) => m[1]).concat([...page.matchAll(/<script(?![^>]*(?:src=|application\/(?:ld\+)?json))[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]));
+  const unknown = [...new Set(inline)].filter((x) => !csp.includes(`'sha256-${createHash('sha256').update(x).digest('base64')}'`));
+  check(unknown.length === 0, `inline code of the pages is allowed by its fingerprint (${new Set(inline).size})`, unknown.join(' | ').slice(0, 200));
+  const st = await get('/.well-known/security.txt'); check(st.status === 200 && /^Contact: https:\/\/www\.lovewanshienterprises\.com\//m.test(st.html) && new Date(st.html.match(/^Expires: (.*)$/m)?.[1]) > new Date(), 'security.txt: contact, not expired');
+}
+
 // analytics: off, and no Measurement ID written anywhere, unless one is configured for the build
 const built = readdirSync('dist/assets').filter((f) => f.endsWith('.js')).map((f) => readFileSync(`dist/assets/${f}`, 'utf8')).join('\n') + readBuilt('/');
 if (!process.env.VITE_GA4_ID) check(!/["'`]G-[A-Z0-9]{6,12}["'`]/.test(built) && !/<script[^>]+googletagmanager/.test(built), 'analytics: no Measurement ID in the built website');

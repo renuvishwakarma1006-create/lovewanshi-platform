@@ -98,7 +98,8 @@ section('Existing data and rules');
 ok('no existing customer, enquiry, finance, gold, notification or RC row changed', admin(SNAP) === rowsBefore);
 const polAfter = admin(POLICIES).split('\n');
 const changedPol = polAfter.filter((p) => !polBefore.includes(p)).map((p) => p.split('|').slice(0, 2).join('|'));
-ok('only the two notification write policies and the booking photo upload are different, and the sales list has two new', polAfter.length === polBefore.length + 2 && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload,sales|sales: owner reads,sales|sales: staff read the own team', changedPol.join());
+ok('only the two notification write policies and the booking photo upload are different, the sales list has two new, and the old finance table has one less', polAfter.length === polBefore.length + 1 && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload,sales|sales: owner reads,sales|sales: staff read the own team', changedPol.join());
+ok('the limit per connection of the website forms is on', admin('select ip_limit from private.form_guard') === 'on');
 ok('row level security is on for every public table', admin(`select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`) === '0');
 
 // ================================================================= 1. customer ownership
@@ -225,6 +226,7 @@ ok('automation notifications still arrive with their link', admin(`select link f
 
 // ================================================================= 3. forms
 section('3. Public forms');
+admin(`update private.form_guard set ip_limit = 'monitor'`); // both ways are tested below, first without the limit per connection
 const count = (t) => Number(admin(`select count(*) from public.${t}`));
 const forms = { enquiries: enquiry, finance_enquiries: finance, service_bookings: booking, spare_part_enquiries: part, gold_leads: goldC };
 let k = 0;
@@ -436,14 +438,14 @@ section('7. Activity log, booking photos, partner staff');
 section('8. Two-step login of the owner');
 {
   const owner = (sql, aal) => as(1, sql, { aal });
-  const see = async (aal) => (await owner(`select (select count(*) from public.customers) || '/' || (select count(*) from public.enquiries) || '/' || (select count(*) from public.gold_leads) || '/' || (select count(*) from public.business_monthly) || '/' || (select count(*) from public.staff_login_attempts)`, aal)).out;
+  const see = async (aal) => (await owner(`select (select count(*) from public.customers) || '/' || (select count(*) from public.enquiries) || '/' || (select count(*) from public.gold_leads) || '/' || (select count(*) from public.business_monthly)`, aal)).out;
   admin(`insert into public.business_monthly values ('2026-01-01', 100000, 2) on conflict do nothing`);
   const full = await see('aal1');
   ok('without two-step login the owner works as before', /^[1-9]/.test(full) && (await owner('select private.is_owner()', 'aal1')).out === 't', full);
   admin(`insert into auth.mfa_factors (user_id, status) values ('${uid(1)}', 'unverified')`);
   ok('an unfinished set-up changes nothing', (await see('aal1')) === full);
   admin(`update auth.mfa_factors set status = 'verified' where user_id = '${uid(1)}'`);
-  ok('with the password alone the owner sees no business data', (await see('aal1')) === '0/0/0/0/0', await see('aal1'));
+  ok('with the password alone the owner sees no business data', (await see('aal1')) === '0/0/0/0', await see('aal1'));
   ok('after the code everything is there again', (await see('aal2')) === full, await see('aal2'));
   for (const fn of ['is_owner()', 'is_staff()', 'is_owner_or_manager()', `can_see_employee('b0000000-0000-0000-0000-000000000001')`]) {
     ok(`${fn.split('(')[0]}: no before the code, yes after it`, (await owner(`select private.${fn}`, 'aal1')).out === 'f' && (await owner(`select private.${fn}`, 'aal2')).out === 't');
@@ -453,7 +455,7 @@ section('8. Two-step login of the owner');
     ['change an enquiry', `do $$ declare n int; begin update public.enquiries set status = 'lost'; get diagnostics n = row_count; if n = 0 then raise exception 'nothing changed'; end if; end $$`],
     ['record an RC amount', `select public.rc_record('${RC}', 'utilization', 1, current_date)`], ['link partner staff', `select public.link_partner_member('${P2}', 'u7@test.invalid')`],
     ['change settings', `do $$ declare n int; begin update public.settings set phone = 'x'; get diagnostics n = row_count; if n = 0 then raise exception 'nothing changed'; end if; end $$`]]) ok(`before the code it is refused: ${what}`, !(await owner(sql, 'aal1')).ok);
-  ok('a made-up level is refused', (await see('aal3')) === '0/0/0/0/0' && (await see('')) === '0/0/0/0/0');
+  ok('a made-up level is refused', (await see('aal3')) === '0/0/0/0' && (await see('')) === '0/0/0/0');
   ok('other accounts are not affected', (await as(2, 'select private.is_owner_or_manager()')).out === 't' && (await as(4, 'select private.is_staff()')).out === 't' && (await as(6, `select private.my_bank_id() is not null`)).out === 't');
   ok('an account cannot read the list of set-ups', !(await as(4, 'select count(*) from auth.mfa_factors')).ok);
   // the same rule holds for any staff or partner account that has it
@@ -540,9 +542,64 @@ section('9. Sales list');
   admin('delete from public.sales');
 }
 
-// ================================================================= 10. rollback
+// ================================================================= 10. security file 33
 {
-  section('10. Rollback and second application');
+  section('10. Table rights, RC limit corrections, sign-in history');
+  const PUBLIC = 'reviews,service_catalog,service_catalog_models,service_categories,service_packages,settings,spare_part_categories,spare_part_compatibility,spare_parts,vehicle_brands,vehicle_models,vehicles';
+  const rights = (who, right) => admin(`select coalesce(string_agg(c.relname, ',' order by c.relname), '') from pg_class c where relnamespace = 'public'::regnamespace and relkind = 'r' and has_table_privilege('${who}', c.oid, '${right}')`);
+  ok('a visitor can read the 12 catalogue tables and nothing else', rights('anon', 'select') === PUBLIC, rights('anon', 'select'));
+  ok('a visitor can write to no table', ['insert', 'update', 'delete', 'truncate', 'trigger', 'references'].every((x) => rights('anon', x) === ''));
+  ok('nobody signed in can empty a table', rights('authenticated', 'truncate') === '');
+  const loose = admin(`select string_agg(c.relname || ' ' || p.cmd, ', ') from pg_class c cross join (values ('insert', 'a'), ('update', 'w'), ('delete', 'd'), ('select', 'r')) p(cmd, l)
+    where relnamespace = 'public'::regnamespace and relkind = 'r' and has_table_privilege('authenticated', c.oid, p.cmd)
+    and not exists (select 1 from pg_policy q where q.polrelid = c.oid and q.polcmd::text in (p.l, '*') and 'authenticated'::regrole = any (q.polroles))`);
+  ok('no right is left that no access rule uses', loose === '', loose);
+  // a new function in the public schema can be called by everyone unless its file says otherwise: this list must be changed on purpose
+  const open = admin(`select string_agg(p.proname, ',' order by p.proname) from pg_proc p where pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')`);
+  ok('visitors can call exactly the 12 functions of the website', open === 'finance_directory,request_spare_part,respond_service_quotation,service_testimonials,submit_enquiry,submit_finance_enquiry,submit_gold_lead,submit_review,submit_service_booking,submit_service_feedback,submit_service_request,track_service_booking', open);
+  admin('create table public.zz_new (id int)');
+  ok('a new table is closed to visitors', !(await as('anon', 'select * from public.zz_new')).ok); admin('drop table public.zz_new');
+  ok('the website still reads the catalogue', (await as('anon', 'select count(*) from public.settings')).ok && (await as('anon', 'select count(*) from public.vehicles')).ok && (await as('anon', enquiry('9000000333'))).ok);
+  for (const [who, name] of [[1, 'the owner'], [2, 'a manager'], [4, 'an employee']])
+    ok(`${name} adds nothing to the old finance table by hand`, !(await as(who, `insert into public.finance_applications (customer_id, bank_id, vehicle_category, vehicle_name, vehicle_price, loan_amount) select id, null, 'tractor', 'x', 1, 1 from public.customers limit 1`)).ok);
+
+  // RC: manager 2 keeps "verify" and loses "manage limits"
+  await as(1, `select public.rc_set_access('${P1}', 'a0000000-0000-0000-0000-000000000001', null, true, true, true, false)`);
+  await as(1, `select public.rc_record('${RC}', 'limit_enhancement', 2000, current_date, p_remarks => 'ZZ test')`); // room for the tests below
+  const up = await as(1, `select public.rc_record('${RC}', 'limit_enhancement', 5000, current_date, p_remarks => 'ZZ test')`);
+  const use = await as(1, `select public.rc_record('${RC}', 'utilization', 1000, current_date)`);
+  const undoOf = (id) => `select public.rc_record('${RC}', 'reversal', null, current_date, p_remarks => 'ZZ test', p_parent => '${id}')`;
+  const before = admin(FIG(RC)); let z = await as(2, undoOf(up.out));
+  ok('"verify" alone does not take back a limit change', up.ok && !z.ok && /manage limits/.test(z.err) && admin(FIG(RC)) === before, up.err || z.err || z.out);
+  z = await as(2, undoOf(use.out)); ok('it still corrects a utilisation', z.ok, z.err);
+  await as(1, `select public.rc_set_access('${P1}', 'a0000000-0000-0000-0000-000000000001', null, true, true, true, true)`);
+  z = await as(2, undoOf(up.out)); ok('with "manage limits" it works', z.ok, z.err);
+
+  // sign-in history
+  const wrong = (code, n) => { for (let i = 0; i < n; i++) admin(`insert into public.staff_login_attempts (staff_code, ip_hash, kind, ok) values ('${code}', 'h', 'login', false)`); };
+  const told = () => admin(`select count(*) from public.notifications where recipient_role = 'owner' and title like 'Wrong passwords for Staff ID %'`);
+  const code = admin(`select staff_code from public.profiles where id = '${uid(4)}'`);
+  wrong(code, 4); ok('four wrong passwords: no message yet', told() === '0');
+  wrong(code, 1); ok('the fifth tells the owner', told() === '1');
+  wrong(code, 3); wrong('EMP-999', 6); ok('one message is enough, and unknown IDs are ignored', told() === '1');
+  ok('staff cannot read that message', (await as(4, `select count(*) from public.notifications where title like 'Wrong passwords%'`)).out === '0');
+  z = await as(1, 'select public.security_overview()'); const o = z.ok ? JSON.parse(z.out) : {}; const me = o.staff?.find((x) => x.code === code);
+  ok('the owner sees the wrong passwords and the pause', me?.wrong_day === 8 && me.paused === true && me.two_step === false && o.recent.length === 14, z.err || JSON.stringify(me));
+  ok('no connection or key is part of the answer', !/ip|hash|secret|email/.test(Object.keys({ ...o.recent?.[0], ...me }).join()));
+  for (const [who, name] of [[2, 'a manager'], [4, 'an employee'], [6, 'a bank user'], [9, 'a customer'], ['anon', 'a visitor']]) ok(`${name} cannot open the security page`, !(await as(who, 'select public.security_overview()')).ok);
+  admin(`insert into auth.mfa_factors (user_id, status) values ('${uid(1)}', 'verified')`);
+  ok('with two-step login on, the owner needs the code for it', !(await as(1, 'select public.security_overview()')).ok && (await as(1, 'select public.security_overview()', { aal: 'aal2' })).ok);
+  admin('delete from auth.mfa_factors'); admin('delete from public.staff_login_attempts');
+  // website forms: many requests from one connection, each with another number
+  admin(`update private.form_guard set ip_limit = 'on'`);
+  const from = { ip: '192.0.2.133' }; let good = 0, last; for (let i = 0; i < 31; i++) { last = await as('anon', enquiry(`90000${String(44000 + i)}`, `Request ${i}`), from); if (last.ok) good++; }
+  ok('one connection: 30 requests an hour, then a pause', good === 30 && /Too many/.test(last.err), `${good} ${last.err}`);
+  ok('other visitors are not affected', (await as('anon', enquiry('9000045999'))).ok);
+}
+
+// ================================================================= 11. rollback
+{
+  section('11. Rollback and second application');
   const snap = admin(SNAP); const undo = [...proposed].reverse();
   let refusedOrder = false; try { file(join(SB, 'proposed/rollback', FORMS)); } catch { refusedOrder = true; }
   ok('a rollback in the wrong order stops without changes', refusedOrder);

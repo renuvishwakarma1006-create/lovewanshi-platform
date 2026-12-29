@@ -1,5 +1,7 @@
 # Final production-readiness report (Stage J)
 
+> Update, 29 December 2026: the open points M3, L4, L5, L6 and L9 are answered in `docs/SECURITY_PEAK.md`.
+
 - **Date:** 27 December 2026 · **Branch:** `seo-enterprise` · **Audited commit:** `e258f1a`
 - **This was an audit only.** No fix, migration, permission change, deployment, email, real enquiry or account change was made.
 - **This repository is public**, so weaknesses are described in general terms here. Exact steps to misuse them are deliberately left out.

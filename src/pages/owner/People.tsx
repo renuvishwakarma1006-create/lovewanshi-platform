@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Mail, MapPin, Phone, Plus, Send, UserMinus, UserPlus } from 'lucide-react';
+import { ArrowLeft, KeyRound, Mail, MapPin, Phone, Plus, Send, UserMinus, UserPlus } from 'lucide-react';
 import type { Employee } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
@@ -11,6 +11,7 @@ import { PerformancePanel, sumMetrics, teamSeries } from '@/components/dashboard
 import { EnquiryDetail } from '@/components/dashboard/modules/Enquiries';
 import { CustomersView } from '@/components/dashboard/modules/Ops';
 import { RemoveEmployeeModal, clientsOf } from '@/components/dashboard/modules/Team';
+import { AddToMyTeam, StaffDialog, TeamPicker } from '@/components/dashboard/modules/StaffDialogs';
 import { fmtDate, inRangeDays, monthLabel, relTime } from './peopleUtils';
 import { inr, pct } from '@/lib/format';
 import { inTeamOf, leadOf, teamManagers } from '@/lib/team';
@@ -22,7 +23,7 @@ export function ManagersList() {
   const nav = useNavigate();
   return (
     <>
-      <PageHeader title="Managers" sub="Monitor each manager’s team, cases and monthly performance" actions={<Button variant="gold" icon={<UserPlus size={15} />} onClick={() => nav('/app/owner/staff')}>Add manager</Button>} />
+      <PageHeader title="Managers" sub="Monitor each manager’s team, cases and monthly performance" actions={<Button variant="gold" icon={<UserPlus size={15} />} onClick={() => nav('/app/owner/staff?add=manager')}>Add manager</Button>} />
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {state.managers.map((m) => {
           const mine = inTeamOf(state.managers, m.id);
@@ -58,15 +59,26 @@ function SharedTeam({ m }: { m: Manager }) {
   const { state, actions } = useStore();
   const partners = teamManagers(state.managers, m.id).filter((x) => x.id !== m.id);
   const others = state.managers.filter((x) => x.id !== m.id);
+  const [picking, setPicking] = useState(false);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const mine = inTeamOf(state.managers, m.id);
+  const outside = state.employees.filter((e) => e.status !== 'inactive' && !mine(e.managerId));
+  const move = async () => { setBusy(true); try { await actions.moveToTeam({ id: m.id }, chosen); setPicking(false); setChosen([]); } catch { /* the message is shown already */ } finally { setBusy(false); } };
   if (m.teamWith === undefined || !others.length) return null;
-  return (
+  return (<>
+    {picking && <Modal open onClose={() => setPicking(false)} size="lg" title="Choose employees for this team" subtitle={m.name}
+      footer={<><Button variant="outline" onClick={() => setPicking(false)}>Cancel</Button><Button variant="gold" disabled={busy || !chosen.length} onClick={() => void move()}>Move into this team</Button></>}>
+      <p className="mb-3 text-sm text-ink-soft">Their customers and open enquiries come with them. Finished work stays in the reports of the earlier manager.</p>
+      <TeamPicker people={outside} chosen={chosen} onChange={setChosen} />
+    </Modal>}
     <Card className="mb-5" title="Team" subtitle={partners.length ? 'These managers see and handle the same employees, customers and enquiries' : 'This manager has their own team'}
-      action={partners.length ? <Button size="sm" variant="outline" onClick={() => { if (confirm(`Separate the teams? ${m.name} and ${partners.map((x) => x.name).join(', ')} will each see only the employees assigned to them.`)) actions.shareTeam(m.teamWith ? [m.id] : partners.map((x) => x.id), null); }}>Separate the teams</Button> : undefined}>
+      action={<div className="flex flex-wrap gap-2">{outside.length > 0 && <Button size="sm" variant="outline" icon={<Plus size={13} />} onClick={() => setPicking(true)}>Choose employees</Button>}{partners.length > 0 && <Button size="sm" variant="outline" onClick={() => { if (confirm(`Separate the teams? ${m.name} and ${partners.map((x) => x.name).join(', ')} will each see only the employees assigned to them.`)) actions.shareTeam(m.teamWith ? [m.id] : partners.map((x) => x.id), null); }}>Separate the teams</Button>}</div>}>
       {partners.length ? <p className="text-sm text-ink-soft"><b className="text-ink" data-no-translate>{[m, ...partners].map((x) => `${x.name}${x.code ? ` (${x.code})` : ''}`).join(' · ')}</b></p>
         : <Select value="" onChange={(e) => { const x = others.find((o) => o.id === e.target.value); if (x) actions.shareTeam([m.id], leadOf(x)); }} className="h-11 sm:w-80" aria-label="Manage the same team as">
           <option value="">Manage the same team as…</option>{others.map((x) => <option key={x.id} value={x.id}>{x.name}{x.code ? ` · ${x.code}` : ''}</option>)}</Select>}
     </Card>
-  );
+  </>);
 }
 
 export function ManagerProfileView({ managerId, owner = true }: { managerId: string; owner?: boolean }) {
@@ -188,7 +200,7 @@ export function ManagerProfile() {
 
 // ======================= EMPLOYEES =======================
 export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
-  const { state, actions } = useStore();
+  const { state, actions, toast } = useStore();
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const [mgr, setMgr] = useState(scopeManager ?? '');
@@ -198,6 +210,7 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
   // people who left (and Staff IDs nobody uses yet) are kept out of the way, but stay one click away
   const [show, setShow] = useState<'on' | 'off' | 'all'>(mine.some((e) => e.status !== 'inactive') ? 'on' : 'all');
   const [leaving, setLeaving] = useState<Employee | null>(null);
+  const [pwFor, setPwFor] = useState<Employee | null>(null);
   const base = mine.filter((e) => show === 'all' || (e.status === 'inactive') === (show === 'off'));
   const ofManager = inTeamOf(state.managers, mgr);
   const list = base.filter((e) => (!mgr || ofManager(e.managerId)) && (!loc || e.location === loc) && (!q || `${e.name} ${e.code}`.toLowerCase().includes(q.toLowerCase())));
@@ -207,7 +220,7 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
   const total = sumMetrics(list.map(cur));
   return (
     <>
-      <PageHeader title={scopeManager ? 'My team' : 'Employees'} sub="Monthly work, calls and conversions for every team member" actions={scopeManager ? undefined : <Button variant="gold" icon={<Plus size={15} />} onClick={() => nav('/app/owner/staff?add=employee')}>Add employee</Button>} />
+      <PageHeader title={scopeManager ? 'My team' : 'Employees'} sub="Monthly work, calls and conversions for every team member" actions={scopeManager ? <AddToMyTeam /> : <Button variant="gold" icon={<Plus size={15} />} onClick={() => nav('/app/owner/staff?add=employee')}>Add employee</Button>} />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search name or employee ID…" className="sm:w-64" />
         {!scopeManager && <Select value={mgr} onChange={(e) => setMgr(e.target.value)} className="h-10 sm:w-52" aria-label="Manager"><option value="">All managers</option>{state.managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>}
@@ -236,14 +249,14 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
       )}
       <TableWrap>
         <table className="table-x min-w-[1080px]">
-          <thead><tr><th>Employee</th><th>Manager</th><th className="text-right">Clients</th><th>Location</th><th className="text-right">Calls</th><th className="text-right">Connected</th><th className="text-right">Handled</th><th className="text-right">Converted</th><th className="text-right">Pending</th><th className="text-right">Fin. leads</th><th>Status</th><th /></tr></thead>
+          <thead><tr><th>Employee</th>{!scopeManager && <th>Manager</th>}<th className="text-right">Clients</th><th>Location</th><th className="text-right">Calls</th><th className="text-right">Connected</th><th className="text-right">Handled</th><th className="text-right">Converted</th><th className="text-right">Pending</th><th className="text-right">Fin. leads</th><th>Status</th><th className="lg:sticky lg:right-0" /></tr></thead>
           <tbody>
             {list.map((e) => {
               const m = cur(e);
               return (
                 <tr key={e.id}>
-                  <td><div className="flex items-center gap-2.5"><Avatar name={e.name} hue={e.hue} size={32} /><div><p className="font-medium">{e.name}</p><p className="font-mono text-xs text-ink-faint">{e.code}</p></div></div></td>
-                  <td className="text-sm">{state.managers.find((x) => x.id === e.managerId)?.name}</td>
+                  <td><div className="flex items-center gap-2.5"><Avatar name={e.name} hue={e.hue} size={32} /><div><p className="font-medium lg:whitespace-nowrap">{e.name}</p><p className="whitespace-nowrap font-mono text-xs text-ink-faint">{e.code}</p></div></div></td>
+                  {!scopeManager && <td className="text-sm">{teamManagers(state.managers, e.managerId).map((x) => x.name).join(', ')}</td>}
                   <td className="text-right font-semibold tabular-nums"><Link to={`${linkBase}/${e.id}?tab=clients`} className="text-navy-700 hover:underline" aria-label={`Clients of ${e.name}`}>{clientsOf(state, e.id).length}</Link></td>
                   <td>{e.location}</td>
                   <td className="text-right tabular-nums">{m.totalCalls}</td>
@@ -253,13 +266,14 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
                   <td className="text-right tabular-nums">{m.pendingCases}</td>
                   <td className="text-right tabular-nums">{m.financeLeads}</td>
                   <td>{!scopeManager ? <select value={e.status} onChange={(ev) => actions.setEmployeeStatus(e.id, ev.target.value as Employee['status'])} className="h-8 rounded-md border border-line bg-white px-2 text-xs font-semibold" aria-label={`Status for ${e.name}`}><option value="active">Active</option><option value="on-leave">On leave</option><option value="inactive">Inactive</option></select> : <StatusBadge status={e.status} />}</td>
-                  <td><div className="flex gap-2"><Link to={`${linkBase}/${e.id}`} className="btn btn-sm btn-outline">Profile</Link>{!scopeManager && e.status !== 'inactive' && <Button size="sm" variant="outline" className="text-red-600" icon={<UserMinus size={13} />} aria-label={`Remove ${e.name}`} onClick={() => setLeaving(e)}>Remove</Button>}</div></td>
+                  <td className="lg:sticky lg:right-0 lg:bg-white"><div className="flex gap-2 whitespace-nowrap"><Link to={`${linkBase}/${e.id}`} className="btn btn-sm btn-outline">Profile</Link>{scopeManager && e.status !== 'inactive' && <Button size="sm" variant="outline" icon={<KeyRound size={13} />} aria-label={`New password for ${e.name}`} onClick={() => setPwFor(e)}>New password</Button>}{e.status !== 'inactive' && <Button size="sm" variant="outline" className="text-red-600" icon={<UserMinus size={13} />} aria-label={`Remove ${e.name}`} onClick={() => setLeaving(e)}>Remove</Button>}</div></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </TableWrap>
+      {pwFor && <StaffDialog dialog={{ mode: 'password', row: { code: pwFor.code, kind: 'employee', name: pwFor.name, phone: pwFor.phone, has_account: true } }} onClose={() => setPwFor(null)} onDone={(msg) => { setPwFor(null); toast(msg); }} />}
       {leaving && <RemoveEmployeeModal e={leaving} onClose={() => setLeaving(null)} />}
     </>
   );

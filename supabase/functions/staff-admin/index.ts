@@ -1,7 +1,7 @@
-// Lovewanshi — owner-only staff account management.
+// Lovewanshi — staff account management for the owner, and for managers within their own team.
 //
 //   POST /staff-admin/list         → staff slots with account status (never passwords)
-//   POST /staff-admin/activate     { code, name, phone, password, recovery_email? }
+//   POST /staff-admin/activate     { code, name, phone, password, recovery_email?, manager_code? }
 //   POST /staff-admin/set-password { code, password }
 //   POST /staff-admin/deactivate   { code }
 //   POST /staff-admin/reactivate   { code }
@@ -9,7 +9,8 @@
 //   POST /staff-admin/add-slot     { kind: 'employee' | 'manager' }
 //   POST /staff-admin/reset-two-step { code }   → the person lost the phone with the codes
 //
-// The caller must be the active owner (checked from the database, not the request).
+// The caller must be the active owner, or an active manager (checked from the database, not the request). A manager
+// can use list, add-slot, activate, set-password and deactivate, only for employees of the own team.
 // Passwords go straight to Supabase Auth, which hashes them; they are never stored,
 // returned or logged here.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -48,33 +49,57 @@ function secondStepOk(user: { factors?: { status: string }[] }, jwt: string) {
   if (!user.factors?.some((f) => f.status === 'verified')) return true;
   try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal === 'aal2'; } catch { return false; }
 }
-async function ownerFrom(req: Request) {
+type Caller = { id: string; role: 'owner' | 'manager'; name: string; managerId: string | null };
+async function callerFrom(req: Request): Promise<Caller> {
   const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   const { data } = await admin.auth.getUser(jwt);
   if (!data.user) throw new Fail('Please sign in again.', 401);
   if (!secondStepOk(data.user, jwt)) throw new Fail('Please sign in again and enter the code from your app.', 401);
-  const { data: p } = await admin.from('profiles').select('id, role, is_active, full_name').eq('id', data.user.id).maybeSingle();
-  if (!p || p.role !== 'owner' || !p.is_active) throw new Fail('Only the owner can manage staff accounts.', 403);
-  return p;
+  const { data: p } = await admin.from('profiles').select('id, role, is_active, full_name, manager_id').eq('id', data.user.id).maybeSingle();
+  if (!p || !p.is_active || (p.role !== 'owner' && !(p.role === 'manager' && p.manager_id))) throw new Fail('Only the owner or a manager can manage staff accounts.', 403);
+  return { id: p.id, role: p.role, name: p.full_name ?? (p.role === 'owner' ? 'Owner' : 'Manager'), managerId: p.manager_id };
+}
+/** The managers who manage the same team as this one (managers.team_with), the manager included. */
+async function teamManagers(id: string): Promise<string[]> {
+  const { data, error } = await admin.from('managers').select('id, team_with');
+  const me = data?.find((m) => m.id === id);
+  if (error || !me) throw new Fail('Could not read the team. Please try again.');
+  return data!.filter((m) => (m.team_with ?? m.id) === (me.team_with ?? me.id)).map((m) => m.id as string);
+}
+/** The owner may work with every Staff ID, a manager only with employees of the own team. */
+async function allowed(c: Caller, code: string) {
+  if (c.role === 'owner') return;
+  const { data: e } = code.startsWith('EMP') && CODE_RE.test(code) ? await admin.from('employees').select('manager_id').eq('code', code).maybeSingle() : { data: null };
+  if (!e?.manager_id || !(await teamManagers(c.managerId!)).includes(e.manager_id)) throw new Fail('This employee is not in your team.', 403);
 }
 async function slot(code: string) {
   if (!CODE_RE.test(code)) throw new Fail('Unknown Staff ID.');
   if (code.startsWith('MGR')) {
     const { data } = await admin.from('managers').select('id, code, name').eq('code', code).maybeSingle();
     if (!data) throw new Fail('Unknown Staff ID.');
-    return { kind: 'manager' as const, id: data.id as string };
+    return { kind: 'manager' as const, id: data.id as string, name: data.name as string };
   }
   const { data } = await admin.from('employees').select('id, code, name').eq('code', code).maybeSingle();
   if (!data) throw new Fail('Unknown Staff ID.');
-  return { kind: 'employee' as const, id: data.id as string };
+  return { kind: 'employee' as const, id: data.id as string, name: data.name as string };
 }
 async function profileFor(code: string) {
   const { data } = await admin.from('profiles').select('id, role, is_active').eq('staff_code', code).maybeSingle();
   return data as { id: string; role: string; is_active: boolean } | null;
 }
-const log = (actor: string, action: string, target: string) => admin.from('activity_logs').insert({ actor, actor_role: 'owner', action, target });
+const log = (c: Caller, action: string, target: string) => admin.from('activity_logs').insert({ actor: c.name, actor_role: c.role, action, target });
+/** Tells the managers of the team (the database copies it to both managers of a shared team) and, when a manager did it, the owner. */
+async function tell(c: Caller, code: string, team: string, owner: string, body: string) {
+  const { data: e } = await admin.from('employees').select('manager_id').eq('code', code).maybeSingle();
+  const rows = [
+    ...(e?.manager_id ? [{ recipient_role: 'manager', recipient_id: e.manager_id, title: team, body, kind: 'activity', link: '/app/manager/team' }] : []),
+    ...(c.role === 'manager' ? [{ recipient_role: 'owner', recipient_id: null, title: owner, body: `${body} · by ${c.name}`, kind: 'activity', link: '/app/owner/staff' }] : []),
+  ];
+  for (const r of rows) await admin.from('notifications').insert(r); // a message that is not saved does not undo the work
+}
 
-async function list() {
+async function list(c: Caller) {
+  const team = c.role === 'manager' ? await teamManagers(c.managerId!) : null;
   const [m, e, p] = await Promise.all([
     admin.from('managers').select('id, code, name, phone, email').not('code', 'is', null).order('code'),
     admin.from('employees').select('id, code, name, phone, email, status, manager_id').like('code', 'EMP-%').order('code'),
@@ -92,6 +117,7 @@ async function list() {
     const email = u?.email ?? '';
     return { has_account: true, active: acc.is_active, recovery_email: email.endsWith(`@${STAFF_DOMAIN}`) ? null : email, last_sign_in_at: u?.last_sign_in_at ?? null };
   };
+  if (team) return { staff: await Promise.all((e.data ?? []).filter((x) => team.includes(x.manager_id)).map(async (x) => ({ code: x.code, kind: 'employee', name: x.name, phone: x.phone, status: x.status, ...(await info(x.code)), recovery_email: null }))) };
   const owner = (p.data ?? []).find((x) => x.role === 'owner');
   const rows = [
     ...(owner ? [{ code: owner.staff_code, kind: 'owner', name: owner.full_name, phone: null, ...(await info(owner.staff_code)) }] : [{ code: 'OWN-001', kind: 'owner', name: null, phone: null, has_account: false }]),
@@ -101,18 +127,21 @@ async function list() {
   return { staff: rows };
 }
 
-async function activate(actor: string, b: Record<string, unknown>) {
+async function activate(actor: Caller, b: Record<string, unknown>) {
   const code = String(b.code ?? '').toUpperCase();
   const s = await slot(code);
+  await allowed(actor, code);
   if (await profileFor(code)) throw new Fail(`${code} already has an account. Use “Set new password” instead.`);
   const name = String(b.name ?? '').trim();
   const phone = String(b.phone ?? '').replace(/\D/g, '');
   if (name.length < 2) throw new Fail('Enter the staff member’s name.');
   if (phone && !/^[6-9]\d{9}$/.test(phone)) throw new Fail('Enter a valid 10-digit mobile number, or leave it empty.');
-  const recovery = String(b.recovery_email ?? '').trim().toLowerCase();
+  const recovery = actor.role === 'owner' ? String(b.recovery_email ?? '').trim().toLowerCase() : ''; // only the owner opens the way by email
   if (recovery && !EMAIL_RE.test(recovery)) throw new Fail('Enter a valid recovery email, or leave it empty.');
   if (recovery.endsWith(`@${STAFF_DOMAIN}`)) throw new Fail('Use a real email address for recovery.');
   const password = checkPassword(b.password);
+  // the owner chooses the manager in the same form, so the right team is told
+  const { data: mgr } = actor.role === 'owner' && s.kind === 'employee' && b.manager_code ? await admin.from('managers').select('id').eq('code', String(b.manager_code)).maybeSingle() : { data: null };
   const email = recovery || internalEmail(code);
   const { data: created, error } = await admin.auth.admin.createUser({
     email, password, email_confirm: true, app_metadata: { lw_staff: true, staff_code: code }, user_metadata: { full_name: name },
@@ -124,19 +153,21 @@ async function activate(actor: string, b: Record<string, unknown>) {
     const up = await admin.from('profiles').update({ ...link, staff_code: code, full_name: name, phone: phone || null, email, email_verified: true, is_active: true, customer_id: null }).eq('id', uid);
     if (up.error) throw up.error;
     const table = s.kind === 'manager' ? 'managers' : 'employees';
-    const rec = await admin.from(table).update({ name, phone, email: recovery || null, ...(s.kind === 'employee' ? { status: 'active' } : {}) }).eq('id', s.id);
+    const rec = await admin.from(table).update({ name, phone, email: recovery || null, ...(s.kind === 'employee' ? { status: 'active' } : {}), ...(mgr ? { manager_id: mgr.id } : {}) }).eq('id', s.id);
     if (rec.error) throw rec.error;
   } catch (e) {
     await admin.auth.admin.deleteUser(uid);
     throw new Fail('Could not finish setting up the account. Nothing was saved.');
   }
   await log(actor, 'activated staff account', code);
+  if (s.kind === 'employee') await tell(actor, code, 'New employee in your team', 'New employee added', `${code} · ${name}`);
   return { ok: true };
 }
 
-async function setPassword(actor: string, b: Record<string, unknown>) {
+async function setPassword(actor: Caller, b: Record<string, unknown>) {
   const code = String(b.code ?? '').toUpperCase();
   await slot(code);
+  await allowed(actor, code);
   const p = await profileFor(code);
   if (!p) throw new Fail(`${code} has no account yet. Activate it first.`);
   const password = checkPassword(b.password);
@@ -148,7 +179,7 @@ async function setPassword(actor: string, b: Record<string, unknown>) {
 }
 
 /** The person lost the phone: the codes are switched off, and every device must log in again. */
-async function resetTwoStep(actor: string, b: Record<string, unknown>) {
+async function resetTwoStep(actor: Caller, b: Record<string, unknown>) {
   const code = String(b.code ?? '').toUpperCase();
   await slot(code);
   const p = await profileFor(code);
@@ -164,19 +195,21 @@ async function resetTwoStep(actor: string, b: Record<string, unknown>) {
   return { ok: true };
 }
 
-async function setActive(actor: string, b: Record<string, unknown>, active: boolean) {
+async function setActive(actor: Caller, b: Record<string, unknown>, active: boolean) {
   const code = String(b.code ?? '').toUpperCase();
-  await slot(code);
+  const s = await slot(code);
+  await allowed(actor, code);
   const p = await profileFor(code);
   if (!p) throw new Fail(`${code} has no account yet.`);
   // the database trigger on profiles.is_active blocks sign-in, ends every session and updates the employee status
   const { error } = await admin.from('profiles').update({ is_active: active }).eq('id', p.id);
   if (error) throw new Fail('Could not update the account. Please try again.');
   await log(actor, active ? 'reactivated staff account' : 'deactivated staff account', code);
+  if (s.kind === 'employee') await tell(actor, code, active ? 'Employee is back in your team' : 'Employee removed from your team', active ? 'Employee is back' : 'Employee removed', `${code} · ${s.name}`);
   return { ok: true };
 }
 
-async function update(actor: string, b: Record<string, unknown>) {
+async function update(actor: Caller, b: Record<string, unknown>) {
   const code = String(b.code ?? '').toUpperCase();
   const s = await slot(code);
   const name = String(b.name ?? '').trim();
@@ -207,27 +240,27 @@ async function update(actor: string, b: Record<string, unknown>) {
   return { ok: true };
 }
 
-async function addSlot(actor: string, b: Record<string, unknown>) {
+/** The next free number. When two people add someone at the same moment, the second one gets the number after it. */
+async function addSlot(actor: Caller, b: Record<string, unknown>) {
   const kind = b.kind === 'manager' ? 'manager' : 'employee';
-  if (kind === 'manager') {
-    const { data } = await admin.from('managers').select('code').not('code', 'is', null);
-    const n = Math.max(0, ...(data ?? []).map((x) => Number(String(x.code).slice(4)))) + 1;
-    const code = `MGR-${String(n).padStart(3, '0')}`;
-    const { error } = await admin.from('managers').insert({ code, name: code, phone: '', location: 'Bawdikheda' });
-    if (error) throw new Fail('Could not add the manager ID.');
-    await log(actor, 'added staff ID', code);
-    return { ok: true, code };
+  if (kind === 'manager' && actor.role !== 'owner') throw new Fail('Only the owner can add a manager.', 403);
+  const [table, prefix] = kind === 'manager' ? ['managers', 'MGR'] : ['employees', 'EMP'];
+  let row: Record<string, unknown> = { phone: '', location: 'Bawdikheda' };
+  if (kind === 'employee') {
+    const q = admin.from('managers').select('id');
+    const { data: m } = await (actor.role === 'manager' ? q.eq('id', actor.managerId!) : q.eq('code', String(b.manager_code ?? 'MGR-001'))).maybeSingle();
+    if (!m) throw new Fail('Choose the manager for this employee.');
+    row = { ...row, manager_id: m.id, status: 'inactive' };
   }
-  const { data } = await admin.from('employees').select('code').like('code', 'EMP-%');
-  const n = Math.max(0, ...(data ?? []).map((x) => Number(String(x.code).slice(4)))) + 1;
-  const code = `EMP-${String(n).padStart(3, '0')}`;
-  const mgr = String(b.manager_code ?? 'MGR-001');
-  const { data: m } = await admin.from('managers').select('id').eq('code', mgr).maybeSingle();
-  if (!m) throw new Fail('Choose the manager for this employee.');
-  const { error } = await admin.from('employees').insert({ code, name: code, phone: '', location: 'Bawdikheda', manager_id: m.id, status: 'inactive' });
-  if (error) throw new Fail('Could not add the employee ID.');
-  await log(actor, 'added staff ID', code);
-  return { ok: true, code };
+  for (let i = 0; i < 4; i++) {
+    const { data, error: unread } = await admin.from(table).select('code').like('code', `${prefix}-%`);
+    if (unread) break;
+    const code = `${prefix}-${String(Math.max(0, ...(data ?? []).map((x) => Number(String(x.code).slice(4)) || 0)) + 1).padStart(3, '0')}`;
+    const { error } = await admin.from(table).insert({ ...row, code, name: code });
+    if (!error) { await log(actor, 'added staff ID', code); return { ok: true, code }; }
+    if (error.code !== '23505') break;
+  }
+  throw new Fail(kind === 'manager' ? 'Could not add the manager ID.' : 'Could not add the employee ID.');
 }
 
 async function handle(req: Request): Promise<Response> {
@@ -236,11 +269,11 @@ async function handle(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'not found' }, 404);
   const route = new URL(req.url).pathname.replace(/\/+$/, '').split('/').pop();
   try {
-    const owner = await ownerFrom(req);
-    const actor = owner.full_name ?? 'Owner';
+    const actor = await callerFrom(req);
+    if (actor.role === 'manager' && !['list', 'activate', 'set-password', 'deactivate', 'add-slot'].includes(route ?? '')) throw new Fail('Only the owner can do this.', 403);
     const body = route === 'list' ? {} : await req.json().catch(() => ({}));
     switch (route) {
-      case 'list': return json(await list());
+      case 'list': return json(await list(actor));
       case 'activate': return json(await activate(actor, body));
       case 'set-password': return json(await setPassword(actor, body));
       case 'deactivate': return json(await setActive(actor, body, false));

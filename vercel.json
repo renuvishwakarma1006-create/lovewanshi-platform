@@ -11,7 +11,8 @@
       "customer-logins": false,
       "finish-website": false,
       "security-peak": false,
-      "loading-and-team": false
+      "loading-and-team": false,
+      "manager-teams": false
     }
   },
   "rewrites": [

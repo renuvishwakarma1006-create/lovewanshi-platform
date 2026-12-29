@@ -15,6 +15,7 @@ import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
 import { cancelSale, fetchSales, saveSale, type Sale, type SaleInput } from '@/services/sales';
 import { secondStepMissing } from '@/lib/mfa';
 import { tooLongUnused } from '@/lib/idle';
+import { staffAdmin } from '@/services/staffAdmin';
 import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile, type Profile, type RequestKind } from '@/services/live';
 import { forgetLists } from '@/lib/useAsync';
 import { detailRow, type CustomerFields } from '@/lib/customer';
@@ -509,6 +510,18 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       const name = (id: string) => get().managers.find((m) => m.id === id)?.name ?? '';
       return remote(() => Promise.all(ids.map((id) => api.update('managers', id, { team_with: lead }))), lead ? 'Both managers now manage the same team' : 'The teams are separate now', [lead ? 'shared one team between' : 'separated the team of', [...ids, ...(lead ? [lead] : [])].map(name).join(', ')]);
     },
+    /** Owner: these employees belong to this manager from now on. Their customers and open enquiries come with them. */
+    async moveToTeam(manager: { id?: string; code?: string }, ids: string[]): Promise<void> {
+      const s = get();
+      try {
+        const id = manager.id ?? await api.managerId(manager.code!);
+        await api.setTeam(id, ids);
+        const names = s.employees.filter((e) => ids.includes(e.id)).map((e) => `${e.name} (${e.code})`).join(', ');
+        await api.insert('notifications', { recipient_role: 'manager', recipient_id: id, title: 'New in your team', body: names.slice(0, 400), kind: 'activity', link: '/app/manager/team' }).catch(() => undefined);
+        await api.log(me(), myRole(), 'moved into the team of', `${s.managers.find((m) => m.id === id)?.name ?? manager.code ?? ''}: ${names}`);
+        toast('The team is saved');
+      } catch (x) { toast('The employees could not be moved. Please open the manager and choose the team again.', 'error'); throw new Error(errText(x)); } finally { await reload(); }
+    },
     addEmployee(e: Pick<Employee, 'name' | 'phone' | 'email' | 'managerId' | 'location' | 'designation'>) {
       return remote(() => api.insert('employees', { name: e.name, phone: e.phone, email: e.email || null, manager_id: e.managerId, location: e.location, designation: e.designation }), 'Employee added', ['added employee', e.name]);
     },
@@ -517,14 +530,18 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       set((s) => log({ ...s, employees: s.employees.map((e) => (e.id === id ? { ...e, status } : e)) }, `set status ${status} for`, s.employees.find((e) => e.id === id)?.name ?? id));
       toast('Employee status updated');
     },
-    /** Owner: hands over the clients, then closes the login (the database signs them out and keeps their history). */
+    /** Owner, or a manager for the own team: hands over the clients, then closes the login (the database signs them out and keeps their history). */
     async removeEmployee(id: string, to?: string): Promise<void> {
       const e = get().employees.find((x) => x.id === id);
       try {
         if (to) await api.moveClients(to, { fromId: id });
-        await api.update('employees', id, { status: 'inactive' });
+        if (myRole() === 'manager') await staffAdmin('deactivate', { code: e?.code }); // writes the log and tells the owner itself
+        else await api.update('employees', id, { status: 'inactive' });
       } catch (x) { throw new Error(errText(x)); }
-      await api.log(me(), myRole(), 'removed employee', `${e?.name ?? ''} (${e?.code ?? ''})`);
+      if (myRole() !== 'manager') {
+        await api.log(me(), myRole(), 'removed employee', `${e?.name ?? ''} (${e?.code ?? ''})`);
+        if (e?.managerId) await api.insert('notifications', { recipient_role: 'manager', recipient_id: e.managerId, title: 'Employee removed from your team', body: `${e.code} · ${e.name}`, kind: 'activity', link: '/app/manager/team' }).catch(() => undefined);
+      }
       toast('Employee removed');
       await reload();
     },

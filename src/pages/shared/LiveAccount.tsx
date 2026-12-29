@@ -191,7 +191,7 @@ export function LiveAccount({ details, extra, more }: { details?: [string, React
           {/* ---------- contact & sign-in ---------- */}
           {ownerManaged ? (
             <Card title="Sign-in" subtitle="Your Staff ID and password are managed by the owner">
-              <p className="text-sm text-ink-soft">You sign in at <b className="text-ink">Staff login</b> with Staff ID <b className="text-ink" data-no-translate>{s.staffCode}</b>. If you forget your password, ask the owner to set a new one.</p>
+              <p className="text-sm text-ink-soft">You sign in at <b className="text-ink">Staff login</b> with Staff ID <b className="text-ink" data-no-translate>{s.staffCode}</b>. {s.role === 'employee' ? 'If you forget your password, ask your manager or the owner to set a new one.' : 'If you forget your password, ask the owner to set a new one.'}</p>
             </Card>
           ) : (
           <>

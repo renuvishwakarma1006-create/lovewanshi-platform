@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Apply after 20261229000033_security_hardening.sql.
+-- APPLIED to production on 29 December 2026. Apply after 20261229000033_security_hardening.sql.
 --
 -- Two managers can manage the same team. Each employee keeps one manager on the record; a manager who works
 -- "with" another one (managers.team_with) sees and handles everything of that team, and the other way round.

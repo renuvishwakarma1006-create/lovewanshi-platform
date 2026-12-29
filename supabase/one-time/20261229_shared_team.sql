@@ -1,4 +1,4 @@
--- One time, asked for by the owner on 29 December 2026: both managers manage the same team.
+-- DONE on 29 December 2026, asked for by the owner: both managers manage the same team.
 -- Apply after supabase/proposed/20261229000034_shared_team.sql.
 -- Undo: Owner → Managers → open one of them → "Separate the teams".
 do $$

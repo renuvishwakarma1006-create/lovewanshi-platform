@@ -266,6 +266,12 @@ export const api = {
   submitReview: async (a: { name: string; location: string; rating: number; text: string; topic: string }) => { const r = check(await guarded('review', supabase.rpc('submit_review', { p_name: a.name, p_location: a.location, p_rating: a.rating, p_text: a.text, p_topic: a.topic }))); trackReview(); return r; },
 
   update: async (table: string, id: string, patch: Row, key = 'id') => { check(await supabase.from(table).update(patch).eq(key, rowId(id))); },
+  managerId: async (code: string): Promise<string> => (check(await supabase.from('managers').select('id').eq('code', code).single()) as Row).id,
+  /** These employees and their open enquiries go to this manager; finished enquiries stay with the manager who had them. */
+  setTeam: async (managerId: string, ids: string[]) => {
+    check(await supabase.from('employees').update({ manager_id: managerId }).in('id', ids));
+    check(await supabase.from('enquiries').update({ manager_id: managerId }).in('employee_id', ids).not('status', 'in', '(converted,lost)'));
+  },
   insert: async (table: string, row: Row | Row[]) => { check(await supabase.from(table).insert(row)); },
   remove: async (table: string, match: Row) => { check(await supabase.from(table).delete().match(match)); },
   /** Adds a sale to the month's totals. The old figures must still be the same, so two sales saved together are never lost. */

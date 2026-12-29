@@ -1545,6 +1545,7 @@ const ampm = (s: string) => s.replace(/(\d{1,2}):(\d{2}) ?(AM|PM|am|pm)/g, (_, h
 
 /** Text built at runtime ("Show 32 results", "12 Dec 2026", "5 days ago"…). */
 export const HI_PATTERNS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
+  [/^Same team as (.+)$/, '$1 के साथ एक ही टीम'], [/^(.+) · by (.+)$/, '$1 · $2 द्वारा'],
   [/^Wrong passwords for Staff ID ([A-Z]{3}-\d{3})$/, 'स्टाफ आईडी $1 के लिए ग़लत पासवर्ड'],
   [/^Remove photo (\d+)$/, 'फ़ोटो $1 हटाएँ'], [/^Vehicle photo (\d+)$/, 'वाहन की फ़ोटो $1'], [/^Photo (\d+)$/, 'फ़ोटो $1'], [/^Labour from (₹[\d,]+)$/, 'मज़दूरी $1 से'], [/^(.+) — labour$/, '$1 — मज़दूरी'], [/^(.+) — inspection$/, '$1 — जाँच'], [/^(.+) — usual parts \(estimate\)$/, '$1 — पार्ट्स (अनुमान)'],
   [/^(\d+) parts$/, '$1 पार्ट्स'], [/^(\d+) parts? found$/, '$1 पार्ट्स मिले'], [/^Quantity of (.+) for the estimate$/, 'अनुमान के लिए $1 की मात्रा'], [/^(New|Used) (.+?) (tractor|car|loading vehicle|jcb|harvester|matador)(?: \((\d{4})\))?(?: – photo (\d+) of (\d+))?$/, (m) => `${m[1] === 'New' ? 'नया' : 'पुराना'} ${m[2]} ${({ tractor: 'ट्रैक्टर', car: 'कार', 'loading vehicle': 'लोडिंग वाहन', jcb: 'जेसीबी', harvester: 'हार्वेस्टर', matador: 'मेटाडोर' } as Record<string, string>)[m[3]]}${m[4] ? ` (${m[4]})` : ''}${m[5] ? ` – फ़ोटो ${m[5]}/${m[6]}` : ''}`],

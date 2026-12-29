@@ -103,6 +103,37 @@ try {
     did.length = 0; ok('not for the owner’s own ID, and not without signing in', await call('OWN-001') === 400 && await call('EMP-901', {}) === 401 && !did.length, did.join());
     ok('staff-admin refuses other websites', await call('EMP-901', { authorization: 'Bearer x.e30.x', origin: 'https://evil.example' }) === 403 && !did.length);
   }
+  // managers: only employees of the own team, and only some of the routes
+  {
+    factors = undefined; const writes = []; const team = { m1: null, m2: 'm1', m3: null }; let me = { id: 'u', role: 'manager', is_active: true, full_name: 'Mgr Two', manager_id: 'm2' }; let taken = 0; const created = [];
+    const EMP = { 'EMP-901': { id: 'e1', code: 'EMP-901', name: 'One', manager_id: 'm1', status: 'active' }, 'EMP-902': { id: 'e2', code: 'EMP-902', name: 'Two', manager_id: 'm2', status: 'inactive' }, 'EMP-903': { id: 'e3', code: 'EMP-903', name: 'Three', manager_id: 'm3', status: 'active' } };
+    const PRO = { 'EMP-901': { id: 'p1', role: 'employee', is_active: true, staff_code: 'EMP-901' }, 'EMP-903': { id: 'p3', role: 'employee', is_active: true, staff_code: 'EMP-903' }, 'MGR-901': { id: 'p9', role: 'manager', is_active: true, staff_code: 'MGR-901' } };
+    const table = (t) => { let code, id; const q = { select: () => q, not: () => q, like: () => q, order: () => q, eq: (k, v) => { if (k === 'code' || k === 'staff_code') code = v; if (k === 'id') id = v; return q; },
+      maybeSingle: async () => ({ data: t === 'employees' ? EMP[code] ?? null : t === 'managers' ? (id ? { id } : code === 'MGR-901' ? { id: 'm1', code, name: 'Mgr One' } : null) : code ? PRO[code] ?? null : me }),
+      then: (done) => done({ data: t === 'employees' ? Object.values(EMP) : t === 'managers' ? Object.entries(team).map(([i, w], n) => ({ id: i, team_with: w, code: `MGR-90${n + 1}` })) : Object.values(PRO), error: null }),
+      insert: async (r) => { if (t === 'employees' && taken-- > 0) return { error: { code: '23505' } }; writes.push([t, r]); return { error: null }; }, update: (r) => { writes.push([t, r]); return q; } }; return q; };
+    globalThis.mock = { from: table, rpc: async () => ({ data: [] }), auth: { getUser: async () => ({ data: { user: { id: 'u', factors } } }), admin: { createUser: async (u) => { created.push(u); return { data: { user: { id: 'new' } } }; }, updateUserById: async (i) => { writes.push(['password', i]); return { error: null }; } } } };
+    const fn = await load('staff-admin');
+    const call = async (route, body = {}) => { const r = await fn(new Request(`http://f.invalid/staff-admin/${route}`, { method: 'POST', headers: { authorization: 'Bearer x.e30.x' }, body: JSON.stringify(body) })); return [r.status, await r.json()]; };
+    const PW = 'Test-password-1'; const sent = () => writes.filter(([t]) => t === 'notifications').map(([, r]) => `${r.recipient_role}:${r.recipient_id}:${r.title}`).join('|');
+    let r = await call('list'); ok('a manager lists the shared team only, without emails', r[0] === 200 && r[1].staff.map((x) => x.code).join() === 'EMP-901,EMP-902' && r[1].staff.every((x) => x.recovery_email === null), JSON.stringify(r[1]));
+    r = await call('add-slot', { kind: 'employee', manager_code: 'MGR-903' }); ok('a manager makes the next employee ID, always for the own team', r[1].code === 'EMP-904' && writes.at(-2)[1].manager_id === 'm2', JSON.stringify(writes.at(-2)));
+    taken = 2; r = await call('add-slot', { kind: 'employee' }); ok('when somebody else was faster, it is tried again', r[0] === 200); taken = 9; r = await call('add-slot', { kind: 'employee' }); ok('but not for ever', r[0] === 400); taken = 0;
+    ok('a manager cannot make a manager ID', (await call('add-slot', { kind: 'manager' }))[0] === 403);
+    writes.length = 0; r = await call('activate', { code: 'EMP-902', name: 'New Person', phone: '', password: PW, recovery_email: 'someone@test.invalid' });
+    ok('a manager opens the account; the recovery email is left to the owner', r[0] === 200 && created[0].app_metadata.staff_code === 'EMP-902' && created[0].email.endsWith('@staff.lovewanshi.internal'), JSON.stringify(r));
+    ok('the team and the owner are told', sent() === 'manager:m2:New employee in your team|owner:null:New employee added', sent());
+    writes.length = 0; ok('a new password for the own team', (await call('set-password', { code: 'EMP-901', password: PW }))[0] === 200 && writes.some(([t, i]) => t === 'password' && i === 'p1'));
+    writes.length = 0; ok('removing from the own team', (await call('deactivate', { code: 'EMP-901' }))[0] === 200 && sent() === 'manager:m1:Employee removed from your team|owner:null:Employee removed', sent());
+    writes.length = 0; let refused = true; for (const [route, code] of [['set-password', 'EMP-903'], ['deactivate', 'EMP-903'], ['activate', 'EMP-903'], ['set-password', 'MGR-901'], ['deactivate', 'MGR-901'], ['activate', 'MGR-901'], ['set-password', 'OWN-001'], ['reactivate', 'EMP-901'], ['update', 'EMP-901'], ['reset-two-step', 'EMP-901']]) { const x = await call(route, { code, password: PW, name: 'X Y', phone: '' }); if (x[0] < 400) { refused = false; console.log('   ', route, code, x); } }
+    ok('other teams, managers, the owner and all other routes are refused, and nothing is written', refused && !writes.length, JSON.stringify(writes));
+    for (const [who, x] of [['a deactivated manager', { ...me, is_active: false }], ['a manager without a team record', { ...me, manager_id: null }], ['an employee', { ...me, role: 'employee' }], ['a customer', { ...me, role: 'customer' }], ['a bank user', { ...me, role: 'bank' }]]) { const keep = me; me = x; ok(`${who} is refused`, (await call('list'))[0] === 403 && (await call('add-slot', { kind: 'employee' }))[0] === 403); me = keep; }
+    factors = [{ status: 'verified' }]; ok('two-step login comes first for managers too', (await call('list'))[0] === 401); factors = undefined;
+    me = { id: 'o', role: 'owner', is_active: true, full_name: 'Owner', manager_id: null }; writes.length = 0;
+    r = await call('add-slot', { kind: 'manager' }); ok('the owner makes the next manager ID', r[1].code === 'MGR-904', JSON.stringify(r));
+    writes.length = 0; r = await call('activate', { code: 'EMP-902', name: 'New Person', phone: '', password: PW, manager_code: 'MGR-901' }); ok('the owner chooses the manager in the same step', writes.some(([t, x]) => t === 'employees' && x.manager_id === 'm1'), JSON.stringify(writes));
+    writes.length = 0; await call('activate', { code: 'EMP-902', name: 'New Person', phone: '', password: PW }); ok('when the owner adds someone, only the team is told', sent() === 'manager:m2:New employee in your team', sent());
+  }
   // WhatsApp: only messages signed by Meta are saved
   {
     const saved = []; let secret = null;

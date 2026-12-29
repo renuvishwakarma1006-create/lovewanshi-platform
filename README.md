@@ -30,11 +30,12 @@ There is one authentication system (Supabase Auth) and one role table (`public.p
 | `EMP-001` … `EMP-007` | employee | `/app/employee` |
 
 - The `staff-auth` Edge Function looks up the Staff ID on the server and asks Supabase Auth to check the password. Unknown IDs and wrong passwords get the same message. After 5 failed attempts for an ID, or 20 from one network address, logins are refused for 15 minutes.
-- The owner manages manager and employee accounts in **Owner → Staff accounts** (`/app/owner/staff`) through the owner-only `staff-admin` Edge Function: activate an ID and type its password, set a new password, edit the name and mobile number, deactivate, reactivate.
+- The owner manages manager and employee accounts in **Owner → Staff accounts** (`/app/owner/staff`) through the `staff-admin` Edge Function: activate an ID and type its password, set a new password, edit the name and mobile number, deactivate, reactivate.
+- **Teams.** Owner → Managers → *Add manager* makes the next Staff ID and asks for the team: their own (with employees chosen in the same form) or the same team as another manager. Managers add employees (the next `EMP-` ID is made automatically), set new passwords for them and remove them in **My team**; `staff-admin` allows this only for the own team. The owner and the managers of the team get a notification.
   - Passwords go straight to Supabase Auth, which hashes them. They are never stored in our tables, listed, logged or retrievable.
   - Setting a new password signs the person out on every device.
   - Deactivating an account blocks sign-in, ends all its sessions and switches off every database permission at once.
-- A manager or employee who forgets their password asks the owner for a new one. If the owner gave them a recovery email, "Forgot password?" on the staff login also sends a reset link.
+- A manager who forgets their password asks the owner for a new one; an employee asks their manager or the owner. If the owner gave them a recovery email, "Forgot password?" on the staff login also sends a reset link.
 
 **Making the owner account (OWN-001), once.** The owner signs up at `/signup` with their own email and a password they choose, verifies the email, then runs this in the Supabase SQL editor:
 

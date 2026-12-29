@@ -9,6 +9,9 @@ export const CATEGORIES: { id: VehicleCategory; en: string; hi: string; blurb: s
   { id: 'harvester', en: 'Harvesters', hi: 'हार्वेस्टर', blurb: 'Combine harvesters for every crop' },
 ];
 
+/** Fuel choices when a vehicle is added; a vehicle saved with another fuel keeps it. */
+export const FUELS: readonly string[] = ['Diesel', 'Petrol', 'CNG'];
+
 /** Suggested while somebody types a village or town; any other place can be typed. Only the two places of the business address. */
 export const LOCATIONS: readonly string[] = ['Bawdikheda', 'Pachore'];
 /** The suggestions together with the places already used in the given records. */

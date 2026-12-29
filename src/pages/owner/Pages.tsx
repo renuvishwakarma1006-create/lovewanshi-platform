@@ -18,7 +18,7 @@ import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { TwoStepCard } from '@/components/dashboard/modules/TwoStep';
 import { WhatsAppSettings } from '@/components/dashboard/modules/WhatsAppSettings';
 import { VehicleArt } from '@/components/site/VehicleArt';
-import { CATEGORIES, placesIn } from '@/data/catalog';
+import { CATEGORIES, FUELS, placesIn } from '@/data/catalog';
 import { VehiclePhotos } from '@/components/owner/VehiclePhotos';
 import { CAT_LABEL, SOURCE_LABEL, countBy, downloadCsv, enquiriesByDay, enquiriesByMonth, enquiriesByWeek, inRange } from '@/lib/analytics';
 import { fmtDate, fmtDateTime, monthLabel, relTime } from '@/lib/date';
@@ -132,6 +132,7 @@ export function OwnerVehicles() {
               <Field label="Year" hint="Model year (manufacture year)" error={err.year}><Input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value.replace(/\D/g, '').slice(0, 4) })} invalid={!!err.year} inputMode="numeric" placeholder="e.g. 2021" /></Field>
               <Field label="Price (₹)" error={err.price}><Input value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/\D/g, '') })} invalid={!!err.price} inputMode="numeric" /></Field>
               <Field label="Location"><PlaceInput value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} places={placesIn(state.vehicles)} /></Field>
+              <Field label="Fuel"><Select value={form.fuel} onChange={(e) => setForm({ ...form, fuel: e.target.value })}>{[...new Set([...FUELS, ...(form.fuel ? [form.fuel] : [])])].map((f) => <option key={f} value={f}>{f}</option>)}</Select></Field>
               <Field label="Power"><Input value={form.power} onChange={(e) => setForm({ ...form, power: e.target.value })} placeholder="e.g. 47 HP" /></Field>
               <Field label="Transmission"><Input value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })} /></Field>
               <Field label="Usage" hint="Hours for tractors, JCB and harvesters; km for cars and pickups"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} placeholder={['tractor', 'jcb', 'harvester'].includes(form.category) ? 'e.g. 800 hours' : 'e.g. 45,000 km'} /></Field>
@@ -140,7 +141,7 @@ export function OwnerVehicles() {
               <div className="rounded-xl border border-line bg-surface-muted p-3 text-xs text-ink-soft sm:col-span-2">
                 <p className="font-semibold text-ink">Your listing will show as</p>
                 <p className="mt-1 font-display text-base text-ink">{form.brand || 'Brand'} {form.model || 'Model'}</p>
-                <p>{form.condition === 'new' ? 'New' : 'Used'} {CATEGORIES.find((c) => c.id === form.category)?.en.toLowerCase()} · {form.year || 'year'} · {form.location}</p>
+                <p>{form.condition === 'new' ? 'New' : 'Used'} {CATEGORIES.find((c) => c.id === form.category)?.en.toLowerCase()} · {form.year || 'year'} · {form.fuel} · {form.location}</p>
                 <p className="mt-1 break-all text-ink-faint">Web address: /vehicle/{vehicleSlug({ id: '', brand: form.brand, model: form.model, year: form.year, condition: form.condition, category: form.category })}-…</p>
                 {/\d/.test(form.brand) && form.brand.trim().split(/\s+/).length > 1 && <p className="mt-1 text-amber-700">Check Brand: it should be the manufacturer only (e.g. Mahindra), with the model name in Model.</p>}
               </div>

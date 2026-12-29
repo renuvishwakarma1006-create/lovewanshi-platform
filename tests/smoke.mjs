@@ -15,7 +15,7 @@ const check = (ok, name) => { results.push({ ok, name }); console.log(`${ok ? 'P
 const path = (page) => new URL(page.url()).pathname;
 
 const PUBLIC_PAGES = ['/', '/inventory', '/vehicles/tractors', '/vehicles/used-cars', '/vehicles/jcb', '/finance/tractor-loan', '/finance/used-vehicle-loan', '/faq', '/finance', '/finance-partners', '/service', '/service/book', '/service/track', '/parts', '/gold-loan', '/reviews', '/contact', '/privacy', '/about', '/terms', '/login', '/signup', '/staff-login', '/recover'];
-const GUARDED = [['/app/owner', '/staff-login'], ['/app/manager', '/staff-login'], ['/app/employee', '/staff-login'], ['/app/owner/staff', '/staff-login'], ['/app/owner/customer-logins', '/staff-login'], ['/app/customer', '/login'], ['/app/bank', '/login']];
+const GUARDED = [['/app/owner', '/staff-login'], ['/app/manager', '/staff-login'], ['/app/employee', '/staff-login'], ['/app/owner/staff', '/staff-login'], ['/app/customer', '/login'], ['/app/bank', '/login']];
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });

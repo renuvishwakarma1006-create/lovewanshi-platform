@@ -8,7 +8,8 @@
       "office-features": false,
       "sales-with-details": false,
       "security-fixes-live": false,
-      "customer-logins": false
+      "customer-logins": false,
+      "finish-website": false
     }
   },
   "rewrites": [

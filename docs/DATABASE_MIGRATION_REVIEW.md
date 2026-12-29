@@ -22,7 +22,7 @@ All in `supabase/proposed/`. Each has a rollback with the same name in `supabase
 | `20261228000029_sales_list.sql` | List of single sales, owner only (new table) | – |
 | `20261228000030_customer_details.sql` | Father's name, address, promised date; customers edit their own requests. **Live since 29 December 2026** | – |
 | `20261229000031_sales_by_staff.sql` | Managers and employees record sales; buyer's other details, kind, sold through, enquiry. **Live since 29 December 2026** | 29, 30 |
-| `20261229000032_customer_logins.sql` | Owner joins a customer login with the office record, marks two people, or undoes it. One new private table, four owner functions. **Live since 29 December 2026.** [CUSTOMER_LOGINS.md](CUSTOMER_LOGINS.md) | 20, 30 |
+| `20261229000032_customer_logins.sql` | Owner joins a customer login with the office record, marks two people, or undoes it. One new private table, four owner functions. **Live since 29 December 2026; the page that used it was removed the same day.** [CUSTOMER_LOGINS.md](CUSTOMER_LOGINS.md) | 20, 30 |
 
 `…28` and `…29` are explained in [OWNER_TWO_STEP_AND_SALES.md](OWNER_TWO_STEP_AND_SALES.md), `…30` and `…31` in [OFFICE_FEATURES.md](OFFICE_FEATURES.md).
 

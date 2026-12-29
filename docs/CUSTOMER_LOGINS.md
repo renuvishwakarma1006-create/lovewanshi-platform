@@ -1,6 +1,6 @@
 # Customer logins: joining a website login with the office record
 
-**Status:** live since 29 December 2026 (database file and website). Tested on a local copy with invented people.
+**Status:** the page was live for a short time on 29 December 2026 and was **removed from the dashboard the same day at the owner's request**. The database part stays, unused: nobody but the owner can call it and it changes nothing by itself. The page can be brought back from commit `00da967`. What follows describes how it worked.
 
 A customer who makes a login always starts with a new, empty record, because a typed mobile number proves nothing. When the office already knows the person, the owner compares the two on **Customer Logins** (`/app/owner/customer-logins`, in the Sales group of the menu, with the number of waiting pairs) and decides.
 

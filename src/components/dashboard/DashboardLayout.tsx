@@ -99,7 +99,6 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
     newEnquiries: scope.enquiries.filter((e) => e.status === 'new').length,
     pendingReviews: state.reviews.filter((r) => r.status === 'pending').length,
     newApps: scope.financeLeads.filter((f) => f.status === 'new').length,
-    logins: state.logins?.waiting.length ?? 0,
   };
   const who = scope.session;
   const { box, bar } = useGlide<HTMLElement>(useLocation().pathname, 'y');
@@ -115,7 +114,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
       </div>
       <nav ref={box} className="scrollbar-thin relative flex-1 overflow-y-auto px-3 py-2" aria-label="Dashboard">
         <span ref={bar} className="glide-row" aria-hidden />
-        {navGroups(role, [...(state.sales ? [] : ['sales']), ...(state.logins ? [] : ['customer-logins'])]).map((g) => (
+        {navGroups(role, state.sales ? [] : ['sales']).map((g) => (
           <div key={g.title} role="group" aria-label={g.title || undefined}>
             {g.title && <p className="px-3 pb-1 pt-3 text-xs text-white/65">{g.title}</p>}
             {g.items.map((item) => {

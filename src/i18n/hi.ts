@@ -838,6 +838,7 @@ export const HI: Record<string, string> = {
   "Stay logged in": "लॉगिन रहने दें",
   "This page was not used for a while. To protect customer data you will be logged out in less than a minute.": "इस पेज का कुछ समय से उपयोग नहीं हुआ। ग्राहकों का डेटा सुरक्षित रखने के लिए एक मिनट से कम समय में आपको लॉग आउट कर दिया जाएगा।",
   "You were logged out because the page was not used for a while": "कुछ समय से पेज का उपयोग नहीं हुआ, इसलिए आपको लॉग आउट किया गया",
+  "Security": "सुरक्षा",
   "Two-step login": "दो-चरण लॉगिन",
   "A code from your phone as well as your password": "पासवर्ड के साथ आपके फ़ोन का कोड भी",
   "On": "चालू",

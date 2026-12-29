@@ -13,6 +13,7 @@ import { publicError } from '@/lib/errors';
 import { fmtDate, now } from '@/lib/date';
 import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
 import { cancelSale, fetchSales, saveSale, type Sale, type SaleInput } from '@/services/sales';
+import { fetchCustomerLogins, type CustomerLogins } from '@/services/customerLogins';
 import { secondStepMissing } from '@/lib/mfa';
 import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile, type Profile, type RequestKind } from '@/services/live';
 import { forgetLists } from '@/lib/useAsync';
@@ -46,6 +47,8 @@ export interface DataState {
   sales: Sale[] | null;
   /** the list exists but could not be loaded this time */
   salesFailed: boolean;
+  /** owner only: customer logins that match an office record; undefined until loaded, null while the database cannot list them */
+  logins?: CustomerLogins | null;
   settings: { businessName: string; phone: string; whatsapp: string; email: string; address: string; autoAssign: boolean; reviewInvites: boolean; overdueAlerts: boolean };
 }
 
@@ -154,7 +157,7 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       } catch { /* storage blocked */ }
       if (token) void fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, keepalive: true }).catch(() => undefined);
       void supabase.auth.signOut({ scope: 'local' });
-      set((s) => ({ ...s, session: null, codeNeeded: false, sales: null }));
+      set((s) => ({ ...s, session: null, codeNeeded: false, sales: null, logins: undefined }));
       toast('You have been logged out', 'info');
     },
     updateProfile(patch: Partial<Session>) {
@@ -549,6 +552,8 @@ interface Ctx {
   /** public data (vehicles, banks, reviews) has loaded at least once */
   publicReady: boolean;
   reload: () => Promise<void>;
+  /** owner only: loads the list of customer logins again; throws a sentence for the page */
+  refreshLogins: () => Promise<void>;
 }
 const StoreCtx = createContext<Ctx | null>(null);
 
@@ -568,6 +573,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
    * (Re)load everything this visitor may see. The questions to the database go out together instead of one after another:
    * from India each round trip costs about a fifth of a second. Nothing is shown until the server has confirmed the login.
    */
+  const refreshLogins = useCallback(async () => {
+    const logins = await fetchCustomerLogins();
+    setState((s) => (s.session?.role === 'owner' ? { ...s, logins } : s));
+  }, []);
+
   const reload = useCallback(async () => {
     const loadPublic = async () => {
       try {
@@ -590,7 +600,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const profile = !data.user || codeNeeded ? null : same ? mine : await fetchProfile();
         if (profile?.id !== shownTo.current) { forgetLists(); shownTo.current = profile?.id; }
         if (!profile) {
-          setState((s) => ({ ...s, codeNeeded, sales: null, session: null, customers: [], managers: [], employees: [], enquiries: [], followUps: [], interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], notifications: [], activity: [], dailyActivity: [], business: [] }));
+          setState((s) => ({ ...s, codeNeeded, sales: null, logins: undefined, session: null, customers: [], managers: [], employees: [], enquiries: [], followUps: [], interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], notifications: [], activity: [], dailyActivity: [], business: [] }));
           return;
         }
         const provider = data.user?.app_metadata?.provider;
@@ -598,6 +608,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const own = same && scoped ? scoped : await fetchScoped();
         const sales = await (same ? early : salesFor(profile));
         setState((s) => ({ ...s, ...own, sales: sales === 'failed' ? s.sales ?? [] : sales, salesFailed: sales === 'failed', codeNeeded: false, saved: own.saved.length || session.role === 'customer' ? own.saved : s.saved, session }));
+        if (session.role === 'owner') void refreshLogins().catch((e) => console.error(e));   // not needed for the first screen, so nothing waits for it
       } catch (e) { console.error(e); }
     };
     await Promise.all([loadPublic(), loadMine()]);
@@ -635,7 +646,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     setTimeout(() => setReviewInvite(inv), 900);
   }, []);
 
-  const value = useMemo<Ctx>(() => ({ state, actions, toasts, toast, dismissToast, reviewInvite, inviteReview, closeReviewInvite: () => setReviewInvite(null), authReady, publicReady, reload }), [state, actions, toasts, toast, dismissToast, reviewInvite, inviteReview, authReady, publicReady, reload]);
+  const value = useMemo<Ctx>(() => ({ state, actions, toasts, toast, dismissToast, reviewInvite, inviteReview, closeReviewInvite: () => setReviewInvite(null), authReady, publicReady, reload, refreshLogins }), [state, actions, toasts, toast, dismissToast, reviewInvite, inviteReview, authReady, publicReady, reload]);
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 

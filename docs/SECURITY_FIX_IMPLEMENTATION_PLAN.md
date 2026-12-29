@@ -25,7 +25,7 @@ Migration files are in `supabase/proposed/` and rollbacks in `supabase/proposed/
 
 **Status, 29 December 2026:** steps 1 and 3 to 6 are done; step 2 was not needed. `…26` was applied without waiting for a first gold-loan enquiry: there was none, and the live website was seen to send the consent in the form the database asks for. Steps 7 and 8 are open: the bot check and the connection limit only count for now ("monitor").
 
-**Open point after `…20`:** a customer who signs up with a number the office already has starts with a new, empty record. The owner joins the two with `customer_link_candidates()` and `confirm_customer_link()`. The dashboard has no page for this yet. On 29 December 2026 no account was waiting for it.
+**Open point after `…20`:** a customer who signs up with a number the office already has starts with a new, empty record. The owner joins the two with `customer_link_candidates()` and `confirm_customer_link()`. On 29 December 2026 no account was waiting for it. A page for the owner is built and waits for approval: [CUSTOMER_LOGINS.md](CUSTOMER_LOGINS.md).
 
 | Step | What | Who |
 |---|---|---|

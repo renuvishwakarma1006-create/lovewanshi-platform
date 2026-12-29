@@ -40,6 +40,7 @@ const auth = () => import('@/pages/auth/AuthPages');
 const Login = lazy(() => auth().then((m) => ({ default: m.Login })));
 const Signup = lazy(() => auth().then((m) => ({ default: m.Signup })));
 const StaffAccounts = lazy(() => import('@/pages/owner/StaffAccounts'));
+const CustomerLogins = lazy(() => import('@/pages/owner/CustomerLogins'));
 const StaffLogin = lazy(() => auth().then((m) => ({ default: m.StaffLogin })));
 const VerifyOtp = lazy(() => auth().then((m) => ({ default: m.VerifyOtp })));
 const Recover = lazy(() => auth().then((m) => ({ default: m.Recover })));
@@ -177,6 +178,7 @@ export default function App() {
           <Route index element={<S><Owner.Overview /></S>} />
           <Route path="enquiries" element={<S><Owner.Enquiries /></S>} />
           <Route path="customers" element={<S><Owner.Customers /></S>} />
+          <Route path="customer-logins" element={<S><CustomerLogins /></S>} />
           <Route path="vehicles" element={<S><Owner.Vehicles /></S>} />
           <Route path="sales" element={<S><Sales /></S>} />
           <Route path="managers" element={<S><Owner.Managers /></S>} />

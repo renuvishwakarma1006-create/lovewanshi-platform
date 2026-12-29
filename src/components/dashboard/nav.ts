@@ -1,15 +1,15 @@
 import {
   Activity, BarChart3, Bell, Building2, Car, ClipboardList, Coins, FileSpreadsheet, FileText, Gauge, Handshake, Heart, History, IndianRupee, Landmark, LayoutDashboard,
-  MessageSquareQuote, PhoneCall, Settings, ShieldCheck, Star, User, UserCog, Users, Wrench, ScrollText, Wallet, Workflow, type LucideIcon,
+  Link2, MessageSquareQuote, PhoneCall, Settings, ShieldCheck, Star, User, UserCog, Users, Wrench, ScrollText, Wallet, Workflow, type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/types';
 import type { DictKey } from '@/i18n/dict';
 
-export interface NavItem { to: string; k: DictKey; icon: LucideIcon; badge?: 'notifications' | 'followups' | 'newEnquiries' | 'pendingReviews' | 'newApps' }
+export interface NavItem { to: string; k: DictKey; icon: LucideIcon; badge?: 'notifications' | 'followups' | 'newEnquiries' | 'pendingReviews' | 'newApps' | 'logins' }
 
 const owner: NavItem[] = [
   { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'enquiries', k: 'dash.enquiries', icon: ClipboardList, badge: 'newEnquiries' },
-  { to: 'customers', k: 'dash.customers', icon: Users }, { to: 'vehicles', k: 'dash.vehicles', icon: Car }, { to: 'sales', k: 'dash.sales', icon: IndianRupee }, { to: 'managers', k: 'dash.managers', icon: UserCog },
+  { to: 'customers', k: 'dash.customers', icon: Users }, { to: 'customer-logins', k: 'dash.customerLogins', icon: Link2, badge: 'logins' }, { to: 'vehicles', k: 'dash.vehicles', icon: Car }, { to: 'sales', k: 'dash.sales', icon: IndianRupee }, { to: 'managers', k: 'dash.managers', icon: UserCog },
   { to: 'employees', k: 'dash.employees', icon: Users }, { to: 'banks', k: 'dash.banks', icon: Landmark }, { to: 'rc', k: 'dash.rc', icon: Wallet }, { to: 'finance', k: 'dash.finance', icon: FileText },
   { to: 'service', k: 'dash.service', icon: Wrench }, { to: 'gold', k: 'dash.gold', icon: Coins }, { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall },
   { to: 'reviews', k: 'dash.reviews', icon: Star, badge: 'pendingReviews' }, { to: 'reports', k: 'dash.reports', icon: BarChart3 }, { to: 'downloads', k: 'dash.downloads', icon: FileSpreadsheet },
@@ -43,11 +43,11 @@ export const NAV: Record<Role, NavItem[]> = { owner, manager, employee, bank, cu
 
 /** Sidebar headings. Items keep the order above inside each group; anything not listed here is shown under "More". */
 const GROUP_OF: Record<string, 'Sales' | 'Finance' | 'Team'> = {
-  enquiries: 'Sales', cases: 'Sales', customers: 'Sales', vehicles: 'Sales', sales: 'Sales', 'follow-ups': 'Sales', negotiations: 'Sales', 'service-leads': 'Sales',
+  enquiries: 'Sales', cases: 'Sales', customers: 'Sales', 'customer-logins': 'Sales', vehicles: 'Sales', sales: 'Sales', 'follow-ups': 'Sales', negotiations: 'Sales', 'service-leads': 'Sales',
   banks: 'Finance', rc: 'Finance', finance: 'Finance', 'finance-leads': 'Finance', gold: 'Finance',
   managers: 'Team', employees: 'Team', team: 'Team', staff: 'Team', performance: 'Team',
 };
-/** hide: pages this database cannot serve yet (the sales list before its table exists). */
+/** hide: pages this database cannot serve yet (the sales list and customer logins before the database has them). */
 export function navGroups(role: Role, hide: string[] = []): { title: string; items: NavItem[] }[] {
   const items = NAV[role].filter((i) => !hide.includes(i.to));
   if (role === 'bank' || role === 'customer') return [{ title: '', items }]; // short menus need no headings

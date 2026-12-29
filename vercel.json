@@ -7,7 +7,8 @@
       "owner-2step-sales": false,
       "office-features": false,
       "sales-with-details": false,
-      "security-fixes-live": false
+      "security-fixes-live": false,
+      "customer-logins": false
     }
   },
   "rewrites": [

@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Review: docs/SECURITY_PEAK.md
+-- APPLIED to production on 29 December 2026. Review: docs/SECURITY_PEAK.md
 -- Apply after 20261227000022_public_form_protection.sql, 20261227000023_rc_amount_validation.sql and
 -- 20261228000028_owner_two_step.sql.
 --

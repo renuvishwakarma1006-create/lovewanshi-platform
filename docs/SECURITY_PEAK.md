@@ -1,6 +1,6 @@
 # Security, December 2026
 
-Prepared on the branch `security-peak`. **Nothing here is live until the owner approves it.** Tested with invented people on a local copy.
+**Live since 29 December 2026**, approved by the owner. Tested before with invented people on a local copy.
 
 ## Website (no database change)
 

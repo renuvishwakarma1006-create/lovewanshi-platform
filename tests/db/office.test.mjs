@@ -16,7 +16,9 @@ if (!(host.startsWith('/') || ['localhost', '127.0.0.1', '::1'].includes(host)) 
 }
 const base = ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1'];
 /** proposed files that are already live: this change must work without the others */
-const LIVE = /_(owner_two_step|sales_list|customer_details|sales_by_staff)\.sql$/;
+const FIRST = /_(owner_two_step|sales_list|customer_details|sales_by_staff)\.sql$/;
+const LIVE = /_(owner_two_step|sales_list|customer_details|sales_by_staff|notification_security|rc_amount_validation|rls_auto_enable_execute|smaller_rules)\.sql$/;
+const group = (f) => (FIRST.test(f) ? 0 : LIVE.test(f) ? 1 : 2); // the order of release
 
 async function run(DB, label, only) {
 const sync = (db, args) => execFileSync('psql', [...base, '-d', db, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
@@ -46,7 +48,8 @@ const part = (phone, o = {}) => `select public.request_spare_part(${q(JSON.strin
 const CONSENT = 'I agree to be contacted by LOVEWANSHI ENTERPRISES AND AUTO DEALER about this enquiry.';
 const goldC = (phone, c = 'true', text = CONSENT, v = '2026-12-27', g = 20, l = 50000) => `select public.submit_gold_lead('Ramesh Test', ${q(phone)}, ${q(g)}::numeric, ${l}, null::uuid, 'X', ${c}::boolean, ${text === null ? 'null' : q(text)}, ${v === null ? 'null' : q(v)})`;
 const migrations = (d) => readdirSync(d).filter((f) => f.endsWith('.sql')).sort();
-const proposed = migrations(join(SB, 'proposed')).filter((f) => !only || only.test(f));
+const files = migrations(join(SB, 'proposed')).filter((f) => !only || only.test(f));
+const proposed = [0, 1, 2].flatMap((n) => files.filter((f) => group(f) === n));
 const newer = proposed.some((f) => /gold_loan_consent/.test(f));
 sync('postgres', ['-c', `drop database if exists ${DB}`]); sync('postgres', ['-c', `create database ${DB}`]);
 file(join(HERE, 'shim.sql'));

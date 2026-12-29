@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Review: docs/DATABASE_MIGRATION_REVIEW.md
+-- APPLIED to the live database on 29 December 2026. Review: docs/DATABASE_MIGRATION_REVIEW.md
 --
 -- public.rls_auto_enable() turns on row level security for every new table. Supabase runs it by
 -- itself through the event trigger "ensure_rls". Nobody needs to call it, so visitors and

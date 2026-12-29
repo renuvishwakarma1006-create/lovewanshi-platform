@@ -23,6 +23,8 @@ Migration files are in `supabase/proposed/` and rollbacks in `supabase/proposed/
 
 ## 2. Order of release
 
+**Status, 29 December 2026:** step 1 is done (private copy taken and checked; the Supabase Pro plan is active). From step 5, `…21`, `…23`, `…24`, `…27` and the updated `staff-auth` function are live. Next: step 3 with the office lookup by mobile number, then `…20` with the `whatsapp` function, `…22`, `…25`, `…26`.
+
 | Step | What | Who |
 |---|---|---|
 | 1 | Take and check a private, encrypted copy of the database. A free way: [FREE_BACKUP_GUIDE.md](FREE_BACKUP_GUIDE.md) | Owner |

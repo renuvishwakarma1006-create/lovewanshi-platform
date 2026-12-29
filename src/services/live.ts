@@ -285,8 +285,11 @@ export const api = {
     throw new Error('The monthly total could not be saved. Please try again.');
   },
   setMonth: async (month: string, revenue: number, units: number) => { check(await supabase.from('business_monthly').upsert({ month: `${month}-01`, revenue, units_sold: units }, { onConflict: 'month' })); },
-  /** The customer with this mobile number, if the signed-in person may see them. */
-  customerByPhone: async (phone: string) => check(await supabase.from('customers').select('id, name, employee_id').eq('phone', digits(phone)).maybeSingle()) as Row | null,
+  /**
+   * The office record with this mobile number, if the signed-in person may see it. A record that belongs to a website account
+   * is not used: the number of an account is not proven, so office notes must not land in it because of a number alone.
+   */
+  customerByPhone: async (phone: string) => ((check(await supabase.from('customers').select('*').eq('phone', digits(phone)).order('joined_at')) as Row[]).find((c) => !c.is_account) ?? null) as Row | null,
   insertReturning: async (table: string, row: Row) => check(await supabase.from(table).insert(row).select().single()) as Row,
 
   setEnquiryStatus: (ref: string, status: EnquiryStatus) => api.update('enquiries', ref, { status }),

@@ -1,6 +1,6 @@
 # Database migration review
 
-**Status, 29 December 2026:** files `…20` to `…27` are proposed, **none applied**. Files `…28` to `…31` are **live**. First prepared on 27 December 2026 for project `lovewanshi-platform` (PostgreSQL 17).
+**Status, 29 December 2026:** files `…21`, `…23`, `…24`, `…27` to `…31` are **live**. Files `…20`, `…22`, `…25` and `…26` wait: the website with the office lookup by mobile number (`customerByPhone`) must be live before `…20`. First prepared on 27 December 2026 for project `lovewanshi-platform` (PostgreSQL 17).
 
 The reasons and the release order are in [SECURITY_FIX_IMPLEMENTATION_PLAN.md](SECURITY_FIX_IMPLEMENTATION_PLAN.md). Test results are in [SECURITY_FIX_TEST_REPORT.md](SECURITY_FIX_TEST_REPORT.md).
 
@@ -138,7 +138,7 @@ Run in reverse order: `…27`, `…26`, `…25`, `…24`, `…23`, `…22`, `…
 | `…29` | 0 | 1 new, on the new table | Sales list: only the owner |
 | `…30` | 0 | 0 | Eight new, empty columns (customer details, promised date) and four functions. See `OFFICE_FEATURES.md` |
 
-`…28` and `…29` were applied to the live database on 28 December 2026. `…20` to `…27` and `…30` are not applied.
+Applied to the live database: `…28` and `…29` on 28 December 2026; `…30`, `…31`, `…24`, `…21`, `…27` and `…23` (in this order) on 29 December 2026. Not applied: `…20`, `…22`, `…25`, `…26`.
 
 A rollback brings the original problem back. Use it only if something important stops working.
 

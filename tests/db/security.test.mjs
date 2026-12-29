@@ -50,7 +50,12 @@ const CONSENT = 'I agree to be contacted by LOVEWANSHI ENTERPRISES AND AUTO DEAL
 const goldC = (phone, c = 'true', text = CONSENT, v = '2026-12-27', g = 20, l = 50000) => `select public.submit_gold_lead('Ramesh Test', ${q(phone)}, ${q(g)}::numeric, ${l}, null::uuid, 'X', ${c}::boolean, ${text === null ? 'null' : q(text)}, ${v === null ? 'null' : q(v)})`;
 
 const migrations = (d) => readdirSync(d).filter((f) => f.endsWith('.sql')).sort();
-const proposed = migrations(join(SB, 'proposed'));
+/** the order of release: 28 to 31 first, then the four independent files, then the customer ownership files */
+const FIRST = /_(owner_two_step|sales_list|customer_details|sales_by_staff)\.sql$/, SECOND = /_(notification_security|rc_amount_validation|rls_auto_enable_execute|smaller_rules)\.sql$/;
+const allFiles = migrations(join(SB, 'proposed'));
+const group = (f) => (FIRST.test(f) ? 0 : SECOND.test(f) ? 1 : 2);
+const proposed = [0, 1, 2].flatMap((n) => allFiles.filter((f) => group(f) === n));
+const OWNERSHIP = allFiles.find((f) => /customer_ownership/.test(f)), FORMS = allFiles.find((f) => /public_form_protection/.test(f));
 const SNAP = `select md5(string_agg(t, '|' order by t)) from (
   select 'c' || id || name || phone || coalesce(email,'') || status || coalesce(employee_id::text,'') || joined_at t from public.customers union all
   select 'e' || id || ref || customer_id || coalesce(employee_id::text,'') || status || message from public.enquiries union all
@@ -539,16 +544,16 @@ section('9. Sales list');
 {
   section('10. Rollback and second application');
   const snap = admin(SNAP); const undo = [...proposed].reverse();
-  let refusedOrder = false; try { file(join(SB, 'proposed/rollback', proposed[2])); } catch { refusedOrder = true; }
+  let refusedOrder = false; try { file(join(SB, 'proposed/rollback', FORMS)); } catch { refusedOrder = true; }
   ok('a rollback in the wrong order stops without changes', refusedOrder);
-  let e = ''; for (const x of undo.slice(0, -1)) try { file(join(SB, 'proposed/rollback', x)); } catch (z) { e += x + ' ' + String(z.stderr).slice(0, 200); }
+  let e = ''; for (const x of undo.slice(0, undo.indexOf(OWNERSHIP))) try { file(join(SB, 'proposed/rollback', x)); } catch (z) { e += x + ' ' + String(z.stderr).slice(0, 200); }
   ok('rollbacks run in reverse order', e === '', e);
-  let stopped = false; try { file(join(SB, 'proposed/rollback', proposed[0])); } catch (z) { stopped = /more than one customer record/.test(String(z.stderr)); }
+  let stopped = false; try { file(join(SB, 'proposed/rollback', OWNERSHIP)); } catch (z) { stopped = /more than one customer record/.test(String(z.stderr)); }
   ok('the ownership rollback stops when it would mix two people’s records', stopped);
   ok('no customer, enquiry, lead, notification or RC row was changed by the rollbacks', admin(SNAP) === snap);
   // remove the test duplicates and try again
   admin(`delete from public.customers c where is_account and exists (select 1 from public.customers d where d.phone = c.phone and d.id <> c.id)`);
-  e = ''; try { file(join(SB, 'proposed/rollback', proposed[0])); } catch (z) { e = String(z.stderr).slice(0, 300); }
+  e = ''; for (const x of undo.slice(undo.indexOf(OWNERSHIP))) try { file(join(SB, 'proposed/rollback', x)); } catch (z) { e += x + ' ' + String(z.stderr).slice(0, 300); }
   ok('without duplicates it runs', e === '', e);
   const kept = /customer_link_review|customer_ownership_backup|guard_gold_consent|gold_leads_consent|gold_leads\.(consent|privacy)/;
   const a = schemaBefore.split('\n'), b = schemaDump().split('\n').filter((l) => !kept.test(l));

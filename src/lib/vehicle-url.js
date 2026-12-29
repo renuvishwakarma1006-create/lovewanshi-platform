@@ -101,12 +101,12 @@ export const VEHICLE_CATEGORIES = [
       description: 'लववंशी, बावड़ीखेड़ा (म.प्र.) में बिक्री के लिए नए और पुराने मेटाडोर वाहन: फोटो, कीमत, स्थिति और कमर्शियल वाहन लोन सहायता।',
       intro: 'हमारे बावड़ीखेड़ा शोरूम में उपलब्ध मेटाडोर वाहन, असली फोटो, कीमत और स्थिति के साथ। बैंकों और फाइनेंस कंपनियों से कमर्शियल वाहन लोन के बारे में पूछें।' } },
   { slug: 'pickups', category: 'pickup', condition: null, service: 'pickups',
-    en: { name: 'Pickup vehicles', title: 'Pickup Vehicles for Sale in Bawdikheda – New & Used', h1: 'Pickup vehicles for sale', crumb: 'Pickups',
-      description: 'New and used pickup vehicles for sale at LOVEWANSHI, Bawdikheda (MP): photos, price, kilometres and help applying for pickup or commercial vehicle finance.',
-      intro: 'Pickup vehicles in stock at our Bawdikheda showroom, each with real photos, price and condition. Ask about pickup and commercial vehicle finance, and about exchanging your old vehicle.' },
-    hi: { name: 'पिकअप वाहन', title: 'बावड़ीखेड़ा में बिक्री के लिए पिकअप वाहन – नए और पुराने', h1: 'बिक्री के लिए पिकअप वाहन', crumb: 'पिकअप',
-      description: 'लववंशी, बावड़ीखेड़ा (म.प्र.) में बिक्री के लिए नए और पुराने पिकअप वाहन: फोटो, कीमत, किलोमीटर और पिकअप या कमर्शियल वाहन लोन आवेदन में मदद।',
-      intro: 'हमारे बावड़ीखेड़ा शोरूम में उपलब्ध पिकअप वाहन, असली फोटो, कीमत और स्थिति के साथ। पिकअप और कमर्शियल वाहन लोन, और पुराने वाहन के एक्सचेंज के बारे में पूछें।' } },
+    en: { name: 'Loading vehicles', title: 'Loading Vehicles for Sale in Bawdikheda – New & Used', h1: 'Loading vehicles for sale', crumb: 'Loading vehicles',
+      description: 'New and used loading vehicles (pickups) for sale at LOVEWANSHI, Bawdikheda (MP): photos, price, kilometres and help applying for commercial vehicle finance.',
+      intro: 'Loading vehicles such as pickups in stock at our Bawdikheda showroom, each with real photos, price and condition. Ask about loading and commercial vehicle finance, and about exchanging your old vehicle.' },
+    hi: { name: 'लोडिंग वाहन', title: 'बावड़ीखेड़ा में बिक्री के लिए लोडिंग वाहन – नए और पुराने', h1: 'बिक्री के लिए लोडिंग वाहन', crumb: 'लोडिंग वाहन',
+      description: 'लववंशी, बावड़ीखेड़ा (म.प्र.) में बिक्री के लिए नए और पुराने लोडिंग वाहन (पिकअप): फोटो, कीमत, किलोमीटर और कमर्शियल वाहन लोन आवेदन में मदद।',
+      intro: 'हमारे बावड़ीखेड़ा शोरूम में उपलब्ध लोडिंग वाहन (पिकअप), असली फोटो, कीमत और स्थिति के साथ। लोडिंग और कमर्शियल वाहन लोन, और पुराने वाहन के एक्सचेंज के बारे में पूछें।' } },
 ];
 
 /** Vehicles shown on a category page: on sale (available or reserved), matching kind and condition. */

@@ -101,7 +101,7 @@ export default function FinancePartnersDirectory() {
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-sm text-ink-faint"><Link to="/finance" className="hover:text-ink">Finance</Link><ChevronRight size={13} /><span className="text-ink">Finance partners</span></nav>
             <p className="text-sm font-medium text-gold-700">Banks & finance companies</p>
             <h1 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Banks & finance companies <span>for vehicle loans</span></h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-soft">Compare banks and finance companies that offer tractor, car, pickup, JCB, harvester and commercial vehicle loans. LOVEWANSHI ENTERPRISES AND AUTO DEALER helps you send the enquiry and prepare documents; each lender decides eligibility, rates and approval.</p>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-soft">Compare banks and finance companies that offer tractor, car, loading vehicle, JCB, harvester and commercial vehicle loans. LOVEWANSHI ENTERPRISES AND AUTO DEALER helps you send the enquiry and prepare documents; each lender decides eligibility, rates and approval.</p>
             {/* transparency: a lender listed here is not a confirmed LOVEWANSHI partner unless it carries the "Official partner" badge */}
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-faint">Only lenders marked <b className="font-semibold text-ink-soft">“Official partner”</b> have a confirmed arrangement with LOVEWANSHI. Others are listed for information.</p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -344,7 +344,7 @@ export function VehicleFinancePartners({ category, onEnquire }: { category: stri
   const fin = (['tractor', 'car', 'harvester', 'jcb', 'pickup', 'matador'].includes(category) ? category : 'commercial') as FinCategory;
   // only lenders the owner has confirmed as partners are named on vehicle pages
   const list = (dir.data ?? []).filter((p) => p.official_partner && p.categories.includes(fin));
-  const label = ({ tractor: 'Tractor', car: 'Car', harvester: 'Harvester', jcb: 'Construction Equipment', pickup: 'Pickup', matador: 'Commercial Vehicle', commercial: 'Commercial Vehicle' } as Record<FinCategory, string>)[fin];
+  const label = ({ tractor: 'Tractor', car: 'Car', harvester: 'Harvester', jcb: 'Construction Equipment', pickup: 'Loading Vehicle', matador: 'Commercial Vehicle', commercial: 'Commercial Vehicle' } as Record<FinCategory, string>)[fin];
   return (
     <section className="rounded-xl border border-line bg-white p-5 shadow-card">
       <h2 className="font-display text-2xl">Explore {label} Finance Options</h2>

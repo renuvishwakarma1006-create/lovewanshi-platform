@@ -23,6 +23,7 @@ import { VehiclePhotos } from '@/components/owner/VehiclePhotos';
 import { CAT_LABEL, SOURCE_LABEL, countBy, downloadCsv, enquiriesByDay, enquiriesByMonth, enquiriesByWeek, inRange } from '@/lib/analytics';
 import { fmtDate, fmtDateTime, monthLabel, relTime } from '@/lib/date';
 import { inr, pct, title } from '@/lib/format';
+import { teams } from '@/lib/team';
 
 export const OwnerEnquiries = () => (<><PageHeader title="Enquiries" sub="Every enquiry across branches — open a record to assign, update status or set a reminder" /><EnquiriesView canAssign /></>);
 export const OwnerCustomers = () => (<><PageHeader title="Customers" sub="Customer directory with interaction history" /><CustomersView /></>);
@@ -103,7 +104,7 @@ export function OwnerVehicles() {
             {list.map((v) => (
               <tr key={v.id}>
                 <td><div className="flex items-center gap-3"><div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg"><VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} /></div><div><Link to={`/vehicle/${v.id}`} className="font-medium hover:underline">{v.brand} {v.model}</Link><p className="font-mono text-xs text-ink-faint">{v.id.slice(0, 8).toUpperCase()}</p></div></div></td>
-                <td className="capitalize">{v.category}</td>
+                <td>{CAT_LABEL[v.category]}</td>
                 <td><Badge tone={v.condition === 'new' ? 'gold' : 'navy'}>{title(v.condition)}</Badge></td>
                 <td>{v.year}</td>
                 <td className="text-right font-semibold tabular-nums">{inr(v.price)}</td>
@@ -135,7 +136,7 @@ export function OwnerVehicles() {
               <Field label="Fuel"><Select value={form.fuel} onChange={(e) => setForm({ ...form, fuel: e.target.value })}>{[...new Set([...FUELS, ...(form.fuel ? [form.fuel] : [])])].map((f) => <option key={f} value={f}>{f}</option>)}</Select></Field>
               <Field label="Power"><Input value={form.power} onChange={(e) => setForm({ ...form, power: e.target.value })} placeholder="e.g. 47 HP" /></Field>
               <Field label="Transmission"><Input value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })} /></Field>
-              <Field label="Usage" hint="Hours for tractors, JCB and harvesters; km for cars and pickups"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} placeholder={['tractor', 'jcb', 'harvester'].includes(form.category) ? 'e.g. 800 hours' : 'e.g. 45,000 km'} /></Field>
+              <Field label="Usage" hint="Hours for tractors, JCB and harvesters; km for cars and loading vehicles"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} placeholder={['tractor', 'jcb', 'harvester'].includes(form.category) ? 'e.g. 800 hours' : 'e.g. 45,000 km'} /></Field>
               {(form.condition as string) === 'used' && <Field label="Number of owners" hint="Shown to customers only when you choose it here"><Select value={form.owners} onChange={(e) => setForm({ ...form, owners: e.target.value })}><option value="">Not stated</option>{OWNER_CHOICES.map((o) => <option key={o} value={o}>{o}</option>)}</Select></Field>}
               {/* what customers and Google will see, so mistakes are noticed before saving */}
               <div className="rounded-xl border border-line bg-surface-muted p-3 text-xs text-ink-soft sm:col-span-2">
@@ -249,7 +250,7 @@ export function OwnerReports() {
   const srcs = countBy(E, (e) => e.source);
   const fin = state.financeLeads.filter((f) => inRange(f.createdAt, range));
   const okd = (f: { status: string }) => ['approved', 'disbursed'].includes(f.status);
-  const managerPerf = state.managers.map((m) => { const x = E.filter((e) => e.managerId === m.id); return { m, total: x.length, conv: x.filter((e) => e.status === 'converted').length }; });
+  const managerPerf = teams(state.managers).map((t) => { const x = E.filter((e) => t.some((m) => m.id === e.managerId)); return { name: t.map((m) => m.name.split(' ')[0]).join(' + '), total: x.length, conv: x.filter((e) => e.status === 'converted').length }; });
   const empPerf = state.employees.map((e) => { const x = E.filter((q) => q.employeeId === e.id); return { e, total: x.length, conv: x.filter((q) => q.status === 'converted').length }; }).sort((a, b) => b.conv - a.conv);
   const custActive = new Set(state.interactions.filter((i) => inRange(i.at, range)).map((i) => i.customerId)).size;
   const exportCsv = () => downloadCsv(`lovewanshi-enquiries-${range}d.csv`, [['ID', 'Customer', 'Phone', 'Type', 'Category', 'Source', 'Location', 'Employee', 'Status', 'Created'], ...E.map((e) => [e.id, e.customerName, e.phone, e.type, e.category, e.source, e.location, state.employees.find((x) => x.id === e.employeeId)?.name ?? '', e.status, fmtDateTime(e.createdAt)])]);
@@ -275,7 +276,7 @@ export function OwnerReports() {
         <Card title="Lead conversion rate by source"><HBarChart items={(Object.keys(srcs) as (keyof typeof SOURCE_LABEL)[]).map((k) => ({ label: SOURCE_LABEL[k], value: pct(E.filter((e) => e.source === k && e.status === 'converted').length, srcs[k]), sub: `${srcs[k]} leads` })).sort((a, b) => b.value - a.value)} format={(v) => `${v}%`} max={100} color={SERIES[2]} /></Card>
         <Card title="Vehicle category demand"><DonutChart data={(Object.keys(cats) as VehicleCategory[]).sort((a, b) => cats[b] - cats[a]).map((k) => ({ name: CAT_LABEL[k], value: cats[k] }))} center={<><span className="font-display text-xl font-semibold">{E.length}</span><span className="text-xs text-ink-faint">leads</span></>} /></Card>
         <Card title="Location-wise enquiries"><HBarChart items={Object.entries(locs).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v }))} color={SERIES[0]} /></Card>
-        <Card title="Manager performance" subtitle="Cases vs converted in range"><BarChart labels={managerPerf.map((x) => x.m.name.split(' ')[0])} series={[{ name: 'Cases', values: managerPerf.map((x) => x.total) }, { name: 'Converted', values: managerPerf.map((x) => x.conv) }]} height={220} /></Card>
+        <Card title="Manager performance" subtitle="Cases vs converted in range"><BarChart labels={managerPerf.map((x) => x.name)} series={[{ name: 'Cases', values: managerPerf.map((x) => x.total) }, { name: 'Converted', values: managerPerf.map((x) => x.conv) }]} height={220} /></Card>
         <Card title="Employee performance" subtitle="Top converters in range"><HBarChart items={empPerf.slice(0, 8).map((x) => ({ label: x.e.name, value: x.conv, sub: `of ${x.total}` }))} color={SERIES[1]} /></Card>
         <Card title="Finance application statistics"><HBarChart items={ENQUIRY_STATUSES.map((s) => ({ label: s.label, value: fin.filter((f) => f.status === s.id).length }))} color={SERIES[0]} /></Card>
         <Card title="Bank partner performance" subtitle="Finance enquiries assigned to each bank or finance company in range" bodyClass="p-0 overflow-x-auto">

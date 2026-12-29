@@ -9,8 +9,8 @@ import { waLink } from '@/components/site/WhatsAppButton';
 
 /** What the business does: only services the website already offers. [icon, address, English, Hindi] */
 const WORK = [
-  [Tractor, '/inventory', ['Buying and selling vehicles', 'New and used tractors, cars, pickups, JCB and construction equipment, harvesters and matadors. You can also ask us about selling or exchanging your old vehicle.'],
-    ['वाहन खरीदना और बेचना', 'नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी और कंस्ट्रक्शन उपकरण, हार्वेस्टर और मेटाडोर। अपना पुराना वाहन बेचने या एक्सचेंज करने के बारे में भी पूछ सकते हैं।']],
+  [Tractor, '/inventory', ['Buying and selling vehicles', 'New and used tractors, cars, loading vehicles, JCB and construction equipment, harvesters and matadors. You can also ask us about selling or exchanging your old vehicle.'],
+    ['वाहन खरीदना और बेचना', 'नए और पुराने ट्रैक्टर, कार, लोडिंग वाहन, जेसीबी और कंस्ट्रक्शन उपकरण, हार्वेस्टर और मेटाडोर। अपना पुराना वाहन बेचने या एक्सचेंज करने के बारे में भी पूछ सकते हैं।']],
   [Wrench, '/service', ['Service centre', 'Ask for a service or repair online, and follow your booking with its number.'], ['सर्विस सेंटर', 'सर्विस या रिपेयर के लिए ऑनलाइन अनुरोध करें और बुकिंग नंबर से उसकी स्थिति देखें।']],
   [Cog, '/parts', ['Spare parts', 'Tell us which part you need and for which vehicle. We check and call you back.'], ['स्पेयर पार्ट्स', 'बताइए कौन-सा पार्ट किस वाहन के लिए चाहिए। हम जाँच कर आपको कॉल करेंगे।']],
   [Banknote, '/finance', ['Help with vehicle finance', 'We help you send a finance enquiry to banks and finance companies. The lender decides the loan, the rate and the terms.'],

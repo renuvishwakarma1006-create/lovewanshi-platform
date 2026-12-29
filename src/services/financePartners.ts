@@ -13,7 +13,7 @@ export const FIN_CATEGORIES = [
   { id: 'car', label: 'Cars & four-wheelers', hi: 'कार और चार-पहिया' },
   { id: 'harvester', label: 'Harvesters', hi: 'हार्वेस्टर' },
   { id: 'jcb', label: 'JCB & construction equipment', hi: 'जेसीबी और निर्माण उपकरण' },
-  { id: 'pickup', label: 'Pickups', hi: 'पिकअप' },
+  { id: 'pickup', label: 'Loading Vehicles', hi: 'लोडिंग वाहन' },
   { id: 'matador', label: 'Matador & commercial vehicles', hi: 'मेटाडोर और कमर्शियल वाहन' },
   { id: 'commercial', label: 'Other eligible commercial vehicles', hi: 'अन्य कमर्शियल वाहन' },
 ] as const;

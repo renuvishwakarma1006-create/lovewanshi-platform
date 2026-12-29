@@ -149,7 +149,7 @@ export default function Inventory() {
   const preds = useMemo(() => {
     const s = q.trim().toLowerCase();
     return {
-      q: (v: Vehicle) => !s || `${v.brand} ${v.model} ${v.category} ${v.fuel} ${v.location}`.toLowerCase().includes(s),
+      q: (v: Vehicle) => !s || `${v.brand} ${v.model} ${v.category} ${CATEGORIES.find((c) => c.id === v.category)?.en ?? ''} ${v.fuel} ${v.location}`.toLowerCase().includes(s),
       category: (v: Vehicle) => !category || v.category === category,
       condition: (v: Vehicle) => !condition || v.condition === condition,
       brand: (v: Vehicle) => !brands.length || brands.includes(v.brand),

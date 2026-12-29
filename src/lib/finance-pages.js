@@ -46,13 +46,13 @@ export const FINANCE_PAGES = [
   { slug: 'used-vehicle-loan', category: null, condition: 'used', vehicles: ['used-tractors', 'used-cars'], service: null,
     en: { name: 'Used vehicle loan', crumb: 'Used vehicle loan', title: 'Used Vehicle Loan Help – Tractor, Car & JCB Finance',
       h1: 'Used vehicle loan help',
-      description: 'Help applying for a loan on a used tractor, car, pickup, JCB or harvester from our stock, with banks and finance companies. LOVEWANSHI, Bawdikheda (MP).',
-      intro: 'Buying a used tractor, car, pickup, JCB or harvester from our Bawdikheda showroom? Our finance desk helps you send a used-vehicle loan enquiry to a bank or finance company. Lenders usually also ask for the vehicle’s own documents, which we help you gather from the listing.',
+      description: 'Help applying for a loan on a used tractor, car, loading vehicle, JCB or harvester from our stock, with banks and finance companies. LOVEWANSHI, Bawdikheda (MP).',
+      intro: 'Buying a used tractor, car, loading vehicle, JCB or harvester from our Bawdikheda showroom? Our finance desk helps you send a used-vehicle loan enquiry to a bank or finance company. Lenders usually also ask for the vehicle’s own documents, which we help you gather from the listing.',
       points: ['Loan enquiry for any used vehicle in our stock', 'Help gathering the vehicle documents and your documents the lender asks for', 'Your enquiry sent to a bank or finance company that finances used vehicles', 'Follow-up calls until the lender gives its decision'] },
     hi: { name: 'पुराने वाहन का लोन', crumb: 'पुराने वाहन का लोन', title: 'पुराने वाहन लोन सहायता – ट्रैक्टर, कार और जेसीबी फाइनेंस',
       h1: 'पुराने वाहन के लोन में सहायता',
-      description: 'हमारे स्टॉक के पुराने ट्रैक्टर, कार, पिकअप, जेसीबी या हार्वेस्टर पर बैंकों और फाइनेंस कंपनियों से लोन के आवेदन में मदद। लववंशी, बावड़ीखेड़ा (म.प्र.)।',
-      intro: 'हमारे बावड़ीखेड़ा शोरूम से पुराना ट्रैक्टर, कार, पिकअप, जेसीबी या हार्वेस्टर खरीद रहे हैं? हमारा फाइनेंस डेस्क बैंक या फाइनेंस कंपनी को पुराने वाहन के लोन की पूछताछ भेजने में मदद करता है। लेंडर आमतौर पर वाहन के दस्तावेज़ भी मांगते हैं, जिन्हें जुटाने में हम मदद करते हैं।',
+      description: 'हमारे स्टॉक के पुराने ट्रैक्टर, कार, लोडिंग वाहन, जेसीबी या हार्वेस्टर पर बैंकों और फाइनेंस कंपनियों से लोन के आवेदन में मदद। लववंशी, बावड़ीखेड़ा (म.प्र.)।',
+      intro: 'हमारे बावड़ीखेड़ा शोरूम से पुराना ट्रैक्टर, कार, लोडिंग वाहन, जेसीबी या हार्वेस्टर खरीद रहे हैं? हमारा फाइनेंस डेस्क बैंक या फाइनेंस कंपनी को पुराने वाहन के लोन की पूछताछ भेजने में मदद करता है। लेंडर आमतौर पर वाहन के दस्तावेज़ भी मांगते हैं, जिन्हें जुटाने में हम मदद करते हैं।',
       points: ['हमारे स्टॉक के किसी भी पुराने वाहन के लिए लोन पूछताछ', 'लेंडर के मांगे वाहन और आपके दस्तावेज़ जुटाने में मदद', 'पुराने वाहन फाइनेंस करने वाले बैंक या फाइनेंस कंपनी को आपकी पूछताछ', 'लेंडर के फ़ैसले तक फ़ॉलो-अप कॉल'] } },
 ];
 

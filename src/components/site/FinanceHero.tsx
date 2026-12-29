@@ -29,7 +29,7 @@ export function FinanceHero() {
         eyebrow="Lovewanshi Enterprises"
         title="Vehicle Finance"
         lead={<><span className="block font-display text-2xl text-white"><span>Drive your dreams with </span><span>easy finance</span></span>
-          <span className="mt-3 block">Help applying for a loan on your new or used vehicle — tractors, cars, pickups, JCB and harvesters — with banks and finance companies. The lender decides approval and terms.</span></>}
+          <span className="mt-3 block">Help applying for a loan on your new or used vehicle — tractors, cars, loading vehicles, JCB and harvesters — with banks and finance companies. The lender decides approval and terms.</span></>}
         actions={<>
           <button type="button" onClick={() => scrollTo('apply')} className="btn btn-lg btn-gold flex-1 sm:flex-none">Apply for Finance</button>
           <button type="button" onClick={() => scrollTo('emi')} className="btn btn-lg btn-outline-dark flex-1 sm:flex-none"><Calculator size={17} />Calculate EMI</button>

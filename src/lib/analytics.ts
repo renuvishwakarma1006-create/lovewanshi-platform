@@ -2,7 +2,10 @@ import type { Enquiry, LeadSource, VehicleCategory } from '@/types';
 import { lastMonths, monthKey, now } from './date';
 
 export const SOURCE_LABEL: Record<LeadSource, string> = { website: 'Website', 'walk-in': 'Walk-in', phone: 'Phone call', whatsapp: 'WhatsApp', referral: 'Referral', facebook: 'Facebook' };
-export const CAT_LABEL: Record<VehicleCategory | 'other', string> = { tractor: 'Tractors', car: 'Cars', matador: 'Matador', pickup: 'Pickups', jcb: 'JCB', harvester: 'Harvesters', other: 'Other' };
+export const CAT_LABEL: Record<VehicleCategory | 'other', string> = { tractor: 'Tractors', car: 'Cars', matador: 'Matador', pickup: 'Loading Vehicles', jcb: 'JCB', harvester: 'Harvesters', other: 'Other' };
+
+/** What a customer is interested in, as stored, in the words of the website. */
+export const interestName = (s: string) => (s === 'pickup' ? 'Loading vehicle' : s);
 
 export function enquiriesByMonth(enqs: Enquiry[], n = 6) {
   const months = lastMonths(n);

@@ -98,7 +98,7 @@ section('Existing data and rules');
 ok('no existing customer, enquiry, finance, gold, notification or RC row changed', admin(SNAP) === rowsBefore);
 const polAfter = admin(POLICIES).split('\n');
 const changedPol = polAfter.filter((p) => !polBefore.includes(p)).map((p) => p.split('|').slice(0, 2).join('|'));
-ok('only the two notification write policies and the booking photo upload are different, the sales list has two new, and the old finance table has one less', polAfter.length === polBefore.length + 1 && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload,sales|sales: owner reads,sales|sales: staff read the own team', changedPol.join());
+ok('only the two notification write policies, the booking photo upload and the four team rules of managers are different, the sales list has two new, and the old finance table has one less', polAfter.length === polBefore.length + 1 && changedPol.sort().join() === 'employees|owner or team manager updates employees,enquiries|enquiries visible by scope,enquiries|staff update enquiries in scope,managers|managers visible to owner, self and own team,notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload,sales|sales: owner reads,sales|sales: staff read the own team', changedPol.join());
 ok('the limit per connection of the website forms is on', admin('select ip_limit from private.form_guard') === 'on');
 ok('row level security is on for every public table', admin(`select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`) === '0');
 
@@ -597,9 +597,54 @@ section('9. Sales list');
   ok('other visitors are not affected', (await as('anon', enquiry('9000045999'))).ok);
 }
 
-// ================================================================= 11. rollback
+// ================================================================= 11. two managers, one team
 {
-  section('11. Rollback and second application');
+  section('11. Two managers, one team');
+  const M1 = 'a0000000-0000-0000-0000-000000000001', M2 = 'a0000000-0000-0000-0000-000000000002', E1 = 'b0000000-0000-0000-0000-000000000001', E2 = 'b0000000-0000-0000-0000-000000000002';
+  const TABLES = ['employees', 'customers', 'enquiries', 'follow_ups', 'call_logs', 'sales', 'interactions', 'service_bookings', 'finance_enquiries', 'gold_leads', 'managers', 'rc_accounts', 'rc_ledger', 'profiles', 'notifications'];
+  // the IDs each person sees, table by table
+  const view = async (who, tables = TABLES) => { const o = {}; for (const t of tables) { const r = await as(who, `select coalesce(string_agg(id::text, ',' order by id::text), '') from public.${t}`); o[t] = r.ok ? r.out : 'refused'; } return o; };
+  const set = (lead, id = M2, who = 1) => as(who, `with u as (update public.managers set team_with = ${lead ? q(lead) : 'null'} where id = '${id}' returning id) select count(*) from u`);
+  await as('anon', enquiry('9000033101', 'For the first team')); await as('anon', enquiry('9000033102', 'For the second team'));
+  admin(`update public.customers set employee_id = '${E1}' where phone = '9000033101'; update public.customers set employee_id = '${E2}' where phone = '9000033102';
+    update public.enquiries e set employee_id = c.employee_id, manager_id = x.manager_id from public.customers c join public.employees x on x.id = c.employee_id where c.id = e.customer_id and c.phone in ('9000033101', '9000033102')`);
+  const others = [1, 4, 5, 6, 8, 9, 'anon']; const before = {}; for (const w of [...others, 2, 3]) before[w] = await view(w);
+  const own = (v, t) => new Set(v[t].split(',').filter(Boolean));
+  ok('at first each manager sees only the own team', before[2].employees !== before[3].employees && !own(before[3], 'employees').has(E1) && !own(before[2], 'employees').has(E2));
+  ok('a manager cannot join a team by hand', (await set(M1, M2, 3)).out === '0' && (await set(M2, M1, 2)).out !== '1' && admin('select count(team_with) from public.managers') === '0');
+  ok('an employee, a bank user or a customer neither', (await set(M1, M2, 4)).out !== '1' && (await set(M1, M2, 6)).out !== '1' && (await set(M1, M2, 9)).out !== '1');
+  let r = await set(M1); ok('the owner puts two managers in one team', r.out === '1', r.err);
+  const two = await view(2), three = await view(3);
+  for (const t of ['employees', 'customers', 'enquiries', 'follow_ups', 'call_logs', 'sales', 'interactions', 'service_bookings', 'finance_enquiries', 'gold_leads', 'managers'])
+    ok(`${t}: both managers see the same, and all of both teams`, two[t] === three[t] && [...own(before[2], t), ...own(before[3], t)].every((x) => own(two, t).has(x)), `${two[t].length} ${three[t].length}`);
+  ok('RC accounts are not shared by this', three.rc_accounts === before[3].rc_accounts && three.rc_ledger === before[3].rc_ledger && two.rc_accounts === before[2].rc_accounts);
+  let same = true; for (const w of others) { const v = await view(w); for (const t of TABLES) if (v[t] !== before[w][t]) { same = false; console.log('   ', w, t); } }
+  ok('nobody else sees more or less', same);
+  const C1 = admin(`select id from public.customers where phone = '9000033101'`), Q1 = admin(`select id from public.enquiries where customer_id = '${C1}'`);
+  ok('the second manager works with an enquiry of the first team', (await as(3, `with u as (update public.enquiries set status = 'contacted' where id = '${Q1}' returning id) select count(*) from u`)).out === '1');
+  r = await as(3, `select public.move_clients('${E2}', '${C1}', null)`); ok('and moves a client within the shared team', r.ok && admin(`select employee_id from public.customers where id = '${C1}'`) === E2, r.err);
+  ok('but still cannot change staff IDs or managers of employees', !(await as(3, `update public.employees set manager_id = '${M2}' where id = '${E1}'`)).ok && !(await as(3, `update public.employees set code = 'EMP-999' where id = '${E1}'`)).ok);
+  admin(`insert into public.managers (id, name, phone, location, code) values ('a0000000-0000-0000-0000-000000000009', 'Third', '', 'X', 'MGR-909')`);
+  ok('a third manager is not in the team', admin(`select private.same_team('${M1}', 'a0000000-0000-0000-0000-000000000009') or private.same_team('a0000000-0000-0000-0000-000000000009', '${M2}') or private.same_team(null, '${M1}')`) === 'f');
+  ok('no chains and no team with oneself', !(await set(M2, 'a0000000-0000-0000-0000-000000000009')).ok && !(await set('a0000000-0000-0000-0000-000000000009', M1)).ok && !(await set(M1, M1)).ok);
+  admin(`delete from public.managers where id = 'a0000000-0000-0000-0000-000000000009'`);
+  // notifications
+  const got = (m, like) => admin(`select count(*) from public.notifications where recipient_role = 'manager' and recipient_id = '${m}' and title like '${like}'`);
+  admin(`select private.notify('manager', '${M1}', 'ZZ case', 'x', 'enquiry', '/app/manager/cases')`); ok('a new case is announced to both, once each', got(M1, 'ZZ case') === '1' && got(M2, 'ZZ case') === '1');
+  admin(`select private.notify('manager', '${M2}', 'ZZ late', 'x', 'overdue', null)`); ok('also the other way round', got(M1, 'ZZ late') === '1' && got(M2, 'ZZ late') === '1');
+  admin(`select private.notify('manager', '${M1}', 'ZZ rc', 'x', 'finance', '/app/manager/rc')`); ok('RC messages stay with the manager who has the right', got(M2, 'ZZ rc') === '0');
+  await as(1, `insert into public.notifications (recipient_role, recipient_id, title, body, kind) values ('manager', '${M1}', 'ZZ personal', 'x', 'message')`); ok('a personal message from the owner stays personal', got(M1, 'ZZ personal') === '1' && got(M2, 'ZZ personal') === '0');
+  const ids = JSON.parse(admin('select public.automation_daily_report()')).recipients.managers.map((m) => [...m.employee_ids].sort().join()); ok('the daily report covers the same team for both', ids.filter((x) => x.includes(E1) && x.includes(E2)).length === 2 && new Set(ids.filter(Boolean)).size === 1, JSON.stringify(ids));
+  admin(`insert into auth.mfa_factors (user_id, status) values ('${uid(3)}', 'verified')`);
+  ok('two-step login still comes first', (await as(3, 'select count(*) from public.employees')).out === '0' && (await as(3, 'select count(*) from public.employees', { aal: 'aal2' })).out === String(own(two, 'employees').size)); admin('delete from auth.mfa_factors');
+  admin(`update public.profiles set is_active = false where id = '${uid(3)}'`); ok('a deactivated manager sees nothing', (await as(3, 'select count(*) from public.customers')).out === '0'); admin(`update public.profiles set is_active = true where id = '${uid(3)}'`);
+  r = await set(null); const back = await view(3, ['employees']); ok('separated again, each sees the own team', r.out === '1' && back.employees === before[3].employees);
+  await set(M1); // the rollback below starts from a shared team
+}
+
+// ================================================================= 12. rollback
+{
+  section('12. Rollback and second application');
   const snap = admin(SNAP); const undo = [...proposed].reverse();
   let refusedOrder = false; try { file(join(SB, 'proposed/rollback', FORMS)); } catch { refusedOrder = true; }
   ok('a rollback in the wrong order stops without changes', refusedOrder);

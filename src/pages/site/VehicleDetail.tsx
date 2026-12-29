@@ -46,7 +46,7 @@ export default function VehicleDetail() {
   const [from, setFrom] = useState<{ i: number; dir: 1 | -1 } | null>(null);
   const [tab, setTab] = useState<'specs' | 'desc' | 'finance'>('specs');
   const [financeOpen, setFinanceOpen] = useState(false);
-  const kind = v ? ({ tractor: 'Tractor', car: 'Car', pickup: 'Pickup', jcb: 'JCB / Backhoe loader', harvester: 'Harvester', matador: 'Matador' }[v.category] ?? v.category) : '';
+  const kind = v ? ({ tractor: 'Tractor', car: 'Car', pickup: 'Loading Vehicle', jcb: 'JCB / Backhoe loader', harvester: 'Harvester', matador: 'Matador' }[v.category] ?? v.category) : '';
   // the model text sometimes already contains the year ("605 NOVO 2025"): do not repeat it
   const vName = v ? (String(v.model).includes(String(v.year)) ? `${v.brand} ${v.model}` : `${v.year} ${v.brand} ${v.model}`) : '';
   // listings saved before the wording fix carry an automatic "Certified pre-owned" text: not a verified claim
@@ -72,7 +72,7 @@ export default function VehicleDetail() {
     path,
     image: v?.photos?.[0] ?? null,
     hi: v ? (() => {
-      const k = ({ tractor: 'ट्रैक्टर', car: 'कार', pickup: 'पिकअप', jcb: 'जेसीबी', harvester: 'हार्वेस्टर', matador: 'मेटाडोर' } as Record<string, string>)[v.category] ?? kind;
+      const k = ({ tractor: 'ट्रैक्टर', car: 'कार', pickup: 'लोडिंग वाहन', jcb: 'जेसीबी', harvester: 'हार्वेस्टर', matador: 'मेटाडोर' } as Record<string, string>)[v.category] ?? kind;
       const c = v.condition === 'new' ? 'नया' : 'पुराना';
       return { title: `${vName} — ${c} ${k} बिक्री के लिए, ${v.location}`, description: `${v.location}, मध्य प्रदेश में ${inr(v.price)} में ${c} ${vName} ${k}।${v.fuel ? ` ${v.fuel}` : ''}${v.power ? `, ${v.power}` : ''}। फोटो, पूरी जानकारी और आसान लोन — लववंशी।` };
     })() : null,

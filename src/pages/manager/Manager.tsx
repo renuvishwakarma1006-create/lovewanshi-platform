@@ -19,7 +19,8 @@ export function ManagerOverview() {
   const scope = useScope();
   const nav = useNavigate();
   const m = scope.manager!;
-  const team = state.employees.filter((e) => e.managerId === m.id);
+  const team = state.employees.filter((e) => scope.teamIds.includes(e.id));
+  const working = team.filter((e) => e.status !== 'inactive');
   const E = scope.enquiries;
   const ts = teamSeries(team);
   const cur = ts[ts.length - 1] ?? { totalCalls: 0 };
@@ -27,7 +28,7 @@ export function ManagerOverview() {
   const stale = E.filter((e) => ['contacted', 'pending', 'negotiation'].includes(e.status) && Date.now() - new Date(e.createdAt).getTime() > 5 * 864e5);
   return (
     <>
-      <PageHeader title={`Namaste, ${m.name.split(' ')[0]}`} sub={`${m.designation} · ${m.location} · team of ${team.length}`} actions={<Link to="/app/manager/cases" className="btn btn-md btn-navy">Team cases</Link>} />
+      <PageHeader title={`Namaste, ${m.name.split(' ')[0]}`} sub={`${m.designation} · ${m.location} · team of ${working.length}`} actions={<Link to="/app/manager/cases" className="btn btn-md btn-navy">Team cases</Link>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Team cases" value={E.length} icon={<ClipboardList size={17} />} onClick={() => nav('/app/manager/cases')} />
         <StatCard label="New cases" value={E.filter((e) => e.status === 'new').length} icon={<ClipboardList size={17} />} tone="blue" />
@@ -45,7 +46,7 @@ export function ManagerOverview() {
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
         <Card title="Team members" action={<Link to="/app/manager/team" className="text-xs font-semibold text-navy-700">View team →</Link>} bodyClass="p-0">
-          <ul>{team.map((e) => { const mm = e.metrics[e.metrics.length - 1]; return <li key={e.id}><Link to={`/app/manager/team/${e.id}`} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0 hover:bg-brand-ivory"><Avatar name={e.name} hue={e.hue} size={34} /><div className="flex-1"><p className="text-sm font-medium">{e.name}</p><p className="text-xs text-ink-faint">{mm.totalCalls} calls · {mm.enquiriesConverted} converted</p></div><StatusBadge status={e.status} /></Link></li>; })}</ul>
+          <ul>{working.map((e) => { const mm = e.metrics[e.metrics.length - 1]; return <li key={e.id}><Link to={`/app/manager/team/${e.id}`} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0 hover:bg-brand-ivory"><Avatar name={e.name} hue={e.hue} size={34} /><div className="flex-1"><p className="text-sm font-medium">{e.name}</p><p className="text-xs text-ink-faint">{mm.totalCalls} calls · {mm.enquiriesConverted} converted</p></div><StatusBadge status={e.status} /></Link></li>; })}</ul>
         </Card>
         <Card className="xl:col-span-2" title="Cases needing attention" subtitle="No update for 5+ days" bodyClass="p-0">
           <div className="scrollbar-thin overflow-x-auto"><table className="table-x min-w-[560px]"><thead><tr><th>Case</th><th>Customer</th><th>Employee</th><th>Age</th><th>Status</th></tr></thead>

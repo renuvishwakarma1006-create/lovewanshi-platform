@@ -8,6 +8,7 @@ import { InfoRow } from './common';
 import { CUSTOMER_FIELDS, detailValues, pinProblem, type CustomerField } from '@/lib/customer';
 import { placesIn } from '@/data/catalog';
 import { cn } from '@/lib/format';
+import { inTeamOf } from '@/lib/team';
 
 /** The boxes themselves; the form around them keeps the values. */
 export function DetailFields({ values, onChange, pinError, own }: { values: Record<CustomerField, string>; onChange: (k: CustomerField, v: string) => void; pinError?: string; /** the customer's own profile */ own?: boolean }) {
@@ -76,7 +77,8 @@ export function HandledBySelect({ c }: { c: Customer }) {
   const { state, actions, toast } = useStore();
   const [busy, setBusy] = useState(false);
   const role = state.session?.role;
-  const team = state.employees.filter((e) => (e.status !== 'inactive' || e.id === c.employeeId) && (role === 'owner' || e.managerId === state.session?.userId));
+  const mine = inTeamOf(state.managers, state.session?.userId ?? '');
+  const team = state.employees.filter((e) => (e.status !== 'inactive' || e.id === c.employeeId) && (role === 'owner' || mine(e.managerId)));
   if (role !== 'owner' && role !== 'manager') return <>{state.employees.find((e) => e.id === c.employeeId)?.name ?? 'Nobody yet'}</>;
   const move = async (to: string) => {
     if (!to || to === c.employeeId) return;

@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { buildWorkbook, downloadBlob, type Cell, type Sheet } from '@/lib/xlsx';
 import { now, toInputDate } from '@/lib/date';
 import { api } from '@/services/live';
-import { SOURCE_LABEL } from '@/lib/analytics';
+import { SOURCE_LABEL, interestName } from '@/lib/analytics';
 import { statusLabel } from '@/services/serviceCentre';
 import { enquiryStatusLabel } from '@/services/financePartners';
 import { paymentLabel, saleKindLabel, soldViaLabel } from '@/services/sales';
@@ -33,7 +33,7 @@ async function readAll(table: string, order: string, select = '*'): Promise<Row[
 const at = (k: string) => (r: Row): Cell => (r[k] ? new Date(String(r[k]).length === 10 ? `${r[k]}T00:00:00` : r[k]) : null);
 const f = (k: string) => (r: Row): Cell => (r[k] === null || r[k] === undefined ? null : typeof r[k] === 'boolean' ? (r[k] ? 'Yes' : 'No') : r[k]);
 const num = (k: string) => (r: Row): Cell => (r[k] === null || r[k] === undefined ? null : Number(r[k]));
-const word = (k: string) => (r: Row): Cell => (r[k] ? title(String(r[k])) : null);
+const word = (k: string) => (r: Row): Cell => (r[k] ? title(interestName(String(r[k]))) : null);
 const emp = (r: Row, n: Names): Cell => n.emp.get(r.employee_id)?.name ?? null;
 const empCode = (r: Row, n: Names): Cell => n.emp.get(r.employee_id)?.code ?? null;
 const cust = (k: string) => (r: Row, n: Names): Cell => n.cust.get(r.customer_id)?.[k] ?? null;

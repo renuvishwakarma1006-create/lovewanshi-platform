@@ -194,8 +194,8 @@ async function get(pathAndQuery, body) {
 }
 const safe = async (label, fn) => { try { return await fn(); } catch (e) { console.warn(`[seo] ${label} not read (${e.message}) — continuing without it`); return []; } };
 
-const CAT = { tractor: 'Tractor', car: 'Car', pickup: 'Pickup', jcb: 'JCB / Backhoe loader', harvester: 'Harvester', matador: 'Matador' };
-const CAT_HI = { tractor: 'ट्रैक्टर', car: 'कार', pickup: 'पिकअप', jcb: 'जेसीबी', harvester: 'हार्वेस्टर', matador: 'मेटाडोर' };
+const CAT = { tractor: 'Tractor', car: 'Car', pickup: 'Loading Vehicle', jcb: 'JCB / Backhoe loader', harvester: 'Harvester', matador: 'Matador' };
+const CAT_HI = { tractor: 'ट्रैक्टर', car: 'कार', pickup: 'लोडिंग वाहन', jcb: 'जेसीबी', harvester: 'हार्वेस्टर', matador: 'मेटाडोर' };
 
 // live catalogue (read first: the inventory page preloads its first photo)
 const [vehicles, partners, categories, parts] = await Promise.all([

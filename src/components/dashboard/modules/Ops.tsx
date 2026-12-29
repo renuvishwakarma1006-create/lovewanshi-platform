@@ -15,6 +15,7 @@ import { WalkInButton } from './WalkIn';
 import { ExcelButton } from './ExcelButton';
 import { CustomerDetails, HandledBySelect } from './CustomerDetails';
 import { fullAddress } from '@/lib/customer';
+import { interestName } from '@/lib/analytics';
 
 export const SV_STATUSES: ServiceRequest['status'][] = ['requested', 'scheduled', 'in-progress', 'completed', 'cancelled'];
 export const GOLD_STATUSES: GoldLead['status'][] = ['new', 'contacted', 'referred', 'disbursed', 'closed'];
@@ -163,7 +164,7 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
               <tr key={c.id}>
                 <td><div className="flex items-center gap-2.5"><Avatar name={c.name} size={32} /><div><p className="font-medium">{c.name}</p>{c.fatherName && <p className="text-xs text-ink-soft">{`Father: ${c.fatherName}`}</p>}<p className="whitespace-nowrap text-xs text-ink-faint">{c.phone}</p></div></div></td>
                 <td>{fullAddress(c) ? <span className="block max-w-[240px] text-sm" data-no-translate>{fullAddress(c)}</span> : c.location}</td>
-                <td className="capitalize">{c.interest}</td>
+                <td className="capitalize">{interestName(c.interest)}</td>
                 <td><Badge className="capitalize">{c.source}</Badge></td>
                 {showOwner && <td className="text-sm">{state.employees.find((e) => e.id === c.employeeId)?.name ?? 'Nobody yet'}</td>}
                 <td className="tabular-nums">{count.get(c.id) ?? 0}</td>
@@ -183,7 +184,7 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
               <InfoRow label="Status"><select value={live.status} onChange={(e) => actions.updateCustomerStatus(live.id, e.target.value as Customer['status'])} className="h-8 rounded-md border border-line px-2.5 text-xs font-semibold">{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</select></InfoRow>
               <InfoRow label="Email">{live.email ?? '—'}</InfoRow>
               <InfoRow label="Source"><span className="capitalize">{live.source}</span></InfoRow>
-              <InfoRow label="Interest"><span className="capitalize">{live.interest}</span></InfoRow>
+              <InfoRow label="Interest"><span className="capitalize">{interestName(live.interest)}</span></InfoRow>
               <InfoRow label="Handled by"><HandledBySelect c={live} /></InfoRow>
               <InfoRow label="Customer since">{fmtDate(live.joinedAt)}</InfoRow>
               <CustomerDetails customerId={live.id} className="mt-4" />

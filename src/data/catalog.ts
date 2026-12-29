@@ -4,7 +4,7 @@ export const CATEGORIES: { id: VehicleCategory; en: string; hi: string; blurb: s
   { id: 'tractor', en: 'Tractors', hi: 'ट्रैक्टर', blurb: 'Mahindra, Swaraj, John Deere & more' },
   { id: 'car', en: 'Cars / Four-wheelers', hi: 'कार / चार पहिया', blurb: 'SUVs, sedans & family MPVs' },
   { id: 'matador', en: 'Matador', hi: 'मेटाडोर', blurb: 'Passenger vans & travellers' },
-  { id: 'pickup', en: 'Pickup Vehicles', hi: 'पिकअप वाहन', blurb: 'Load carriers for every route' },
+  { id: 'pickup', en: 'Loading Vehicles', hi: 'लोडिंग वाहन', blurb: 'Load carriers for every route' },
   { id: 'jcb', en: 'JCB', hi: 'जेसीबी', blurb: 'Backhoe loaders & earthmovers' },
   { id: 'harvester', en: 'Harvesters', hi: 'हार्वेस्टर', blurb: 'Combine harvesters for every crop' },
 ];

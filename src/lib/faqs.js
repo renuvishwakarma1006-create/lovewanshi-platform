@@ -11,8 +11,8 @@
 
 export const FAQ_GROUPS = [
   { id: 'about', en: 'About LOVEWANSHI', hi: 'लववंशी के बारे में', items: [
-    { en: ['What is LOVEWANSHI ENTERPRISES AND AUTO DEALER?', 'A vehicle dealer on Main Pachore Road, Bawdikheda, Madhya Pradesh. We sell new and used tractors, cars, pickups, JCB and construction equipment, harvesters and matadors, run a vehicle service centre, take spare-parts enquiries, and help customers enquire about vehicle finance and gold loans. We are not a bank or lender.'],
-      hi: ['लववंशी एंटरप्राइजेज एंड ऑटो डीलर क्या है?', 'मेन पचोर रोड, बावड़ीखेड़ा, मध्य प्रदेश में एक वाहन डीलर। हम नए और पुराने ट्रैक्टर, कार, पिकअप, जेसीबी और कंस्ट्रक्शन उपकरण, हार्वेस्टर और मेटाडोर बेचते हैं, वाहनों का सर्विस सेंटर चलाते हैं, स्पेयर पार्ट्स की पूछताछ लेते हैं, और वाहन लोन व गोल्ड लोन की पूछताछ में मदद करते हैं। हम बैंक या लेंडर नहीं हैं।'],
+    { en: ['What is LOVEWANSHI ENTERPRISES AND AUTO DEALER?', 'A vehicle dealer on Main Pachore Road, Bawdikheda, Madhya Pradesh. We sell new and used tractors, cars, loading vehicles, JCB and construction equipment, harvesters and matadors, run a vehicle service centre, take spare-parts enquiries, and help customers enquire about vehicle finance and gold loans. We are not a bank or lender.'],
+      hi: ['लववंशी एंटरप्राइजेज एंड ऑटो डीलर क्या है?', 'मेन पचोर रोड, बावड़ीखेड़ा, मध्य प्रदेश में एक वाहन डीलर। हम नए और पुराने ट्रैक्टर, कार, लोडिंग वाहन, जेसीबी और कंस्ट्रक्शन उपकरण, हार्वेस्टर और मेटाडोर बेचते हैं, वाहनों का सर्विस सेंटर चलाते हैं, स्पेयर पार्ट्स की पूछताछ लेते हैं, और वाहन लोन व गोल्ड लोन की पूछताछ में मदद करते हैं। हम बैंक या लेंडर नहीं हैं।'],
       links: [['/inventory', 'Vehicles for sale', 'बिक्री के लिए वाहन'], ['/service', 'Service centre', 'सर्विस सेंटर']] },
     { en: ['How are vehicle finance and gold-loan help different?', 'Vehicle finance help is for buying a vehicle: you tell us the vehicle and the loan amount you need. Gold-loan help is for borrowing against your own gold: you tell us the approximate weight and the amount you need. In both cases we help you make the enquiry, and a bank or finance company decides and gives the loan.'],
       hi: ['वाहन लोन सहायता और गोल्ड लोन सहायता में क्या फ़र्क है?', 'वाहन लोन सहायता वाहन खरीदने के लिए है: आप वाहन और ज़रूरी लोन राशि बताते हैं। गोल्ड लोन सहायता अपने सोने पर लोन लेने के लिए है: आप सोने का अंदाज़न वज़न और ज़रूरी राशि बताते हैं। दोनों में हम पूछताछ करने में मदद करते हैं; फ़ैसला और लोन बैंक या फाइनेंस कंपनी देती है।'],
@@ -22,8 +22,8 @@ export const FAQ_GROUPS = [
       links: [['/contact', 'Contact us', 'संपर्क करें']] },
   ] },
   { id: 'buying', en: 'Buying and selling vehicles', hi: 'वाहन खरीदना और बेचना', items: [
-    { en: ['What vehicles can I buy at LOVEWANSHI?', 'New and used tractors, cars and other four-wheelers, pickups, JCB and construction equipment, harvesters and matadors that are in stock at our showroom on Main Pachore Road, Bawdikheda (MP). The vehicles for sale right now are on the website with real photos, price and condition.'],
-      hi: ['लववंशी में कौन-से वाहन खरीद सकते हैं?', 'मेन पचोर रोड, बावड़ीखेड़ा (म.प्र.) के हमारे शोरूम में उपलब्ध नए और पुराने ट्रैक्टर, कार और अन्य फोर-व्हीलर, पिकअप, जेसीबी और कंस्ट्रक्शन उपकरण, हार्वेस्टर और मेटाडोर। अभी बिक्री के लिए उपलब्ध वाहन असली फोटो, कीमत और स्थिति के साथ वेबसाइट पर हैं।'],
+    { en: ['What vehicles can I buy at LOVEWANSHI?', 'New and used tractors, cars and other four-wheelers, loading vehicles, JCB and construction equipment, harvesters and matadors that are in stock at our showroom on Main Pachore Road, Bawdikheda (MP). The vehicles for sale right now are on the website with real photos, price and condition.'],
+      hi: ['लववंशी में कौन-से वाहन खरीद सकते हैं?', 'मेन पचोर रोड, बावड़ीखेड़ा (म.प्र.) के हमारे शोरूम में उपलब्ध नए और पुराने ट्रैक्टर, कार और अन्य फोर-व्हीलर, लोडिंग वाहन, जेसीबी और कंस्ट्रक्शन उपकरण, हार्वेस्टर और मेटाडोर। अभी बिक्री के लिए उपलब्ध वाहन असली फोटो, कीमत और स्थिति के साथ वेबसाइट पर हैं।'],
       links: [['/inventory', 'Vehicles for sale', 'बिक्री के लिए वाहन']] },
     { en: ['Can I see the vehicle before I decide?', 'Yes. Call or WhatsApp us, or send an enquiry from the vehicle’s page, and our team will arrange a time for you to see the vehicle at the showroom. Check the vehicle and its papers yourself before you pay.'],
       hi: ['क्या फ़ैसले से पहले वाहन देख सकते हैं?', 'हाँ। कॉल या व्हाट्सऐप करें, या वाहन के पेज से पूछताछ भेजें; हमारी टीम शोरूम पर वाहन देखने का समय तय करेगी। भुगतान से पहले वाहन और उसके कागज़ खुद जाँचें।'] },
@@ -66,8 +66,8 @@ export const FAQ_GROUPS = [
       hi: ['गोल्ड लोन के लिए क्या चाहिए?', 'आपके सोने के गहने या सिक्के, और लेंडर के मांगे पहचान और पते के दस्तावेज़। सटीक सूची लेंडर बताता है।'] },
   ] },
   { id: 'service', en: 'Service centre', hi: 'सर्विस सेंटर', items: [
-    { en: ['Which vehicles does the service centre work on?', 'You can book servicing and repairs for tractors, cars, pickups, JCB, harvesters and matadors. Tell us the brand, model and problem when you book, and the service centre confirms whether it can take the job.'],
-      hi: ['सर्विस सेंटर किन वाहनों का काम करता है?', 'आप ट्रैक्टर, कार, पिकअप, जेसीबी, हार्वेस्टर और मेटाडोर की सर्विस और रिपेयर बुक कर सकते हैं। बुकिंग के समय कंपनी, मॉडल और समस्या बताइए; सर्विस सेंटर पुष्टि करता है कि वह काम ले सकता है या नहीं।'],
+    { en: ['Which vehicles does the service centre work on?', 'You can book servicing and repairs for tractors, cars, loading vehicles, JCB, harvesters and matadors. Tell us the brand, model and problem when you book, and the service centre confirms whether it can take the job.'],
+      hi: ['सर्विस सेंटर किन वाहनों का काम करता है?', 'आप ट्रैक्टर, कार, लोडिंग वाहन, जेसीबी, हार्वेस्टर और मेटाडोर की सर्विस और रिपेयर बुक कर सकते हैं। बुकिंग के समय कंपनी, मॉडल और समस्या बताइए; सर्विस सेंटर पुष्टि करता है कि वह काम ले सकता है या नहीं।'],
       links: [['/service', 'Service centre', 'सर्विस सेंटर']] },
     { en: ['How do I book a service?', 'Book online: choose the vehicle, the service you need and a preferred date. The service centre then confirms the booking with you. You can also call or WhatsApp us.'],
       hi: ['सर्विस कैसे बुक करें?', 'ऑनलाइन बुक करें: वाहन, ज़रूरी सर्विस और पसंद की तारीख चुनें। फिर सर्विस सेंटर आपके साथ बुकिंग की पुष्टि करता है। आप कॉल या व्हाट्सऐप भी कर सकते हैं।'],

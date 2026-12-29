@@ -10,7 +10,8 @@
       "security-fixes-live": false,
       "customer-logins": false,
       "finish-website": false,
-      "security-peak": false
+      "security-peak": false,
+      "loading-and-team": false
     }
   },
   "rewrites": [

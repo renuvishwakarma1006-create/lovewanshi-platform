@@ -13,7 +13,8 @@ import { CustomersView } from '@/components/dashboard/modules/Ops';
 import { RemoveEmployeeModal, clientsOf } from '@/components/dashboard/modules/Team';
 import { fmtDate, inRangeDays, monthLabel, relTime } from './peopleUtils';
 import { inr, pct } from '@/lib/format';
-import type { Enquiry } from '@/types';
+import { inTeamOf, leadOf, teamManagers } from '@/lib/team';
+import type { Enquiry, Manager } from '@/types';
 
 // ======================= MANAGERS =======================
 export function ManagersList() {
@@ -24,8 +25,10 @@ export function ManagersList() {
       <PageHeader title="Managers" sub="Monitor each manager’s team, cases and monthly performance" actions={<Button variant="gold" icon={<UserPlus size={15} />} onClick={() => nav('/app/owner/staff')}>Add manager</Button>} />
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {state.managers.map((m) => {
-          const team = state.employees.filter((e) => e.managerId === m.id);
-          const enq = state.enquiries.filter((e) => e.managerId === m.id);
+          const mine = inTeamOf(state.managers, m.id);
+          const team = state.employees.filter((e) => mine(e.managerId));
+          const enq = state.enquiries.filter((e) => mine(e.managerId));
+          const partners = teamManagers(state.managers, m.id).filter((x) => x.id !== m.id);
           const conv = enq.filter((e) => e.status === 'converted').length;
           const ts = team.length ? teamSeries(team) : [];
           return (
@@ -38,6 +41,7 @@ export function ManagersList() {
               </div>
               <div className="mt-4"><div className="mb-1 flex justify-between text-xs"><span className="text-ink-faint">Conversion rate</span><b>{pct(conv, enq.length)}%</b></div><Progress value={pct(conv, enq.length) * 2.5} /></div>
               {ts.length > 0 && <p className="mt-3 text-xs text-ink-soft">This month: <b>{ts[ts.length - 1].enquiriesConverted}</b> conversions · <b>{ts[ts.length - 1].totalCalls}</b> calls</p>}
+              {partners.length > 0 && <p className="mt-3 text-xs text-ink-soft">Same team as <b data-no-translate>{partners.map((x) => x.name).join(', ')}</b></p>}
               <p className="mt-4 text-xs font-semibold text-navy-700 group-hover:underline">Open profile →</p>
             </Link>
           );
@@ -49,6 +53,22 @@ export function ManagersList() {
 
 const RANGES = [{ id: 30, label: 'Last 30 days' }, { id: 90, label: 'Last 90 days' }, { id: 180, label: 'Last 6 months' }, { id: 9999, label: 'All time' }];
 
+/** Owner: two managers for one team. Both see and handle everything of the team. */
+function SharedTeam({ m }: { m: Manager }) {
+  const { state, actions } = useStore();
+  const partners = teamManagers(state.managers, m.id).filter((x) => x.id !== m.id);
+  const others = state.managers.filter((x) => x.id !== m.id);
+  if (m.teamWith === undefined || !others.length) return null;
+  return (
+    <Card className="mb-5" title="Team" subtitle={partners.length ? 'These managers see and handle the same employees, customers and enquiries' : 'This manager has their own team'}
+      action={partners.length ? <Button size="sm" variant="outline" onClick={() => { if (confirm(`Separate the teams? ${m.name} and ${partners.map((x) => x.name).join(', ')} will each see only the employees assigned to them.`)) actions.shareTeam(m.teamWith ? [m.id] : partners.map((x) => x.id), null); }}>Separate the teams</Button> : undefined}>
+      {partners.length ? <p className="text-sm text-ink-soft"><b className="text-ink" data-no-translate>{[m, ...partners].map((x) => `${x.name}${x.code ? ` (${x.code})` : ''}`).join(' · ')}</b></p>
+        : <Select value="" onChange={(e) => { const x = others.find((o) => o.id === e.target.value); if (x) actions.shareTeam([m.id], leadOf(x)); }} className="h-11 sm:w-80" aria-label="Manage the same team as">
+          <option value="">Manage the same team as…</option>{others.map((x) => <option key={x.id} value={x.id}>{x.name}{x.code ? ` · ${x.code}` : ''}</option>)}</Select>}
+    </Card>
+  );
+}
+
 export function ManagerProfileView({ managerId, owner = true }: { managerId: string; owner?: boolean }) {
   const { state, actions } = useStore();
   const m = state.managers.find((x) => x.id === managerId);
@@ -59,8 +79,9 @@ export function ManagerProfileView({ managerId, owner = true }: { managerId: str
   const [msg, setMsg] = useState(false);
   const [text, setText] = useState('');
   if (!m) return <Card><EmptyState title="Manager not found" /></Card>;
-  const team = state.employees.filter((e) => e.managerId === m.id);
-  const all = state.enquiries.filter((e) => e.managerId === m.id);
+  const mine = inTeamOf(state.managers, m.id);
+  const team = state.employees.filter((e) => mine(e.managerId));
+  const all = state.enquiries.filter((e) => mine(e.managerId));
   const enq = all.filter((e) => inRangeDays(e.createdAt, range) && (!loc || e.location === loc));
   const by = (s: string[]) => enq.filter((e) => s.includes(e.status)).length;
   const ts = team.length ? teamSeries(team) : [];
@@ -86,6 +107,7 @@ export function ManagerProfileView({ managerId, owner = true }: { managerId: str
           </div>
         </div>
       </Card>
+      {owner && <SharedTeam m={m} />}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         <StatCard label="Enquiries received" value={enq.length} />
         <StatCard label="Assigned to team" value={enq.filter((e) => team.some((t) => t.id === e.employeeId)).length} tone="blue" />
@@ -171,12 +193,14 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
   const [q, setQ] = useState('');
   const [mgr, setMgr] = useState(scopeManager ?? '');
   const [loc, setLoc] = useState('');
-  const mine = state.employees.filter((e) => !scopeManager || e.managerId === scopeManager);
+  const inTeam = inTeamOf(state.managers, scopeManager ?? '');
+  const mine = state.employees.filter((e) => !scopeManager || inTeam(e.managerId));
   // people who left (and Staff IDs nobody uses yet) are kept out of the way, but stay one click away
   const [show, setShow] = useState<'on' | 'off' | 'all'>(mine.some((e) => e.status !== 'inactive') ? 'on' : 'all');
   const [leaving, setLeaving] = useState<Employee | null>(null);
   const base = mine.filter((e) => show === 'all' || (e.status === 'inactive') === (show === 'off'));
-  const list = base.filter((e) => (!mgr || e.managerId === mgr) && (!loc || e.location === loc) && (!q || `${e.name} ${e.code}`.toLowerCase().includes(q.toLowerCase())));
+  const ofManager = inTeamOf(state.managers, mgr);
+  const list = base.filter((e) => (!mgr || ofManager(e.managerId)) && (!loc || e.location === loc) && (!q || `${e.name} ${e.code}`.toLowerCase().includes(q.toLowerCase())));
   const cur = (e: Employee) => e.metrics[e.metrics.length - 1];
   const linkBase = scopeManager ? '/app/manager/team' : '/app/owner/employees';
   const managersWithTeams = state.managers.filter((m) => base.some((e) => e.managerId === m.id));

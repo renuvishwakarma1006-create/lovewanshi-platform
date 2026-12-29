@@ -504,6 +504,11 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
     removeVehicle(id: string) {
       return remote(() => api.remove('vehicles', { id }), 'Vehicle removed', ['removed vehicle', get().vehicles.find((v) => v.id === id)?.model ?? id]);
     },
+    /** Owner: these managers manage the team of `lead` from now on, or (null) each their own. */
+    shareTeam(ids: string[], lead: string | null) {
+      const name = (id: string) => get().managers.find((m) => m.id === id)?.name ?? '';
+      return remote(() => Promise.all(ids.map((id) => api.update('managers', id, { team_with: lead }))), lead ? 'Both managers now manage the same team' : 'The teams are separate now', [lead ? 'shared one team between' : 'separated the team of', [...ids, ...(lead ? [lead] : [])].map(name).join(', ')]);
+    },
     addEmployee(e: Pick<Employee, 'name' | 'phone' | 'email' | 'managerId' | 'location' | 'designation'>) {
       return remote(() => api.insert('employees', { name: e.name, phone: e.phone, email: e.email || null, manager_id: e.managerId, location: e.location, designation: e.designation }), 'Employee added', ['added employee', e.name]);
     },

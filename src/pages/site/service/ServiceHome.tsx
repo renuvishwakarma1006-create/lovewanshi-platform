@@ -42,7 +42,7 @@ export default function ServiceHome() {
       <SplitHero
         eyebrow="Service centre & spare parts"
         title={<>Tractor, car &amp; JCB <span>service</span> centre in Bawdikheda</>}
-        lead="Tractors, cars, harvesters, JCB and construction equipment, Matadors and pickups — book a service, see transparent charges, track the work and request spare parts in one place."
+        lead="Tractors, cars, harvesters, JCB and construction equipment, Matadors and loading vehicles — book a service, see transparent charges, track the work and request spare parts in one place."
         actions={<>
           <Link to="/service/book" className="btn btn-lg btn-gold flex-1 sm:flex-none"><CalendarCheck size={18} />Book a service</Link>
           <Link to="/service/track" className="btn btn-lg btn-outline-dark flex-1 sm:flex-none"><FileSearch size={18} />Track my booking</Link>

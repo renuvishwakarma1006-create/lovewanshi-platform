@@ -259,7 +259,7 @@ export function VehicleArt({ category, color = '#c8262c', scene = 'studio', flip
   const tx = flip ? 'translate(480,0) scale(-1,1)' : undefined;
   const z = zoom ? 'translate(-200,-150) scale(1.7)' : 'translate(24,12) scale(0.9)';
   return (
-    <svg viewBox="0 0 480 300" preserveAspectRatio={bare ? 'xMidYMax meet' : 'xMidYMid slice'} className={box ? undefined : cn('h-full w-full', className)} role="img" aria-label={label ?? `${category} illustration`}
+    <svg viewBox="0 0 480 300" preserveAspectRatio={bare ? 'xMidYMax meet' : 'xMidYMid slice'} className={box ? undefined : cn('h-full w-full', className)} role="img" aria-label={label ?? `${category === 'pickup' ? 'loading vehicle' : category} illustration`}
       {...(box ? { x: box.x, y: box.y, width: box.w, height: box.h } : {})}>
       <defs>
         <linearGradient id={`sky-${id}`} x1="0" x2="0" y1="0" y2="1">

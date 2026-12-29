@@ -45,6 +45,8 @@ export interface Manager {
   designation: string;
   /** permanent Staff ID, e.g. MGR-001 */
   code?: string;
+  /** manages the same team as this manager; null: own team only; undefined: the database does not have this yet */
+  teamWith?: string | null;
 }
 
 export interface MonthlyMetrics {

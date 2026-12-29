@@ -21,7 +21,7 @@ import { cn, inr } from '@/lib/format';
 import type { DictKey } from '@/i18n/dict';
 import type { Vehicle, VehicleCategory } from '@/types';
 
-const CAT_NAME: Record<VehicleCategory, string> = { car: 'Car', tractor: 'Tractor', pickup: 'Pickup', jcb: 'JCB', harvester: 'Harvester', matador: 'Matador' };
+const CAT_NAME: Record<VehicleCategory, string> = { car: 'Car', tractor: 'Tractor', pickup: 'Loading Vehicle', jcb: 'JCB', harvester: 'Harvester', matador: 'Matador' };
 
 /**
  * The business's own photos, one for each headline (public/images/home-hd). `name-m` is the crop for phones and tablets;
@@ -54,7 +54,7 @@ const RANGE: { img: string; to: string; en: [string, string]; hi: [string, strin
   { img: 'cars', to: '/inventory?category=car', en: ['Cars', 'Stylish & Reliable'], hi: ['कार', 'स्टाइलिश और भरोसेमंद'] },
   { img: 'four-wheelers', to: '/inventory?category=car&condition=new', en: ['4-Wheelers', 'Power & Comfort'], hi: ['फोर-व्हीलर', 'ताकत और आराम'] },
   { img: 'matador', to: '/inventory?category=matador', en: ['Matador', 'For Every Journey'], hi: ['मैटाडोर', 'हर सफर के लिए'] },
-  { img: 'pickup', to: '/inventory?category=pickup', en: ['Pickup', 'Work & Travel'], hi: ['पिकअप', 'काम और सफर'] },
+  { img: 'pickup', to: '/inventory?category=pickup', en: ['Loading Vehicle', 'Work & Travel'], hi: ['लोडिंग वाहन', 'काम और सफर'] },
   { img: 'jcb', to: '/inventory?category=jcb', en: ['JCB', 'Work Made Easy'], hi: ['जेसीबी', 'काम हुआ आसान'] },
   { img: 'tractor', to: '/inventory?category=tractor', en: ['Tractors', "Farmers' Pride"], hi: ['ट्रैक्टर', 'किसानों की शान'] },
   { img: 'harvester', to: '/inventory?category=harvester', en: ['Harvester', 'Greater Productivity'], hi: ['हार्वेस्टर', 'ज़्यादा पैदावार'] },

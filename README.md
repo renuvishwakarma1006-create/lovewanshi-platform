@@ -212,7 +212,7 @@ Owner → **Settings → WhatsApp Cloud API** (live site only) connects the busi
 2. In **Meta Business Settings → System users**, create a system user, give it the app and the WhatsApp account, and **generate a permanent token** with `whatsapp_business_messaging` and `whatsapp_business_management`. (The temporary token on API Setup expires after 24 hours.)
 3. In the website: paste the Phone number ID, paste the token, press **Save token**, then **Test connection**. Send a test message to your own number (the `hello_world` template works straight away).
 4. In **WhatsApp Manager → Message templates**, create and get approved the templates named in Settings → *Message templates* (suggested wording is shown beside each), or type the names of your own approved templates. Then switch **WhatsApp messaging** on and choose which automatic messages to send.
-5. Optional, for delivered/read ticks and customer replies: in **Meta → WhatsApp → Configuration**, paste the **Callback URL** and **Verify token** shown in Settings, press *Verify and save*, subscribe to **messages**, and save the **app secret** (App settings → Basic) in Settings so webhook calls are signature-checked.
+5. Optional, for delivered/read ticks and customer replies: in **Meta → WhatsApp → Configuration**, paste the **Callback URL** and **Verify token** shown in Settings, press *Verify and save*, subscribe to **messages**, and save the **app secret** (App settings → Basic) in Settings. Without the app secret every incoming call is refused, because nobody could tell it from a forged one.
 
 How it works:
 

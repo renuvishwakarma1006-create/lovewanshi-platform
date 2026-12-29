@@ -1,5 +1,6 @@
 // Staff sign-in limits (supabase/functions/staff-auth) with an invented staff list in memory. Nothing is sent anywhere.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
 import { stripTypeScriptTypes } from 'node:module';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -8,7 +9,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(join(ROOT, 'node_modules/.tmp-staff-'));
 let pass = 0, fail = 0;
 const ok = (name, cond, info = '') => { if (cond) pass++; else { fail++; console.log(`  FAIL ${name}${info ? ' → ' + info : ''}`); } };
-const rows = []; const STAFF = { 'MGR-901': 'manager', 'EMP-901': 'employee' }; const GOOD = 'right-password';
+const rows = []; const STAFF = { 'MGR-901': 'manager', 'EMP-901': 'employee' }; const GOOD = 'right-password'; let countFails = false;
 globalThis.mock = {
   from: (table) => {
     let list = table === 'staff_login_attempts' ? rows : Object.entries(STAFF).map(([staff_code, role]) => ({ id: staff_code, staff_code, role, is_active: true }));
@@ -18,7 +19,7 @@ globalThis.mock = {
       eq: (k, v) => { list = list.filter((r) => r[k] === v); return q; },
       gte: (k, v) => { list = list.filter((r) => r[k] >= v); return q; },
       maybeSingle: async () => ({ data: list[0] ?? null }),
-      then: (done) => done({ data: list, count: list.length, error: null }),
+      then: (done) => done(countFails ? { data: null, count: null, error: { message: 'x' } } : { data: list, count: list.length, error: null }),
     };
     return q;
   },
@@ -27,7 +28,7 @@ globalThis.mock = {
 };
 try {
   let handler;
-  globalThis.Deno = { env: { get: () => 'http://db.invalid' }, serve: (h) => { handler = h; } };
+  globalThis.Deno = { env: { get: (k) => (k === 'SITE_ORIGINS' ? undefined : 'http://db.invalid') }, serve: (h) => { handler = h; } };
   writeFileSync(join(dir, 'mock.mjs'), 'export const createClient = () => globalThis.mock;');
   writeFileSync(join(dir, 'fn.mjs'), stripTypeScriptTypes(readFileSync(join(ROOT, 'supabase/functions/staff-auth/index.ts'), 'utf8').replace("'npm:@supabase/supabase-js@2'", "'./mock.mjs'")));
   await import(pathToFileURL(join(dir, 'fn.mjs')).href);
@@ -55,10 +56,26 @@ try {
   for (let i = 0; i < 20; i++) await login(`EMP-${800 + i}`, 'wrong', NEW);
   ok('one address: 20 wrong attempts over all IDs, as before', await login('EMP-901', GOOD, NEW) === 429);
 
+  rows.length = 0;
+  const from = async (ip, claimed, origin, password = 'wrong', id = 'EMP-901') => (await handler(new Request('http://f.invalid/staff-auth/login', { method: 'POST', body: JSON.stringify({ staff_id: id, password }),
+    headers: { 'cf-connecting-ip': ip, 'x-forwarded-for': `${claimed}, ${ip}`, ...(origin ? { origin } : {}) } })));
+  for (let i = 0; i < 20; i++) await from('198.51.100.9', `203.0.113.${i}`, null, 'wrong', `EMP-${700 + i}`);
+  ok('an address made up by the visitor does not get around the limit', (await from('198.51.100.9', '203.0.113.99', null, GOOD)).status === 429 && new Set(rows.map((r) => r.ip_hash)).size === 1);
+  rows.length = 0;
+  let a = await from(HOME, HOME, 'https://www.lovewanshienterprises.com', GOOD);
+  ok('our website may sign people in', a.status === 200 && a.headers.get('access-control-allow-origin') === 'https://www.lovewanshienterprises.com' && a.headers.get('cache-control') === 'no-store');
+  a = await from(HOME, HOME, 'https://evil.example', GOOD);
+  ok('another website may not, and nothing is counted', a.status === 403 && a.headers.get('access-control-allow-origin') !== 'https://evil.example' && rows.length === 1);
+  a = await handler(new Request('http://f.invalid/staff-auth/login', { method: 'OPTIONS', headers: { origin: 'https://www.lovewanshienterprises.com' } }));
+  ok('the browser’s question before the sign-in is answered', a.status === 200 && /POST/.test(a.headers.get('access-control-allow-methods')) && /content-type/.test(a.headers.get('access-control-allow-headers')));
+  countFails = true; ok('when attempts cannot be counted, nobody signs in', (await from(HOME, HOME, null, GOOD)).status === 500); countFails = false;
+
   // two-step login: the owner-only functions want the code once the account has a phone set up
-  const load = async (name) => {
-    writeFileSync(join(dir, `${name}.mjs`), stripTypeScriptTypes(readFileSync(join(ROOT, `supabase/functions/${name}/index.ts`), 'utf8').replace("'npm:@supabase/supabase-js@2'", "'./mock.mjs'"), { mode: 'transform' }));
-    await import(pathToFileURL(join(dir, `${name}.mjs`)).href); return handler;
+  let copy = 0;
+  const load = async (name) => { // each copy takes the pretend database that is in place now
+    const f = `${name}-${++copy}.mjs`;
+    writeFileSync(join(dir, f), stripTypeScriptTypes(readFileSync(join(ROOT, `supabase/functions/${name}/index.ts`), 'utf8').replace("'npm:@supabase/supabase-js@2'", "'./mock.mjs'"), { mode: 'transform' }));
+    await import(pathToFileURL(join(dir, f)).href); return handler;
   };
   const token = (claims) => `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.x`;
   // answers every query with the owner's row, or with an empty list
@@ -72,6 +89,37 @@ try {
     factors = [{ status: 'unverified' }]; ok(`${name}: an unfinished set-up changes nothing`, await call(token({ aal: 'aal1' })) === 200);
     factors = [{ status: 'verified' }]; ok(`${name}: the password alone is refused`, await call(token({ aal: 'aal1' })) === refused && await call(token({})) === refused && await call('broken') === refused);
     ok(`${name}: works after the code`, await call(token({ aal: 'aal2' })) === 200);
+  }
+
+  // lost phone: every code of that person goes, the devices are logged out, and it is written down
+  {
+    const did = []; factors = undefined;
+    const table = (t) => { const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: t === 'employees' ? { id: 'e1' } : { id: 'u1', role: 'owner', is_active: true, full_name: 'Owner' } }), insert: async (r) => { did.push(`log ${r.action} ${r.target}`); return {}; } }; return q; };
+    globalThis.mock = { from: table, rpc: async (f, a) => { did.push(`${f} ${a.p_user}`); return {}; },
+      auth: { getUser: async (t) => ({ data: { user: t ? { id: 'o', factors } : null } }), admin: { mfa: { listFactors: async () => ({ data: { factors: [{ id: 'f1' }, { id: 'f2' }] }, error: null }), deleteFactor: async ({ id, userId }) => { did.push(`delete ${id} ${userId}`); return { error: null }; } } } } };
+    const fn = await load('staff-admin');
+    const call = async (code, headers = { authorization: 'Bearer x.e30.x' }) => (await fn(new Request('http://f.invalid/staff-admin/reset-two-step', { method: 'POST', headers, body: JSON.stringify({ code }) }))).status;
+    ok('staff-admin: lost phone', await call('EMP-901') === 200 && did.join() === 'delete f1 u1,delete f2 u1,staff_revoke_sessions u1,log switched off two-step login EMP-901', did.join());
+    did.length = 0; ok('not for the owner’s own ID, and not without signing in', await call('OWN-001') === 400 && await call('EMP-901', {}) === 401 && !did.length, did.join());
+    ok('staff-admin refuses other websites', await call('EMP-901', { authorization: 'Bearer x.e30.x', origin: 'https://evil.example' }) === 403 && !did.length);
+  }
+  // WhatsApp: only messages signed by Meta are saved
+  {
+    const saved = []; let secret = null;
+    const q = { select: () => q, eq: () => q, order: () => q, limit: () => q, maybeSingle: async () => ({ data: null }), insert: async (r) => { saved.push(r); return {}; }, update: () => q };
+    globalThis.mock = { from: () => q, rpc: async () => ({ data: { app_secret: secret, verify_token: 'token-901', hook_secret: 'hook-901' } }) };
+    const fn = await load('whatsapp');
+    const body = JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ from: '910000000901', type: 'text', id: 'm1', text: { body: 'ZZ TEST' } }] } }] }] });
+    const sign = (s) => `sha256=${createHmac('sha256', s).update(body).digest('hex')}`;
+    const send = async (sig) => (await fn(new Request('http://f.invalid/whatsapp/webhook', { method: 'POST', body, headers: sig ? { 'x-hub-signature-256': sig } : {} }))).status;
+    ok('whatsapp: without the App Secret nothing is accepted', await send() === 401 && await send(sign('')) === 401 && !saved.length);
+    secret = 's'.repeat(32);
+    ok('whatsapp: unsigned and wrongly signed messages are refused', await send() === 401 && await send(sign('other')) === 401 && !saved.length);
+    ok('whatsapp: a message signed by Meta is saved', await send(sign(secret)) === 200 && saved.length === 1 && saved[0].body === 'ZZ TEST');
+    const get = async (t) => { const r = await fn(new Request(`http://f.invalid/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=${t}&hub.challenge=42`)); return `${r.status} ${await r.text()}`; };
+    ok('whatsapp: the set-up question from Meta works', await get('token-901') === '200 42' && (await get('wrong')).startsWith('403'));
+    const hook = async (h) => (await fn(new Request('http://f.invalid/whatsapp/dispatch', { method: 'POST', body: '{}', headers: { 'x-lw-hook': h } }))).status;
+    ok('whatsapp: our own server calls need the hook secret', await hook('hook-901') === 200 && await hook('hook-902') === 403 && await hook('') === 403);
   }
 } finally { rmSync(dir, { recursive: true, force: true }); }
 console.log(`${pass} of ${pass + fail} staff sign-in checks passed.`);

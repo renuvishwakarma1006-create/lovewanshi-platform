@@ -269,7 +269,7 @@ export function WhatsAppSettings() {
           <CopyRow label="Verify token" value={s.verify_token} />
           <div className="rounded-2xl border border-line bg-cream/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-medium">Meta app secret <span className="font-normal text-ink-faint">(recommended)</span></p>
+              <p className="text-sm font-medium">Meta app secret <span className="font-normal text-ink-faint">(needed for replies and delivery ticks)</span></p>
               {s.app_secret_set ? <span className="flex items-center gap-1.5 text-xs text-emerald-700"><ShieldCheck size={14} />Saved — webhook signatures are checked</span> : <span className="text-xs text-ink-faint">Not saved</span>}
             </div>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">

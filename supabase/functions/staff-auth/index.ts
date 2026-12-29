@@ -12,8 +12,16 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const admin = createClient(URL_, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
 const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+/** Only our own website may call this from a browser. Calls without an Origin (servers) are checked by the function itself. */
+const ORIGINS = (Deno.env.get('SITE_ORIGINS') ?? 'https://www.lovewanshienterprises.com,https://lovewanshienterprises.com,https://lovewanshi-platform.vercel.app').split(',').map((o) => o.trim());
+const foreign = (req: Request) => { const o = req.headers.get('origin'); return !!o && !ORIGINS.includes(o); };
+const cors = (req: Request) => ({
+  'Access-Control-Allow-Origin': foreign(req) ? ORIGINS[0] : req.headers.get('origin') ?? ORIGINS[0], Vary: 'Origin',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS',
+});
+/** Adds the browser rules to an answer. */
+const withCors = (req: Request, r: Response) => { for (const [k, v] of Object.entries(cors(req))) r.headers.set(k, v); r.headers.set('Cache-Control', 'no-store'); return r; };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 const CODE_RE = /^(OWN|MGR|EMP)-\d{3}$/;
 const WRONG = 'Staff ID or password is incorrect.';
@@ -25,13 +33,15 @@ async function sha256(s: string) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 async function ipHash(req: Request) {
-  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('cf-connecting-ip') || 'unknown';
+  // the address the platform saw; x-forwarded-for can be filled in by the visitor, so it is only a fallback
+  const ip = req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
   return sha256(`lw-staff:${ip}`);
 }
 async function recent(col: 'staff_code' | 'ip_hash', val: string, kind: 'login' | 'forgot', minutes: number, okFilter: boolean | null) {
   let q = admin.from('staff_login_attempts').select('id', { count: 'exact', head: true }).eq(col, val).eq('kind', kind).gte('created_at', new Date(Date.now() - minutes * 60000).toISOString());
   if (okFilter !== null) q = q.eq('ok', okFilter);
-  const { count } = await q;
+  const { count, error } = await q;
+  if (error) throw new Error('attempts could not be counted'); // without the count nobody signs in, instead of everybody without a limit
   return count ?? 0;
 }
 /**
@@ -95,8 +105,9 @@ async function forgot(req: Request) {
   return json(generic);
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+async function handle(req: Request): Promise<Response> {
+  if (foreign(req)) return json({ error: 'forbidden' }, 403);
+  if (req.method === 'OPTIONS') return new Response('ok');
   if (req.method !== 'POST') return json({ error: 'not found' }, 404);
   const route = new URL(req.url).pathname.replace(/\/+$/, '').split('/').pop();
   try {
@@ -107,4 +118,5 @@ Deno.serve(async (req) => {
     console.error('staff-auth error', (e as Error).name);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
-});
+}
+Deno.serve(async (req) => withCors(req, await handle(req)));

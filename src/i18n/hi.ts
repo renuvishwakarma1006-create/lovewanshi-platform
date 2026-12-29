@@ -834,11 +834,15 @@ export const HI: Record<string, string> = {
   "Two-step login is switched off in Supabase. Turn on “App Authenticator (TOTP)” under Authentication → Multi-Factor.": "Supabase में दो-चरण लॉगिन बंद है। Authentication → Multi-Factor में “App Authenticator (TOTP)” चालू करें।",
   "A phone with this name is already set up. Choose another name.": "इस नाम का फ़ोन पहले से जुड़ा है। दूसरा नाम चुनें।",
   "Please log out, sign in again with the code, and then try once more.": "कृपया लॉग आउट करें, कोड के साथ फिर लॉगिन करें, और दोबारा कोशिश करें।",
+  "Are you still there?": "क्या आप अभी यहाँ हैं?",
+  "Stay logged in": "लॉगिन रहने दें",
+  "This page was not used for a while. To protect customer data you will be logged out in less than a minute.": "इस पेज का कुछ समय से उपयोग नहीं हुआ। ग्राहकों का डेटा सुरक्षित रखने के लिए एक मिनट से कम समय में आपको लॉग आउट कर दिया जाएगा।",
+  "You were logged out because the page was not used for a while": "कुछ समय से पेज का उपयोग नहीं हुआ, इसलिए आपको लॉग आउट किया गया",
   "Two-step login": "दो-चरण लॉगिन",
   "A code from your phone as well as your password": "पासवर्ड के साथ आपके फ़ोन का कोड भी",
   "On": "चालू",
   "Off": "बंद",
-  "Someone who learns your password still cannot open the owner’s dashboard without your phone.": "किसी को आपका पासवर्ड पता चल जाए, तब भी वह आपके फ़ोन के बिना मालिक का डैशबोर्ड नहीं खोल सकता।",
+  "Someone who learns your password still cannot open your dashboard without your phone.": "किसी को आपका पासवर्ड पता चल जाए, तब भी वह आपके फ़ोन के बिना आपका डैशबोर्ड नहीं खोल सकता।",
   "Set up": "सेट करें",
   "Set up two-step login": "दो-चरण लॉगिन सेट करें",
   "Add another phone": "एक और फ़ोन जोड़ें",
@@ -867,7 +871,7 @@ export const HI: Record<string, string> = {
   "Add a second phone you trust. If the first one is lost, you can still log in.": "भरोसे का दूसरा फ़ोन भी जोड़ें। पहला खो जाए तो भी आप लॉगिन कर सकेंगे।",
   "Remove this phone?": "यह फ़ोन हटाएँ?",
   "Keep it": "रहने दें",
-  "This is the only phone. Two-step login will be switched off, and the password alone will open the owner’s dashboard.": "यह अकेला फ़ोन है। दो-चरण लॉगिन बंद हो जाएगा, और केवल पासवर्ड से मालिक का डैशबोर्ड खुलेगा।",
+  "This is the only phone. Two-step login will be switched off, and the password alone will open your dashboard.": "यह अकेला फ़ोन है। दो-चरण लॉगिन बंद हो जाएगा, और केवल पासवर्ड से आपका डैशबोर्ड खुलेगा।",
   "Codes from this phone will no longer work. You may be asked for a code from your other phone.": "इस फ़ोन के कोड अब काम नहीं करेंगे। आपसे दूसरे फ़ोन का कोड माँगा जा सकता है।",
   "Every sale, what was received and what is still to be paid": "हर बिक्री, कितना मिला और कितना बाक़ी है",
   "Download list": "सूची डाउनलोड करें",
@@ -1540,6 +1544,7 @@ const ampm = (s: string) => s.replace(/(\d{1,2}):(\d{2}) ?(AM|PM|am|pm)/g, (_, h
 
 /** Text built at runtime ("Show 32 results", "12 Dec 2026", "5 days ago"…). */
 export const HI_PATTERNS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
+  [/^Wrong passwords for Staff ID ([A-Z]{3}-\d{3})$/, 'स्टाफ आईडी $1 के लिए ग़लत पासवर्ड'],
   [/^Remove photo (\d+)$/, 'फ़ोटो $1 हटाएँ'], [/^Vehicle photo (\d+)$/, 'वाहन की फ़ोटो $1'], [/^Photo (\d+)$/, 'फ़ोटो $1'], [/^Labour from (₹[\d,]+)$/, 'मज़दूरी $1 से'], [/^(.+) — labour$/, '$1 — मज़दूरी'], [/^(.+) — inspection$/, '$1 — जाँच'], [/^(.+) — usual parts \(estimate\)$/, '$1 — पार्ट्स (अनुमान)'],
   [/^(\d+) parts$/, '$1 पार्ट्स'], [/^(\d+) parts? found$/, '$1 पार्ट्स मिले'], [/^Quantity of (.+) for the estimate$/, 'अनुमान के लिए $1 की मात्रा'], [/^(New|Used) (.+?) (tractor|car|pickup|jcb|harvester|matador)(?: \((\d{4})\))?(?: – photo (\d+) of (\d+))?$/, (m) => `${m[1] === 'New' ? 'नया' : 'पुराना'} ${m[2]} ${({ tractor: 'ट्रैक्टर', car: 'कार', pickup: 'पिकअप', jcb: 'जेसीबी', harvester: 'हार्वेस्टर', matador: 'मेटाडोर' } as Record<string, string>)[m[3]]}${m[4] ? ` (${m[4]})` : ''}${m[5] ? ` – फ़ोटो ${m[5]}/${m[6]}` : ''}`],
   [/^Preferred partner: (.+)$/, 'पसंद का पार्टनर: $1'], [/^Up to (\d+) months$/, '$1 महीने तक'], [/^Vehicle loan information: (.+)\.$/, 'वाहन लोन की जानकारी: $1।'], [/^Slide (\d+)$/, 'स्लाइड $1'],

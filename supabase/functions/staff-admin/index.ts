@@ -15,8 +15,16 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+/** Only our own website may call this from a browser. Calls without an Origin (servers) are checked by the function itself. */
+const ORIGINS = (Deno.env.get('SITE_ORIGINS') ?? 'https://www.lovewanshienterprises.com,https://lovewanshienterprises.com,https://lovewanshi-platform.vercel.app').split(',').map((o) => o.trim());
+const foreign = (req: Request) => { const o = req.headers.get('origin'); return !!o && !ORIGINS.includes(o); };
+const cors = (req: Request) => ({
+  'Access-Control-Allow-Origin': foreign(req) ? ORIGINS[0] : req.headers.get('origin') ?? ORIGINS[0], Vary: 'Origin',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS',
+});
+/** Adds the browser rules to an answer. */
+const withCors = (req: Request, r: Response) => { for (const [k, v] of Object.entries(cors(req))) r.headers.set(k, v); r.headers.set('Cache-Control', 'no-store'); return r; };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 class Fail extends Error { constructor(msg: string, public status = 400) { super(msg); } }
 
 const STAFF_DOMAIN = 'staff.lovewanshi.internal';
@@ -222,8 +230,9 @@ async function addSlot(actor: string, b: Record<string, unknown>) {
   return { ok: true, code };
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+async function handle(req: Request): Promise<Response> {
+  if (foreign(req)) return json({ error: 'forbidden' }, 403);
+  if (req.method === 'OPTIONS') return new Response('ok');
   if (req.method !== 'POST') return json({ error: 'not found' }, 404);
   const route = new URL(req.url).pathname.replace(/\/+$/, '').split('/').pop();
   try {
@@ -246,4 +255,5 @@ Deno.serve(async (req) => {
     console.error('staff-admin error', (e as Error).name);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
-});
+}
+Deno.serve(async (req) => withCors(req, await handle(req)));

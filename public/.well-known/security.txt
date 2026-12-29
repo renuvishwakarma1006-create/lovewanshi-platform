@@ -1,0 +1,5 @@
+# Found a security problem on this website? Please tell us.
+Contact: https://www.lovewanshienterprises.com/contact
+Expires: 2027-12-28T00:00:00.000Z
+Preferred-Languages: en, hi
+Canonical: https://www.lovewanshienterprises.com/.well-known/security.txt

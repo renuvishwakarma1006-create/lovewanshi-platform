@@ -15,12 +15,23 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-};
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+/** Only our own website may call this from a browser. Calls without an Origin (servers) are checked by the function itself. */
+const ORIGINS = (Deno.env.get('SITE_ORIGINS') ?? 'https://www.lovewanshienterprises.com,https://lovewanshienterprises.com,https://lovewanshi-platform.vercel.app').split(',').map((o) => o.trim());
+const foreign = (req: Request) => { const o = req.headers.get('origin'); return !!o && !ORIGINS.includes(o); };
+const cors = (req: Request) => ({
+  'Access-Control-Allow-Origin': foreign(req) ? ORIGINS[0] : req.headers.get('origin') ?? ORIGINS[0], Vary: 'Origin',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+});
+/** Adds the browser rules to an answer. */
+const withCors = (req: Request, r: Response) => { for (const [k, v] of Object.entries(cors(req))) r.headers.set(k, v); r.headers.set('Cache-Control', 'no-store'); return r; };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+/** Compares two secrets in the same time, however many characters are right. */
+function sameSecret(a: string | null | undefined, b: string | null | undefined) {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 
 type Cfg = {
   enabled: boolean; phone_number_id: string | null; owner_alert_phone: string | null; language: string; api_version: string;
@@ -96,7 +107,7 @@ const TABLE: Record<string, { table: string; label: string }> = {
 
 async function handleNotify(req: Request) {
   const cfg = await config();
-  if (!cfg.hook_secret || req.headers.get('x-lw-hook') !== cfg.hook_secret) return json({ error: 'forbidden' }, 403);
+  if (!sameSecret(req.headers.get('x-lw-hook'), cfg.hook_secret)) return json({ error: 'forbidden' }, 403);
   if (!cfg.enabled) return json({ skipped: 'disabled' });
   const { event, op, id } = await req.json();
   const meta = TABLE[event];
@@ -131,21 +142,19 @@ async function verifySignature(raw: string, header: string | null, secret: strin
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw)));
   const hex = [...sig].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const got = header.slice(7);
-  if (got.length !== hex.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ got.charCodeAt(i);
-  return diff === 0;
+  return sameSecret(header.slice(7), hex);
 }
 
 async function handleWebhook(req: Request, url: URL) {
   const cfg = await config();
   if (req.method === 'GET') {
-    const ok = url.searchParams.get('hub.mode') === 'subscribe' && url.searchParams.get('hub.verify_token') === cfg.verify_token;
+    const ok = url.searchParams.get('hub.mode') === 'subscribe' && sameSecret(url.searchParams.get('hub.verify_token'), cfg.verify_token);
     return ok ? new Response(url.searchParams.get('hub.challenge') ?? '', { status: 200 }) : new Response('forbidden', { status: 403 });
   }
+  // only messages signed by Meta are accepted; without the App Secret nothing can be checked, so nothing is accepted
+  if (!cfg.app_secret) return new Response('not set up', { status: 401 });
   const raw = await req.text();
-  if (cfg.app_secret && !(await verifySignature(raw, req.headers.get('x-hub-signature-256'), cfg.app_secret))) return new Response('bad signature', { status: 401 });
+  if (!(await verifySignature(raw, req.headers.get('x-hub-signature-256'), cfg.app_secret))) return new Response('bad signature', { status: 401 });
   const body = JSON.parse(raw || '{}');
   for (const entry of body.entry ?? []) for (const change of entry.changes ?? []) {
     const v = change.value ?? {};
@@ -179,8 +188,8 @@ async function callerRole(req: Request): Promise<string | null> {
   if (!jwt) return null;
   const { data } = await admin.auth.getUser(jwt);
   if (!data.user || !secondStepOk(data.user, jwt)) return null;
-  const { data: p } = await admin.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
-  return p?.role ?? null;
+  const { data: p } = await admin.from('profiles').select('role, is_active').eq('id', data.user.id).maybeSingle();
+  return p?.is_active ? p.role : null;
 }
 
 async function handleCheck(req: Request) {
@@ -234,7 +243,7 @@ async function handleSend(req: Request) {
 /** Called only by the automation Edge Function (n8n workflows), signed with the same hook secret as /notify. */
 async function handleDispatch(req: Request) {
   const cfg = await config();
-  if (!cfg.hook_secret || req.headers.get('x-lw-hook') !== cfg.hook_secret) return json({ error: 'forbidden' }, 403);
+  if (!sameSecret(req.headers.get('x-lw-hook'), cfg.hook_secret)) return json({ error: 'forbidden' }, 403);
   if (!cfg.enabled) return json({ ok: false, skipped: 'WhatsApp messaging is switched off in Settings' });
   const { to, template, params, event, related_id, related_type, customer_id } = await req.json().catch(() => ({}));
   if (!template || !event) return json({ ok: false, error: 'template and event are required' }, 400);
@@ -244,8 +253,9 @@ async function handleDispatch(req: Request) {
   return json(res);
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+async function handle(req: Request): Promise<Response> {
+  if (foreign(req)) return json({ error: 'forbidden' }, 403);
+  if (req.method === 'OPTIONS') return new Response('ok');
   const url = new URL(req.url);
   const route = url.pathname.replace(/\/+$/, '').split('/').pop();
   try {
@@ -260,4 +270,5 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
-});
+}
+Deno.serve(async (req) => withCors(req, await handle(req)));

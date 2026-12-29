@@ -1,6 +1,6 @@
 # Proposal: store gold-loan enquiry consent
 
-**Status:** proposal only. **Nothing has been applied.** This needs the owner's approval before the migration runs.
+**Status:** done on 29 December 2026, with the newer files named below. The SQL in this document was not used.
 
 **Update, 27 December 2026:** the current version is in `supabase/proposed/20261227000025_gold_loan_consent.sql` and `…26…`, explained in [SECURITY_FIX_IMPLEMENTATION_PLAN.md](SECURITY_FIX_IMPLEMENTATION_PLAN.md) section 10. It replaces the SQL below.
 

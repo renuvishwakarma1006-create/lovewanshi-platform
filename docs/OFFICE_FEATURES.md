@@ -51,7 +51,7 @@ How: page code is fetched shortly before it is needed (never on data saver or 2G
 
 ## 5. Tests
 
-`tests/db/office.test.mjs` runs 103 checks (with section 6) on two databases: as live today plus the new file, and with every proposed file.
+`tests/db/office.test.mjs` runs 103 checks (with section 6) on two databases: as it was before the customer ownership change, and with every file, as it is live now.
 
 ## 6. Sales by the whole team
 

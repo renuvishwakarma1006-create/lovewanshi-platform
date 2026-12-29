@@ -23,7 +23,9 @@ Migration files are in `supabase/proposed/` and rollbacks in `supabase/proposed/
 
 ## 2. Order of release
 
-**Status, 29 December 2026:** step 1 is done (private copy taken and checked; the Supabase Pro plan is active). From step 5, `…21`, `…23`, `…24`, `…27` and the updated `staff-auth` function are live. Next: step 3 with the office lookup by mobile number, then `…20` with the `whatsapp` function, `…22`, `…25`, `…26`.
+**Status, 29 December 2026:** steps 1 and 3 to 6 are done; step 2 was not needed. `…26` was applied without waiting for a first gold-loan enquiry: there was none, and the live website was seen to send the consent in the form the database asks for. Steps 7 and 8 are open: the bot check and the connection limit only count for now ("monitor").
+
+**Open point after `…20`:** a customer who signs up with a number the office already has starts with a new, empty record. The owner joins the two with `customer_link_candidates()` and `confirm_customer_link()`. The dashboard has no page for this yet. On 29 December 2026 no account was waiting for it.
 
 | Step | What | Who |
 |---|---|---|

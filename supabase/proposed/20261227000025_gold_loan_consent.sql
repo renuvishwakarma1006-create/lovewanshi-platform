@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Review: docs/DATABASE_MIGRATION_REVIEW.md
+-- APPLIED to the live database on 29 December 2026. Review: docs/DATABASE_MIGRATION_REVIEW.md
 -- Step 1 of 2. Apply after 20261227000022_public_form_protection.sql.
 --
 -- Stores the contact consent of a gold-loan enquiry: consent, the sentence shown, the server

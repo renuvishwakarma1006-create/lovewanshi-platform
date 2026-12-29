@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Review: docs/DATABASE_MIGRATION_REVIEW.md
+-- APPLIED to the live database on 29 December 2026. Review: docs/DATABASE_MIGRATION_REVIEW.md
 -- Step 2 of 2. Apply only when the website that sends the consent is live.
 --
 -- Removes the older version of the gold-loan function, which does not know about consent.

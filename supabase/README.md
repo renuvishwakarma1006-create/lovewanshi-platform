@@ -24,16 +24,17 @@ Only the owner can change a user's role or account link. A database trigger enfo
 Visitors don't write to tables directly. The forms call these functions, which:
 
 - check the input
-- find the customer by mobile number, or create a new one assigned to the least-busy active employee at that location
+- stop repeats and unusually many requests (`private.form_gate`)
+- find the customer, or create a new one assigned to the least-busy active employee at that location. A signed-in customer uses the record of their own account; a visitor uses the office record with that mobile number
 - notify the owner, the employee and the manager
 - write the activity log
 
 The functions:
 
 - `submit_enquiry(p_name, p_phone, p_type, p_message, p_vehicle_id?, p_location?, p_budget?)` → `'ENQ-…'`
-- `submit_finance_application(p_name, p_phone, p_vehicle_category, p_vehicle_name, p_vehicle_price, p_loan_amount, p_bank_id, p_employment, p_location?, p_info?)` → `'FIN-…'`
+- `submit_finance_enquiry(p)` → the enquiry reference
 - `submit_service_request(p_name, p_phone, p_vehicle_type, p_brand, p_model, p_requirement, p_preferred_date, p_location?, p_notes?)` → `'SRV-…'`
-- `submit_gold_lead(p_name, p_phone, p_gold_grams, p_loan_amount, p_bank_id, p_location?)` → `'GLD-…'`
+- `submit_gold_lead(p_name, p_phone, p_gold_grams, p_loan_amount, p_bank_id, p_location, p_consent, p_consent_text, p_privacy_version)` → `'GLD-…'`
 - `submit_review(p_name, p_location, p_rating, p_text, p_topic?)` → review id (saved as pending)
 
 Signed-in staff use one more function: `update_finance_status(p_application_id, p_status, p_note?)`. Only the owner or the assigned bank can call it. Each status change adds a history row and notifies the customer.

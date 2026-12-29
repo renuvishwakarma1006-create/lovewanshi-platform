@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Review: docs/DATABASE_MIGRATION_REVIEW.md
+-- APPLIED to the live database on 29 December 2026. Review: docs/DATABASE_MIGRATION_REVIEW.md
 -- Apply after 20261227000020_customer_ownership.sql.
 --
 -- Protection for the public forms.

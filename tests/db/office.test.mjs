@@ -1,6 +1,6 @@
 // Customer details, customers changing their own requests, moving clients (30), and sales recorded by the team (31).
-// Runs on a throwaway LOCAL PostgreSQL server, twice: on the database as it is live today, and with every
-// other proposed change applied too. Same rules as security.test.mjs:
+// Runs on a throwaway LOCAL PostgreSQL server, twice: on the database as it was before the customer
+// ownership and form protection files (20, 22, 25, 26), and with every file, as it is live since 29 December 2026. Same rules as security.test.mjs:
 //
 //   PGHOST=/var/run/postgresql PGUSER=postgres node tests/db/office.test.mjs
 import { execFile, execFileSync } from 'node:child_process';
@@ -15,10 +15,10 @@ if (!(host.startsWith('/') || ['localhost', '127.0.0.1', '::1'].includes(host)) 
   console.error('These tests create and drop databases, so they run only on a local server.'); process.exit(2);
 }
 const base = ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1'];
-/** proposed files that are already live: this change must work without the others */
+/** the order of release: FIRST, then the rest of LIVE, then the customer ownership and form protection files */
 const FIRST = /_(owner_two_step|sales_list|customer_details|sales_by_staff)\.sql$/;
 const LIVE = /_(owner_two_step|sales_list|customer_details|sales_by_staff|notification_security|rc_amount_validation|rls_auto_enable_execute|smaller_rules)\.sql$/;
-const group = (f) => (FIRST.test(f) ? 0 : LIVE.test(f) ? 1 : 2); // the order of release
+const group = (f) => (FIRST.test(f) ? 0 : LIVE.test(f) ? 1 : 2);
 
 async function run(DB, label, only) {
 const sync = (db, args) => execFileSync('psql', [...base, '-d', db, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
@@ -217,5 +217,5 @@ sync('postgres', ['-c', `drop database if exists ${DB}`]);
 console.log(`${label}: ${pass} of ${pass + failed.length} checks passed.`);
 return failed.length;
 }
-const bad = (await Promise.all([run('lw_office_test_live', 'as live today', LIVE), run('lw_office_test_all', 'with every proposed change', null)])).reduce((a, b) => a + b, 0);
+const bad = (await Promise.all([run('lw_office_test_live', 'before the ownership change', LIVE), run('lw_office_test_all', 'as live today, with every file', null)])).reduce((a, b) => a + b, 0);
 if (bad) process.exit(1);

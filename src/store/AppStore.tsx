@@ -14,6 +14,7 @@ import { fmtDate, now } from '@/lib/date';
 import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
 import { cancelSale, fetchSales, saveSale, type Sale, type SaleInput } from '@/services/sales';
 import { secondStepMissing } from '@/lib/mfa';
+import { tooLongUnused } from '@/lib/idle';
 import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile, type Profile, type RequestKind } from '@/services/live';
 import { forgetLists } from '@/lib/useAsync';
 import { detailRow, type CustomerFields } from '@/lib/customer';
@@ -587,7 +588,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         const [{ data }, mine, scoped] = await Promise.all([supabase.auth.getUser(), known ? fetchProfile(known).then((p) => { early = salesFor(p); return p; }) : null, known ? fetchScoped() : null]);
         const codeNeeded = !!data.user && await secondStepMissing(data.user);
         const same = !!data.user && data.user.id === known;
-        const profile = !data.user || codeNeeded ? null : same ? mine : await fetchProfile();
+        let profile = !data.user || codeNeeded ? null : same ? mine : await fetchProfile();
+        // a dashboard that nobody used for too long is closed before anything of it is shown
+        const token = profile && profile.role !== 'customer' ? (await supabase.auth.getSession()).data.session?.access_token : undefined;
+        if (token && tooLongUnused(token)) { await supabase.auth.signOut({ scope: 'local' }); profile = null; }
         if (profile?.id !== shownTo.current) { forgetLists(); shownTo.current = profile?.id; }
         if (!profile) {
           setState((s) => ({ ...s, codeNeeded, sales: null, session: null, customers: [], managers: [], employees: [], enquiries: [], followUps: [], interactions: [], financeApps: [], financeLeads: [], serviceRequests: [], goldLeads: [], notifications: [], activity: [], dailyActivity: [], business: [] }));

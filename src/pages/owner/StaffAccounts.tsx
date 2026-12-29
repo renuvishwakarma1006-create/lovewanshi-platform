@@ -19,25 +19,13 @@ import { LOCATIONS } from '@/data/catalog';
 import { api } from '@/services/live';
 import type { Employee } from '@/types';
 import { FormError, PasswordInput } from '@/pages/auth/live/authKit';
-import { SUPABASE_KEY, SUPABASE_URL, supabase } from '@/lib/supabase';
+import { staffAdmin } from '@/services/staffAdmin';
 
 interface StaffRow {
   code: string; kind: 'owner' | 'manager' | 'employee'; name: string | null; phone: string | null; status?: string;
   has_account: boolean; active?: boolean; recovery_email?: string | null; last_sign_in_at?: string | null;
 }
 type Dialog = { mode: 'activate' | 'password' | 'edit'; row: StaffRow } | null;
-
-async function staffAdmin<T = { ok: boolean }>(route: string, body: Record<string, unknown> = {}): Promise<T> {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-  if (!token) throw new Error('Please sign in again.');
-  const r = await fetch(`${SUPABASE_URL}/functions/v1/staff-admin/${route}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, body: JSON.stringify(body),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((j as { error?: string }).error ?? 'Something went wrong. Please try again.');
-  return j as T;
-}
 
 const PW_RULE = 'At least 10 characters, with letters and at least one number.';
 const pwProblem = (p: string, c: string) => (p.length < 10 ? 'Use at least 10 characters.' : !/[A-Za-z]/.test(p) || !/\d/.test(p) ? 'Use letters and at least one number.' : p.length > 72 ? 'Use at most 72 characters.' : p !== c ? 'The passwords do not match.' : '');

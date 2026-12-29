@@ -54,8 +54,18 @@ export function friendlyAuthError(raw: unknown): string {
 /* Where to go after signing in                                        */
 /* ------------------------------------------------------------------ */
 const NEXT_KEY = 'lw.auth.next';
-/** Only internal paths are accepted, so a crafted link can't send people elsewhere. */
-export const safePath = (p?: string | null) => (p && p.startsWith('/') && !p.startsWith('//') && !p.startsWith('/login') && !p.startsWith('/staff-login') && !p.startsWith('/signup') && !p.startsWith('/auth') ? p : null);
+/**
+ * Only pages of this website are accepted, so a crafted link can't send people elsewhere. The browser itself reads the
+ * address, because a backslash or a hidden tab in it can also lead to another website.
+ */
+export function safePath(p?: string | null): string | null {
+  if (!p?.startsWith('/')) return null;
+  try {
+    const u = new URL(p, window.location.origin);
+    if (u.origin !== window.location.origin || u.pathname.startsWith('//') || /^\/(login|staff-login|signup|auth)/.test(u.pathname)) return null;
+    return u.pathname + u.search + u.hash;
+  } catch { return null; }
+}
 export function rememberNext(p?: string | null) { const s = safePath(p); try { if (s) sessionStorage.setItem(NEXT_KEY, s); } catch { /* ignore */ } }
 export function takeNext(): string | null { try { const v = sessionStorage.getItem(NEXT_KEY); sessionStorage.removeItem(NEXT_KEY); return safePath(v); } catch { return null; } }
 export function peekNext(): string | null { try { return safePath(sessionStorage.getItem(NEXT_KEY)); } catch { return null; } }

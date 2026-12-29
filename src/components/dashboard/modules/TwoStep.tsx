@@ -1,5 +1,6 @@
-/** Owner → Settings: switch two-step login on, add a second phone, or remove one. */
+/** Switch two-step login on, add a second phone, or remove one (owner: Settings and Security; managers and employees: My profile). */
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Copy, Loader2, Plus, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, Field, InfoNote, Input, Modal } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
@@ -10,7 +11,7 @@ const spin = <Loader2 size={15} className="animate-spin" />;
 
 function AddPhone({ first, taken, onClose, onDone }: { first: boolean; taken: string[]; onClose: () => void; onDone: () => void }) {
   const { toast } = useStore();
-  const [name, setName] = useState(['Owner phone', 'Second phone', 'Third phone'].find((n) => !taken.includes(n)) ?? '');
+  const [name, setName] = useState(['My phone', 'Second phone', 'Third phone'].find((n) => !taken.includes(n)) ?? '');
   const [setup, setSetup] = useState<{ id: string; qr: string; secret: string } | null>(null);
   const [code, setCode] = useState('');
   const [err, setErr] = useState('');
@@ -52,7 +53,7 @@ function AddPhone({ first, taken, onClose, onDone }: { first: boolean; taken: st
 }
 
 export function TwoStepCard() {
-  const { toast, reload } = useStore();
+  const { state, toast, reload } = useStore();
   const [phones, setPhones] = useState<CodePhone[] | null>(null);
   const [err, setErr] = useState('');
   const [adding, setAdding] = useState(false);
@@ -70,7 +71,7 @@ export function TwoStepCard() {
     <Card title="Two-step login" subtitle="A code from your phone as well as your password" action={phones && (on ? <Badge tone="green">On</Badge> : <Badge tone="gray">Off</Badge>)}>
       {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
       {!phones && !err && <p className="text-sm text-ink-faint">Loading…</p>}
-      {phones && !on && <div className="space-y-4"><p className="text-sm text-ink-soft">Someone who learns your password still cannot open the owner’s dashboard without your phone.</p>
+      {phones && !on && <div className="space-y-4"><p className="text-sm text-ink-soft">Someone who learns your password still cannot open your dashboard without your phone.</p>
         <Button variant="gold" icon={<ShieldCheck size={15} />} onClick={() => setAdding(true)}>Set up</Button></div>}
       {on && <>
         <ul>{phones!.map((p) => (
@@ -78,13 +79,35 @@ export function TwoStepCard() {
             <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium" data-no-translate>{p.name}</span><span className="block text-xs text-ink-faint">Added {fmtDate(p.addedAt)}</span></span>
             <button type="button" aria-label={`Remove ${p.name}`} className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-faint hover:bg-red-50 hover:text-red-600" onClick={() => setRemoving(p)}><Trash2 size={15} /></button></li>))}</ul>
         {phones!.length === 1 && <InfoNote className="mt-3">Add a second phone you trust. If the first one is lost, you can still log in.</InfoNote>}
+        {state.session?.role !== 'owner' && <p className="mt-3 text-sm text-ink-soft">If you lose the phone, the owner can switch this off for you.</p>}
         <Button className="mt-4" variant="outline" icon={<Plus size={15} />} onClick={() => setAdding(true)}>Add another phone</Button>
       </>}
       {adding && <AddPhone first={!on} taken={(phones ?? []).map((p) => p.name)} onClose={() => { setAdding(false); void load(); }} onDone={() => { setAdding(false); void load(); }} />}
       {removing && <Modal open onClose={() => setRemoving(null)} title="Remove this phone?" subtitle={removing.name}
         footer={<><Button variant="outline" onClick={() => setRemoving(null)}>Keep it</Button><Button variant="danger" disabled={busy} icon={busy ? spin : undefined} onClick={() => void remove()}>Remove</Button></>}>
-        <p className="text-sm text-ink-soft">{phones!.length === 1 ? 'This is the only phone. Two-step login will be switched off, and the password alone will open the owner’s dashboard.' : 'Codes from this phone will no longer work. You may be asked for a code from your other phone.'}</p>
+        <p className="text-sm text-ink-soft">{phones!.length === 1 ? 'This is the only phone. Two-step login will be switched off, and the password alone will open your dashboard.' : 'Codes from this phone will no longer work. You may be asked for a code from your other phone.'}</p>
       </Modal>}
     </Card>
+  );
+}
+
+/** Owner → Overview: until two-step login is on. "Later" hides it on this device for a week. */
+const LATER = 'lw.twostep.later';
+export function TwoStepReminder() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let later = 0; try { later = Number(localStorage.getItem(LATER)) || 0; } catch { /* storage blocked */ }
+    if (Date.now() < later) return;
+    let on = true; void listPhones().then((p) => { if (on) setShow(!p.length); }).catch(() => undefined);
+    return () => { on = false; };
+  }, []);
+  if (!show) return null;
+  const hide = () => { try { localStorage.setItem(LATER, String(Date.now() + 7 * 864e5)); } catch { /* storage blocked */ } setShow(false); };
+  return (
+    <div className="mb-5 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 sm:flex-row sm:items-center">
+      <ShieldCheck size={20} className="hidden shrink-0 text-amber-800 sm:block" />
+      <p className="min-w-0 flex-1 text-sm text-ink"><b className="block">Protect your account with your phone</b><span className="text-ink-soft">Only a password protects your account today. Two-step login takes 2 minutes to set up.</span></p>
+      <div className="flex gap-2"><Link to="/app/owner/security" className="btn btn-sm btn-navy max-sm:flex-1">Set up now</Link><Button size="sm" variant="outline" onClick={hide}>Later</Button></div>
+    </div>
   );
 }

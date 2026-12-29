@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { Avatar, Button, Card, EmptyState, StatCard, StatStrip, StatusBadge } from '@/components/ui';
 import { BarChart, DonutChart, HBarChart, LineChart, SERIES } from '@/components/charts';
 import { teamSeries } from '@/components/dashboard/modules/Performance';
+import { TwoStepReminder } from '@/components/dashboard/modules/TwoStep';
 import { TodayCallout, isOverdue } from '@/components/dashboard/modules/FollowUps';
 import { MonthlySalesModal } from '@/components/dashboard/modules/Sales';
 import { CAT_LABEL, SOURCE_LABEL, countBy, enquiriesByMonth } from '@/lib/analytics';
@@ -38,6 +39,7 @@ export default function OwnerOverview() {
       <PageHeader title={t('dash.overview')} sub={`Business overview for ${now().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} — all branches`}
         actions={<><Link to="/app/owner/reports" className="btn btn-md btn-outline">Full reports</Link><Link to="/app/owner/enquiries" className="btn btn-md btn-navy">View enquiries</Link></>} />
 
+      <TwoStepReminder />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Total enquiries" value={E.length} icon={<ClipboardList size={17} />} delta={pct(cur.total - prev.total, prev.total)} hint="all time" onClick={() => nav('/app/owner/enquiries')} />
         <StatCard label="New enquiries" value={E.filter((e) => e.status === 'new').length} icon={<Inbox size={17} />} tone="blue" hint="awaiting first contact" onClick={() => nav('/app/owner/enquiries')} />

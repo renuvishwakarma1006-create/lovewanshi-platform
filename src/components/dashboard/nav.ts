@@ -14,7 +14,7 @@ const owner: NavItem[] = [
   { to: 'service', k: 'dash.service', icon: Wrench }, { to: 'gold', k: 'dash.gold', icon: Coins }, { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall },
   { to: 'reviews', k: 'dash.reviews', icon: Star, badge: 'pendingReviews' }, { to: 'reports', k: 'dash.reports', icon: BarChart3 }, { to: 'downloads', k: 'dash.downloads', icon: FileSpreadsheet },
   { to: 'activity', k: 'dash.activity', icon: Activity }, { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' },
-  { to: 'staff', k: 'dash.staffAccounts', icon: ShieldCheck }, { to: 'automation', k: 'dash.automation', icon: Workflow }, { to: 'settings', k: 'dash.settings', icon: Settings },
+  { to: 'staff', k: 'dash.staffAccounts', icon: UserCog }, { to: 'security', k: 'dash.security', icon: ShieldCheck }, { to: 'automation', k: 'dash.automation', icon: Workflow }, { to: 'settings', k: 'dash.settings', icon: Settings }, { to: 'profile', k: 'dash.profile', icon: User },
 ];
 const manager: NavItem[] = [
   { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'cases', k: 'dash.cases', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'customers', k: 'dash.customers', icon: Users }, { to: 'sales', k: 'dash.sales', icon: IndianRupee }, { to: 'team', k: 'dash.team', icon: UserCog },

@@ -285,7 +285,7 @@ export function RcAccountPage({ role }: { role: RcRole }) {
       )}
 
       <Card className="mt-5" title="Transaction history" subtitle="Newest first · nothing is ever deleted">
-        <LedgerTable ledger={ledger} canReverse={acc.can_verify && !closed} onReverse={(e) => setForm({ kind: 'reversal', parent: e })} />
+        <LedgerTable ledger={ledger} canReverse={acc.can_verify && !closed} canReverseLimit={acc.can_manage_limits} onReverse={(e) => setForm({ kind: 'reversal', parent: e })} />
       </Card>
 
       <Card className="mt-5" title="Statement" subtitle="Opening and closing balances with every entry in the period">
@@ -302,7 +302,8 @@ export function RcAccountPage({ role }: { role: RcRole }) {
   );
 }
 
-function LedgerTable({ ledger, canReverse, onReverse }: { ledger: RcEntry[]; canReverse: boolean; onReverse: (e: RcEntry) => void }) {
+/** canReverseLimit: a change of the sanctioned limit is taken back only by those who may change it (the database checks it too). */
+function LedgerTable({ ledger, canReverse, canReverseLimit, onReverse }: { ledger: RcEntry[]; canReverse: boolean; canReverseLimit: boolean; onReverse: (e: RcEntry) => void }) {
   const [open, setOpen] = useState('');
   if (!ledger.length) return <p className="py-8 text-center text-sm text-ink-faint">No transactions yet.</p>;
   const byId = new Map(ledger.map((e) => [e.id, e]));
@@ -313,7 +314,7 @@ function LedgerTable({ ledger, canReverse, onReverse }: { ledger: RcEntry[]; can
         <tbody>{ledger.map((e) => {
           const st = entryState(e, ledger);
           const parent = e.parent_id ? byId.get(e.parent_id) : undefined;
-          const reversible = canReverse && e.kind !== 'reversal' && !st.reversedBy && !(e.kind === 'pending_recovery' && st.confirmedBy);
+          const reversible = canReverse && (canReverseLimit || !/limit/.test(e.kind)) && e.kind !== 'reversal' && !st.reversedBy && !(e.kind === 'pending_recovery' && st.confirmedBy);
           return (
             <tr key={e.id} className={cn(st.reversedBy && 'opacity-60')}>
               <td className="font-mono text-xs" data-no-translate>{e.txn_no}</td>
@@ -601,8 +602,9 @@ function printStatements(accounts: RcAccount[], ledger: RcEntry[], from: string,
     table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e5e7eb;padding:5px 6px;text-align:left;vertical-align:top}th{background:#f3f4f6;font-size:11px}.r{text-align:right;white-space:nowrap}small{color:#6b7280}
     section{page-break-inside:auto}footer{margin-top:24px;color:#9ca3af;font-size:10px}@media print{body{margin:12mm}}</style></head><body>
     <h1>LOVEWANSHI ENTERPRISES AND AUTO DEALER — RC Limit Statement</h1><p class="m">Generated ${esc(fmtDateTime(new Date().toISOString()))}</p>${sections}
-    <footer>Figures from the LOVEWANSHI RC ledger. Pending recoveries are not included in the available limit until verified.</footer><script>window.onload=function(){setTimeout(function(){window.print()},300)}</script></body></html>`);
+    <footer>Figures from the LOVEWANSHI RC ledger. Pending recoveries are not included in the available limit until verified.</footer></body></html>`);
   w.document.close();
+  setTimeout(() => { if (!w.closed) { w.focus(); w.print(); } }, 300); // from here: the security rules allow no script inside the new page
 }
 
 function ReportsPanel({ accounts, ledger }: { accounts: RcAccount[]; ledger: RcEntry[] }) {

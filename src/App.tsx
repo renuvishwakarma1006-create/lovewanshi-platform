@@ -8,6 +8,7 @@ import { trackPageView } from '@/lib/track';
 import { warmUp } from '@/lib/prefetch';
 import { ReviewInvite } from '@/components/shared/ReviewInvite';
 import { Toaster } from '@/components/ui';
+import { IdleGuard } from '@/components/IdleGuard';
 import type { Role } from '@/types';
 import { initialAuthUrl, supabase } from '@/lib/supabase';
 import Home from '@/pages/site/Home';
@@ -40,6 +41,8 @@ const auth = () => import('@/pages/auth/AuthPages');
 const Login = lazy(() => auth().then((m) => ({ default: m.Login })));
 const Signup = lazy(() => auth().then((m) => ({ default: m.Signup })));
 const StaffAccounts = lazy(() => import('@/pages/owner/StaffAccounts'));
+const Security = lazy(() => import('@/pages/owner/Security'));
+const ProfilePage = lz(() => import('@/pages/shared/Profile'), 'ProfilePage');
 const StaffLogin = lazy(() => auth().then((m) => ({ default: m.StaffLogin })));
 const VerifyOtp = lazy(() => auth().then((m) => ({ default: m.VerifyOtp })));
 const Recover = lazy(() => auth().then((m) => ({ default: m.Recover })));
@@ -200,6 +203,8 @@ export default function App() {
           <Route path="notifications" element={<S><Owner.Notifications /></S>} />
           <Route path="settings" element={<S><Owner.Settings /></S>} />
           <Route path="staff" element={<S><StaffAccounts /></S>} />
+          <Route path="security" element={<S><Security /></S>} />
+          <Route path="profile" element={<S><ProfilePage /></S>} />
           <Route path="rc" element={<S><Owner.Rc /></S>} />
           <Route path="automation" element={<S><OwnerAutomation /></S>} />
           <Route path="downloads" element={<S><Downloads /></S>} />
@@ -269,6 +274,7 @@ export default function App() {
         </Route>
       </Routes>
       <ReviewInvite />
+      <IdleGuard />
       <Toaster />
     </BrowserRouter>
   );

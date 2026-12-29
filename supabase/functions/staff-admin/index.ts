@@ -7,6 +7,7 @@
 //   POST /staff-admin/reactivate   { code }
 //   POST /staff-admin/update       { code, name, phone, recovery_email? }
 //   POST /staff-admin/add-slot     { kind: 'employee' | 'manager' }
+//   POST /staff-admin/reset-two-step { code }   → the person lost the phone with the codes
 //
 // The caller must be the active owner (checked from the database, not the request).
 // Passwords go straight to Supabase Auth, which hashes them; they are never stored,
@@ -138,6 +139,23 @@ async function setPassword(actor: string, b: Record<string, unknown>) {
   return { ok: true };
 }
 
+/** The person lost the phone: the codes are switched off, and every device must log in again. */
+async function resetTwoStep(actor: string, b: Record<string, unknown>) {
+  const code = String(b.code ?? '').toUpperCase();
+  await slot(code);
+  const p = await profileFor(code);
+  if (!p) throw new Fail(`${code} has no account yet.`);
+  const { data, error } = await admin.auth.admin.mfa.listFactors({ userId: p.id });
+  if (error) throw new Fail('Could not switch it off. Please try again.');
+  for (const f of data.factors) {
+    const r = await admin.auth.admin.mfa.deleteFactor({ id: f.id, userId: p.id });
+    if (r.error) throw new Fail('Could not switch it off. Please try again.');
+  }
+  await admin.rpc('staff_revoke_sessions', { p_user: p.id });
+  await log(actor, 'switched off two-step login', code);
+  return { ok: true };
+}
+
 async function setActive(actor: string, b: Record<string, unknown>, active: boolean) {
   const code = String(b.code ?? '').toUpperCase();
   await slot(code);
@@ -220,6 +238,7 @@ Deno.serve(async (req) => {
       case 'reactivate': return json(await setActive(actor, body, true));
       case 'update': return json(await update(actor, body));
       case 'add-slot': return json(await addSlot(actor, body));
+      case 'reset-two-step': return json(await resetTwoStep(actor, body));
       default: return json({ error: 'not found' }, 404);
     }
   } catch (e) {

@@ -13,6 +13,7 @@ import { supabase } from '@/lib/supabase';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { Avatar, Badge, Button, Card, Field, Input } from '@/components/ui';
 import { InfoRow } from '@/components/dashboard/modules/common';
+import { TwoStepCard } from '@/components/dashboard/modules/TwoStep';
 import { cn } from '@/lib/format';
 import { uploadAvatar } from '@/pages/auth/live/LiveAuth';
 import {
@@ -115,6 +116,7 @@ export function LiveAccount({ details, extra, more }: { details?: [string, React
   const [pwErr, setPwErr] = useState('');
   const [pwBusy, setPwBusy] = useState(false);
   const savePassword = async () => {
+    if (s.role === 'owner' && pw.length < 10) return setPwErr('Use at least 10 characters.'); // like every other staff password
     if (pw.length < MIN_PASSWORD) return setPwErr(`Use at least ${MIN_PASSWORD} characters.`);
     if (passwordStrength(pw).score < 2) return setPwErr('Add capital letters, numbers or symbols to make it stronger.');
     if (pw !== pw2) return setPwErr('The passwords do not match.');
@@ -240,6 +242,7 @@ export function LiveAccount({ details, extra, more }: { details?: [string, React
 
           </>
           )}
+          {(s.role === 'owner' || ownerManaged) && <TwoStepCard />}
           {extra}
         </div>
       </div>

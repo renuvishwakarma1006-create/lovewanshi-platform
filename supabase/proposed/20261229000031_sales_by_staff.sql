@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Guide: docs/OFFICE_FEATURES.md, section 6
+-- APPLIED to the live database on 29 December 2026. Guide: docs/OFFICE_FEATURES.md, section 6
 --
 -- The whole team records what was sold, with the buyer's details.
 --

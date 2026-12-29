@@ -1,6 +1,6 @@
 # Database migration review
 
-**Status:** 8 migrations proposed, **0 applied**. Prepared on 27 December 2026 for project `lovewanshi-platform` (PostgreSQL 17).
+**Status, 29 December 2026:** files `…20` to `…27` are proposed, **none applied**. Files `…28` to `…31` are **live**. First prepared on 27 December 2026 for project `lovewanshi-platform` (PostgreSQL 17).
 
 The reasons and the release order are in [SECURITY_FIX_IMPLEMENTATION_PLAN.md](SECURITY_FIX_IMPLEMENTATION_PLAN.md). Test results are in [SECURITY_FIX_TEST_REPORT.md](SECURITY_FIX_TEST_REPORT.md).
 
@@ -21,7 +21,7 @@ All in `supabase/proposed/`. Each has a rollback with the same name in `supabase
 | `20261228000028_owner_two_step.sql` | Two-step login checked by the database | – |
 | `20261228000029_sales_list.sql` | List of single sales, owner only (new table) | – |
 | `20261228000030_customer_details.sql` | Father's name, address, promised date; customers edit their own requests. **Live since 29 December 2026** | – |
-| `20261229000031_sales_by_staff.sql` | Managers and employees record sales; buyer's other details, kind, sold through, enquiry. Not live | 29, 30 |
+| `20261229000031_sales_by_staff.sql` | Managers and employees record sales; buyer's other details, kind, sold through, enquiry. **Live since 29 December 2026** | 29, 30 |
 
 `…28` and `…29` are explained in [OWNER_TWO_STEP_AND_SALES.md](OWNER_TWO_STEP_AND_SALES.md), `…30` and `…31` in [OFFICE_FEATURES.md](OFFICE_FEATURES.md).
 

@@ -1,6 +1,6 @@
 # Office features: enquiries, customer details, Excel, team, customer edits, speed
 
-**Status:** sections 1 to 5 are **live since 29 December 2026** (database file 30 first, then the website). Section 6 is built and tested with invented data on a local copy and is **not live**.
+**Status:** sections 1 to 5 are **live since 29 December 2026** (database file 30 first, then the website). Section 6 is **live since 29 December 2026** too (database file 31 first, then the website).
 
 ## 1. What was added
 
@@ -53,7 +53,7 @@ How: page code is fetched shortly before it is needed (never on data saver or 2G
 
 `tests/db/office.test.mjs` runs 103 checks (with section 6) on two databases: as live today plus the new file, and with every proposed file.
 
-## 6. Sales by the whole team (not live yet)
+## 6. Sales by the whole team
 
 | Wish | Where | New |
 |---|---|---|
@@ -63,7 +63,7 @@ How: page code is fetched shortly before it is needed (never on data saver or 2G
 | Excel of sales, enquiries, customers and reminders | "Download Excel" above each list (owner and managers) | Exactly the rows shown, with father's name, full address, promised date, employee, staff ID, mobile and manager |
 | Find promised dates | Filter on Enquiries | Today, next 7 days, passed |
 
-**Database file:** `supabase/proposed/20261229000031_sales_by_staff.sql`, rollback of the same name. It adds empty columns only (`customers.other_details`; `sales.item_kind`, `sold_via`, `enquiry_id`), one read rule, and new versions of `save_sale` and `cancel_sale`. No existing row and no existing access rule is changed. The database file goes live first: today's website keeps working with it.
+**Database file:** `supabase/proposed/20261229000031_sales_by_staff.sql`, rollback of the same name. It adds empty columns only (`customers.other_details`; `sales.item_kind`, `sold_via`, `enquiry_id`), one read rule, and new versions of `save_sale` and `cancel_sale`. No existing row and no existing access rule is changed. Applied on 29 December 2026 before the website.
 
 **Who may do what**
 

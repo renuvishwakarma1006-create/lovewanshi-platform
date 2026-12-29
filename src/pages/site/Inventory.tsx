@@ -216,7 +216,7 @@ export default function Inventory() {
               <button key={c.id} type="button" onClick={() => set('category', on ? '' : c.id)} aria-pressed={on} disabled={!on && n === 0}
                 className={cn('group overflow-hidden rounded-xl border text-center transition disabled:opacity-40', on ? 'border-navy-900 ring-2 ring-navy-900/15' : 'border-line hover:border-navy-300')}>
                 <img src={`/images/cat-${CAT_IMG[c.id]}.webp`} alt="" loading="lazy" decoding="async" width={318} height={208} className="pick aspect-[3/2] w-full object-cover" />
-                <span className={cn('block px-1 py-1 text-xs font-semibold leading-tight', on ? 'bg-navy-900 text-white' : 'bg-white text-ink')}>{lang === 'hi' ? c.hi : c.en.split(' /')[0].replace(' Vehicles', '')}<span className={cn('ml-1 font-normal', on ? 'text-white/70' : 'text-ink-faint')}>{n}</span></span>
+                <span className={cn('block px-1 py-1 text-xs font-semibold leading-tight', on ? 'bg-navy-900 text-white' : 'bg-white text-ink')}>{lang === 'hi' ? c.hi : c.en.split(' /')[0]}<span className={cn('ml-1 font-normal', on ? 'text-white/70' : 'text-ink-faint')}>{n}</span></span>
               </button>
             );
           })}

@@ -17,13 +17,13 @@ const owner: NavItem[] = [
   { to: 'staff', k: 'dash.staffAccounts', icon: ShieldCheck }, { to: 'automation', k: 'dash.automation', icon: Workflow }, { to: 'settings', k: 'dash.settings', icon: Settings },
 ];
 const manager: NavItem[] = [
-  { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'cases', k: 'dash.cases', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'customers', k: 'dash.customers', icon: Users }, { to: 'team', k: 'dash.team', icon: UserCog },
+  { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'cases', k: 'dash.cases', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'customers', k: 'dash.customers', icon: Users }, { to: 'sales', k: 'dash.sales', icon: IndianRupee }, { to: 'team', k: 'dash.team', icon: UserCog },
   { to: 'vehicles', k: 'dash.vehicles', icon: Car }, { to: 'rc', k: 'dash.rc', icon: Wallet }, { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall }, { to: 'service', k: 'dash.service', icon: Wrench },
   { to: 'finance', k: 'dash.financeEnquiries', icon: FileText }, { to: 'performance', k: 'dash.performance', icon: BarChart3 }, { to: 'downloads', k: 'dash.downloads', icon: FileSpreadsheet },
   { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'profile', k: 'dash.profile', icon: User },
 ];
 const employee: NavItem[] = [
-  { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'enquiries', k: 'dash.myEnquiries', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'customers', k: 'dash.myCustomers', icon: Users },
+  { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'enquiries', k: 'dash.myEnquiries', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'customers', k: 'dash.myCustomers', icon: Users }, { to: 'sales', k: 'dash.mySales', icon: IndianRupee },
   { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall, badge: 'followups' }, { to: 'negotiations', k: 'dash.negotiations', icon: Handshake },
   { to: 'finance-leads', k: 'dash.financeLeads', icon: FileText }, { to: 'service-leads', k: 'dash.serviceLeads', icon: Wrench }, { to: 'rc', k: 'dash.rc', icon: Wallet },
   { to: 'performance', k: 'dash.myPerformance', icon: Gauge }, { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'profile', k: 'dash.profile', icon: User },

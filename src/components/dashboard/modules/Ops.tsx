@@ -12,6 +12,7 @@ import { cn, inr, title } from '@/lib/format';
 import { dashboardLink } from '@/lib/links';
 import { LogCallButton } from './LogCall';
 import { WalkInButton } from './WalkIn';
+import { ExcelButton } from './ExcelButton';
 import { CustomerDetails, HandledBySelect } from './CustomerDetails';
 import { fullAddress } from '@/lib/customer';
 
@@ -143,6 +144,7 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
   const count = useMemo(() => { const m = new Map<string, number>(); for (const e of state.enquiries) m.set(e.customerId, (m.get(e.customerId) ?? 0) + 1); return m; }, [state.enquiries]);
   const list = rows.filter((c) => (!status || c.status === status) && (!emp || (emp === 'none' ? !c.employeeId : c.employeeId === emp)) && (!q || `${c.name} ${c.phone} ${c.phone.replace(/\D/g, '')} ${c.location} ${c.fatherName ?? ''} ${fullAddress(c)}`.toLowerCase().includes(q.toLowerCase())));
   const live = open ? state.customers.find((c) => c.id === open.id) ?? open : null;
+  const bought = (state.sales ?? []).filter((s) => !s.cancelled && s.customerId === live?.id);
   return (
     <>
       <FilterBar>
@@ -150,6 +152,7 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 sm:w-44" aria-label="Status"><option value="">All statuses</option>{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</Select>
         {showOwner && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-52" aria-label="Handled by"><option value="">Handled by anyone</option>{team.map((e) => <option key={e.id} value={e.id}>{e.name} · {e.code}</option>)}{rows.some((c) => !c.employeeId) && <option value="none">Nobody yet</option>}</Select>}
         <span className="text-xs text-ink-faint sm:ml-auto">{list.length} customers</span>
+        <ExcelButton list="customers" ids={list.map((c) => c.id)} />
         <WalkInButton />
       </FilterBar>
       <TableWrap footer={list.length > limit ? <button className="font-semibold text-navy-700" onClick={() => setLimit((l) => l + 50)}>Show more ({list.length - limit} remaining)</button> : undefined}>
@@ -184,6 +187,8 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
               <InfoRow label="Handled by"><HandledBySelect c={live} /></InfoRow>
               <InfoRow label="Customer since">{fmtDate(live.joinedAt)}</InfoRow>
               <CustomerDetails customerId={live.id} className="mt-4" />
+              {bought.length > 0 && <><p className="label mt-5">Bought from us</p>
+                <ul className="space-y-2">{bought.map((s) => <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg bg-brand-ivory px-3 py-2 text-sm"><span data-no-translate><b className="font-mono text-xs">{s.ref}</b> · {s.title}<span className="block text-xs text-ink-faint">{fmtDate(s.date)}</span></span><b className="tabular-nums">{inr(s.price)}</b></li>)}</ul></>}
               <p className="label mt-5">Enquiries</p>
               <ul className="space-y-2">{state.enquiries.filter((e) => e.customerId === live.id).slice(0, 5).map((e) => <li key={e.id} className="flex items-center justify-between rounded-lg bg-brand-ivory px-3 py-2 text-sm"><span><b className="font-mono text-xs">{e.id}</b> · <span className="capitalize">{e.type}</span></span><StatusBadge status={e.status} /></li>)}</ul>
             </div>

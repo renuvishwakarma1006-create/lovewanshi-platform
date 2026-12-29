@@ -10,6 +10,7 @@ import { cn, inr, title } from '@/lib/format';
 import { rowId } from '@/services/live';
 import { LogCallButton } from './LogCall';
 import { CustomerDetails } from './CustomerDetails';
+import { ExcelButton } from './ExcelButton';
 
 export const isOverdue = (f: FollowUp) => f.status !== 'completed' && new Date(f.dueAt) < now();
 export const fuState = (f: FollowUp) => (f.status === 'completed' ? 'completed' : isOverdue(f) ? 'overdue' : f.status);
@@ -225,6 +226,7 @@ export function FollowUpWorkspace() {
         ]} />
         <div className="flex gap-2">
           {showEmployee && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-48" aria-label="Employee"><option value="">All employees</option>{state.employees.filter((e) => scope.role === 'owner' || scope.teamIds.includes(e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>}
+          <ExcelButton list="reminders" ids={list.map((f) => f.id)} />
           <Button variant="gold" icon={<CalendarPlus size={15} />} onClick={() => setCreating(true)}>New reminder</Button>
         </div>
       </div>

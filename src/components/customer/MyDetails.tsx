@@ -25,7 +25,7 @@ export function MyDetails() {
     <Card title="Address and family details" subtitle="Used for your vehicle, finance and service papers. Only you and our team can see them.">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name for your papers" error={err.name} className="sm:col-span-2"><Input value={name} onChange={(e) => setName(e.target.value)} invalid={!!err.name} maxLength={100} autoComplete="name" /></Field>
-        <DetailFields values={v} onChange={(k, x) => { setV((s) => ({ ...s, [k]: x })); setErr((e) => ({ ...e, pin: undefined })); }} pinError={err.pin} />
+        <DetailFields values={v} onChange={(k, x) => { setV((s) => ({ ...s, [k]: x })); setErr((e) => ({ ...e, pin: undefined })); }} pinError={err.pin} own />
         {err.form && <p role="alert" className="text-sm text-red-600 sm:col-span-2">{err.form}</p>}
       </div>
       <div className="mt-5 flex justify-end"><Button variant="gold" disabled={busy} icon={busy ? <Loader2 size={15} className="animate-spin" /> : undefined} onClick={() => void save()}>Save address</Button></div>

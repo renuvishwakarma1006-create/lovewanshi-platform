@@ -23,7 +23,7 @@ The parts can go live in any order. Two-step login should be switched on by the 
 
 ## 3. Sales list
 
-- New table `public.sales`. Only the owner can read it; managers, employees, finance partners, customers and visitors cannot.
+- New table `public.sales`. Only the owner can read it; managers, employees, finance partners, customers and visitors cannot. (File `…31`, not live yet, lets managers and employees see and record sales of the own team; see `OFFICE_FEATURES.md`, section 6.)
 - Nobody can write to it directly. `save_sale()` and `cancel_sale()` check the values and are owner-only.
 - Saving a sale also adds it to `business_monthly` and marks the vehicle as sold, in one step. A corrected price or date, or a cancellation, corrects the month too.
 - Sales are never deleted, only cancelled with a reason.

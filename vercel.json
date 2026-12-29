@@ -5,7 +5,8 @@
       "ui-premium-transformation": false,
       "fix-faults": false,
       "owner-2step-sales": false,
-      "office-features": false
+      "office-features": false,
+      "sales-with-details": false
     }
   },
   "rewrites": [

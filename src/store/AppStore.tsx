@@ -42,7 +42,7 @@ export interface DataState {
   session: Session | null;
   /** the password was right, but this account uses two-step login and the code is still missing: treated as signed out */
   codeNeeded: boolean;
-  /** single sales, for the owner; null while the database has no sales list (then only monthly totals are kept) */
+  /** single sales this person may see; null while the database has no sales list (then only monthly totals are kept) */
   sales: Sale[] | null;
   /** the list exists but could not be loaded this time */
   salesFailed: boolean;
@@ -75,6 +75,9 @@ export interface WalkIn {
   reminder?: { dueAt: string; nextAction: string };
 }
 
+/** The buyer as typed in the sale form. With a mobile number they become a customer; without, only the name is kept with the sale. */
+export interface SaleBuyer { phone: string; details: CustomerFields }
+
 function toVehicleRow(v: Partial<Vehicle>) {
   const m: Record<string, string> = { brand: 'brand', model: 'model', category: 'category', condition: 'condition', year: 'year', price: 'price', location: 'location', fuel: 'fuel', power: 'power', transmission: 'transmission', usage: 'usage', owners: 'owners', color: 'color', specs: 'specs', description: 'description', featured: 'featured', financeAvailable: 'finance_available', status: 'status', photos: 'photo_urls' };
   return Object.fromEntries(Object.entries(v).filter(([k]) => m[k]).map(([k, val]) => [m[k], val]));
@@ -100,6 +103,36 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
   };
   const interaction = (customerId: string, type: Interaction['type'], text: string, amount?: number) =>
     api.insert('interactions', { customer_id: customerId, type, text, by_name: me(), amount: amount ?? null });
+  /** The person with this mobile number, or a new customer. Details that were typed in are kept either way; nothing saved before is emptied. */
+  const personFor = async (x: { name: string; phone: string; location: string; source: LeadSource; interest?: string; employeeId: string; details?: CustomerFields }) => {
+    const phone = x.phone.replace(/\D/g, '').slice(-10);
+    const details = detailRow(x.details ?? {}, true);
+    const found = await api.customerByPhone(phone);
+    if (found) {
+      try { if (Object.keys(details).length) await api.update('customers', found.id as string, details); } catch (e) { throw new Error(errText(e)); }
+      return { id: found.id as string, name: found.name as string, known: true, employeeId: (found.employee_id as string | null) ?? '' };
+    }
+    const id = crypto.randomUUID(); // made here: the database does not have to show the new row back to the person saving it
+    try {
+      await api.insert('customers', { id, name: x.name.trim(), phone, location: x.location, source: x.source, status: 'lead', employee_id: x.employeeId || null, ...(x.interest ? { interest: x.interest } : {}), ...details });
+    } catch (e) {
+      if (/duplicate key/i.test((e as Error).message)) throw new Error('This mobile number already belongs to a customer another colleague looks after. Ask the owner or your manager to assign them to you.');
+      throw new Error(errText(e));
+    }
+    return { id, name: x.name.trim(), known: false, employeeId: x.employeeId };
+  };
+  /** The buyer of a sale: a chosen customer whose details may have been completed, or a new one when there is a mobile number. */
+  const buyerFor = async (b: SaleBuyer | undefined, x: SaleInput, interest?: string): Promise<string> => {
+    if (!b) return x.customerId;
+    if (x.customerId) {
+      const c = get().customers.find((q) => q.id === x.customerId);
+      const row = detailRow(b.details), before = detailRow(c ?? {});
+      if (c && Object.keys(row).some((k) => row[k] !== before[k])) { try { await api.update('customers', x.customerId, row); } catch (e) { throw new Error(errText(e)); } }
+      return x.customerId;
+    }
+    if (!b.phone) return '';
+    return (await personFor({ name: x.buyer, phone: b.phone, location: (b.details.village ?? '').trim(), source: x.via === 'website' ? 'website' : 'walk-in', interest, employeeId: x.employeeId, details: b.details })).id;
+  };
   const actorName = () => get().session?.name ?? 'Website visitor';
   const log = (s: DataState, action: string, target: string): DataState => ({
     ...s,
@@ -161,26 +194,12 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
      */
     async addWalkIn(w: WalkIn): Promise<void> {
       const s = get();
-      const phone = w.phone.replace(/\D/g, '').slice(-10);
-      let found = await api.customerByPhone(phone);
-      const employeeId = w.employeeId || (found?.employee_id as string | undefined) || '';
-      const emp = s.employees.find((e) => e.id === employeeId);
       const vehicle = s.vehicles.find((v) => v.id === w.vehicleId);
-      const details = detailRow(w.details ?? {}, true);
-      const known = !!found;
-      if (!found) {
-        // the id is made here: the database does not have to show the new row back to the person saving it
-        found = { id: crypto.randomUUID(), name: w.name.trim() };
-        try {
-          await api.insert('customers', { id: found.id, name: w.name.trim(), phone, location: w.location, source: w.source, status: 'lead', employee_id: employeeId || null, interest: vehicle?.category ?? (w.type === 'purchase' || w.type === 'sell' || w.type === 'general' ? w.category : w.type), ...details });
-        } catch (e) {
-          if (/duplicate key/i.test((e as Error).message)) throw new Error('This mobile number already belongs to a customer another colleague looks after. Ask the owner or your manager to assign them to you.');
-          throw new Error(errText(e));
-        }
-      }
+      const found = await personFor({ ...w, employeeId: w.employeeId ?? '', interest: vehicle?.category ?? (w.type === 'purchase' || w.type === 'sell' || w.type === 'general' ? w.category : w.type) });
+      const employeeId = w.employeeId || found.employeeId;
+      const emp = s.employees.find((e) => e.id === employeeId);
       const enquiryId = crypto.randomUUID();
       try {
-        if (known && Object.keys(details).length) await api.update('customers', found.id, details);
         await api.insert('enquiries', { id: enquiryId, customer_id: found.id, vehicle_id: vehicle?.id ?? null, category: vehicle?.category ?? w.category, type: w.type, source: w.source, employee_id: employeeId || null, manager_id: emp?.managerId || null,
           location: w.location, budget: w.budget ?? null, message: w.message.trim(), ...(w.promisedOn ? { promised_on: w.promisedOn } : {}) });
       } catch (e) { throw new Error(errText(e)); }
@@ -200,34 +219,39 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       await reload();
     },
     /**
-     * Owner: a completed sale. Marks the vehicle as sold, adds the price to that month's total and notes it on the buyer.
+     * A completed sale. Marks the vehicle as sold, adds the price to that month's total and notes it on the buyer.
      * Nothing about the buyer goes into the public vehicle record.
      */
-    async recordSale(x: { vehicleId?: string; title: string; price: number; date: string; customerId?: string; closeEnquiries: boolean; list?: SaleInput & { id: string } }): Promise<void> {
+    async recordSale(x: { vehicleId?: string; title: string; price: number; date: string; customerId?: string; closeEnquiries: boolean; list?: SaleInput & { id: string }; buyer?: SaleBuyer }): Promise<void> {
       const s = get();
       let listed = false;
+      let customerId = x.customerId;
+      const vehicle = s.vehicles.find((v) => v.id === x.vehicleId);
+      if (x.list) customerId = await buyerFor(x.buyer, x.list, vehicle?.category ?? (x.list.kind === 'part' ? 'service' : undefined)) || undefined;
       try {
         // with the sales list, the database saves the sale, the month's total and the vehicle's status in one step
-        if (x.list) listed = (await saveSale(x.list.id, x.list, true)) !== null;
+        if (x.list) listed = (await saveSale(x.list.id, { ...x.list, customerId: customerId ?? '', enquiryId: x.list.enquiryId && rowId(x.list.enquiryId) }, true)) !== null;
         // without it: the total first. If this fails, nothing else has changed and the owner can simply try again
         if (!listed) await api.addToMonth(x.date.slice(0, 7), x.price, 1);
       } catch (e) { throw new Error(errText(e)); }
       const missed: string[] = [];
       const step = async (label: string, fn: () => Promise<unknown>) => { try { await fn(); } catch { missed.push(label); } };
       if (x.vehicleId && !listed) await step('vehicle status', () => api.update('vehicles', x.vehicleId!, { status: 'sold' }));
-      if (x.customerId) {
-        await step('customer status', () => api.update('customers', x.customerId!, { status: 'customer' }));
-        await step('customer history', () => interaction(x.customerId!, 'note', `Bought ${x.title} on ${fmtDate(x.date)}`, x.price));
-        if (x.closeEnquiries && x.vehicleId) for (const e of s.enquiries.filter((q) => q.customerId === x.customerId && q.vehicleId === x.vehicleId && !['converted', 'lost'].includes(q.status))) await step(`enquiry ${e.id}`, () => api.setEnquiryStatus(e.id, 'converted'));
+      if (customerId) {
+        const buyerId = customerId;
+        await step('customer status', () => api.update('customers', buyerId, { status: 'customer' }));
+        await step('customer history', () => interaction(buyerId, 'note', `Bought ${x.title} on ${fmtDate(x.date)}`, x.price));
+        if (x.closeEnquiries) for (const e of s.enquiries.filter((q) => !['converted', 'lost'].includes(q.status) && (q.id === x.list?.enquiryId || (x.vehicleId && q.customerId === buyerId && q.vehicleId === x.vehicleId)))) await step(`enquiry ${e.id}`, () => api.setEnquiryStatus(e.id, 'converted'));
       }
       if (!listed) await api.log(me(), myRole(), 'recorded the sale of', `${x.title} (${inr(x.price)})`);
       if (missed.length) toast(`The sale is ${listed ? 'saved' : 'in the monthly total'}, but this was not updated: ${missed.join(', ')}. Please change it by hand.`, 'error');
       else toast('Sale recorded');
       await reload();
     },
-    /** Owner: correct a sale in the list, for example when the buyer pays the rest. */
-    async updateSale(id: string, x: SaleInput): Promise<void> {
-      try { await saveSale(id, x, false); } catch (e) { throw new Error(errText(e)); }
+    /** Correct a sale in the list, for example when the buyer pays the rest. */
+    async updateSale(id: string, x: SaleInput, buyer?: SaleBuyer): Promise<void> {
+      const customerId = await buyerFor(buyer, x);
+      try { await saveSale(id, { ...x, customerId }, false); } catch (e) { throw new Error(errText(e)); }
       toast('Sale updated');
       await reload();
     },
@@ -558,7 +582,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     const loadMine = async () => {
       try {
         const known = (await supabase.auth.getSession()).data.session?.user.id;
-        const salesFor = (p: Profile | null) => (p?.role === 'owner' ? fetchSales().catch(() => 'failed' as const) : null);
+        const salesFor = (p: Profile | null) => (p && ['owner', 'manager', 'employee'].includes(p.role) ? fetchSales().catch(() => 'failed' as const) : null);
         let early: ReturnType<typeof salesFor> = null;
         const [{ data }, mine, scoped] = await Promise.all([supabase.auth.getUser(), known ? fetchProfile(known).then((p) => { early = salesFor(p); return p; }) : null, known ? fetchScoped() : null]);
         const codeNeeded = !!data.user && await secondStepMissing(data.user);

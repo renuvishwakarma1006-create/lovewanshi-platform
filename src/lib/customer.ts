@@ -1,10 +1,10 @@
 /** The customer details asked at the office and in the customer's own profile. All of them may stay empty. */
 import type { Customer } from '@/types';
 
-export type CustomerField = 'fatherName' | 'address' | 'village' | 'tehsil' | 'district' | 'state' | 'pincode';
+export type CustomerField = 'fatherName' | 'address' | 'village' | 'tehsil' | 'district' | 'state' | 'pincode' | 'otherDetails';
 export type CustomerFields = Partial<Record<CustomerField, string>>;
 
-export const CUSTOMER_FIELDS: { key: CustomerField; col: string; label: string; max: number; placeholder?: string; wide?: boolean }[] = [
+export const CUSTOMER_FIELDS: { key: CustomerField; col: string; label: string; max: number; wide?: boolean; hint?: string; /** written by the team, not asked in the customer's own profile */ team?: boolean }[] = [
   { key: 'fatherName', col: 'father_name', label: 'Father’s name', max: 100, wide: true },
   { key: 'address', col: 'address', label: 'House number or landmark', max: 200, wide: true },
   { key: 'village', col: 'village', label: 'Village or town', max: 80 },
@@ -12,6 +12,7 @@ export const CUSTOMER_FIELDS: { key: CustomerField; col: string; label: string; 
   { key: 'district', col: 'district', label: 'District', max: 80 },
   { key: 'state', col: 'state', label: 'State', max: 60 },
   { key: 'pincode', col: 'pincode', label: 'PIN code', max: 6 },
+  { key: 'otherDetails', col: 'other_details', label: 'Other details', max: 500, wide: true, team: true, hint: 'For example a second mobile number, land or work. Write only what the customer may read too.' },
 ];
 
 /** An empty form, or the details already saved. */

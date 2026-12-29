@@ -1,6 +1,6 @@
 # Office features: enquiries, customer details, Excel, team, customer edits, speed
 
-**Status, 28 December 2026:** built and tested with invented data on a local copy. **Not live.** The database file must go live first, then the website.
+**Status:** sections 1 to 5 are **live since 29 December 2026** (database file 30 first, then the website). Section 6 is built and tested with invented data on a local copy and is **not live**.
 
 ## 1. What was added
 
@@ -51,4 +51,29 @@ How: page code is fetched shortly before it is needed (never on data saver or 2G
 
 ## 5. Tests
 
-`tests/db/office.test.mjs` runs 69 checks on two databases: as live today, and with every proposed file.
+`tests/db/office.test.mjs` runs 103 checks (with section 6) on two databases: as live today plus the new file, and with every proposed file.
+
+## 6. Sales by the whole team (not live yet)
+
+| Wish | Where | New |
+|---|---|---|
+| Record what was sold at the showroom or through the website | Sales page, now also for managers and employees | "Sold through", the kind (vehicle, spare part, something else), and the buyer's father's name, address and other details in the same form |
+| Turn an enquiry into a sale | "Mark as sold" in the enquiry | Customer and employee are filled in; the enquiry becomes "converted" and shows the sale number |
+| See who handles and who sold | Sales, Enquiries, Customers | Name and staff ID, filter by employee |
+| Excel of sales, enquiries, customers and reminders | "Download Excel" above each list (owner and managers) | Exactly the rows shown, with father's name, full address, promised date, employee, staff ID, mobile and manager |
+| Find promised dates | Filter on Enquiries | Today, next 7 days, passed |
+
+**Database file:** `supabase/proposed/20261229000031_sales_by_staff.sql`, rollback of the same name. It adds empty columns only (`customers.other_details`; `sales.item_kind`, `sold_via`, `enquiry_id`), one read rule, and new versions of `save_sale` and `cancel_sale`. No existing row and no existing access rule is changed. The database file goes live first: today's website keeps working with it.
+
+**Who may do what**
+
+| | See | Record | Correct | Cancel |
+|---|---|---|---|---|
+| Owner | all | yes | yes | yes |
+| Manager | own team | for the own team | own team | no |
+| Employee | own sales | own sales | no | no |
+| Finance partner, customer, visitor | nothing | no | no | no |
+
+- The owner gets a notification for each sale recorded or corrected by someone else.
+- One vehicle cannot be sold twice. Spare parts and other things count in the value, not in the number of vehicles.
+- "Other details" can be read by the customer in the database, so nothing should be written there that they may not see. The form says so.

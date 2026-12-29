@@ -4,10 +4,7 @@ import { Download, FileSpreadsheet, Loader2, ShieldCheck } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { Button, Card } from '@/components/ui';
-import { DATASETS, loadNames, loadSheet, type Dataset } from '@/services/exports';
-import { api } from '@/services/live';
-import { buildWorkbook, downloadBlob } from '@/lib/xlsx';
-import { now, toInputDate } from '@/lib/date';
+import { DATASETS, downloadExcel, type Dataset } from '@/services/exports';
 import { publicError } from '@/lib/errors';
 
 export default function Downloads() {
@@ -18,17 +15,8 @@ export default function Downloads() {
   const [step, setStep] = useState(0);
   const run = async (which: Dataset[], name: string, key: string) => {
     setBusy(key); setStep(0);
-    const missed: string[] = [];
     try {
-      const names = await loadNames();
-      const sheets = [];
-      for (const d of which) {
-        try { sheets.push(await loadSheet(d, names)); } catch (e) { if (which.length === 1) throw e; missed.push(d.label); }
-        setStep((n) => n + 1);
-      }
-      if (!sheets.length) throw new Error('Nothing could be read. Please try again.');
-      downloadBlob(buildWorkbook(sheets), `lovewanshi-${name}-${toInputDate(now().toISOString())}.xlsx`);
-      void api.log(state.session?.name ?? 'Team', state.session?.role ?? 'system', 'downloaded Excel data:', which.length === 1 ? which[0].label : 'all lists');
+      const missed = await downloadExcel(which, name, { name: state.session?.name ?? 'Team', role: state.session?.role ?? 'system' }, { onStep: () => setStep((n) => n + 1) });
       if (missed.length) toast(`Downloaded without: ${missed.join(', ')}`, 'error');
       else toast('Excel file downloaded');
     } catch (e) { toast(publicError(e, 'The file could not be made. Please try again.'), 'error'); } finally { setBusy(''); }

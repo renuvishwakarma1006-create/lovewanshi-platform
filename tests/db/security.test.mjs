@@ -93,7 +93,7 @@ section('Existing data and rules');
 ok('no existing customer, enquiry, finance, gold, notification or RC row changed', admin(SNAP) === rowsBefore);
 const polAfter = admin(POLICIES).split('\n');
 const changedPol = polAfter.filter((p) => !polBefore.includes(p)).map((p) => p.split('|').slice(0, 2).join('|'));
-ok('only the two notification write policies and the booking photo upload are different, and the sales list has one new', polAfter.length === polBefore.length + 1 && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload,sales|sales: owner reads', changedPol.join());
+ok('only the two notification write policies and the booking photo upload are different, and the sales list has two new', polAfter.length === polBefore.length + 2 && changedPol.sort().join() === 'notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload,sales|sales: owner reads,sales|sales: staff read the own team', changedPol.join());
 ok('row level security is on for every public table', admin(`select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`) === '0');
 
 // ================================================================= 1. customer ownership
@@ -508,11 +508,17 @@ section('9. Sales list');
   ok('nothing was saved or counted by the refused ones', row(50, 'count(*)') === '0' && month('2026-03') === '0/0');
   ok('a correction of a sale that does not exist is refused', !(await save(1, 51, {}, false)).ok);
 
+  await save(1, 64, { title: 'ZZ team', employee_id: 'b0000000-0000-0000-0000-000000000001', in_totals: false });
   const all = admin('select count(*) from public.sales');
   ok('the owner sees the whole list', (await as(1, 'select count(*) from public.sales')).out === all);
-  for (const [who, name] of [[2, 'a manager'], [4, 'an employee'], [6, 'a finance partner'], [8, 'a customer']]) {
+  for (const [who, name] of [[6, 'a finance partner'], [8, 'a customer']]) {
     ok(`${name} sees no sale`, (await as(who, 'select count(*) from public.sales')).out === '0');
     ok(`${name} cannot record or cancel one`, !(await save(who, 60)).ok && !(await cancel(who, 3)).ok);
+  }
+  // what the team may do with sales is tested in office.test.mjs
+  for (const [who, name, n] of [[2, 'the manager of the seller', '1'], [4, 'the seller', '1'], [3, 'another manager', '0'], [5, 'another employee', '0']]) {
+    ok(`${name} sees ${n} of the sales`, (await as(who, 'select count(*) from public.sales')).out === n);
+    ok(`${name} cannot cancel or correct one of the owner’s`, !(await cancel(who, 3)).ok && !(await save(who, 3, {}, false)).ok);
   }
   ok('a visitor has no access at all', !(await as('anon', 'select count(*) from public.sales')).ok && !(await save('anon', 61)).ok && !(await cancel('anon', 3)).ok);
   ok('even the owner cannot write past the checks', !(await as(1, `insert into public.sales (id, sale_date, title, price) values ('${id(70)}', '2026-01-01', 'x y', 1)`)).ok && !(await as(1, `update public.sales set price = 1`)).ok && !(await as(1, 'delete from public.sales')).ok);

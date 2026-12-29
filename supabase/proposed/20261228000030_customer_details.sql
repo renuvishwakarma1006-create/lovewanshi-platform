@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Guide: docs/OFFICE_FEATURES.md
+-- APPLIED to the live database on 29 December 2026. Guide: docs/OFFICE_FEATURES.md
 --
 -- Customer details, customers editing their own requests, and handing clients to another employee.
 --

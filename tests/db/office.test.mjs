@@ -1,4 +1,4 @@
-// Customer details, customers changing their own requests, and moving clients (proposed change 30).
+// Customer details, customers changing their own requests, moving clients (30), and sales recorded by the team (31).
 // Runs on a throwaway LOCAL PostgreSQL server, twice: on the database as it is live today, and with every
 // other proposed change applied too. Same rules as security.test.mjs:
 //
@@ -16,7 +16,7 @@ if (!(host.startsWith('/') || ['localhost', '127.0.0.1', '::1'].includes(host)) 
 }
 const base = ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1'];
 /** proposed files that are already live: this change must work without the others */
-const LIVE = /_(owner_two_step|sales_list|customer_details)\.sql$/;
+const LIVE = /_(owner_two_step|sales_list|customer_details|sales_by_staff)\.sql$/;
 
 async function run(DB, label, only) {
 const sync = (db, args) => execFileSync('psql', [...base, '-d', db, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
@@ -141,6 +141,70 @@ admin(`insert into auth.mfa_factors (user_id, status) values ('${uid(1)}', 'veri
 ok('with two-step login on, it needs the code too', !(await move(1, E1, A)).ok && (await move(1, E1, A, null, { aal: 'aal2' })).ok);
 admin('delete from auth.mfa_factors');
 for (const f of ['request_changed(uuid,uuid,text,text,public.notification_kind,text,text)', 'tidy(text,int)', 'form_amount(text,text,numeric)']) ok(`the helper ${f.split('(')[0]} cannot be called from the website`, admin(`select has_function_privilege('authenticated', 'private.${f}', 'execute') or has_function_privilege('anon', 'private.${f}', 'execute')`) === 'f');
+
+// sales recorded by the team
+{
+  const id = (n) => `e0000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+  const B = 'd0000000-0000-0000-0000-000000000002';
+  const month = () => admin(`select coalesce((select revenue || '/' || units_sold from public.business_monthly where month = '2026-03-01'), '0/0')`);
+  const sale = (who, n, o = {}, isNew = true, h) => as(who, `select public.save_sale('${id(n)}', ${j({ sale_date: '2026-03-10', title: 'ZZ TEST', price: 100000, received: 40000, payment_type: 'cash', ...o })}, ${isNew})`, h);
+  const seen = async (who) => (await as(who, 'select count(*) from public.sales')).out;
+  const V = admin(`insert into public.vehicles (brand, model, category, condition, year, price, location, status) values ('ZZ', 'SALE', 'tractor', 'used', 2020, 100000, 'X', 'available') returning id`);
+  const Q = admin(`insert into public.enquiries (customer_id, category, type, source, employee_id, location, message) values ('${A}', 'tractor', 'purchase', 'website', '${E1}', 'X', 'ZZ wants it') returning id`);
+  const notes = () => Number(admin(`select count(*) from public.notifications where recipient_role = 'owner' and title in ('New sale recorded', 'Sale corrected')`));
+  const start = month(), [rev0, units0] = start.split('/').map(Number), told = notes();
+  r = await sale(4, 1, { vehicle_id: V, customer_id: A, employee_id: E2, sold_via: 'website', enquiry_id: Q, notes: 'ZZ' });
+  ok('an employee records an own sale', r.ok && /^SAL-\d+$/.test(r.out), r.err); const ref = r.out;
+  ok('it is always in the employee’s own name', one('sales', id(1), 'employee_id') === E1);
+  ok('buyer, place and enquiry are kept', one('sales', id(1), `buyer_name || '|' || sold_via || '|' || item_kind || '|' || (enquiry_id = '${Q}') || '|' || (created_by = '${uid(4)}')`) === `${one('customers', A, 'name')}|website|vehicle|true|true`, one('sales', id(1), 'buyer_name'));
+  ok('the month’s total and the vehicle follow', month() === `${rev0 + 100000}/${units0 + 1}` && one('vehicles', V, 'status') === 'sold', month());
+  ok('the owner is told', notes() === told + 1 && admin(`select count(*) from public.activity_logs where action = 'recorded the sale of' and actor_role = 'employee' and target like '%${ref}%'`) === '1');
+  ok('the same save sent twice records one sale', (await sale(4, 1)).out === ref && month() === `${rev0 + 100000}/${units0 + 1}`);
+  ok('someone else’s sale number is not answered', !(await sale(5, 1)).ok);
+  ok('the employee sees the own sale, another team’s employee does not', await seen(4) === '1' && await seen(5) === '0');
+  ok('the manager of the team sees it, the other manager does not', await seen(2) === '1' && await seen(3) === '0');
+  ok('finance partners and customers see no sale and record none', await seen(6) === '0' && await seen(8) === '0' && await seen(9) === '0' && !(await sale(6, 2)).ok && !(await sale(9, 2)).ok);
+  ok('visitors neither', !(await as('anon', 'select count(*) from public.sales')).ok && !(await sale('anon', 2)).ok);
+  r = await sale(1, 2, { vehicle_id: V }); ok('the same vehicle is not sold twice, not even by the owner', !r.ok && r.err.includes(ref), r.err);
+  const both = admin(`insert into public.vehicles (brand, model, category, condition, year, price, location, status) values ('ZZ', 'RACE', 'tractor', 'used', 2020, 1, 'X', 'available') returning id`);
+  const race = await Promise.all([[4, 21], [5, 22], [1, 23]].map(([w, n]) => sale(w, n, { vehicle_id: both, price: 1000, received: 0 })));
+  ok('three people selling one vehicle at the same moment: one sale', race.filter((x) => x.ok).length === 1 && admin(`select count(*) from public.sales where vehicle_id = '${both}'`) === '1', race.map((x) => x.err).join());
+  admin(`delete from public.sales where vehicle_id = '${both}'; update public.business_monthly set revenue = ${rev0 + 100000}, units_sold = ${units0 + 1} where month = '2026-03-01'; update public.vehicles set status = 'sold' where id = '${both}'`);
+  ok('a vehicle marked as sold can only be entered by the owner', !(await sale(4, 24, { vehicle_id: both })).ok && (await sale(1, 24, { vehicle_id: both, in_totals: false })).ok);
+  ok('an employee cannot use a customer of another team', !(await sale(4, 3, { customer_id: B })).ok);
+  ok('an employee cannot change a sale', !(await sale(4, 1, { price: 1 }, false)).ok && one('sales', id(1), 'price') === '100000');
+  ok('only the owner cancels', !(await as(4, `select public.cancel_sale('${id(1)}', 'ZZ reason', true)`)).ok && !(await as(2, `select public.cancel_sale('${id(1)}', 'ZZ reason', true)`)).ok);
+  ok('nobody writes past the checks', !(await as(4, `insert into public.sales (id, sale_date, title, price, employee_id) values ('${id(90)}', '2026-01-01', 'x y', 1, '${E1}')`)).ok && !(await as(2, 'update public.sales set price = 1')).ok);
+
+  ok('a manager must choose an employee of the own team', !(await sale(2, 4)).ok && !(await sale(2, 4, { employee_id: E2 })).ok);
+  r = await sale(2, 4, { employee_id: E1, item_kind: 'part', title: 'ZZ filter', price: 500, received: 500, sold_via: 'showroom' });
+  ok('a manager records a spare part: it counts in the value, not as a vehicle', r.ok && month() === `${rev0 + 100500}/${units0 + 1}`, r.err + month());
+  r = await sale(2, 1, { employee_id: E1, customer_id: A, received: 100000 }, false);
+  ok('a manager adds the rest of the payment', r.ok && one('sales', id(1), `received || '|' || sold_via || '|' || (enquiry_id is not null)`) === '100000|website|true' && month() === `${rev0 + 100500}/${units0 + 1}`, r.err);
+  ok('the other manager cannot', !(await sale(3, 1, { employee_id: E2 }, false)).ok);
+  ok('a manager cannot hand a sale to another team', !(await sale(2, 1, { employee_id: E2 }, false)).ok);
+  r = await sale(1, 4, { employee_id: E1, item_kind: 'vehicle', title: 'ZZ filter', price: 500, received: 500 }, false);
+  ok('correcting the kind corrects the number of vehicles', r.ok && month() === `${rev0 + 100500}/${units0 + 2}`, r.err + month());
+  await sale(1, 4, { employee_id: E1, item_kind: 'part', title: 'ZZ filter', price: 500, received: 500 }, false);
+  await as(1, `select public.cancel_sale('${id(4)}', 'ZZ reason', false)`); ok('a cancelled part leaves the value only', month() === `${rev0 + 100000}/${units0 + 1}`, month());
+  for (const [what, o] of [['an unknown kind', { item_kind: 'gold' }], ['an unknown place', { sold_via: 'moon' }]]) ok(`refused: ${what}`, !(await sale(1, 5, o)).ok);
+  ok('an enquiry of someone else is not linked', (await sale(1, 6, { customer_id: B, enquiry_id: Q, in_totals: false })).ok && one('sales', id(6), 'enquiry_id is null') === 't');
+  ok('the website that is live now still records a sale', (await sale(1, 7, { buyer_name: 'ZZ Old', in_totals: false })).ok && one('sales', id(7), `buyer_name || '|' || item_kind || '|' || coalesce(sold_via, 'none')`) === 'ZZ Old|vehicle|none');
+  admin(`insert into auth.mfa_factors (user_id, status) values ('${uid(4)}', 'verified')`);
+  ok('an employee with two-step login needs the code for sales too', await seen(4) === '0' && !(await sale(4, 8, { in_totals: false })).ok);
+  admin('delete from auth.mfa_factors');
+  ok('other details of a customer are kept, up to 500 letters', (await as(4, `update public.customers set other_details = 'ZZ second number' where id = '${A}'`)).ok && !(await as(4, `update public.customers set other_details = repeat('x', 501) where id = '${A}'`)).ok);
+
+  const undo31 = join(SB, 'proposed/rollback', proposed.find((x) => /sales_by_staff/.test(x)));
+  let stop = false; try { file(undo31); } catch (z) { stop = /not empty/.test(String(z.stderr)); }
+  ok('the rollback stops while the new boxes are filled in', stop);
+  admin(`update public.sales set sold_via = null, enquiry_id = null, item_kind = 'vehicle'; update public.customers set other_details = null`);
+  file(undo31);
+  ok('after the rollback only the owner sees and records sales', await seen(4) === '0' && await seen(2) === '0' && Number(await seen(1)) > 3 && !(await sale(4, 9)).ok && (await sale(1, 9, { in_totals: false })).ok);
+  file(join(SB, 'proposed', proposed.find((x) => /sales_by_staff/.test(x))));
+  ok('and it can be applied again', await seen(4) === '2');
+  file(undo31);
+}
 
 const undo30 = join(SB, 'proposed/rollback', proposed.find((x) => /customer_details/.test(x)));
 let held = false; try { file(undo30); } catch (z) { held = /not empty/.test(String(z.stderr)); }

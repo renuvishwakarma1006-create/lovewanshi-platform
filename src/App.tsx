@@ -59,7 +59,7 @@ const em = () => import('@/pages/employee/Employee');
 const bk = () => import('@/pages/bank/Bank');
 const cu = () => import('@/pages/customer/Customer');
 const rcs = () => import('@/components/rc/RcScreens');
-const OwnerSales = lazy(() => import('@/pages/owner/Sales'));
+const Sales = lazy(() => import('@/pages/shared/Sales'));
 const Downloads = lazy(() => import('@/pages/shared/Downloads'));
 const OwnerAutomation = lazy(() => import('@/pages/owner/Automation'));
 
@@ -178,7 +178,7 @@ export default function App() {
           <Route path="enquiries" element={<S><Owner.Enquiries /></S>} />
           <Route path="customers" element={<S><Owner.Customers /></S>} />
           <Route path="vehicles" element={<S><Owner.Vehicles /></S>} />
-          <Route path="sales" element={<S><OwnerSales /></S>} />
+          <Route path="sales" element={<S><Sales /></S>} />
           <Route path="managers" element={<S><Owner.Managers /></S>} />
           <Route path="managers/:id" element={<S><Owner.Manager /></S>} />
           <Route path="employees" element={<S><Owner.Employees /></S>} />
@@ -208,6 +208,7 @@ export default function App() {
         <Route path="app/manager" element={<DashboardLayout role="manager" />}>
           <Route index element={<S><Mgr.Overview /></S>} />
           <Route path="cases" element={<S><Mgr.Cases /></S>} />
+          <Route path="sales" element={<S><Sales /></S>} />
           <Route path="customers" element={<S><Mgr.Customers /></S>} />
           <Route path="downloads" element={<S><Downloads /></S>} />
           <Route path="team" element={<S><Mgr.Team /></S>} />
@@ -227,6 +228,7 @@ export default function App() {
         <Route path="app/employee" element={<DashboardLayout role="employee" />}>
           <Route index element={<S><Emp.Overview /></S>} />
           <Route path="enquiries" element={<S><Emp.Enquiries /></S>} />
+          <Route path="sales" element={<S><Sales /></S>} />
           <Route path="customers" element={<S><Emp.Customers /></S>} />
           <Route path="follow-ups" element={<S><Emp.FollowUps /></S>} />
           <Route path="negotiations" element={<S><Emp.Negotiations /></S>} />

@@ -10,11 +10,11 @@ import { LOCATIONS } from '@/data/catalog';
 import { cn } from '@/lib/format';
 
 /** The boxes themselves; the form around them keeps the values. */
-export function DetailFields({ values, onChange, pinError }: { values: Record<CustomerField, string>; onChange: (k: CustomerField, v: string) => void; pinError?: string }) {
+export function DetailFields({ values, onChange, pinError, own }: { values: Record<CustomerField, string>; onChange: (k: CustomerField, v: string) => void; pinError?: string; /** the customer's own profile */ own?: boolean }) {
   return (
     <>
-      {CUSTOMER_FIELDS.map((f) => (
-        <Field key={f.key} label={f.label} className={f.wide ? 'sm:col-span-2' : undefined} error={f.key === 'pincode' ? pinError : undefined}>
+      {CUSTOMER_FIELDS.filter((f) => !own || !f.team).map((f) => (
+        <Field key={f.key} label={f.label} hint={f.hint} className={f.wide ? 'sm:col-span-2' : undefined} error={f.key === 'pincode' ? pinError : undefined}>
           <Input value={values[f.key]} maxLength={f.max} autoComplete="off" invalid={f.key === 'pincode' && !!pinError} inputMode={f.key === 'pincode' ? 'numeric' : undefined}
             onChange={(e) => onChange(f.key, f.key === 'pincode' ? e.target.value.replace(/\D/g, '') : e.target.value)} />
         </Field>

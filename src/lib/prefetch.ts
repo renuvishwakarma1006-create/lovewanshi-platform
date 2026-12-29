@@ -23,7 +23,7 @@ const PAGES: [RegExp, Load][] = [
   [/^\/faq/, () => import('@/pages/site/Faq')], [/^\/about/, () => import('@/pages/site/About')], [/^\/privacy/, () => import('@/pages/site/Privacy')], [/^\/terms/, () => import('@/pages/site/Terms')],
   [/^\/(login|signup|staff-login|recover)/, auth],
   [/^\/app\/owner\/(service|service-centre)/, serviceDesk], [/^\/app\/owner\/(finance|banks)/, financeDesk], [/^\/app\/owner\/(employees|managers)/, () => import('@/pages/owner/People')], [/^\/app\/owner\/staff/, () => import('@/pages/owner/StaffAccounts')],
-  [/^\/app\/owner\/sales/, () => import('@/pages/owner/Sales')], [/^\/app\/owner\/automation/, () => import('@/pages/owner/Automation')], [/^\/app\/(owner|manager)\/downloads/, () => import('@/pages/shared/Downloads')], [/^\/app\/\w+\/rc/, () => import('@/components/rc/RcScreens')],
+  [/^\/app\/(owner|manager|employee)\/sales/, () => import('@/pages/shared/Sales')], [/^\/app\/owner\/automation/, () => import('@/pages/owner/Automation')], [/^\/app\/(owner|manager)\/downloads/, () => import('@/pages/shared/Downloads')], [/^\/app\/\w+\/rc/, () => import('@/components/rc/RcScreens')],
   [/^\/app\/owner\/./, () => import('@/pages/owner/Pages')], [/^\/app\/owner/, () => import('@/pages/owner/Overview')],
   [/^\/app\/\w+\/service/, serviceDesk], [/^\/app\/(\w+\/finance|bank)/, financeDesk],
   [/^\/app\/manager/, () => import('@/pages/manager/Manager')], [/^\/app\/employee/, () => import('@/pages/employee/Employee')], [/^\/app\/customer/, () => import('@/pages/customer/Customer')],

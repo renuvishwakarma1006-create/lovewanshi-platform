@@ -106,6 +106,8 @@ export interface Customer {
   district?: string;
   state?: string;
   pincode?: string;
+  /** anything else the team wrote down about the customer */
+  otherDetails?: string;
 }
 
 export type LeadSource = 'website' | 'walk-in' | 'phone' | 'whatsapp' | 'referral' | 'facebook';

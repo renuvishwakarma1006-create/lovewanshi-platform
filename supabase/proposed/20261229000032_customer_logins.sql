@@ -1,5 +1,5 @@
 -- =====================================================================
--- PROPOSED, NOT APPLIED. Review: docs/CUSTOMER_LOGINS.md
+-- APPLIED to production on 29 December 2026. Review: docs/CUSTOMER_LOGINS.md
 -- Apply after 20261227000020_customer_ownership.sql.
 --
 -- For the owner's page "Customer logins": a customer who makes a login starts with a new, empty

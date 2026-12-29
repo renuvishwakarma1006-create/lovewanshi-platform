@@ -1,6 +1,6 @@
 # Customer logins: joining a website login with the office record
 
-**Status:** built and tested on a local copy with invented people. **Not live.** Release: first the database file, then the website.
+**Status:** live since 29 December 2026 (database file and website). Tested on a local copy with invented people.
 
 A customer who makes a login always starts with a new, empty record, because a typed mobile number proves nothing. When the office already knows the person, the owner compares the two on **Customer Logins** (`/app/owner/customer-logins`, in the Sales group of the menu, with the number of waiting pairs) and decides.
 

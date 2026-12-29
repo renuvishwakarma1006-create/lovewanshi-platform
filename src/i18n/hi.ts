@@ -856,6 +856,7 @@ export const HI: Record<string, string> = {
   "If you cannot scan, type this key in the app:": "स्कैन न हो पाए तो ऐप में यह कुंजी लिखें:",
   "Copy the key": "कुंजी कॉपी करें",
   "Copied": "कॉपी हो गया",
+  "Code from the message": "संदेश में आया कोड",
   "6-digit code from the app": "ऐप का 6 अंकों का कोड",
   "Never show this picture or key to anyone.": "यह चित्र या कुंजी किसी को न दिखाएँ।",
   "Code to scan with the authenticator app": "ऑथेंटिकेटर ऐप से स्कैन करने का कोड",

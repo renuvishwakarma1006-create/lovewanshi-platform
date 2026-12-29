@@ -228,7 +228,7 @@ export function LiveAccount({ details, extra, more }: { details?: [string, React
                   <Field label="New password"><PasswordInput value={pw} onChange={(v) => { setPw(v); setPwErr(''); }} autoComplete="new-password" showMeter /></Field>
                   <Field label="Confirm new password"><PasswordInput value={pw2} onChange={(v) => { setPw2(v); setPwErr(''); }} autoComplete="new-password" /></Field>
                 </div>
-                {needNonce && <Field label="Security code"><Input value={nonce} onChange={(e) => setNonce(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="6-digit code" /></Field>}
+                {needNonce && <Field label="Security code"><Input value={nonce} onChange={(e) => setNonce(e.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="numeric" autoComplete="one-time-code" placeholder="Code from the message" /></Field>}
                 <FormError text={pwErr} />
                 <div className="flex justify-end gap-2">
                   <Button variant="ghost" onClick={() => { setPwOpen(false); setPw(''); setPw2(''); setPwErr(''); setNeedNonce(false); }}>Cancel</Button>

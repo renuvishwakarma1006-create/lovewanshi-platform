@@ -5,7 +5,7 @@ import { Download, Eye, EyeOff, IndianRupee, MessageSquareReply, Pencil, Plus, S
 import type { Role, Vehicle, VehicleCategory } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Avatar, Badge, Button, Card, Field, Input, Modal, SearchBox, Select, StatCard, StatusBadge, Stars, Tabs, Textarea, Toggle } from '@/components/ui';
+import { Avatar, Badge, Button, Card, Field, Input, Modal, SearchBox, Select, StatCard, StatusBadge, Stars, Tabs, Textarea, Toggle, PlaceInput } from '@/components/ui';
 import { BarChart, DonutChart, HBarChart, LineChart, SERIES } from '@/components/charts';
 import { EnquiriesView } from '@/components/dashboard/modules/Enquiries';
 import { FollowUpWorkspace } from '@/components/dashboard/modules/FollowUps';
@@ -18,7 +18,7 @@ import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { TwoStepCard } from '@/components/dashboard/modules/TwoStep';
 import { WhatsAppSettings } from '@/components/dashboard/modules/WhatsAppSettings';
 import { VehicleArt } from '@/components/site/VehicleArt';
-import { CATEGORIES, LOCATIONS } from '@/data/catalog';
+import { CATEGORIES, placesIn } from '@/data/catalog';
 import { VehiclePhotos } from '@/components/owner/VehiclePhotos';
 import { CAT_LABEL, SOURCE_LABEL, countBy, downloadCsv, enquiriesByDay, enquiriesByMonth, enquiriesByWeek, inRange } from '@/lib/analytics';
 import { fmtDate, fmtDateTime, monthLabel, relTime } from '@/lib/date';
@@ -102,7 +102,7 @@ export function OwnerVehicles() {
           <tbody>
             {list.map((v) => (
               <tr key={v.id}>
-                <td><div className="flex items-center gap-3"><div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg"><VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} /></div><div><Link to={`/vehicle/${v.id}`} className="font-medium hover:underline">{v.brand} {v.model}</Link><p className="font-mono text-xs text-ink-faint">{v.id.toUpperCase()}</p></div></div></td>
+                <td><div className="flex items-center gap-3"><div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg"><VehicleArt category={v.category} color={v.color} src={v.photos?.[0]} /></div><div><Link to={`/vehicle/${v.id}`} className="font-medium hover:underline">{v.brand} {v.model}</Link><p className="font-mono text-xs text-ink-faint">{v.id.slice(0, 8).toUpperCase()}</p></div></div></td>
                 <td className="capitalize">{v.category}</td>
                 <td><Badge tone={v.condition === 'new' ? 'gold' : 'navy'}>{title(v.condition)}</Badge></td>
                 <td>{v.year}</td>
@@ -131,7 +131,7 @@ export function OwnerVehicles() {
               <Field label="Condition"><Select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value as 'new' })}><option value="new">New</option><option value="used">Used</option></Select></Field>
               <Field label="Year" hint="Model year (manufacture year)" error={err.year}><Input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value.replace(/\D/g, '').slice(0, 4) })} invalid={!!err.year} inputMode="numeric" placeholder="e.g. 2021" /></Field>
               <Field label="Price (₹)" error={err.price}><Input value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/\D/g, '') })} invalid={!!err.price} inputMode="numeric" /></Field>
-              <Field label="Location"><Select value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+              <Field label="Location"><PlaceInput value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} places={placesIn(state.vehicles)} /></Field>
               <Field label="Power"><Input value={form.power} onChange={(e) => setForm({ ...form, power: e.target.value })} placeholder="e.g. 47 HP" /></Field>
               <Field label="Transmission"><Input value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })} /></Field>
               <Field label="Usage" hint="Hours for tractors, JCB and harvesters; km for cars and pickups"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} placeholder={['tractor', 'jcb', 'harvester'].includes(form.category) ? 'e.g. 800 hours' : 'e.g. 45,000 km'} /></Field>
@@ -256,7 +256,7 @@ export function OwnerReports() {
     <>
       <PageHeader title="Reports & analytics" sub="Business intelligence across enquiries, teams, finance and locations" actions={<>
         <Select value={range} onChange={(e) => setRange(Number(e.target.value))} className="h-10 w-40" aria-label="Date range">{RANGE_OPTS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</Select>
-        <Select value={loc} onChange={(e) => setLoc(e.target.value)} className="h-10 w-40" aria-label="Location"><option value="">All locations</option>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select>
+        <Select value={loc} onChange={(e) => setLoc(e.target.value)} className="h-10 w-40" aria-label="Location"><option value="">All locations</option>{placesIn(state.enquiries, []).sort().map((l) => <option key={l}>{l}</option>)}</Select>
         <Button variant="outline" icon={<Download size={15} />} onClick={exportCsv}>Export CSV</Button>
       </>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

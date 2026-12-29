@@ -43,7 +43,7 @@ export default function Reviews() {
                     <Avatar name={r.name} size={40} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2"><p className="flex items-center gap-1.5 font-semibold">{r.name}<BadgeCheck size={15} className="text-emerald-600" /></p><span className="text-xs text-ink-faint">{fmtDate(r.date)}</span></div>
-                      <div className="mt-0.5 flex items-center gap-2 text-xs text-ink-faint"><Stars value={r.rating} size={13} />· {r.location} · <span className="capitalize">{r.topic}</span></div>
+                      <div className="mt-0.5 flex items-center gap-2 text-xs text-ink-faint"><Stars value={r.rating} size={13} />{r.location && <>· {r.location} </>}· <span className="capitalize">{r.topic}</span></div>
                       <p className="mt-3 text-sm leading-relaxed text-ink-soft">{r.text}</p>
                       {r.response && <div className="mt-3 rounded-xl bg-brand-ivory p-3 text-sm"><p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-navy-700"><MessageSquareReply size={13} />Response from Lovewanshi</p><p className="text-ink-soft">{r.response}</p></div>}
                     </div>

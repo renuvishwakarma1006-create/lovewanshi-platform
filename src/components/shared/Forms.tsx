@@ -2,11 +2,11 @@ import { useState, type ReactNode } from 'react';
 import type { FinCategory } from '@/services/financePartners';
 import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Gem, IndianRupee, Loader2, Lock, Phone, Send, User } from 'lucide-react';
-import { Button, Field, Input, Select, Stars, Textarea } from '@/components/ui';
+import { Button, Field, Input, Select, Stars, Textarea, PlaceInput } from '@/components/ui';
 import { useForm, required, mobile, positive } from './useForm';
 import { useStore } from '@/store/AppStore';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CATEGORIES, LOCATIONS, vehicleName } from '@/data/catalog';
+import { CATEGORIES, vehicleName } from '@/data/catalog';
 import type { Review, Vehicle, VehicleCategory } from '@/types';
 import { cn } from '@/lib/format';
 import { daysAhead, toInputDate } from '@/lib/date';
@@ -17,7 +17,7 @@ function useDefaults() {
   const { state } = useStore();
   const s = state.session;
   const c = s?.role === 'customer' ? state.customers.find((x) => x.id === s.userId) : undefined;
-  return { name: c?.name ?? s?.name ?? '', phone: (c?.phone ?? s?.phone ?? '').replace(/\D/g, '').slice(-10), location: c?.location ?? 'Bawdikheda', loggedIn: s?.role === 'customer' };
+  return { name: c?.name ?? s?.name ?? '', phone: (c?.phone ?? s?.phone ?? '').replace(/\D/g, '').slice(-10), location: c?.location ?? '', loggedIn: s?.role === 'customer' };
 }
 
 /** Shared submit state for forms whose action may hit the server (live mode). */
@@ -81,8 +81,8 @@ export function EnquiryForm({ vehicle, compact, onDone }: { vehicle?: Vehicle; c
         <Field label={t('common.mobile')} error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} placeholder="98XXX XXXXX" inputMode="numeric" maxLength={10} leading={<span className="text-xs font-semibold">+91</span>} /></Field>
       </div>
       <div className={compact ? 'grid gap-4' : 'grid gap-4 sm:grid-cols-2'}>
-        <Field label="I want to"><Select value={f.values.type} onChange={f.set('type')}><option value="purchase">Buy this vehicle</option><option value="finance">Get finance</option><option value="sell">Exchange my old vehicle</option><option value="general">Book a visit / test drive</option></Select></Field>
-        <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+        <Field label="I want to"><Select value={f.values.type} onChange={f.set('type')}><option value="purchase">{vehicle ? 'Buy this vehicle' : 'Buy a vehicle'}</option><option value="finance">Get finance</option><option value="sell">Exchange my old vehicle</option><option value="general">Book a visit / test drive</option></Select></Field>
+        <Field label={t('common.location')}><PlaceInput value={f.values.location} onChange={f.set('location')} /></Field>
       </div>
       <Field label={t('common.message')} error={f.errors.message} required><Textarea value={f.values.message} onChange={f.set('message')} invalid={!!f.errors.message} rows={3} /></Field>
       <SubmitError text={sub.error} />
@@ -128,7 +128,7 @@ export function ServiceForm({ onDone }: { onDone?: () => void }) {
         <Field label="Vehicle model" error={f.errors.model} required><Input value={f.values.model} onChange={f.set('model')} invalid={!!f.errors.model} placeholder="e.g. 575 DI" /></Field>
         <Field label="Service requirement"><Select value={f.values.requirement} onChange={f.set('requirement')}>{['Periodic service', 'Engine repair', 'Hydraulic / lift repair', 'Clutch & gearbox', 'Brakes', 'Electrical & battery', 'Tyres & alignment', 'AC service', 'Accident repair', 'Other'].map((r) => <option key={r}>{r}</option>)}</Select></Field>
         <Field label="Preferred appointment date" error={f.errors.date} required><Input type="date" value={f.values.date} onChange={f.set('date')} invalid={!!f.errors.date} min={toInputDate(daysAhead(0))} /></Field>
-        <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+        <Field label={t('common.location')}><PlaceInput value={f.values.location} onChange={f.set('location')} /></Field>
       </div>
       <Field label="Additional notes"><Textarea value={f.values.notes} onChange={f.set('notes')} rows={2} placeholder="Describe the issue…" /></Field>
       <SubmitError text={sub.error} />
@@ -173,7 +173,7 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
         <Field label="Required loan amount (₹)" error={f.errors.loan} required><Input value={f.values.loan} onChange={f.set('loan')} invalid={!!f.errors.loan} inputMode="numeric" placeholder="e.g. 150000" leading={hero ? <IndianRupee size={16} className="text-navy-700" /> : undefined} /></Field>
         <div className={cn('grid gap-3', hero ? 'grid-cols-2' : 'contents')}>
           <Field label="Preferred bank / NBFC"><Select value={bankId} onChange={f.set('bank')}><option value="">Let LOVEWANSHI recommend</option>{goldBanks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
-          <Field label={t('common.location')}><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+          <Field label={t('common.location')}><PlaceInput value={f.values.location} onChange={f.set('location')} /></Field>
         </div>
       </div>
       <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-soft">
@@ -226,7 +226,7 @@ export function ReviewForm({ topic = 'general', onDone }: { topic?: Review['topi
       <Field label="Your rating" error={ratingErr} required><Stars value={rating} onChange={(v) => { setRating(v); setRatingErr(''); }} size={28} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" error={f.errors.name} required><Input value={f.values.name} onChange={f.set('name')} invalid={!!f.errors.name} /></Field>
-        <Field label="Location"><Select value={f.values.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+        <Field label="Location"><PlaceInput value={f.values.location} onChange={f.set('location')} /></Field>
       </div>
       <Field label="Feedback about"><Select value={f.values.topic} onChange={f.set('topic')}><option value="purchase">Vehicle purchase</option><option value="service">Service centre</option><option value="finance">Finance assistance</option><option value="gold">Gold loan assistance</option><option value="general">General experience</option></Select></Field>
       <Field label="Your review" error={f.errors.text} required><Textarea value={f.values.text} onChange={f.set('text')} invalid={!!f.errors.text} rows={4} placeholder="Tell others about your experience…" /></Field>

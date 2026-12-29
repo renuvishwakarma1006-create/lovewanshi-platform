@@ -37,7 +37,7 @@ export function Footer() {
       </div>
       <div className="container-x relative grid gap-3 border-t border-white/10 py-5 text-sm sm:grid-cols-3 sm:items-center">
         <span className="flex items-center gap-2"><MapPin size={14} className="text-gold-300" />{state.settings.address}</span>
-        <span className="flex items-center gap-4 sm:justify-center"><a href={`tel:${state.settings.phone.replace(/\s/g, '')}`} className="flex items-center gap-1.5 hover:text-white"><Phone size={14} className="text-gold-300" />{state.settings.phone}</a><a href={`mailto:${state.settings.email}`} className="flex items-center gap-1.5 hover:text-white"><Mail size={14} className="text-gold-300" />{state.settings.email}</a></span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:justify-center"><a href={`tel:${state.settings.phone.replace(/\s/g, '')}`} className="flex items-center gap-1.5 whitespace-nowrap hover:text-white"><Phone size={14} className="text-gold-300" />{state.settings.phone}</a><a href={`mailto:${state.settings.email}`} className="flex items-center gap-1.5 hover:text-white"><Mail size={14} className="text-gold-300" />{state.settings.email}</a></span>
         <span className="sm:text-right">Mon–Sat 9:00 AM – 7:30 PM</span>
       </div>
       <div className="relative border-t border-white/10">

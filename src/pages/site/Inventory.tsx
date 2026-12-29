@@ -7,7 +7,7 @@ import { VEHICLE_CATEGORIES } from '@/lib/vehicle-url.js';
 import { BadgeCheck, ChevronDown, Fuel, IndianRupee, LayoutGrid, List, MapPin, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Truck, User, X } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
-import { CATEGORIES, LOCATIONS } from '@/data/catalog';
+import { CATEGORIES, placesIn } from '@/data/catalog';
 import { VehicleCard } from '@/components/site/VehicleCard';
 import { PageHero } from '@/components/site/SiteLayout';
 import { instalment } from '@/lib/emi';
@@ -122,6 +122,7 @@ export default function Inventory() {
   const brands = listParam(params, 'brand');
   const fuels = listParam(params, 'fuel');
   const locs = [...listParam(params, 'loc'), ...listParam(params, 'location')];
+  const places = [...new Set([...placesIn(state.vehicles, []), ...locs])].sort();
   const trans = params.get('trans') ?? '';
   const year = Number(params.get('year') ?? 0);
   const emiMax = Number(params.get('emi') ?? 0);
@@ -268,7 +269,7 @@ export default function Inventory() {
       </Section>
 
       <Section title={t('common.location')} icon={<MapPin size={15} />} count={locs.length} open={false}>
-        <div className="grid grid-cols-1 gap-x-2 sm:grid-cols-2 lg:grid-cols-1">{LOCATIONS.map((l) => <Check key={l} checked={locs.includes(l)} onChange={() => toggleIn('loc', locs, l)} label={l} n={locN[l] ?? 0} />)}</div>
+        <div className="grid grid-cols-1 gap-x-2 sm:grid-cols-2 lg:grid-cols-1">{places.map((l) => <Check key={l} checked={locs.includes(l)} onChange={() => toggleIn('loc', locs, l)} label={l} n={locN[l] ?? 0} />)}</div>
       </Section>
 
       <Section title="More options" icon={<SlidersHorizontal size={15} />} count={[owner1, fin, ready].filter(Boolean).length}>

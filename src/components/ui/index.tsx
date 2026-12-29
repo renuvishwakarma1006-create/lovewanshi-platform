@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Pop, Roll } from '@/motion/parts';
 import { useGlide } from '@/motion/motion';
 import { CheckCircle2, Info, Star, X, AlertCircle, Inbox } from 'lucide-react';
+import { LOCATIONS } from '@/data/catalog';
 import { cn, initials } from '@/lib/format';
 import { useStore } from '@/store/AppStore';
 
@@ -98,6 +99,11 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   );
   return <input ref={ref} className={cn('input', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...ctl} {...rest} />;
 });
+/** A village or town: typed freely, with a few suggestions, because no list can hold every village. */
+export function PlaceInput({ places = LOCATIONS, ...rest }: InputHTMLAttributes<HTMLInputElement> & { places?: readonly string[] }) {
+  const list = useId();
+  return <><Input list={list} maxLength={80} autoComplete="address-level2" placeholder="Village or town" {...rest} /><datalist id={list} data-no-translate>{places.map((l) => <option key={l} value={l} />)}</datalist></>;
+}
 export function Select({ className, invalid, children, id: ownId, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
   const { id, describedBy } = useFieldControl(ownId);
   const ctl = { id, 'aria-describedby': describedBy };
@@ -132,7 +138,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', sub
   if (!open) return null;
   const w = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' }[size];
   return createPortal(
-    <Pop kind="dialog" className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
+    <Pop kind="dialog" className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
       <div className="absolute inset-0 bg-navy-950/55" onClick={onClose} />
       <div className={cn('m-panel relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-lift sm:rounded-2xl', w)}>
         {title && (

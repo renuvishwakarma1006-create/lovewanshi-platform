@@ -224,7 +224,7 @@ export function FollowUpWorkspace() {
           { id: 'today', label: 'Today', count: buckets.today.length }, { id: 'overdue', label: 'Overdue', count: buckets.overdue.length },
           { id: 'upcoming', label: 'Upcoming', count: buckets.upcoming.length }, { id: 'completed', label: 'Completed', count: buckets.completed.length }, { id: 'all', label: 'All', count: buckets.all.length },
         ]} />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {showEmployee && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-48" aria-label="Employee"><option value="">All employees</option>{state.employees.filter((e) => scope.role === 'owner' || scope.teamIds.includes(e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>}
           <ExcelButton list="reminders" ids={list.map((f) => f.id)} />
           <Button variant="gold" icon={<CalendarPlus size={15} />} onClick={() => setCreating(true)}>New reminder</Button>

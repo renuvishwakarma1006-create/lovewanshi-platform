@@ -43,7 +43,7 @@ function CustomerServiceLive() {
         <div className="grid gap-5 xl:grid-cols-[360px_1fr]">
           <div className="space-y-3">
             {data.data.bookings.length === 0 ? (
-              <EmptyBlock icon={<Wrench />} title="No service bookings yet" text="Bookings made with your mobile number appear here." action={<Link to="/service/book" className="btn btn-sm btn-navy">Book a service</Link>} />
+              <EmptyBlock icon={<Wrench />} title="No service bookings yet" text="Bookings you make after logging in appear here. To follow another booking, use its booking ID on the tracking page." action={<Link to="/service/book" className="btn btn-sm btn-navy">Book a service</Link>} />
             ) : data.data.bookings.map((b) => (
               <div key={b.id}>
               <button type="button" onClick={() => setOpen(b.ref)} className={cn('w-full rounded-2xl border bg-white p-4 text-left shadow-card transition hover:border-gold-400', open === b.ref ? 'border-gold-500 ring-2 ring-gold-200' : 'border-line')}>

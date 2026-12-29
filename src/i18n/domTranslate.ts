@@ -26,6 +26,16 @@ export function loadHindi(): Promise<void> {
   });
   return loading;
 }
+/** Adds the Hindi of the dashboards, which the public website does not need to download. */
+let office: Promise<void> | null = null;
+export function loadOfficeHindi(): Promise<void> {
+  office ??= Promise.all([loadHindi(), import('./hiOffice')]).then(([, m]) => {
+    HI = { ...m.HI_OFFICE, ...HI };
+    HI_LC = { ...Object.fromEntries(Object.entries(m.HI_OFFICE).map(([k, v]) => [k.toLowerCase(), v])), ...HI_LC };
+    if (observer) walk(document.body);
+  });
+  return office;
+}
 
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'] as const;
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT']);
@@ -97,7 +107,8 @@ function doText(node: Text) {
 }
 
 function doAttrs(el: Element) {
-  if (skipped(el)) return;
+  // what is typed in a text box stays as it is, but its placeholder is translated
+  if (el.tagName === 'TEXTAREA' ? el.hasAttribute('data-no-translate') || skipped(el.parentElement) : skipped(el)) return;
   for (const a of ATTRS) {
     const cur = el.getAttribute(a);
     if (cur === null) continue;
@@ -116,6 +127,7 @@ function walk(root: Node) {
   if (root.nodeType === Node.TEXT_NODE) { doText(root as Text); return; }
   if (root.nodeType !== Node.ELEMENT_NODE) return;
   const el = root as Element;
+  if (el.tagName === 'TEXTAREA') { doAttrs(el); return; }
   if (SKIP_TAGS.has(el.tagName) || el.hasAttribute('data-no-translate')) return;
   doAttrs(el);
   const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);

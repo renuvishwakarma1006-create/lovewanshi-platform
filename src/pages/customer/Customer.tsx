@@ -150,5 +150,5 @@ export const CustomerNotifications = () => (<><PageHeader title="Notifications" 
 export function CustomerProfile() {
   const { customer } = useScope();
   const { state } = useStore();
-  return <ProfilePage more={<MyDetails key={customer?.id ?? 'new'} />} details={[['Customer ID', customer?.id.toUpperCase()], ['Location', customer?.location], ['Member since', customer ? fmtDate(customer.joinedAt) : '—'], ['Sales executive', state.employees.find((e) => e.id === customer?.employeeId)?.name]]} />;
+  return <ProfilePage more={<MyDetails key={customer?.id ?? 'new'} />} details={[['Customer ID', customer?.id.slice(0, 8).toUpperCase()], ['Location', customer?.location], ['Member since', customer ? fmtDate(customer.joinedAt) : '—'], ['Sales executive', state.employees.find((e) => e.id === customer?.employeeId)?.name]]} />;
 }

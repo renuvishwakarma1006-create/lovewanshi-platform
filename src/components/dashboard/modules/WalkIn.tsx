@@ -5,10 +5,10 @@ import { Loader2, UserPlus } from 'lucide-react';
 import type { EnquiryType, LeadSource, VehicleCategory } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { useScope } from '../useScope';
-import { Button, Field, Input, Modal, Select, Textarea, Toggle } from '@/components/ui';
+import { Button, Field, Input, Modal, Select, Textarea, Toggle, PlaceInput } from '@/components/ui';
 import { mobile, required, useForm } from '@/components/shared/useForm';
 import { DetailFields } from './CustomerDetails';
-import { CATEGORIES, LOCATIONS } from '@/data/catalog';
+import { CATEGORIES, LOCATIONS, placesIn } from '@/data/catalog';
 import { detailValues, pinProblem } from '@/lib/customer';
 import { fromInputs, now, toInputDate } from '@/lib/date';
 
@@ -70,7 +70,7 @@ function WalkInModal({ onClose }: { onClose: () => void }) {
         <Field label="Customer name" error={f.errors.name} required><Input value={v.name} onChange={f.set('name')} invalid={!!f.errors.name} maxLength={100} autoComplete="off" /></Field>
         <Field label="Mobile number" error={f.errors.phone} required hint="An existing customer with this number is found automatically"><Input value={v.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} inputMode="numeric" maxLength={10} autoComplete="off" leading={<span className="text-xs font-semibold">+91</span>} /></Field>
         <Field label="How did they contact you?"><Select value={v.source} onChange={f.set('source')}>{SOURCES.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</Select></Field>
-        <Field label="Location"><Select value={v.location} onChange={f.set('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+        <Field label="Location"><PlaceInput value={v.location} onChange={f.set('location')} places={placesIn(state.customers)} /></Field>
         <Part>Father’s name and address</Part>
         <DetailFields values={d} onChange={(k, x) => { setD((s) => ({ ...s, [k]: x })); setMore((s) => ({ ...s, pin: undefined })); }} pinError={more.pin} />
         <Part>What they need</Part>

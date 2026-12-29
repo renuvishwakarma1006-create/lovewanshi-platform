@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { Loader2, MapPinHouse, Pencil } from 'lucide-react';
 import type { Customer } from '@/types';
 import { useStore } from '@/store/AppStore';
-import { Button, Field, Input, Modal, Select } from '@/components/ui';
+import { Button, Field, Input, Modal, PlaceInput } from '@/components/ui';
 import { InfoRow } from './common';
 import { CUSTOMER_FIELDS, detailValues, pinProblem, type CustomerField } from '@/lib/customer';
-import { LOCATIONS } from '@/data/catalog';
+import { placesIn } from '@/data/catalog';
 import { cn } from '@/lib/format';
 
 /** The boxes themselves; the form around them keeps the values. */
@@ -44,7 +44,7 @@ export function CustomerDetails({ customerId, className }: { customerId?: string
 }
 
 export function EditCustomerModal({ c, onClose }: { c: Customer; onClose: () => void }) {
-  const { actions } = useStore();
+  const { state, actions } = useStore();
   const [name, setName] = useState(c.name);
   const [location, setLocation] = useState(c.location);
   const [v, setV] = useState(detailValues(c));
@@ -57,13 +57,13 @@ export function EditCustomerModal({ c, onClose }: { c: Customer; onClose: () => 
     setBusy(true);
     try { await actions.updateCustomer(c.id, { name, location, details: v }); onClose(); } catch (x) { setErr({ form: (x as Error).message }); setBusy(false); }
   };
-  const places = [...new Set([c.location, ...LOCATIONS].filter(Boolean))];
+  const places = placesIn(state.customers);
   return (
     <Modal open onClose={onClose} size="lg" title="Edit customer details" subtitle={c.phone}
       footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="gold" disabled={busy} icon={busy ? <Loader2 size={15} className="animate-spin" /> : undefined} onClick={() => void save()}>Save details</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Customer name" error={err.name} required><Input value={name} onChange={(e) => setName(e.target.value)} invalid={!!err.name} maxLength={100} autoComplete="off" /></Field>
-        <Field label="Nearest branch or town"><Select value={location} onChange={(e) => setLocation(e.target.value)}>{places.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+        <Field label="Nearest branch or town"><PlaceInput value={location} onChange={(e) => setLocation(e.target.value)} places={places} /></Field>
         <DetailFields values={v} onChange={(k, x) => { setV((s) => ({ ...s, [k]: x })); setErr((e) => ({ ...e, pin: undefined })); }} pinError={err.pin} />
         {err.form && <p role="alert" className="text-sm text-red-600 sm:col-span-2">{err.form}</p>}
       </div>

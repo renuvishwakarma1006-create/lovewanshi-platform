@@ -9,6 +9,7 @@ import { Avatar } from '@/components/ui';
 import { navGroups } from './nav';
 import { useScope } from './useScope';
 import { useI18n } from '@/i18n/I18nProvider';
+import { loadOfficeHindi } from '@/i18n/domTranslate';
 import { useStore } from '@/store/AppStore';
 import { cn } from '@/lib/format';
 import { useGlide } from '@/motion/motion';
@@ -144,7 +145,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
 
 export function DashboardLayout({ role }: { role: Role }) {
   const { state, actions, authReady } = useStore();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [mobile, setMobile] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
   const [q, setQ] = useState('');
@@ -152,6 +153,7 @@ export function DashboardLayout({ role }: { role: Role }) {
   const nav = useNavigate();
   const loc = useLocation();
   useEffect(() => { setMobile(false); setUserMenu(false); window.scrollTo(0, 0); }, [loc.pathname]);
+  useEffect(() => { if (lang === 'hi') void loadOfficeHindi().catch(() => undefined); }, [lang]);
 
   if (!authReady) return <div className="flex min-h-screen items-center justify-center bg-surface-muted text-ink-faint" role="status" aria-label="Loading"><RoadLoader wide /></div>;
   const loginPath = role === 'owner' || role === 'manager' || role === 'employee' ? '/staff-login' : '/login';

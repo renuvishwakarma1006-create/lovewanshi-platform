@@ -266,7 +266,7 @@ export function CustomerFinanceEnquiries() {
       <PageHeader title="My finance enquiries" sub="Track each enquiry and upload documents when they are requested" actions={<Link to="/finance#apply" className="btn btn-md btn-gold">New enquiry</Link>} />
       {data.loading && <LoadingBlock />}
       {data.error && <ErrorBlock message={data.error} onRetry={data.reload} />}
-      {data.data && (data.data.enquiries.length === 0 ? <EmptyBlock title="No finance enquiries yet" text="Enquiries made with your mobile number appear here." action={<Link to="/finance-partners" className="btn btn-sm btn-navy">See finance partners</Link>} /> : (
+      {data.data && (data.data.enquiries.length === 0 ? <EmptyBlock title="No finance enquiries yet" text="Enquiries you send after logging in appear here." action={<Link to="/finance-partners" className="btn btn-sm btn-navy">See finance partners</Link>} /> : (
         <div className="space-y-5">
           {data.data.enquiries.map((e) => {
             const docs = data.data!.docs.filter((x) => x.enquiry_id === e.id);

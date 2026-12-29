@@ -9,6 +9,9 @@ export const CATEGORIES: { id: VehicleCategory; en: string; hi: string; blurb: s
   { id: 'harvester', en: 'Harvesters', hi: 'हार्वेस्टर', blurb: 'Combine harvesters for every crop' },
 ];
 
-export const LOCATIONS = ['Bawdikheda', 'Betul', 'Multai', 'Amla', 'Chhindwara', 'Harda', 'Itarsi', 'Narmadapuram', 'Sarni', 'Pandhurna'] as const;
+/** Suggested while somebody types a village or town; any other place can be typed. Only the two places of the business address. */
+export const LOCATIONS: readonly string[] = ['Bawdikheda', 'Pachore'];
+/** The suggestions together with the places already used in the given records. */
+export const placesIn = (rows: { location?: string }[], extra: readonly string[] = LOCATIONS) => [...new Set([...extra, ...rows.map((r) => r.location?.trim() ?? '')])].filter(Boolean);
 
 export const vehicleName = (v: Vehicle) => `${v.brand} ${v.model}`;

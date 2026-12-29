@@ -12,7 +12,7 @@ import { useSearchParams } from 'react-router-dom';
 import { KeyRound, Loader2, Pencil, Power, RefreshCw, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
-import { Badge, Button, Card, Field, Input, Modal, Select } from '@/components/ui';
+import { Badge, Button, Card, Field, Input, Modal, Select, PlaceInput } from '@/components/ui';
 import { TableWrap } from '@/components/dashboard/modules/common';
 import { RemoveEmployeeModal } from '@/components/dashboard/modules/Team';
 import { LOCATIONS } from '@/data/catalog';
@@ -201,7 +201,7 @@ function AddStaffDialog({ kind: first, rows, onClose, onDone }: { kind: 'employe
   const { state } = useStore();
   const [kind, setKind] = useState(first);
   const managers = state.managers.filter((m) => m.code);
-  const [v, setV] = useState({ name: '', phone: '', recovery: '', location: LOCATIONS[0] as string, designation: '', manager: managers[0]?.code ?? '' });
+  const [v, setV] = useState({ name: '', phone: '', recovery: '', location: LOCATIONS[0], designation: '', manager: managers[0]?.code ?? '' });
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [made, setMade] = useState('');
@@ -236,7 +236,7 @@ function AddStaffDialog({ kind: first, rows, onClose, onDone }: { kind: 'employe
         {kind === 'employee' && <Field label="Manager" required><Select value={v.manager} onChange={put('manager')}>{managers.map((m) => <option key={m.id} value={m.code}>{m.name} · {m.code}</option>)}</Select></Field>}
         <Field label="Full name" required className={kind === 'manager' ? undefined : 'sm:col-span-2'}><Input value={v.name} onChange={put('name')} maxLength={100} autoComplete="off" /></Field>
         <Field label="Mobile number"><Input value={v.phone} onChange={(e) => setV((s) => ({ ...s, phone: e.target.value.replace(/[^\d\s]/g, '') }))} inputMode="tel" autoComplete="off" placeholder="98XXX XXXXX" /></Field>
-        <Field label="Work location"><Select value={v.location} onChange={put('location')}>{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</Select></Field>
+        <Field label="Work location"><PlaceInput value={v.location} onChange={put('location')} /></Field>
         <Field label="Job title (optional)"><Input value={v.designation} onChange={put('designation')} maxLength={80} autoComplete="off" /></Field>
         <Field label="Recovery email (optional)" hint="Only needed if this person should reset their own password by email"><Input type="email" value={v.recovery} onChange={put('recovery')} autoComplete="off" placeholder="name@gmail.com" /></Field>
         <Field label="Password" hint={PW_RULE}><PasswordInput value={pw} onChange={setPw} autoComplete="new-password" showMeter /></Field>

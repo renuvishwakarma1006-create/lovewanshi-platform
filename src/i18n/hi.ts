@@ -67,7 +67,7 @@ export const HI: Record<string, string> = {
   'quote': 'कोटेशन', 'sms': 'एसएमएस', 'email': 'ईमेल', 'note': 'नोट', 'Walk-in': 'शोरूम पर आए', 'Website': 'वेबसाइट', 'Referral': 'रेफ़रल', 'Call': 'कॉल', 'Visit': 'मुलाक़ात', 'Quote': 'कोटेशन',
   'Tractor': 'ट्रैक्टर', 'Tractors': 'ट्रैक्टर', 'Car': 'कार', 'Cars': 'कार', 'Loading Vehicle': 'लोडिंग वाहन', 'Loading Vehicles': 'लोडिंग वाहन', 'Matador': 'मैटाडोर', 'Harvester': 'हार्वेस्टर', 'Harvesters': 'हार्वेस्टर',
   'JCB': 'जेसीबी', 'JCB & Machinery': 'जेसीबी और मशीनरी', 'Cars / Four-wheelers': 'कार / चार पहिया', '4-Wheelers': 'फोर-व्हीलर', 'tractor': 'ट्रैक्टर', 'car': 'कार', 'pickup': 'लोडिंग वाहन', 'matador': 'मैटाडोर', 'harvester': 'हार्वेस्टर', 'jcb': 'जेसीबी',
-  'Diesel': 'डीज़ल', 'Petrol': 'पेट्रोल', 'CNG': 'सीएनजी', 'Electric': 'इलेक्ट्रिक', 'Manual': 'मैनुअल', 'Automatic': 'ऑटोमैटिक',
+  'Diesel': 'डीज़ल', 'Petrol': 'पेट्रोल', 'CNG': 'सीएनजी', 'Petrol + CNG': 'पेट्रोल + सीएनजी', 'Electric': 'इलेक्ट्रिक', 'Manual': 'मैनुअल', 'Automatic': 'ऑटोमैटिक',
   'Owner Dashboard': 'मालिक डैशबोर्ड', 'Manager Dashboard': 'मैनेजर डैशबोर्ड', 'Employee Dashboard': 'कर्मचारी डैशबोर्ड', 'Bank Partner Portal': 'बैंक पार्टनर पोर्टल', 'Customer Dashboard': 'ग्राहक डैशबोर्ड',
 
   /* ---------- months & days (short labels in charts and dates) ---------- */
@@ -1551,6 +1551,12 @@ const ampm = (s: string) => s.replace(/(\d{1,2}):(\d{2}) ?(AM|PM|am|pm)/g, (_, h
 
 /** Text built at runtime ("Show 32 results", "12 Dec 2026", "5 days ago"…). */
 export const HI_PATTERNS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
+  // RC accounts and settlements
+  [/^(₹[\d,.]+) recorded · (₹[\d,.]+) still available$/, '$1 दर्ज हुए · $2 अभी उपलब्ध हैं'], [/^(₹[\d,.]+) is available again$/, '$1 फिर से उपलब्ध हैं'], [/^Still to be settled: (.+)$/, 'भुगतान बाकी: $1'], [/^([\d.]+)% per year$/, '$1% सालाना'],
+  [/^Not enough RC limit\. Only (.+) can be used\.$/, 'RC लिमिट कम है। सिर्फ़ $1 उपयोग हो सकते हैं।'], [/^Not enough RC limit\. Available: (₹[\d,.]*\d)\. This entry: (₹[\d,.]*\d)\.(?: Short by (₹[\d,.]*\d)\.)?$/, (m) => `RC लिमिट कम है। उपलब्ध: ${m[1]}। यह एंट्री: ${m[2]}।${m[3] ? ` कमी: ${m[3]}।` : ''}`],
+  [/^This is more than the settlement \((.+)\)$/, 'यह भुगतान की राशि ($1) से ज़्यादा है'], [/^This is more than the amount still to be settled \((.+)\)$/, 'यह बाकी भुगतान ($1) से ज़्यादा है'], [/^Invoice (.+) is already recorded in this account \((.+)\)$/, 'बिल $1 इस खाते में पहले से दर्ज है ($2)'],
+  [/^Reference (.+) is already used for settlement (.+)$/, 'संदर्भ $1 भुगतान $2 में पहले से है'], [/^(.+) is already in the list$/, '$1 सूची में पहले से है'], [/^This RC account is only for: (.+)$/, 'यह RC खाता सिर्फ़ इनके लिए है: $1'], [/^This RC account does not cover (.+)\. It covers: (.+)$/, 'यह RC खाता $1 के लिए नहीं है। यह इनके लिए है: $2'],
+  [/^Correction \/ reversal of (\S+)$/, '$1 का सुधार'], [/^The available limit would fall to (.+) below zero\. (?:Settle first.*|.*)$/, 'उपलब्ध लिमिट शून्य से $1 नीचे चली जाएगी। पहले भुगतान करें।'],
   [/^Same team as (.+)$/, '$1 के साथ एक ही टीम'], [/^(.+) · by (.+)$/, '$1 · $2 द्वारा'],
   [/^Wrong passwords for Staff ID ([A-Z]{3}-\d{3})$/, 'स्टाफ आईडी $1 के लिए ग़लत पासवर्ड'],
   [/^Remove photo (\d+)$/, 'फ़ोटो $1 हटाएँ'], [/^Vehicle photo (\d+)$/, 'वाहन की फ़ोटो $1'], [/^Photo (\d+)$/, 'फ़ोटो $1'], [/^Labour from (₹[\d,]+)$/, 'मज़दूरी $1 से'], [/^(.+) — labour$/, '$1 — मज़दूरी'], [/^(.+) — inspection$/, '$1 — जाँच'], [/^(.+) — usual parts \(estimate\)$/, '$1 — पार्ट्स (अनुमान)'],

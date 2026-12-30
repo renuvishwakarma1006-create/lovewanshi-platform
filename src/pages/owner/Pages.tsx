@@ -18,7 +18,7 @@ import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { TwoStepCard } from '@/components/dashboard/modules/TwoStep';
 import { WhatsAppSettings } from '@/components/dashboard/modules/WhatsAppSettings';
 import { VehicleArt } from '@/components/site/VehicleArt';
-import { CATEGORIES, FUELS, placesIn } from '@/data/catalog';
+import { CATEGORIES, fuelsFor, placesIn } from '@/data/catalog';
 import { VehiclePhotos } from '@/components/owner/VehiclePhotos';
 import { CAT_LABEL, SOURCE_LABEL, countBy, downloadCsv, enquiriesByDay, enquiriesByMonth, enquiriesByWeek, inRange } from '@/lib/analytics';
 import { fmtDate, fmtDateTime, monthLabel, relTime } from '@/lib/date';
@@ -134,7 +134,7 @@ export function OwnerVehicles() {
               <Field label="Year" hint="Model year (manufacture year)" error={err.year}><Input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value.replace(/\D/g, '').slice(0, 4) })} invalid={!!err.year} inputMode="numeric" placeholder="e.g. 2021" /></Field>
               <Field label="Price (₹)" error={err.price}><Input value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/\D/g, '') })} invalid={!!err.price} inputMode="numeric" /></Field>
               <Field label="Location"><PlaceInput value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} places={placesIn(state.vehicles)} /></Field>
-              <Field label="Fuel"><Select value={form.fuel} onChange={(e) => setForm({ ...form, fuel: e.target.value })}>{[...new Set([...FUELS, ...(form.fuel ? [form.fuel] : [])])].map((f) => <option key={f} value={f}>{f}</option>)}</Select></Field>
+              <Field label="Fuel"><Select value={form.fuel} onChange={(e) => setForm({ ...form, fuel: e.target.value })}>{[...new Set([...fuelsFor(form.category), ...(form.fuel ? [form.fuel] : [])])].map((f) => <option key={f} value={f}>{f}</option>)}</Select></Field>
               <Field label="Power"><Input value={form.power} onChange={(e) => setForm({ ...form, power: e.target.value })} placeholder="e.g. 47 HP" /></Field>
               <Field label="Transmission"><Input value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })} /></Field>
               <Field label="Usage" hint="Hours for tractors, JCB and harvesters; km for cars and loading vehicles"><Input value={form.usage} onChange={(e) => setForm({ ...form, usage: e.target.value })} placeholder={['tractor', 'jcb', 'harvester'].includes(form.category) ? 'e.g. 800 hours' : 'e.g. 45,000 km'} /></Field>

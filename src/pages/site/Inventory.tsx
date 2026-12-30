@@ -7,7 +7,7 @@ import { VEHICLE_CATEGORIES } from '@/lib/vehicle-url.js';
 import { BadgeCheck, ChevronDown, Fuel, IndianRupee, LayoutGrid, List, MapPin, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Truck, User, X } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useStore } from '@/store/AppStore';
-import { CATEGORIES, placesIn } from '@/data/catalog';
+import { CATEGORIES, placesIn, runsOn } from '@/data/catalog';
 import { VehicleCard } from '@/components/site/VehicleCard';
 import { PageHero } from '@/components/site/SiteLayout';
 import { instalment } from '@/lib/emi';
@@ -153,7 +153,7 @@ export default function Inventory() {
       category: (v: Vehicle) => !category || v.category === category,
       condition: (v: Vehicle) => !condition || v.condition === condition,
       brand: (v: Vehicle) => !brands.length || brands.includes(v.brand),
-      fuel: (v: Vehicle) => !fuels.length || fuels.includes(v.fuel),
+      fuel: (v: Vehicle) => !fuels.length || fuels.some((f) => runsOn(v.fuel, f)),
       loc: (v: Vehicle) => !locs.length || locs.includes(v.location),
       trans: (v: Vehicle) => !trans || transType(v) === trans,
       year: (v: Vehicle) => !year || v.year >= year,
@@ -180,11 +180,11 @@ export default function Inventory() {
   const catN = countBy('category', (v) => v.category);
   const condN = countBy('condition', (v) => v.condition);
   const brandN = countBy('brand', (v) => v.brand);
-  const fuelN = countBy('fuel', (v) => v.fuel);
+  const fuelN = Object.fromEntries(Array.from(new Set(stock.flatMap((v) => [v.fuel, ...v.fuel.split(' + ')]))).map((f) => [f, without('fuel').filter((v) => runsOn(v.fuel, f)).length]));
   const locN = countBy('loc', (v) => v.location);
   const transN = countBy('trans', transType);
   const allBrands = useMemo(() => Array.from(new Set(stock.map((v) => v.brand))).sort(), [stock]);
-  const allFuels = useMemo(() => Array.from(new Set(stock.map((v) => v.fuel))).sort(), [stock]);
+  const allFuels = useMemo(() => Array.from(new Set(stock.flatMap((v) => [v.fuel, ...v.fuel.split(' + ')]))).sort(), [stock]);
   const lo = Math.max(bounds[0], pmin || bounds[0]);
   const hi = Math.min(bounds[1], pmax || bounds[1]);
 

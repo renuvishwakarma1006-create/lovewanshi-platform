@@ -13,7 +13,8 @@
       "security-peak": false,
       "loading-and-team": false,
       "manager-teams": false,
-      "full-check": false
+      "full-check": false,
+      "rc-and-enquiries": false
     }
   },
   "rewrites": [

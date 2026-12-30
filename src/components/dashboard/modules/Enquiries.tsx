@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { vehiclePath } from '@/lib/vehicle-url.js';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CalendarPlus, Eye, IndianRupee, Phone } from 'lucide-react';
+import { CalendarPlus, Eye, IndianRupee, Phone, Trash2, Undo2 } from 'lucide-react';
 import type { Enquiry, EnquiryStatus } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { useScope } from '../useScope';
-import { Avatar, Badge, Button, Card, DateBox, EmptyState, Modal, SearchBox, Select, StatusBadge, Tabs } from '@/components/ui';
+import { Avatar, Badge, Button, Card, DateBox, EmptyState, Field, Input, Modal, SearchBox, Select, StatusBadge, Tabs } from '@/components/ui';
 import { FilterBar, InfoRow, TableWrap, Timeline } from './common';
 import { NewReminderModal } from './FollowUps';
 import { LogCallButton } from './LogCall';
@@ -13,7 +13,8 @@ import { WalkInButton } from './WalkIn';
 import { CustomerDetails } from './CustomerDetails';
 import { ExcelButton } from './ExcelButton';
 import { RecordSaleModal } from './Sales';
-import { rowId } from '@/services/live';
+import { api, rowId, type DeletedEnquiry } from '@/services/live';
+import { publicError } from '@/lib/errors';
 import { fullAddress } from '@/lib/customer';
 import { fmtDate, now, relTime, toInputDate } from '@/lib/date';
 import { inr, title } from '@/lib/format';
@@ -29,6 +30,7 @@ export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClo
   const { state, actions } = useStore();
   const [remind, setRemind] = useState(false);
   const [sell, setSell] = useState(false);
+  const [del, setDel] = useState(false);
   const v = enq.vehicleId ? state.vehicles.find((x) => x.id === enq.vehicleId) : undefined;
   const emp = state.employees.find((e) => e.id === enq.employeeId);
   const mgr = state.managers.find((m) => m.id === enq.managerId);
@@ -37,6 +39,7 @@ export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClo
   return (
     <Modal open onClose={onClose} size="lg" title={`${live.id} · ${live.customerName}`} subtitle={`${title(live.type)} enquiry · received ${relTime(live.createdAt)}`}
       footer={<>
+        {!sale && <Button variant="outline" className="text-red-600 sm:mr-auto" icon={<Trash2 size={15} />} onClick={() => setDel(true)}>Delete</Button>}
         <a href={`tel:${live.phone.replace(/\s/g, '')}`} className="btn btn-md btn-outline"><Phone size={15} />Call customer</a>
         <LogCallButton customerId={live.customerId} customerName={live.customerName} enquiryId={live.id} size="md" />
         <Button variant="outline" icon={<CalendarPlus size={15} />} onClick={() => setRemind(true)}>Create reminder</Button>
@@ -75,7 +78,55 @@ export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClo
         </div>
       </div>
       {sell && <RecordSaleModal enquiry={live} onClose={() => setSell(false)} />}
+      {del && <DeleteModal enq={live} onClose={() => setDel(false)} onDone={onClose} />}
       {remind && <NewReminderModal onClose={() => setRemind(false)} preset={{ customerId: live.customerId, enquiryId: live.id, requirement: v ? `${title(live.type)} — ${v.brand} ${v.model}` : title(live.type), quotedPrice: live.quotedPrice, employeeId: live.employeeId }} />}
+    </Modal>
+  );
+}
+
+const REASONS = ['Duplicate', 'Wrong number', 'Test entry', 'Not a real enquiry', 'Other'];
+function DeleteModal({ enq, onClose, onDone }: { enq: Enquiry; onClose: () => void; onDone: () => void }) {
+  const { actions } = useStore();
+  const [reason, setReason] = useState('');
+  const [other, setOther] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    const why = reason === 'Other' ? other.trim() : reason;
+    if (why.length < 2) return setErr(reason === 'Other' ? 'Write the reason' : 'Choose why it is deleted');
+    setBusy(true); setErr('');
+    try { await actions.deleteEnquiry(enq.id, why); onDone(); } catch (e) { setErr((e as Error).message); setBusy(false); }
+  };
+  return (
+    <Modal open onClose={onClose} size="sm" title="Delete this enquiry?" subtitle={`${enq.id} · ${enq.customerName}`}
+      footer={<><Button variant="outline" onClick={onClose}>Keep it</Button><Button variant="danger" disabled={busy} onClick={() => void go()}>Delete</Button></>}>
+      <div className="space-y-4">
+        <p className="text-sm text-ink-soft">It goes out of the list together with its reminders. The customer stays. The owner or the manager can bring it back.</p>
+        <Field label="Why?" required error={reason === 'Other' ? undefined : err}><Select value={reason} onChange={(e) => { setReason(e.target.value); setErr(''); }}><option value="">Choose…</option>{REASONS.map((r) => <option key={r} value={r}>{r}</option>)}</Select></Field>
+        {reason === 'Other' && <Field label="Reason" required error={err}><Input value={other} maxLength={300} onChange={(e) => { setOther(e.target.value); setErr(''); }} autoFocus /></Field>}
+      </div>
+    </Modal>
+  );
+}
+
+/** Owner and managers: what was deleted, by whom and why, with the way back. */
+function DeletedModal({ onClose }: { onClose: () => void }) {
+  const { actions } = useStore();
+  const [rows, setRows] = useState<DeletedEnquiry[] | null>(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState('');
+  useEffect(() => { let on = true; api.deletedEnquiries().then((r) => on && setRows(r)).catch((e) => on && setErr(publicError(e))); return () => { on = false; }; }, []);
+  const back = async (id: string) => { setBusy(id); setErr(''); try { await actions.restoreEnquiry(id); setRows((r) => r!.filter((x) => x.id !== id)); } catch (e) { setErr((e as Error).message); } finally { setBusy(''); } };
+  return (
+    <Modal open onClose={onClose} size="lg" title="Deleted enquiries" subtitle="They can be brought back with their reminders">
+      {err && <p role="alert" className="mb-3 text-sm text-red-600">{err}</p>}
+      {!rows ? !err && <p className="py-6 text-center text-sm text-ink-faint">Loading…</p> : rows.length === 0 ? <p className="py-6 text-center text-sm text-ink-faint">Nothing was deleted.</p> : (
+        <ul className="divide-y divide-line">{rows.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="text-sm font-semibold"><span data-no-translate>{r.customers?.name ?? ''} · {r.ref}</span></p>
+            <p className="text-xs text-ink-soft"><span>{r.reason}</span> · <span data-no-translate>{r.deleted_by_name}</span> · {fmtDate(r.deleted_at)}</p></div>
+            <Button size="sm" variant="outline" disabled={busy === r.id} icon={<Undo2 size={13} />} onClick={() => void back(r.id)}>Bring back</Button></li>
+        ))}</ul>
+      )}
     </Modal>
   );
 }
@@ -90,6 +141,7 @@ export function EnquiriesView({ canAssign, showTeam = true }: { canAssign?: bool
   const [emp, setEmp] = useState('');
   const [due, setDue] = useState<'' | 'today' | 'week' | 'missed' | 'any'>('');
   const [open, setOpen] = useState<Enquiry | null>(null);
+  const [deleted, setDeleted] = useState(false);
   const [limit, setLimit] = useState(25);
   const employees = role === 'owner' ? state.employees : state.employees.filter((e) => enquiries.some((x) => x.employeeId === e.id));
   const people = useMemo(() => new Map(state.customers.map((c) => [c.id, c])), [state.customers]);
@@ -112,6 +164,7 @@ export function EnquiriesView({ canAssign, showTeam = true }: { canAssign?: bool
         <Select value={due} onChange={(e) => setDue(e.target.value as 'today')} className="h-10 sm:w-64" aria-label="Promised date"><option value="">Any promised date</option><option value="today">Promised for today</option><option value="week">Promised in the next 7 days</option><option value="missed">Promised date has passed</option><option value="any">All with a promised date</option></Select>
         <span className="text-xs text-ink-faint sm:ml-auto">{list.length} results</span>
         <ExcelButton list="enquiries" ids={list.map((e) => rowId(e.id))} />
+        {role !== 'employee' && <Button variant="outline" icon={<Trash2 size={15} />} onClick={() => setDeleted(true)}>Deleted</Button>}
         <WalkInButton />
       </FilterBar>
       {list.length === 0 ? <Card><EmptyState title="No enquiries found" text="Try a different filter or search term." /></Card> : (
@@ -142,6 +195,7 @@ export function EnquiriesView({ canAssign, showTeam = true }: { canAssign?: bool
         </TableWrap>
       )}
       {open && <EnquiryDetail enq={open} onClose={() => setOpen(null)} canAssign={canAssign} />}
+      {deleted && <DeletedModal onClose={() => setDeleted(false)} />}
     </>
   );
 }

@@ -5,7 +5,7 @@
  * sanctioned / utilised / recovered / pending / available amounts for the accounts
  * the signed-in person may see (row-level security decides), and rc_ledger holds the
  * append-only transaction history. All writes go through rc_* database functions that
- * re-check permissions and limits. Client-side sums (statements, trends) use integer
+ * re-check permissions and limits. A settlement (rc_settlements) changes the figures only through the ledger. Client-side sums (statements, trends) use integer
  * paise so there is no floating-point drift.
  */
 import { supabase } from '@/lib/supabase';
@@ -18,20 +18,38 @@ export interface RcAccount {
   branch: string | null; product_category: string | null; status: 'active' | 'suspended' | 'closed'; valid_from: string | null; valid_to: string | null;
   low_limit_pct: number; sanctioned: number; utilized_total: number; recovered: number; pending_recovery: number; outstanding: number; available: number;
   utilization_pct: number | null; is_low: boolean; days_to_expiry: number | null; can_record: boolean; can_verify: boolean; can_manage_limits: boolean;
+  facility_ref: string | null; category_ids: string[]; product_ids: string[]; interest_rate: number | null; repayment_terms: string | null;
+  overdraft_limit: number; held_amount: number; internal_notes: string | null;
 }
+export interface RcCategory { id: string; name: string; sort: number; active: boolean }
+export interface RcProduct { id: string; category_id: string; name: string; active: boolean }
+export interface RcDocument { id: string; account_id: string; name: string; path: string; created_by_name: string; created_at: string }
+export type RcSettlementStatus = 'draft' | 'submitted' | 'under_verification' | 'partially_settled' | 'settled' | 'rejected' | 'disputed' | 'restored';
+export interface RcSettlement {
+  id: string; settlement_no: string; account_id: string; partner_id: string; amount: number; payment_date: string; reference: string | null; remarks: string | null; document_path: string | null;
+  status: RcSettlementStatus; verified_amount: number; restored_amount: number; last_note: string | null; entry_id: string | null; created_by: string | null; created_by_name: string; created_at: string;
+  verified_by_name: string | null; restored_by_name: string | null;
+}
+export interface RcSettlementEvent { id: number; settlement_id: string; action: string; status: RcSettlementStatus; amount: number | null; note: string | null; actor_name: string; created_at: string }
+export type RcStep = 'start' | 'confirm' | 'dispute' | 'restore' | 'confirm_restore' | 'reject';
+export const SETTLEMENT_LABEL: Record<RcSettlementStatus, string> = {
+  draft: 'Draft', submitted: 'Submitted', under_verification: 'Under verification', partially_settled: 'Partially settled', settled: 'Settled', rejected: 'Rejected', disputed: 'Disputed', restored: 'Restored',
+};
+export const settlementOpen = (s: RcSettlement) => !['draft', 'rejected', 'restored'].includes(s.status);
 export type RcKind = 'initial_limit' | 'limit_enhancement' | 'limit_reduction' | 'limit_renewal' | 'utilization' | 'pending_recovery' | 'confirmed_recovery' | 'reversal';
 export interface RcEntry {
   id: string; seq: number; txn_no: string; account_id: string; partner_id: string; kind: RcKind; amount: number; txn_date: string;
   reference: string | null; customer_ref: string | null; vehicle_ref: string | null; remarks: string | null; document_path: string | null;
   parent_id: string | null; limit_before: number | null; limit_after: number | null; valid_to_after: string | null; exception_reason: string | null;
   created_by_name: string; verified_by_name: string | null; verified_at: string | null; created_at: string;
+  category_id: string | null; product_name: string | null; invoice_no: string | null; invoice_date: string | null; employee_name: string | null;
 }
 export interface RcPartnerAccess { partner_id: string; partner_name: string; can_view: boolean; can_record: boolean; can_verify: boolean; can_manage_limits: boolean }
-export interface RcAccessRow { id: string; partner_id: string; manager_id: string | null; employee_id: string | null; can_record: boolean; can_verify: boolean; can_manage_limits: boolean }
+export interface RcAccessRow { id: string; partner_id: string; manager_id: string | null; employee_id: string | null; can_view: boolean; can_record: boolean; can_verify: boolean; can_manage_limits: boolean }
 
 export const KIND_LABEL: Record<RcKind, string> = {
   initial_limit: 'Initial sanctioned limit', limit_enhancement: 'Limit enhancement', limit_reduction: 'Limit reduction', limit_renewal: 'Limit renewal',
-  utilization: 'New utilisation', pending_recovery: 'Recovery (pending verification)', confirmed_recovery: 'Confirmed recovery', reversal: 'Correction / reversal',
+  utilization: 'New utilisation', pending_recovery: 'Settlement submitted', confirmed_recovery: 'Settlement restored', reversal: 'Correction / reversal',
 };
 
 // ---------------------------------------------------------------- money (integer paise)
@@ -66,6 +84,7 @@ export async function fetchOverview(): Promise<RcAccount[]> {
   return ((data ?? []) as RcAccount[]).map((a) => ({
     ...a, low_limit_pct: num(a.low_limit_pct), sanctioned: num(a.sanctioned), utilized_total: num(a.utilized_total), recovered: num(a.recovered),
     pending_recovery: num(a.pending_recovery), outstanding: num(a.outstanding), available: num(a.available), utilization_pct: a.utilization_pct === null ? null : num(a.utilization_pct),
+    interest_rate: a.interest_rate === null ? null : num(a.interest_rate), overdraft_limit: num(a.overdraft_limit), held_amount: num(a.held_amount), category_ids: a.category_ids ?? [], product_ids: a.product_ids ?? [],
   }));
 }
 export async function fetchMyAccess(): Promise<RcPartnerAccess[]> {
@@ -80,6 +99,17 @@ export async function fetchLedger(accountId?: string): Promise<RcEntry[]> {
   if (error) throw error;
   return ((data ?? []) as RcEntry[]).map((e) => ({ ...e, amount: num(e.amount), limit_before: e.limit_before === null ? null : num(e.limit_before), limit_after: e.limit_after === null ? null : num(e.limit_after) }));
 }
+const rows = async <T,>(q: PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> => { const { data, error } = await q; if (error) throw error; return (data ?? []) as T[]; };
+/** The product lists; names can be added on the Products tab, no code is needed. */
+export const fetchCategories = () => rows<RcCategory>(supabase.from('rc_categories').select('id, name, sort, active').order('sort').order('name'));
+export const fetchProducts = () => rows<RcProduct>(supabase.from('rc_products').select('id, category_id, name, active').order('name'));
+export const fetchDocuments = (accountId: string) => rows<RcDocument>(supabase.from('rc_documents').select('id, account_id, name, path, created_by_name, created_at').eq('account_id', accountId).order('created_at', { ascending: false }));
+export async function fetchSettlements(accountId?: string): Promise<RcSettlement[]> {
+  let q = supabase.from('rc_settlements').select('*').order('created_at', { ascending: false }).limit(2000);
+  if (accountId) q = q.eq('account_id', accountId);
+  return (await rows<RcSettlement>(q)).map((x) => ({ ...x, amount: num(x.amount), verified_amount: num(x.verified_amount), restored_amount: num(x.restored_amount) }));
+}
+export const fetchSettlementEvents = (id: string) => rows<RcSettlementEvent>(supabase.from('rc_settlement_events').select('*').eq('settlement_id', id).order('id'));
 export async function fetchAccessRows(): Promise<RcAccessRow[]> {
   const { data, error } = await supabase.from('rc_access').select('*');
   if (error) throw error;
@@ -93,13 +123,17 @@ export async function fetchRcActivity(limit = 300) {
 }
 
 // ---------------------------------------------------------------- entry state
-export function entryState(e: RcEntry, all: RcEntry[]): { reversedBy?: RcEntry; confirmedBy?: RcEntry; label: string; tone: 'green' | 'amber' | 'red' | 'gray' | 'navy' } {
+export function entryState(e: RcEntry, all: RcEntry[]): { reversedBy?: RcEntry; label: string; tone: 'green' | 'amber' | 'red' | 'gray' | 'navy'; done?: boolean } {
   const reversedBy = all.find((x) => x.kind === 'reversal' && x.parent_id === e.id);
-  const confirmedBy = e.kind === 'pending_recovery' ? all.find((x) => x.kind === 'confirmed_recovery' && x.parent_id === e.id) : undefined;
   if (e.kind === 'reversal') return { label: 'Correction', tone: 'gray' };
-  if (reversedBy) return { reversedBy, label: e.kind === 'pending_recovery' ? 'Rejected' : 'Reversed', tone: 'red' };
-  if (e.kind === 'pending_recovery') return confirmedBy ? { confirmedBy, label: 'Verified', tone: 'green' } : { label: 'Awaiting verification', tone: 'amber' };
-  if (e.kind === 'confirmed_recovery') return { label: 'Verified', tone: 'green' };
+  if (e.kind === 'pending_recovery') {
+    // a part that was restored and taken back later does not become open again
+    const parts = all.filter((x) => x.kind === 'confirmed_recovery' && x.parent_id === e.id), given = parts.reduce((a, x) => a + toPaise(x.amount), 0), done = given >= toPaise(e.amount);
+    if (reversedBy) return { reversedBy, label: given ? 'Partly restored' : 'Rejected', tone: given ? 'green' : 'red', done };
+    return done ? { label: 'Restored', tone: 'green', done } : { label: given ? 'Partly restored' : 'Waiting for confirmation', tone: 'amber', done };
+  }
+  if (reversedBy) return { reversedBy, label: 'Corrected', tone: 'red' };
+  if (e.kind === 'confirmed_recovery') return { label: 'Restored', tone: 'green' };
   return { label: 'Recorded', tone: 'navy' };
 }
 
@@ -173,19 +207,35 @@ const rpc = async <T = unknown>(fn: string, args: Record<string, unknown>): Prom
 export interface RecordInput {
   account: string; kind: Exclude<RcKind, 'initial_limit'>; amount: number | null; date: string; reference?: string; customer?: string; vehicle?: string;
   remarks?: string; document?: string | null; parent?: string | null; validTo?: string | null; exceptionReason?: string | null; clientKey: string;
+  category?: string | null; product?: string | null; productName?: string; invoiceNo?: string; invoiceDate?: string | null; employee?: string | null;
 }
 export const rcRecord = (i: RecordInput) => rpc<string>('rc_record', {
   p_account: i.account, p_kind: i.kind, p_amount: i.amount, p_txn_date: i.date, p_reference: i.reference || null, p_customer_ref: i.customer || null,
   p_vehicle_ref: i.vehicle || null, p_remarks: i.remarks || null, p_document: i.document || null, p_parent: i.parent || null, p_valid_to: i.validTo || null,
-  p_exception_reason: i.exceptionReason || null, p_client_key: i.clientKey,
+  p_exception_reason: i.exceptionReason || null, p_client_key: i.clientKey, p_category: i.category || null, p_product: i.product || null, p_product_name: i.productName || null,
+  p_invoice_no: i.invoiceNo || null, p_invoice_date: i.invoiceDate || null, p_employee: i.employee || null,
 });
-export const rcCreateAccount = (i: { partner: string; name: string; limit: number; date: string; last4?: string; branch?: string; category?: string; validFrom?: string | null; validTo?: string | null; lowPct?: number; reference?: string; remarks?: string; document?: string | null; clientKey: string }) =>
-  rpc<string>('rc_create_account', {
-    p_partner: i.partner, p_name: i.name, p_limit: i.limit, p_txn_date: i.date, p_last4: i.last4 || null, p_branch: i.branch || null, p_category: i.category || null,
-    p_valid_from: i.validFrom || null, p_valid_to: i.validTo || null, p_low_pct: i.lowPct ?? 10, p_reference: i.reference || null, p_remarks: i.remarks || null, p_document: i.document || null, p_client_key: i.clientKey,
-  });
-export const rcUpdateAccount = (i: { account: string; name: string; last4: string; branch: string; category: string; validFrom: string | null; lowPct: number; status: string; reason?: string }) =>
-  rpc('rc_update_account', { p_account: i.account, p_name: i.name, p_last4: i.last4, p_branch: i.branch, p_category: i.category, p_valid_from: i.validFrom, p_low_pct: i.lowPct, p_status: i.status, p_reason: i.reason || null });
+/** What the form for an RC account holds, for a new one and for changes. */
+export interface AccountInput {
+  name: string; last4: string; branch: string; validFrom: string | null; validTo: string | null; lowPct: number; facilityRef: string; categories: string[]; products: string[]; interest: number | null; terms: string; notes: string;
+}
+export const rcCreateAccount = (i: AccountInput & { partner: string; limit: number; date: string; remarks: string; clientKey: string }) => rpc<string>('rc_create_account', {
+  p_partner: i.partner, p_name: i.name, p_limit: i.limit, p_txn_date: i.date, p_last4: i.last4 || null, p_branch: i.branch || null, p_valid_from: i.validFrom, p_valid_to: i.validTo, p_low_pct: i.lowPct,
+  p_reference: i.facilityRef || null, p_remarks: i.remarks || null, p_client_key: i.clientKey, p_facility_ref: i.facilityRef || null, p_categories: i.categories, p_products: i.products, p_interest: i.interest,
+  p_terms: i.terms || null, p_notes: i.notes || null,
+});
+export const rcSaveDetails = (account: string, i: AccountInput & { status: string; reason: string; overdraft: number; held: number }) => rpc('rc_save_details', {
+  p_account: account, p_name: i.name, p_last4: i.last4 || null, p_branch: i.branch || null, p_valid_from: i.validFrom, p_low_pct: i.lowPct, p_status: i.status, p_reason: i.reason || null, p_facility_ref: i.facilityRef || null,
+  p_categories: i.categories, p_products: i.products, p_interest: i.interest, p_terms: i.terms || null, p_notes: i.notes || null, p_overdraft: i.overdraft, p_held: i.held, p_valid_to: i.validTo,
+});
+export const rcAddPartner = (name: string) => rpc<string>('rc_add_partner', { p_name: name });
+export const rcSaveCategory = (id: string | null, name: string, active = true) => rpc<string>('rc_save_category', { p_id: id, p_name: name, p_active: active });
+export const rcSaveProduct = (id: string | null, category: string, name: string, active = true) => rpc<string>('rc_save_product', { p_id: id, p_category: category, p_name: name, p_active: active });
+export const rcAddDocument = async (partner: string, account: string, file: File, name = file.name) => rpc<string>('rc_add_document', { p_account: account, p_name: name.slice(0, 160), p_path: await uploadRcDocument(partner, account, file) });
+export const rcSaveSettlement = (i: { id: string | null; account: string; amount: number; date: string; reference: string; remarks: string; document: string | null; submit: boolean; clientKey: string }) => rpc<string>('rc_save_settlement', {
+  p_id: i.id, p_account: i.account, p_amount: i.amount, p_payment_date: i.date, p_reference: i.reference || null, p_remarks: i.remarks || null, p_document: i.document, p_submit: i.submit, p_client_key: i.clientKey });
+export const rcDiscardSettlement = (id: string) => rpc('rc_discard_settlement', { p_id: id });
+export const rcSettlementStep = (id: string, action: RcStep, amount: number | null, note: string) => rpc('rc_settlement_step', { p_id: id, p_action: action, p_amount: amount, p_note: note || null });
 export const rcSetAccess = (partner: string, who: { manager?: string; employee?: string }, grant: boolean, rights: { record?: boolean; verify?: boolean; limits?: boolean } = {}) =>
   rpc('rc_set_access', { p_partner: partner, p_manager: who.manager ?? null, p_employee: who.employee ?? null, p_grant: grant, p_can_record: !!rights.record, p_can_verify: !!rights.verify, p_can_manage_limits: !!rights.limits });
 

@@ -15,7 +15,7 @@ export function useScope() {
     const uid = s?.userId ?? '';
     const mine = inTeamOf(state.managers, uid);
     const teamIds = role === 'manager' ? state.employees.filter((e) => mine(e.managerId)).map((e) => e.id) : [];
-    const enquiries = role === 'owner' ? state.enquiries : role === 'manager' ? state.enquiries.filter((e) => mine(e.managerId)) : role === 'employee' ? state.enquiries.filter((e) => e.employeeId === uid) : role === 'customer' ? state.enquiries.filter((e) => e.customerId === uid) : [];
+    const enquiries = role === 'owner' ? state.enquiries : role === 'manager' ? state.enquiries.filter((e) => (e.managerId ? mine(e.managerId) : teamIds.includes(e.employeeId))) : role === 'employee' ? state.enquiries.filter((e) => e.employeeId === uid) : role === 'customer' ? state.enquiries.filter((e) => e.customerId === uid) : [];
     const followUps = role === 'owner' ? state.followUps : role === 'manager' ? state.followUps.filter((f) => teamIds.includes(f.employeeId)) : role === 'employee' ? state.followUps.filter((f) => f.employeeId === uid) : [];
     const customers = role === 'owner' ? state.customers : role === 'manager' ? state.customers.filter((c) => teamIds.includes(c.employeeId)) : role === 'employee' ? state.customers.filter((c) => c.employeeId === uid) : [];
     const financeApps = role === 'owner' ? state.financeApps : role === 'bank' ? state.financeApps.filter((f) => f.bankId === uid) : role === 'employee' ? state.financeApps.filter((f) => f.employeeId === uid) : role === 'manager' ? state.financeApps.filter((f) => teamIds.includes(f.employeeId)) : role === 'customer' ? state.financeApps.filter((f) => f.customerId === uid) : [];

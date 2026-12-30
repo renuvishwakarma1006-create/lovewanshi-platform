@@ -285,6 +285,18 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       });
       toast(`Enquiry ${id} updated to “${status}”`);
     },
+    /** Takes an enquiry out of the lists; the owner or the manager can bring it back. */
+    async deleteEnquiry(id: string, reason: string): Promise<void> {
+      try { await api.deleteEnquiry(id, reason); } catch (e) { throw new Error(errText(e)); }
+      set((s) => ({ ...s, enquiries: s.enquiries.filter((e) => e.id !== id) }));
+      toast('Enquiry deleted');
+      await reload();
+    },
+    async restoreEnquiry(id: string): Promise<void> {
+      try { await api.restoreEnquiry(id); } catch (e) { throw new Error(errText(e)); }
+      toast('The enquiry is back in the list');
+      await reload();
+    },
     assignEnquiry(id: string, employeeId: string) {
       const emp = get().employees.find((e) => e.id === employeeId);
       remote(async () => {

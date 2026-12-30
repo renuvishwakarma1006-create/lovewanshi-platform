@@ -247,6 +247,7 @@ export const BOOKING_STATUS_FROM_LEGACY: Record<ServiceRequest['status'], string
 /** Counts a sent form in Google Analytics (kind of form only, never the person's details) and passes the result through. */
 const lead = <T,>(form: LeadForm, category: string | undefined, result: T): T => { trackLead(form, category); return result; };
 
+export interface DeletedEnquiry { id: string; ref: string; reason: string; deleted_by_name: string; deleted_at: string; customers: { name: string; phone: string | null } | null }
 export type RequestKind = 'enquiry' | 'finance' | 'service' | 'gold' | 'part' | 'review';
 export const api = {
   submitEnquiry: async (a: { name: string; phone: string; type: string; message: string; vehicleId?: string; location?: string; budget?: number }) =>
@@ -299,6 +300,10 @@ export const api = {
   insertReturning: async (table: string, row: Row) => check(await supabase.from(table).insert(row).select().single()) as Row,
 
   setEnquiryStatus: (ref: string, status: EnquiryStatus) => api.update('enquiries', ref, { status }),
+  deleteEnquiry: async (id: string, reason: string) => { check(await supabase.rpc('delete_enquiry', { p_id: rowId(id), p_reason: reason })); },
+  restoreEnquiry: async (id: string) => { check(await supabase.rpc('restore_enquiry', { p_id: id })); },
+  /** Enquiries that were taken out of the lists; only the owner and the managers of the team get any. */
+  deletedEnquiries: async () => (check(await supabase.from('deleted_enquiries').select('id, ref, reason, deleted_by_name, deleted_at, customers(name, phone)').order('deleted_at', { ascending: false }).limit(300)) ?? []) as unknown as DeletedEnquiry[],
   setFinanceStatus: async (ref: string, status: FinanceStatus, note?: string) => { check(await supabase.rpc('update_finance_status', { p_application_id: rowId(ref), p_status: status, p_note: note ?? null })); },
   setDocument: async (ref: string, name: string, status: string) => { check(await supabase.from('finance_documents').update({ status, updated_at: new Date().toISOString() }).match({ application_id: rowId(ref), name })); },
   /** One client (customerId) or everything of one employee (fromId) goes to another employee, in one step. */

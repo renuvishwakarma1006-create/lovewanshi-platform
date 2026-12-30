@@ -64,8 +64,8 @@ const SNAP = `select md5(string_agg(t, '|' order by t)) from (
   select 'n' || id || recipient_role || coalesce(recipient_id::text,'') || title || body || coalesce(link,'') || read from public.notifications union all
   select 'l' || id || kind || amount || coalesce(limit_before::text,'') || coalesce(limit_after::text,'') from public.rc_ledger union all
   select 'a' || id || sanctioned_limit || coalesce(valid_to::text,'') || status from public.rc_accounts) x`;
-const POLICIES = `select tablename || '|' || policyname || '|' || cmd || '|' || roles::text || '|' || coalesce(qual,'') || '|' || coalesce(with_check,'') from pg_policies order by 1`;
-const FIG = (a) => `select sanctioned || '/' || outstanding || '/' || available || '/' || recovered || '/' || pending_recovery from private.rc_figures('${a}')`;
+const POLICIES = `select tablename || '|' || policyname || '|' || cmd || '|' || roles::text || '|' || regexp_replace(coalesce(qual,'') || '|' || coalesce(with_check,''), '\\s+', ' ', 'g') from pg_policies order by 1`;
+const FIG = (a) => `select sanctioned || '/' || outstanding || '/' || available || '/' || recovered || '/' || trim_scale(pending_recovery) from private.rc_figures('${a}')`;
 
 // ================================================================= build
 section('Building the test database');
@@ -98,7 +98,7 @@ section('Existing data and rules');
 ok('no existing customer, enquiry, finance, gold, notification or RC row changed', admin(SNAP) === rowsBefore);
 const polAfter = admin(POLICIES).split('\n');
 const changedPol = polAfter.filter((p) => !polBefore.includes(p)).map((p) => p.split('|').slice(0, 2).join('|'));
-ok('only the two notification write policies, the booking photo upload and the four team rules of managers are different, the sales list has two new, and the old finance table has one less', polAfter.length === polBefore.length + 1 && changedPol.sort().join() === 'employees|owner or team manager updates employees,enquiries|enquiries visible by scope,enquiries|staff update enquiries in scope,managers|managers visible to owner, self and own team,notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload,sales|sales: owner reads,sales|sales: staff read the own team', changedPol.join());
+ok('only the two notification write policies, the booking photo upload and the four team rules of managers and the two rules of the RC files are different, the new tables have seven, the sales list has two new, and the old finance table has one less', polAfter.length === polBefore.length + 8 && changedPol.sort().join() === 'deleted_enquiries|deleted enquiries: owner and the managers of the team,employees|owner or team manager updates employees,enquiries|enquiries visible by scope,enquiries|staff update enquiries in scope,managers|managers visible to owner, self and own team,notifications|mark own notifications read,notifications|owner and managers send messages,objects|booking photos: upload,objects|rc documents: read,objects|rc documents: upload,rc_account_notes|rc notes: own staff with access,rc_categories|rc categories: staff and finance partners read,rc_documents|rc documents list: viewers read,rc_products|rc products: staff and finance partners read,rc_settlement_events|rc settlement steps: viewers read,rc_settlements|rc settlements: viewers read, drafts only own staff,sales|sales: owner reads,sales|sales: staff read the own team', changedPol.join());
 ok('the limit per connection of the website forms is on', admin('select ip_limit from private.form_guard') === 'on');
 ok('row level security is on for every public table', admin(`select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`) === '0');
 
@@ -331,6 +331,7 @@ ok('the unused old finance function is closed', !(await as('anon', `select publi
 // ================================================================= 4. RC
 section('4. RC amounts');
 const rec = (kind, amount, o = {}) => `select public.rc_record('${o.acc ?? RC}', '${kind}', ${amount}, ${o.date ?? 'current_date'}, ${o.ref ?? 'null'}, null, null, ${o.remarks ?? `'test'`}, null, ${o.parent ? q(o.parent) : 'null'}, ${o.to ?? 'null'}, ${o.reason ?? 'null'}, ${o.key ? q(o.key) : 'null'})`;
+await as(1, `select public.rc_set_access('${P1}', 'a0000000-0000-0000-0000-000000000002', null, false)`); // the owner closed this partner for the second manager
 ok('figures after the update are the same as before', admin(FIG(RC)) === figBefore && figBefore === '1000000.00/200000.00/800000.00/0/0', admin(FIG(RC)));
 const ledger = () => admin('select count(*) from public.rc_ledger') + ' ' + admin(FIG(RC)) + ' ' + admin(`select coalesce(valid_to::text, '-') || low_limit_pct from public.rc_accounts where id = '${RC}'`);
 const state = ledger();
@@ -375,9 +376,9 @@ await step('renewal', 1, rec('limit_renewal', '1200000', { to: 'current_date + 3
 }
 const rcv = await step('recovery without a pending entry', 1, rec('confirmed_recovery', '99000'), '1200000.00/100000.00/1100000.00/100000.00/0');
 await step('reversal of a recovery', 1, rec('reversal', '99000', { parent: rcv }), '1200000.00/199000.00/1001000.00/1000.00/0');
-ok('more than the available limit needs an owner exception', !(await as(2, rec('utilization', '1001000.01'))).ok && (await as(2, rec('utilization', '1001000.00', { ref: `'full'` }))).ok);
+ok('more than the available limit is refused, also with a reason of the owner', !(await as(2, rec('utilization', '1001000.01'))).ok && !(await as(1, rec('utilization', '1001000.01', { reason: `'exception'` }))).ok && (await as(2, rec('utilization', '1000995.00', { ref: `'full'` }))).ok);
 const KEY = 'f0000000-0000-0000-0000-000000000001', bef = admin('select count(*) from public.rc_ledger');
-const two = await Promise.all([as(1, rec('utilization', '5', { key: KEY, reason: `'exception'` })), as(1, rec('utilization', '5', { key: KEY, reason: `'exception'` }))]);
+const two = await Promise.all([as(1, rec('utilization', '5', { key: KEY })), as(1, rec('utilization', '5', { key: KEY }))]);
 ok('a form sent twice at the same moment records one entry', two[0].out === two[1].out && Number(admin('select count(*) from public.rc_ledger')) === Number(bef) + 1, two.map((x) => x.err || x.out).join(' '));
 ok('a finance partner still sees only its own account', (await as(6, 'select string_agg(account_name, \',\' order by account_name) from public.rc_overview()')).out === 'ZZ TEST RC,ZZ TEST RC 3' && (await as(7, 'select string_agg(account_name, \',\') from public.rc_overview()')).out === 'ZZ TEST RC 2');
 

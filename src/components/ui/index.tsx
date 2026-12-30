@@ -114,6 +114,11 @@ export function DateBox({ value, onSave, from, className = 'input', ...rest }: {
   };
   return <input type="date" max="2099-12-31" id={id} aria-describedby={describedBy} value={d} onChange={(e) => setD(e.target.value)} onBlur={save} className={className} {...rest} />;
 }
+/** Choosing files, with the label of its field. */
+export function FileInput({ onFiles, className, ...rest }: { onFiles: (files: File[]) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'>) {
+  const { id, describedBy } = useFieldControl();
+  return <input type="file" id={id} aria-describedby={describedBy} className={cn('block w-full min-w-0 text-sm file:mr-3 file:min-h-10 file:rounded-md file:border file:border-solid file:border-line file:bg-white file:px-3.5 file:text-sm file:font-medium file:text-ink', className)} onChange={(e) => onFiles([...(e.target.files ?? [])])} {...rest} />;
+}
 /** A village or town: typed freely, with a few suggestions, because no list can hold every village. */
 export function PlaceInput({ places = LOCATIONS, ...rest }: InputHTMLAttributes<HTMLInputElement> & { places?: readonly string[] }) {
   const list = useId();

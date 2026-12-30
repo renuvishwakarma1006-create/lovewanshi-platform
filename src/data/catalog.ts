@@ -11,6 +11,11 @@ export const CATEGORIES: { id: VehicleCategory; en: string; hi: string; blurb: s
 
 /** Fuel choices when a vehicle is added; a vehicle saved with another fuel keeps it. */
 export const FUELS: readonly string[] = ['Diesel', 'Petrol', 'CNG'];
+export const PETROL_CNG = 'Petrol + CNG';
+/** Cars can also run on both petrol and CNG. */
+export const fuelsFor = (category: string): readonly string[] => (category === 'car' ? [...FUELS, PETROL_CNG] : FUELS);
+/** Does a vehicle match this fuel? A petrol + CNG car is found under Petrol, under CNG and under its own name. */
+export const runsOn = (fuel: string, wanted: string) => fuel === wanted || fuel.split(' + ').includes(wanted);
 
 /** Suggested while somebody types a village or town; any other place can be typed. Only the two places of the business address. */
 export const LOCATIONS: readonly string[] = ['Bawdikheda', 'Pachore'];

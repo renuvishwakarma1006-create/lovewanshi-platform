@@ -14,7 +14,7 @@
     "test:analytics": "node tests/analytics.test.mjs",
     "test:forms": "node tests/forms.test.mjs",
     "test:staff": "node tests/staff-auth.test.mjs",
-    "test:db": "node tests/db/security.test.mjs && node tests/db/office.test.mjs && node tests/db/customer-logins.test.mjs && node tests/db/staff-ids.test.mjs"
+    "test:db": "node tests/db/security.test.mjs && node tests/db/office.test.mjs && node tests/db/customer-logins.test.mjs && node tests/db/staff-ids.test.mjs && node tests/db/rc-and-enquiries.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

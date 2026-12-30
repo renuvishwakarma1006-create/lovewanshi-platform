@@ -22,7 +22,7 @@ import { SUPABASE_KEY, SUPABASE_URL, supabase, initialAuthUrl, rememberSession, 
 import {
   EMAIL_RE, FormError, FormNote, MIN_PASSWORD, PasswordInput, RESEND_SECONDS,
   callbackUrl, friendlyAuthError, isNewAccount, landingFor, mmss, passwordStrength, peekNext,
-  rememberNext, safePath, takeNext, useCountdown, useEmailQuestion, welcomeOnce,
+  rememberNext, safePath, takeNext, useCountdown, useMistyped, welcomeOnce,
 } from './authKit';
 import { CodeStep } from './CodeStep';
 
@@ -117,13 +117,13 @@ export function LiveLogin() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { if (requested) rememberNext(requested); }, [requested]);
-  const mail = useEmailQuestion();
+  const mistyped = useMistyped();
   const sending = useRef(false);
-  const clear = () => { setErr(''); setErrAction(null); mail.clear(); };
+  const clear = () => { setErr(''); setErrAction(null); };
 
-  const submit = async (typed = email) => {
-    clear();
-    const addr = typed.trim().toLowerCase();
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); clear();
+    const addr = email.trim().toLowerCase();
     if (!EMAIL_RE.test(addr)) return setErr('Please enter a valid email address, e.g. name@gmail.com');
     if (!password) return setErr('Please enter your password.');
     setBusy(true);
@@ -141,16 +141,14 @@ export function LiveLogin() {
       }}>Resend verification email</button>);
       return;
     }
-    const wrong = /Invalid login credentials/i.test(error.message);
-    setErr(wrong ? 'Email or password is incorrect.' : friendlyAuthError(error));
-    if (wrong) mail.stop(addr); // perhaps only the address is mistyped
+    setErr(/Invalid login credentials/i.test(error.message) ? mistyped(addr) || 'Email or password is incorrect.' : friendlyAuthError(error));
   };
 
   if (state.codeNeeded) return <CodeStep />;
   return (
     <AuthLayout>
       <Heading title="Welcome back" sub="Log in to track your enquiries, finance applications and service bookings." />
-      <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="mt-7 space-y-4" noValidate>
+      <form onSubmit={submit} className="mt-7 space-y-4" noValidate>
         <Field label="Email address"><Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); clear(); }} autoFocus autoComplete="username" placeholder="name@gmail.com" leading={<Mail size={16} />} invalid={!!err} /></Field>
         <Field label="Password"><PasswordInput value={password} onChange={(v) => { setPassword(v); clear(); }} invalid={!!err} /></Field>
         <div className="flex items-center justify-between gap-3">
@@ -158,7 +156,6 @@ export function LiveLogin() {
           <Link to={`/recover${email.trim() ? `?email=${encodeURIComponent(email.trim())}` : ''}`} className="text-sm font-medium text-navy-700 hover:underline">Forgot password?</Link>
         </div>
         <FormError text={err} action={errAction} />
-        {mail.question(email.trim().toLowerCase(), (a) => { setEmail(a); void submit(a); })}
         <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Log in</Button>
       </form>
       <p className="mt-7 text-center text-sm text-ink-soft">New to Lovewanshi? <Link to={`/signup${requested ? `?next=${encodeURIComponent(requested)}` : ''}`} className="font-semibold text-navy-900 hover:underline">Create an account</Link></p>
@@ -281,15 +278,16 @@ export function LiveSignup() {
   const [checkEmail, setCheckEmail] = useState(false);
   const [round, setRound] = useState(0);
   const resendIn = useCountdown(RESEND_SECONDS, round);
-  const mail = useEmailQuestion();
+  const mistyped = useMistyped();
   const sending = useRef(false);
 
   useEffect(() => { if (requested) rememberNext(requested); }, [requested]);
 
-  const validate = (address: string) => {
+  const validate = () => {
+    const wrong = mistyped(email.trim().toLowerCase());
     const er: Record<string, string> = {};
     if (name.trim().length < 3 || !/[a-z\u0900-\u097F]/i.test(name)) er.name = 'Please enter your full name (at least 3 letters).';
-    if (!EMAIL_RE.test(address)) er.email = 'Please enter a valid email address.';
+    if (wrong) er.email = wrong; else if (!EMAIL_RE.test(email.trim())) er.email = 'Please enter a valid email address.';
     if (password.length < MIN_PASSWORD) er.password = `Use at least ${MIN_PASSWORD} characters.`;
     else if (passwordStrength(password).score < 2) er.password = 'Add capital letters, numbers or symbols to make it stronger.';
     if (confirm !== password) er.confirm = 'The passwords do not match.';
@@ -298,14 +296,13 @@ export function LiveSignup() {
     return Object.keys(er).length === 0;
   };
 
-  const submit = async (typed = email) => {
-    const address = typed.trim().toLowerCase();
-    if (mail.stop(address)) { setErrs({}); return; } // an email to a mistyped address never arrives
-    if (!validate(address)) return;
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
     setBusy(true); setErrs({});
     try {
       // the database gives every new account the customer role; no role is sent from here
-      const { data, error } = await supabase.auth.signUp({ email: address, password, options: { data: { full_name: name.trim().replace(/\s+/g, ' ') }, emailRedirectTo: callbackUrl() } });
+      const { data, error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { full_name: name.trim().replace(/\s+/g, ' ') }, emailRedirectTo: callbackUrl() } });
       if (error) throw error;
       // Supabase answers a sign-up for an existing email with a user that has no identities.
       if (data.user && (data.user.identities?.length ?? 0) === 0) {
@@ -336,7 +333,6 @@ export function LiveSignup() {
             sending.current = false; setBusy(false);
             if (error) toast(friendlyAuthError(error), 'error'); else { toast('Verification email sent again'); setRound((r) => r + 1); }
           }}>{resendIn > 0 ? `Resend email in ${mmss(resendIn)}` : 'Resend verification email'}</Button>
-          <Button size="lg" variant="outline" className="w-full" disabled={busy} onClick={() => setCheckEmail(false)}>Wrong address? Change it</Button>
           <Link to="/login" className="btn btn-lg btn-navy w-full">Back to login</Link>
         </div>
       </AuthLayout>
@@ -346,10 +342,9 @@ export function LiveSignup() {
   return (
     <AuthLayout>
       <Heading title="Create your account" sub="Save vehicles, apply for finance and track every request in one place." />
-      <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="mt-6 space-y-4" noValidate>
+      <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
         <Field label="Full name" error={errs.name} required><Input value={name} onChange={(e) => setName(e.target.value)} invalid={!!errs.name} autoComplete="name" placeholder="e.g. Ramesh Patel" leading={<UserRound size={16} />} /></Field>
-        <Field label="Email address" error={errs.email} required><Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); mail.clear(); }} invalid={!!errs.email} autoComplete="email" placeholder="name@gmail.com" leading={<Mail size={16} />} /></Field>
-        {mail.question(email.trim().toLowerCase(), (a) => { setEmail(a); void submit(a); })}
+        <Field label="Email address" error={errs.email} required><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} invalid={!!errs.email} autoComplete="email" placeholder="name@gmail.com" leading={<Mail size={16} />} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Password" error={errs.password} required><PasswordInput value={password} onChange={setPassword} autoComplete="new-password" invalid={!!errs.password} showMeter /></Field>
           <Field label="Confirm password" error={errs.confirm} required><PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" invalid={!!errs.confirm} /></Field>
@@ -481,10 +476,12 @@ export function LiveRecover() {
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState(0);
   const resendIn = useCountdown(RESEND_SECONDS, round);
-  const mail = useEmailQuestion();
-  const send = async (typed = email) => {
-    const addr = typed.trim().toLowerCase();
-    if (mail.stop(addr)) { setErr(''); return; }
+  const mistyped = useMistyped();
+  const send = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const addr = email.trim().toLowerCase();
+    const wrong = mistyped(addr);
+    if (wrong) return setErr(wrong);
     if (!EMAIL_RE.test(addr)) return setErr('Please enter the email address you registered with.');
     setBusy(true); setErr('');
     const { error } = await supabase.auth.resetPasswordForEmail(addr, { redirectTo: `${window.location.origin}/reset-password` });
@@ -502,9 +499,8 @@ export function LiveRecover() {
           <Button variant="outline" size="lg" className="w-full" disabled={resendIn > 0 || busy} onClick={() => void send()}>{resendIn > 0 ? `Send again in ${mmss(resendIn)}` : 'Send the link again'}</Button>
         </div>
       ) : (
-        <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="mt-7 space-y-4" noValidate>
-          <Field label="Email address" error={err}><Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setErr(''); mail.clear(); }} invalid={!!err} autoComplete="email" placeholder="name@gmail.com" leading={<Mail size={16} />} autoFocus /></Field>
-          {mail.question(email.trim().toLowerCase(), (a) => { setEmail(a); void send(a); })}
+        <form onSubmit={send} className="mt-7 space-y-4" noValidate>
+          <Field label="Email address" error={err}><Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setErr(''); }} invalid={!!err} autoComplete="email" placeholder="name@gmail.com" leading={<Mail size={16} />} autoFocus /></Field>
           <Button type="submit" size="lg" className="w-full" disabled={busy} icon={busy ? <Spin /> : undefined}>Send reset link</Button>
         </form>
       )}

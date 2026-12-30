@@ -159,27 +159,18 @@ export function FormError({ text, action }: { text?: string; action?: React.Reac
   return <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{text}{action && <div className="mt-1.5">{action}</div>}</div>;
 }
 /**
- * Asks once when an address looks mistyped (name@gamil.com): `stop` says whether to wait for the answer, `question` is the
- * box with the two answers, and `go` continues with the address the person chose.
+ * The sentence for an address that looks mistyped (name@gamil.com), because an email to it never arrives. It is said once:
+ * pressing the button again with the same address goes on.
  */
-export function useEmailQuestion() {
-  const [better, setBetter] = useState('');
-  const right = useRef('');
-  const stop = (typed: string) => { const b = right.current === typed ? null : likelyEmail(typed); setBetter(b ?? ''); return !!b; };
-  // the button that was pressed can be far below the email box on a phone
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (better) box.current?.scrollIntoView({ block: 'center' }); }, [better]);
-  const question = (typed: string, go: (address: string) => void) => (better ? (
-    <div ref={box} role="alert" className="rounded-xl border border-gold-300 bg-gold-50 px-3.5 py-3 text-sm text-ink">
-      <p>Please check your email address. Did you mean this one?</p>
-      <p className="mt-1 break-all text-base font-semibold" data-no-translate>{better}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="btn btn-md btn-navy" onClick={() => { const b = better; setBetter(''); go(b); }}>Yes, use this one</button>
-        <button type="button" className="btn btn-md btn-outline" onClick={() => { right.current = typed; setBetter(''); go(typed); }}>No, what I typed is right</button>
-      </div>
-    </div>
-  ) : null);
-  return { stop, question, clear: () => setBetter('') };
+export function useMistyped() {
+  const said = useRef('');
+  return (address: string) => {
+    const better = said.current === address ? null : likelyEmail(address);
+    if (!better) return '';
+    said.current = address;
+    document.querySelector<HTMLInputElement>('input[type=email]')?.focus(); // on a phone the box can be far above the button
+    return `Please check this address. Did you mean ${better}?`;
+  };
 }
 export function FormNote({ children }: { children: React.ReactNode }) {
   return <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">{children}</div>;

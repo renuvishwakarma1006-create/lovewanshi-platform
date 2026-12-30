@@ -15,6 +15,14 @@ export const CUSTOMER_FIELDS: { key: CustomerField; col: string; label: string; 
   { key: 'otherDetails', col: 'other_details', label: 'Other details', max: 500, wide: true, team: true, hint: 'For example a second mobile number, land or work. Write only what the customer may read too.' },
 ];
 
+/** What every enquiry on the website asks for, next to name and mobile number. All of them have to be filled in. */
+export const ASKED = ['fatherName', 'address', 'village', 'tehsil', 'district', 'pincode'] as const satisfies readonly CustomerField[];
+export type AskedField = (typeof ASKED)[number];
+export const askedValues = (c?: Partial<Customer>) => Object.fromEntries(ASKED.map((k) => [k, c?.[k] ?? ''])) as Record<AskedField, string>;
+/** The sentence for a box that is still empty or wrong, or undefined. */
+export const askedProblem = (k: AskedField, v: string) => (k === 'pincode' ? (/^[1-9]\d{5}$/.test(v.trim()) ? undefined : 'Enter the 6-digit PIN code') : v.trim().length < 2 ? ASK[k] : undefined);
+const ASK: Record<Exclude<AskedField, 'pincode'>, string> = { fatherName: 'Enter your father’s name', address: 'Enter your house number or a landmark', village: 'Enter your village or town', tehsil: 'Enter your tehsil', district: 'Enter your district' };
+
 /** An empty form, or the details already saved. */
 export const detailValues = (c?: Partial<Customer>) => Object.fromEntries(CUSTOMER_FIELDS.map((f) => [f.key, c?.[f.key] ?? ''])) as Record<CustomerField, string>;
 export const pinProblem = (pin: string) => (pin && !/^[1-9]\d{5}$/.test(pin) ? 'Enter the 6-digit PIN code, or leave it empty' : undefined);

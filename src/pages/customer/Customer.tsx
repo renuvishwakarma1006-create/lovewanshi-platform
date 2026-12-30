@@ -1,3 +1,5 @@
+import { waMessage } from '@/lib/whatsapp';
+import { waLink } from '@/components/site/WhatsAppButton';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Banknote, Bell, ClipboardList, FileText, Heart, MessageSquareQuote, Plus, Wrench, Phone } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
@@ -48,7 +50,7 @@ export function CustomerOverview() {
         </Card>
         <Card title="Your sales executive">
           {emp && <div className="flex items-center gap-3"><Avatar name={emp.name} hue={emp.hue} size={46} /><div><p className="font-semibold">{emp.name}</p><p className="text-xs text-ink-faint">{emp.designation} · {emp.location}</p></div></div>}
-          <div className="mt-4 grid grid-cols-2 gap-2"><a href={`tel:${emp?.phone.replace(/\s/g, '')}`} className="btn btn-sm btn-navy"><Phone size={13} />Call</a><a href={`https://wa.me/${state.settings.whatsapp}`} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">WhatsApp</a></div>
+          <div className="mt-4 grid grid-cols-2 gap-2"><a href={`tel:${emp?.phone.replace(/\s/g, '')}`} className="btn btn-sm btn-navy"><Phone size={13} />Call</a><a href={waLink(state.settings.whatsapp, waMessage.account)} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">WhatsApp</a></div>
         </Card>
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-2">

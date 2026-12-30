@@ -1,3 +1,4 @@
+import { waMessage } from '@/lib/whatsapp';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Loader2, Lock, Send } from 'lucide-react';
@@ -10,6 +11,9 @@ import {
   EMPLOYMENT_TYPES, FIN_CATEGORIES, INDIAN_STATES, errMessage, inventoryToFin, loadDirectory, partnersForCategory, submitEnquiry, type DirectoryPartner, type FinCategory,
 } from '@/services/financePartners';
 import { waText } from '@/services/serviceCentre';
+import { AskedFields } from '@/components/shared/AskedFields';
+import { usePrefill } from '@/components/shared/usePrefill';
+import { ASKED, askedProblem, askedValues, detailRow } from '@/lib/customer';
 
 const inrInput = (v: string) => v.replace(/[^\d]/g, '').slice(0, 10);
 
@@ -18,15 +22,17 @@ const inrInput = (v: string) => v.replace(/[^\d]/g, '').slice(0, 10);
 export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condition, callback }: { callback?: boolean; vehicle?: Vehicle; partnerId?: string; onDone?: () => void; category?: FinCategory; condition?: 'new' | 'used' }) {
   const { state } = useStore();
   const s = state.session;
+  const me = s?.role === 'customer' ? state.customers.find((c) => c.id === s.userId) : undefined;
   const [partners, setPartners] = useState<DirectoryPartner[]>([]);
   // customers can pick only lenders the owner has confirmed as partners; otherwise LOVEWANSHI recommends one
   useEffect(() => { void loadDirectory().then((all) => setPartners(all.filter((p) => p.official_partner || p.id === partnerId))).catch(() => setPartners([])); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [f, setF] = useState({
     name: s?.role === 'customer' ? s.name : '', phone: s?.role === 'customer' ? (s.phone ?? '').replace(/\D/g, '').slice(-10) : '', email: s?.role === 'customer' ? s.email ?? '' : '',
-    city: '', state: 'Madhya Pradesh', category: (vehicle ? inventoryToFin(vehicle.category) : category ?? 'tractor') as FinCategory, condition: (vehicle ? (vehicle.condition === 'used' ? 'used' : 'new') : condition ?? 'new') as 'new' | 'used',
+    ...askedValues(me), state: me?.state || 'Madhya Pradesh', category: (vehicle ? inventoryToFin(vehicle.category) : category ?? 'tractor') as FinCategory, condition: (vehicle ? (vehicle.condition === 'used' ? 'used' : 'new') : condition ?? 'new') as 'new' | 'used',
     vehicle: vehicle ? `${vehicle.brand} ${vehicle.model}` : '', price: vehicle ? String(vehicle.price) : '', loan: '', employment: '', requirements: '',
     partnerIds: partnerId ? [partnerId] : [] as string[], recommend: !partnerId, consent: false,
   });
+  usePrefill(s?.role === 'customer' ? { name: s.name, phone: (s.phone ?? '').replace(/\D/g, '').slice(-10), email: s.email ?? '', ...askedValues(me) } : {}, setF);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [serverErr, setServerErr] = useState('');
@@ -43,7 +49,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
     if (f.name.trim().length < 2) er.name = 'Enter your full name';
     if (!isValidMobile(f.phone)) er.phone = 'Enter a valid 10-digit mobile number';
     if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) er.email = 'Enter a valid email, or leave it empty';
-    if (f.city.trim().length < 2) er.city = 'Enter your city or village';
+    for (const k of ASKED) { const p = askedProblem(k, f[k]); if (p) er[k] = p; }
     if (!f.state) er.state = 'Choose your state';
     if (f.vehicle.trim().length < 2) er.vehicle = 'Enter the vehicle brand and model';
     const price = Number(f.price); const loan = Number(f.loan);
@@ -58,7 +64,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
     setBusy(true); setServerErr('');
     try {
       const ref = await submitEnquiry({
-        name: f.name.trim(), phone: f.phone.replace(/\D/g, '').slice(-10), email: f.email.trim() || undefined, city: f.city.trim(), state: f.state,
+        name: f.name.trim(), phone: f.phone.replace(/\D/g, '').slice(-10), email: f.email.trim() || undefined, city: f.village.trim(), state: f.state, details: detailRow({ ...Object.fromEntries(ASKED.map((k) => [k, f[k]])), state: f.state }, true),
         vehicle_category: f.category, vehicle_condition: f.condition, vehicle_id: vehicle?.id && /^[0-9a-f-]{36}$/.test(vehicle.id) ? vehicle.id : undefined,
         vehicle_description: f.vehicle.trim(), vehicle_price: price, loan_amount: loan, partner_ids: f.partnerIds, recommend_partners: f.recommend,
         employment_type: f.employment, requirements: f.requirements.trim() || undefined, consent: true,
@@ -76,7 +82,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
         <p>Your enquiry number is <b className="figure text-2xl text-navy-900" data-no-translate>{done}</b></p>
         <p className="mx-auto max-w-md text-sm text-ink-soft">Our finance desk will call you to discuss suitable options. This is an enquiry, not a loan approval — the lender decides eligibility, rates and terms.</p>
         <div className="flex flex-col justify-center gap-2 sm:flex-row">
-          {wa && <a href={waText(wa, `Namaste, I sent finance enquiry ${done}.`)} target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><WaIcon size={16} />Follow up on WhatsApp</a>}
+          {wa && <a href={waText(wa, waMessage.financeSent(done))} target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><WaIcon size={16} />Follow up on WhatsApp</a>}
           <Link to="/finance-partners" className="btn btn-md btn-outline">View our finance partners</Link>
         </div>
       </div>
@@ -95,7 +101,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
         <Field label="Full name" required error={errors.name}><Input autoComplete="name" value={f.name} onChange={(e) => set('name', e.target.value)} invalid={!!errors.name} /></Field>
         <Field label="Mobile number" required error={errors.phone}><Input inputMode="tel" autoComplete="tel" maxLength={14} placeholder="98XXX XXXXX" value={f.phone} onChange={(e) => set('phone', e.target.value)} invalid={!!errors.phone} /></Field>
         <Field label="Email (optional)" error={errors.email}><Input type="email" autoComplete="email" value={f.email} onChange={(e) => set('email', e.target.value)} invalid={!!errors.email} /></Field>
-        <Field label="City / village" required error={errors.city}><Input autoComplete="address-level2" value={f.city} onChange={(e) => set('city', e.target.value)} invalid={!!errors.city} /></Field>
+        <div className="sm:col-span-2"><AskedFields values={f} errors={errors} onChange={(k, v) => set(k, v)} /></div>
         <Field label="State" required error={errors.state}><Select value={f.state} onChange={(e) => set('state', e.target.value)}>{INDIAN_STATES.map((x) => <option key={x}>{x}</option>)}</Select></Field>
         <Field label="Vehicle category" required>
           <Select value={f.category} onChange={(e) => set('category', e.target.value as FinCategory)}>{FIN_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select>

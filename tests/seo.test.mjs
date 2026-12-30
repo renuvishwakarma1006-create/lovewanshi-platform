@@ -122,7 +122,7 @@ for (const p of ['/finance/', '/service/book', '/service/tractors', '/hi/service
 
 // 7. Stage C: titles unique and short enough, structured data valid and honest
 // (the lender list and lender pages are noindex while no partnership is confirmed: checked in section 9)
-const PAGES = ['/', '/inventory', '/finance', '/gold-loan', '/service', '/service/book', '/parts', '/reviews', '/contact', '/privacy', '/about', '/terms', '/service/tractors', '/finance/tractor-loan', '/finance/car-loan', '/finance/jcb-loan', '/finance/used-vehicle-loan', '/vehicles/tractors'];
+const PAGES = ['/', '/inventory', '/finance', '/gold-loan', '/service', '/service/book', '/parts', '/reviews', '/gallery', '/contact', '/privacy', '/about', '/terms', '/service/tractors', '/finance/tractor-loan', '/finance/car-loan', '/finance/jcb-loan', '/finance/used-vehicle-loan', '/vehicles/tractors'];
 const titles = new Map();
 for (const p of [...PAGES, ...PAGES.map((x) => (x === '/' ? '/hi' : `/hi${x}`))]) {
   const { html } = await get(p);
@@ -371,7 +371,7 @@ check(locs.length > 20 && badLoc.length === 0, `sitemap: all ${locs.length} addr
 const inMap = new Set(locs.map((l) => l.slice(SITE.length).replace(/\/$/, '')));
 // pages that are empty today are left out on purpose: the website marks them noindex once it sees there is nothing to show
 const { data: stockNow } = await createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, { auth: { persistSession: false } }).from('vehicles').select('*').neq('status', 'sold');
-const mayBeEmpty = (p) => { const x = p.replace(/^\/hi/, ''); return x === '/parts' || x === '/reviews' || VEHICLE_CATEGORIES.some((c) => x === `/vehicles/${c.slug}` && !inCategory(stockNow ?? [], c).length); };
+const mayBeEmpty = (p) => { const x = p.replace(/^\/hi/, ''); return x === '/parts' || x === '/reviews' || x === '/gallery' || VEHICLE_CATEGORIES.some((c) => x === `/vehicles/${c.slug}` && !inCategory(stockNow ?? [], c).length); };
 const missing = indexable.filter((p) => !inMap.has(p === '/' ? '' : p) && !mayBeEmpty(p));
 check(missing.length === 0 && new Set(locs).size === locs.length, `sitemap: every indexable page that has something to show is listed, none twice`, missing.join(', '));
 check(!locs.some((l) => /\/(app|login|signup|staff-login|verify|recover|reset-password|welcome|auth|demo)(\/|$)|track/.test(l)), 'sitemap: no private page is listed');

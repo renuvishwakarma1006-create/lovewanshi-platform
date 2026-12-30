@@ -190,7 +190,8 @@ export function EmiPlanner() {
   const fLabel = FREQS.find((f) => f.id === freq)!;
   const unit = freq === 1 ? '/month' : freq === 3 ? '/quarter' : '/6 months';
 
-  const share = `My vehicle loan plan from Lovewanshi:\n${picked ? `${picked.brand} ${picked.model}\n` : ''}Price ${inr(price)} · Down payment ${inr(downAmt)} (${down}%)\nLoan ${inr(loan)} at ${rate}% for ${months} months\nInstalment ${inr(Math.round(inst))} ${unit}\nTotal interest ${inr(Math.round(interest))}`;
+  // shared on WhatsApp, so in Hindi like every message from the website
+  const share = `लववंशी से मेरा वाहन लोन प्लान:\n${picked ? `${picked.brand} ${picked.model}\n` : ''}कीमत ${inr(price)} · डाउन पेमेंट ${inr(downAmt)} (${down}%)\nलोन ${inr(loan)}, ब्याज ${rate}%, अवधि ${months} महीने\nकिस्त ${inr(Math.round(inst))} ${freq === 1 ? 'हर महीने' : freq === 3 ? 'हर 3 महीने में' : 'हर 6 महीने में'}\nकुल ब्याज ${inr(Math.round(interest))}`;
 
   return (
     <section id="emi" className="scroll-mt-28 overflow-hidden rounded-xl border border-line bg-white ">

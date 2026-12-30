@@ -29,7 +29,7 @@ export const isHindiPath = (pathname: string) => pathname === '/hi' || pathname.
 export const stripHindi = (pathname: string) => (isHindiPath(pathname) ? pathname.slice(3) || '/' : pathname);
 export const toHindi = (pathname: string) => (pathname === '/' ? '/hi' : `/hi${pathname}`);
 /** Public website pages that have a Hindi address (dashboards and sign-in pages do not). */
-const SITE_PREFIXES = ['/inventory', '/vehicle', '/vehicles', '/finance', '/finance-partners', '/privacy', '/service', '/parts', '/gold-loan', '/reviews', '/contact', '/faq', '/about', '/terms'];
+const SITE_PREFIXES = ['/inventory', '/vehicle', '/vehicles', '/finance', '/finance-partners', '/privacy', '/service', '/parts', '/gold-loan', '/reviews', '/gallery', '/contact', '/faq', '/about', '/terms'];
 export const hasHindiPage = (pathname: string) => pathname === '/' || SITE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 /**
@@ -112,8 +112,8 @@ export function RouteSeo() {
 }
 
 /** Fixed pages that decide their own robots rule: they are kept out of Google while they have no content to show. */
-const OWN_SEO = ['/reviews', '/parts'];
-/** The seo-routes.json tags of a fixed page, plus `empty` = noindex (no reviews / no parts published yet). */
+const OWN_SEO = ['/reviews', '/parts', '/gallery'];
+/** The seo-routes.json tags of a fixed page, plus `empty` = noindex (no reviews / no parts / no gallery photos published yet). */
 export function useFixedPageSeo(path: string, empty: boolean) {
   const meta = ROUTE_SEO[path];
   const { lang } = useI18n();

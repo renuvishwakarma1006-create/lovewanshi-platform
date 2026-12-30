@@ -19,7 +19,7 @@ const PAGES: [RegExp, Load][] = [
   [/^\/inventory/, inventory], [/^\/vehicle\//, vehicle], [/^\/vehicles\//, () => import('@/pages/site/VehicleCategory')],
   [/^\/finance-partners/, partners], [/^\/finance\/./, () => import('@/pages/site/FinanceTopic')], [/^\/finance/, finance],
   [/^\/service\/book/, () => import('@/pages/site/service/ServiceBook')], [/^\/service\/track/, () => import('@/pages/site/service/ServiceTrack')], [/^\/service\/./, () => import('@/pages/site/service/ServiceCategory')], [/^\/service/, service],
-  [/^\/parts/, () => import('@/pages/site/service/Parts')], [/^\/gold-loan/, () => import('@/pages/site/GoldLoan')], [/^\/reviews/, () => import('@/pages/site/Reviews')], [/^\/contact/, contact],
+  [/^\/parts/, () => import('@/pages/site/service/Parts')], [/^\/gold-loan/, () => import('@/pages/site/GoldLoan')], [/^\/reviews/, () => import('@/pages/site/Reviews')], [/^\/gallery/, () => import('@/pages/site/Gallery')], [/^\/contact/, contact],
   [/^\/faq/, () => import('@/pages/site/Faq')], [/^\/about/, () => import('@/pages/site/About')], [/^\/privacy/, () => import('@/pages/site/Privacy')], [/^\/terms/, () => import('@/pages/site/Terms')],
   [/^\/(login|signup|staff-login|recover)/, auth],
   [/^\/app\/owner\/(service|service-centre)/, serviceDesk], [/^\/app\/owner\/(finance|banks)/, financeDesk], [/^\/app\/owner\/(employees|managers)/, () => import('@/pages/owner/People')], [/^\/app\/owner\/staff/, () => import('@/pages/owner/StaffAccounts')],

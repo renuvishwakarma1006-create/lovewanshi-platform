@@ -155,6 +155,17 @@
       "type": "WebPage",
       "crumb": "Reviews"
     },
+    "/gallery": {
+      "title": "Photo Gallery – Vehicles Delivered & Proud Moments",
+      "description": "Photos from LOVEWANSHI ENTERPRISES AND AUTO DEALER, Bawdikheda (MP): vehicles handed over to customers, proud moments and achievements.",
+      "hi": {
+        "title": "फोटो गैलरी – दिए गए वाहन और गर्व के पल",
+        "description": "लववंशी एंटरप्राइजेज एंड ऑटो डीलर, बावड़ीखेड़ा (म.प्र.) की तस्वीरें: ग्राहकों को दिए गए वाहन, गर्व के पल और उपलब्धियाँ।",
+        "crumb": "गैलरी"
+      },
+      "type": "WebPage",
+      "crumb": "Gallery"
+    },
     "/contact": {
       "title": "Contact & Showroom Address – Bawdikheda (MP)",
       "description": "Visit or contact LOVEWANSHI ENTERPRISES AND AUTO DEALER on Main Pachore Road, Bawdikheda, Madhya Pradesh. Call or WhatsApp +91 7697272905 or send a message.",

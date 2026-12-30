@@ -1,5 +1,5 @@
 /** Father's name and full address of a customer: one card and one form, used wherever staff open a customer. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, MapPinHouse, Pencil } from 'lucide-react';
 import type { Customer } from '@/types';
 import { useStore } from '@/store/AppStore';
@@ -7,6 +7,7 @@ import { Button, Field, Input, Modal, PlaceInput } from '@/components/ui';
 import { InfoRow } from './common';
 import { CUSTOMER_FIELDS, detailValues, pinProblem, type CustomerField } from '@/lib/customer';
 import { placesIn } from '@/data/catalog';
+import { api } from '@/services/live';
 import { cn } from '@/lib/format';
 import { inTeamOf } from '@/lib/team';
 
@@ -21,6 +22,22 @@ export function DetailFields({ values, onChange, pinError, own }: { values: Reco
         </Field>
       ))}
     </>
+  );
+}
+
+/** When an enquiry was sent with another father's name or address than the customer record has, the staff see what was written. */
+export function WrittenDetails({ enquiryId, customerId, className }: { enquiryId: string; customerId?: string | null; className?: string }) {
+  const { state } = useStore();
+  const [d, setD] = useState<Record<string, string | null> | null>(null);
+  useEffect(() => { let on = true; api.enquiryDetails(enquiryId).then((x) => on && setD(x)).catch(() => undefined); return () => { on = false; }; }, [enquiryId]);
+  const c = state.customers.find((x) => x.id === customerId);
+  const other = d ? CUSTOMER_FIELDS.filter((f) => d[f.col] && d[f.col]!.toLowerCase() !== (c?.[f.key] ?? '').toLowerCase()) : [];
+  if (!other.length) return null;
+  return (
+    <section className={cn('rounded-xl border border-gold-300 bg-gold-50 p-4', className)}>
+      <p className="mb-1 text-sm font-semibold">Written in this enquiry</p>
+      {other.map((f) => <InfoRow key={f.key} label={f.label}><span data-no-translate>{d![f.col]}</span></InfoRow>)}
+    </section>
   );
 }
 

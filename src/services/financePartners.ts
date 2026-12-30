@@ -113,6 +113,7 @@ export function errMessage(e: unknown) {
 export interface EnquiryInput {
   name: string; phone: string; email?: string; city: string; state: string; vehicle_category: FinCategory; vehicle_condition: 'new' | 'used'; vehicle_id?: string;
   vehicle_description: string; vehicle_price: number; loan_amount: number; partner_ids: string[]; recommend_partners: boolean; employment_type: string; requirements?: string; consent: boolean;
+  /** father's name and address, kept for the own staff only */ details?: Record<string, string | null>;
 }
 /** `callback`: sent with a "Request a callback" button (only used to count it separately in the website statistics). */
 export async function submitEnquiry(e: EnquiryInput, callback = false): Promise<string> {

@@ -62,6 +62,13 @@ export function ServiceTable({ base, canManage = true, showStaff = true }: { bas
   );
 }
 
+/** Father's name and address of the person, when they are known. */
+function GoldPerson({ id }: { id?: string }) {
+  const { state } = useStore();
+  const c = state.customers.find((x) => x.id === id), line = [c?.fatherName && `Father: ${c.fatherName}`, fullAddress(c)].filter(Boolean);
+  return line.length ? <p className="max-w-[260px] text-xs text-ink-soft">{line.map((x) => <span key={x as string} className="block">{x}</span>)}</p> : null;
+}
+
 export function GoldTable() {
   const { state, actions } = useStore();
   const [status, setStatus] = useState<'all' | GoldLead['status']>('all');
@@ -79,7 +86,7 @@ export function GoldTable() {
             {list.map((g) => (
               <tr key={g.id}>
                 <td className="font-mono text-xs font-semibold text-navy-700">{g.id}</td>
-                <td><p className="font-medium">{g.name}</p><p className="text-xs text-ink-faint">{g.phone} · {g.location}</p>{g.notes && <p className="max-w-[220px] truncate text-xs text-ink-faint">{g.notes}</p>}</td>
+                <td><p className="font-medium">{g.name}</p><p className="text-xs text-ink-faint">{g.phone} · {g.location}</p><GoldPerson id={g.customerId} />{g.notes && <p className="max-w-[220px] truncate text-xs text-ink-faint">{g.notes}</p>}</td>
                 <td className="text-right tabular-nums">{g.goldGrams}</td>
                 <td className="text-right font-semibold tabular-nums">{inr(g.loanAmount)}</td>
                 <td><BankChip id={g.bankId} /></td>

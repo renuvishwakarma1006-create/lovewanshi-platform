@@ -12,6 +12,7 @@ import { RoadLines } from '@/components/site/RoadLines';
 import { Pic } from '@/components/site/Pic';
 import { motionOk } from '@/motion/motion';
 import { Words } from '@/motion/parts';
+const GalleryRing = lazy(() => import('@/components/site/GalleryRing').then((m) => ({ default: m.GalleryRing })));
 const Showroom3D = lazy(() => import('@/components/site/Showroom3D').then((m) => ({ default: m.Showroom3D })));
 import { ApplyBanners } from '@/components/site/ApplyBanners';
 import { Avatar, Modal, Stars } from '@/components/ui';
@@ -315,6 +316,9 @@ export default function Home() {
 
       {/* ================= LENDER LOGOS (supplied by the owner; no partnership claim) ================= */}
       <section className="border-b border-line bg-brand-cream py-10"><div className="container-x"><LenderLogos /></div></section>
+
+      {/* ================= PHOTO GALLERY (only when the owner or a manager has added photos) ================= */}
+      <Suspense fallback={null}><GalleryRing /></Suspense>
 
       {/* ================= TESTIMONIALS ================= */}
       <section className="py-12 lg:py-16">

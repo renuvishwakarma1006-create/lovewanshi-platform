@@ -21,7 +21,7 @@ export function Footer() {
       <div className="container-x relative grid items-center gap-8 py-12 lg:grid-cols-[auto_1fr_auto] lg:gap-16">
         <Logo dark />
         <nav data-m="fade" className="grid grid-cols-2 gap-x-8 text-base sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6" aria-label="Footer">
-          {[['/', t('nav.home')], ['/inventory', t('nav.inventory')], ['/service', 'Services'], ['/finance', t('nav.finance')], ['/gold-loan', 'Gold loan'], ['/parts', 'Spare parts'], ['/faq', 'FAQ'], ['/about', 'About'], ['/reviews', 'Reviews'], ['/contact', t('nav.contact')], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([to, l]) => (
+          {[['/', t('nav.home')], ['/inventory', t('nav.inventory')], ['/service', 'Services'], ['/finance', t('nav.finance')], ['/gold-loan', 'Gold loan'], ['/parts', 'Spare parts'], ['/faq', 'FAQ'], ['/about', 'About'], ['/gallery', 'Gallery'], ['/reviews', 'Reviews'], ['/contact', t('nav.contact')], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([to, l]) => (
             <Link key={to} to={to} className="foot-link flex min-h-11 items-center transition-colors hover:text-gold-300">{l}</Link>
           ))}
         </nav>

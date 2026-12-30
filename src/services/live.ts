@@ -250,18 +250,24 @@ const lead = <T,>(form: LeadForm, category: string | undefined, result: T): T =>
 export interface DeletedEnquiry { id: string; ref: string; reason: string; deleted_by_name: string; deleted_at: string; customers: { name: string; phone: string | null } | null }
 export type RequestKind = 'enquiry' | 'finance' | 'service' | 'gold' | 'part' | 'review';
 export const api = {
-  submitEnquiry: async (a: { name: string; phone: string; type: string; message: string; vehicleId?: string; location?: string; budget?: number }) =>
-    lead(a.type === 'general' && !a.vehicleId ? 'general_enquiry' : 'vehicle_enquiry', undefined, check(await guarded('vehicle_enquiry', supabase.rpc('submit_enquiry', { p_name: a.name, p_phone: digits(a.phone), p_type: a.type, p_message: a.message, p_vehicle_id: a.vehicleId ?? null, p_location: a.location ?? null, p_budget: a.budget ?? null })))) as string,
+  submitEnquiry: async (a: { name: string; phone: string; type: string; message: string; vehicleId?: string; location?: string; budget?: number; details?: CustomerFields }) => {
+    const base = { p_name: a.name, p_phone: digits(a.phone), p_type: a.type, p_message: a.message, p_vehicle_id: a.vehicleId ?? null, p_location: a.location ?? null, p_budget: a.budget ?? null };
+    const r = await guarded('vehicle_enquiry', supabase.rpc('submit_enquiry', { ...base, p_details: detailRow(a.details ?? {}, true) }));
+    // PGRST202: this database does not take the address yet; the enquiry itself must never be lost
+    const res = r.error?.code === 'PGRST202' ? await guarded('vehicle_enquiry', supabase.rpc('submit_enquiry', base)) : r;
+    return lead(a.type === 'general' && !a.vehicleId ? 'general_enquiry' : 'vehicle_enquiry', undefined, check(res)) as string;
+  },
   submitFinance: async (a: { name: string; phone: string; category: string; vehicleName: string; vehiclePrice: number; loanAmount: number; bankId: string; employment: string; location?: string; info?: string }) =>
     lead('finance_enquiry', a.category, check(await supabase.rpc('submit_finance_application', { p_name: a.name, p_phone: digits(a.phone), p_vehicle_category: a.category, p_vehicle_name: a.vehicleName, p_vehicle_price: a.vehiclePrice, p_loan_amount: a.loanAmount, p_bank_id: a.bankId, p_employment: a.employment, p_location: a.location ?? null, p_info: a.info ?? null }))) as string,
   submitService: async (a: { name: string; phone: string; vehicleType: string; brand: string; model: string; requirement: string; preferredDate: string; location?: string; notes?: string }) =>
     lead('service_request', a.vehicleType, check(await guarded('service_booking', supabase.rpc('submit_service_request', { p_name: a.name, p_phone: digits(a.phone), p_vehicle_type: a.vehicleType, p_brand: a.brand, p_model: a.model, p_requirement: a.requirement, p_preferred_date: a.preferredDate, p_location: a.location ?? null, p_notes: a.notes ?? '' })))) as string,
-  submitGold: async (a: { name: string; phone: string; grams: number; loanAmount: number; bankId: string; location?: string }) => {
+  submitGold: async (a: { name: string; phone: string; grams: number; loanAmount: number; bankId: string; location?: string; details?: CustomerFields }) => {
     const base = { p_name: a.name, p_phone: digits(a.phone), p_gold_grams: a.grams, p_loan_amount: a.loanAmount, p_bank_id: a.bankId || null, p_location: a.location ?? null };
     // the form is sent only after the consent box is ticked; the database stores the consent with the time and the policy version
-    const r = await guarded('gold_loan', supabase.rpc('submit_gold_lead', { ...base, p_consent: true, p_consent_text: GOLD_CONSENT_TEXT + (document.documentElement.lang.startsWith('hi') ? ' (shown in Hindi)' : ''), p_privacy_version: PRIVACY_VERSION }));
-    // PGRST202: this database does not have the consent fields yet, so use the function it has
-    const res = r.error?.code === 'PGRST202' ? await guarded('gold_loan', supabase.rpc('submit_gold_lead', base)) : r;
+    const full = { ...base, p_consent: true, p_consent_text: GOLD_CONSENT_TEXT + (document.documentElement.lang.startsWith('hi') ? ' (shown in Hindi)' : ''), p_privacy_version: PRIVACY_VERSION };
+    const r = await guarded('gold_loan', supabase.rpc('submit_gold_lead', { ...full, p_details: detailRow(a.details ?? {}, true) }));
+    // PGRST202: this database does not take the address yet, so use the function it has
+    const res = r.error?.code === 'PGRST202' ? await guarded('gold_loan', supabase.rpc('submit_gold_lead', full)) : r;
     return lead('gold_loan', undefined, check(res)) as string;
   },
   submitReview: async (a: { name: string; location: string; rating: number; text: string; topic: string }) => { const r = check(await guarded('review', supabase.rpc('submit_review', { p_name: a.name, p_location: a.location, p_rating: a.rating, p_text: a.text, p_topic: a.topic }))); trackReview(); return r; },
@@ -300,6 +306,8 @@ export const api = {
   insertReturning: async (table: string, row: Row) => check(await supabase.from(table).insert(row).select().single()) as Row,
 
   setEnquiryStatus: (ref: string, status: EnquiryStatus) => api.update('enquiries', ref, { status }),
+  /** Father's name and address as written in one enquiry (not for finance partner staff). */
+  enquiryDetails: async (id: string) => check(await supabase.from('enquiry_details').select('father_name, address, village, tehsil, district, state, pincode').eq('id', rowId(id)).maybeSingle()) as Record<string, string | null> | null,
   deleteEnquiry: async (id: string, reason: string) => { check(await supabase.rpc('delete_enquiry', { p_id: rowId(id), p_reason: reason })); },
   restoreEnquiry: async (id: string) => { check(await supabase.rpc('restore_enquiry', { p_id: id })); },
   /** Enquiries that were taken out of the lists; only the owner and the managers of the team get any. */

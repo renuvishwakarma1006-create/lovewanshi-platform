@@ -35,6 +35,8 @@ const FinancePartnerProfile = lazy(() => import('@/pages/site/partners/FinancePa
 const Privacy = lazy(() => import('@/pages/site/Privacy'));
 const GoldLoan = lazy(() => import('@/pages/site/GoldLoan'));
 const Reviews = lazy(() => import('@/pages/site/Reviews'));
+const Gallery = lazy(() => import('@/pages/site/Gallery'));
+const GalleryAdmin = lazy(() => import('@/pages/shared/GalleryAdmin'));
 const Contact = lazy(() => import('@/pages/site/Contact'));
 
 const auth = () => import('@/pages/auth/AuthPages');
@@ -147,6 +149,7 @@ const siteRoutes = (
     <Route path="parts/:id" element={<S><PartDetail /></S>} />
     <Route path="gold-loan" element={<S><GoldLoan /></S>} />
     <Route path="reviews" element={<S><Reviews /></S>} />
+    <Route path="gallery" element={<S><Gallery /></S>} />
     <Route path="contact" element={<S><Contact /></S>} />
     <Route path="faq" element={<S><Faq /></S>} />
     <Route path="about" element={<S><About /></S>} />
@@ -199,6 +202,7 @@ export default function App() {
           <Route path="follow-ups" element={<S><Owner.FollowUps /></S>} />
           <Route path="reviews" element={<S><Owner.Reviews /></S>} />
           <Route path="reports" element={<S><Owner.Reports /></S>} />
+          <Route path="gallery" element={<S><GalleryAdmin /></S>} />
           <Route path="activity" element={<S><Owner.Activity /></S>} />
           <Route path="notifications" element={<S><Owner.Notifications /></S>} />
           <Route path="settings" element={<S><Owner.Settings /></S>} />
@@ -219,6 +223,7 @@ export default function App() {
           <Route path="team" element={<S><Mgr.Team /></S>} />
           <Route path="team/:id" element={<S><Mgr.Member /></S>} />
           <Route path="vehicles" element={<S><Mgr.Vehicles /></S>} />
+          <Route path="gallery" element={<S><GalleryAdmin /></S>} />
           <Route path="rc" element={<S><Mgr.Rc /></S>} />
           <Route path="rc/:id" element={<S><Mgr.RcAccount /></S>} />
           <Route path="follow-ups" element={<S><Mgr.FollowUps /></S>} />

@@ -120,7 +120,7 @@ export function FileInput({ onFiles, className, ...rest }: { onFiles: (files: Fi
   return <input type="file" id={id} aria-describedby={describedBy} className={cn('block w-full min-w-0 text-sm file:mr-3 file:min-h-10 file:rounded-md file:border file:border-solid file:border-line file:bg-white file:px-3.5 file:text-sm file:font-medium file:text-ink', className)} onChange={(e) => onFiles([...(e.target.files ?? [])])} {...rest} />;
 }
 /** A village or town: typed freely, with a few suggestions, because no list can hold every village. */
-export function PlaceInput({ places = LOCATIONS, ...rest }: InputHTMLAttributes<HTMLInputElement> & { places?: readonly string[] }) {
+export function PlaceInput({ places = LOCATIONS, ...rest }: InputHTMLAttributes<HTMLInputElement> & { places?: readonly string[]; invalid?: boolean }) {
   const list = useId();
   return <><Input list={list} maxLength={80} autoComplete="address-level2" placeholder="Village or town" {...rest} /><datalist id={list} data-no-translate>{places.map((l) => <option key={l} value={l} />)}</datalist></>;
 }

@@ -44,8 +44,8 @@ const S = SEO.site;
 
 // ---------------------------------------------------------------- the plain-HTML page summary
 const NAV = {
-  en: [['/inventory', 'Vehicles for sale'], ['/finance', 'Vehicle finance'], ['/service', 'Service centre'], ['/parts', 'Spare parts'], ['/gold-loan', 'Gold loan'], ['/faq', 'FAQ'], ['/about', 'About us'], ['/reviews', 'Reviews'], ['/contact', 'Contact'], ['/terms', 'Terms']],
-  hi: [['/inventory', 'बिक्री के लिए वाहन'], ['/finance', 'वाहन लोन'], ['/service', 'सर्विस सेंटर'], ['/parts', 'स्पेयर पार्ट्स'], ['/gold-loan', 'गोल्ड लोन'], ['/faq', 'अक्सर पूछे जाने वाले प्रश्न'], ['/about', 'हमारे बारे में'], ['/reviews', 'समीक्षाएँ'], ['/contact', 'संपर्क'], ['/terms', 'नियम और शर्तें']],
+  en: [['/inventory', 'Vehicles for sale'], ['/finance', 'Vehicle finance'], ['/service', 'Service centre'], ['/parts', 'Spare parts'], ['/gold-loan', 'Gold loan'], ['/faq', 'FAQ'], ['/about', 'About us'], ['/gallery', 'Photo gallery'], ['/reviews', 'Reviews'], ['/contact', 'Contact'], ['/terms', 'Terms']],
+  hi: [['/inventory', 'बिक्री के लिए वाहन'], ['/finance', 'वाहन लोन'], ['/service', 'सर्विस सेंटर'], ['/parts', 'स्पेयर पार्ट्स'], ['/gold-loan', 'गोल्ड लोन'], ['/faq', 'अक्सर पूछे जाने वाले प्रश्न'], ['/about', 'हमारे बारे में'], ['/gallery', 'फोटो गैलरी'], ['/reviews', 'समीक्षाएँ'], ['/contact', 'संपर्क'], ['/terms', 'नियम और शर्तें']],
 };
 // who LOVEWANSHI is and what it does: the same text as the business data on the home page (seo-routes.json "about")
 const ABOUT = { en: S.about, hi: S.aboutHi };
@@ -115,7 +115,7 @@ const ROUTE_SRC = (path) => (path === '/' ? null
   : path.startsWith('/parts') ? 'src/pages/site/service/Parts.tsx'
   : ({ '/inventory': 'src/pages/site/Inventory.tsx', '/finance': 'src/pages/site/Finance.tsx', '/gold-loan': 'src/pages/site/GoldLoan.tsx', '/service': 'src/pages/site/service/ServiceHome.tsx',
     '/service/book': 'src/pages/site/service/ServiceBook.tsx', '/service/track': 'src/pages/site/service/ServiceTrack.tsx', '/contact': 'src/pages/site/Contact.tsx', '/faq': 'src/pages/site/Faq.tsx', '/about': 'src/pages/site/About.tsx', '/terms': 'src/pages/site/Terms.tsx',
-    '/reviews': 'src/pages/site/Reviews.tsx', '/privacy': 'src/pages/site/Privacy.tsx' })[path] ?? null);
+    '/reviews': 'src/pages/site/Reviews.tsx', '/gallery': 'src/pages/site/Gallery.tsx', '/privacy': 'src/pages/site/Privacy.tsx' })[path] ?? null);
 
 // the vehicles a page shows, in its HTML, so the app can draw them before the database answers (src/services/live.ts bootVehicles)
 // list pages need no descriptions (cards do not show them; the live data brings them a moment later)

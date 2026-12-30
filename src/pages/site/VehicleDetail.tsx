@@ -1,3 +1,4 @@
+import { waMessage } from '@/lib/whatsapp';
 import { useEffect, useRef, useState } from 'react';
 import { waNumber } from '@/components/site/WhatsAppButton';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -208,7 +209,7 @@ export default function VehicleDetail() {
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <a href={`tel:${state.settings.phone.replace(/\s/g, '')}`} className="btn btn-md btn-navy"><Phone size={15} />{t('common.call')}</a>
-                <a href={`https://wa.me/${waNumber(state.settings.whatsapp)}?text=${encodeURIComponent(`Hi, I'm interested in the ${vName} (${cond.toLowerCase()} ${kind.toLowerCase()}) listed at ${SITE_URL}${path}`)}`} target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><MessageCircle size={15} />{t('common.whatsapp')}</a>
+                <a href={`https://wa.me/${waNumber(state.settings.whatsapp)}?text=${encodeURIComponent(waMessage.vehicle(vName, `${SITE_URL}${path}`))}`} target="_blank" rel="noreferrer" className="btn btn-md btn-outline"><MessageCircle size={15} />{t('common.whatsapp')}</a>
               </div>
             </div>
             <div ref={enquiryRef} className="card order-5 scroll-mt-24 p-5 sm:p-6">
@@ -231,7 +232,7 @@ export default function VehicleDetail() {
           </p>
         </div>
       </section>
-      <MobileCtaBar message={`Hi, I'm interested in the ${vName} listed at ${SITE_URL}${path}`} onEnquire={() => enquiryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+      <MobileCtaBar message={waMessage.vehicle(vName, `${SITE_URL}${path}`)} onEnquire={() => enquiryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
       <Modal open={financeOpen} onClose={() => setFinanceOpen(false)} title={t('form.finance.title')} subtitle={`${v.brand} ${v.model}`} size="lg"><FinanceForm vehicle={v} /></Modal>
     </>
   );

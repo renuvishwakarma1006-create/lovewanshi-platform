@@ -1,3 +1,4 @@
+import { waMessage } from '@/lib/whatsapp';
 import { useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Calculator, CheckCircle2, Coins, ShieldAlert, Wrench } from 'lucide-react';
@@ -8,7 +9,7 @@ import { MobileCtaBar } from '@/components/site/MobileCtaBar';
 import { FinanceDocuments, FinanceSteps } from '@/components/site/FinanceSteps';
 import { Card } from '@/components/ui';
 import { FinanceForm } from '@/components/shared/Forms';
-import { usePageLd, useSeo, SITE_URL } from '@/lib/seo';
+import { usePageLd, useSeo } from '@/lib/seo';
 import { FINANCE_PAGES } from '@/lib/finance-pages.js';
 import { VEHICLE_CATEGORIES, inCategory } from '@/lib/vehicle-url.js';
 import { DISCLAIMER, type FinCategory } from '@/services/financePartners';
@@ -110,7 +111,7 @@ export default function FinanceTopic() {
       </section>
       <div className="container-x pb-14"><p data-m="fade" className="rounded-2xl border border-line bg-white p-4 text-xs leading-relaxed text-ink-soft">{DISCLAIMER}</p></div>
 
-      <MobileCtaBar message={`Namaste, I would like help with a ${t.name.toLowerCase()} enquiry. ${SITE_URL}/finance/${pg.slug}`} onEnquire={toForm} />
+      <MobileCtaBar message={waMessage.finance(pg.hi.name)} onEnquire={toForm} />
     </>
   );
 }

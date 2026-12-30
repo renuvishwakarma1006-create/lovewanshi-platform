@@ -37,7 +37,7 @@ function useMenus(): MenuDef[] {
     ] },
     { label: t('nav.gold'), to: '/gold-loan' },
     { label: lang === 'hi' ? 'हमारे बारे में' : 'About', to: '/about', items: [
-      { label: lang === 'hi' ? 'हमारे बारे में' : 'About us', to: '/about' }, { label: lang === 'hi' ? 'ग्राहकों की समीक्षाएँ' : 'Customer reviews', to: '/reviews' },
+      { label: lang === 'hi' ? 'हमारे बारे में' : 'About us', to: '/about' }, { label: lang === 'hi' ? 'फोटो गैलरी' : 'Photo gallery', to: '/gallery' }, { label: lang === 'hi' ? 'ग्राहकों की समीक्षाएँ' : 'Customer reviews', to: '/reviews' },
       { label: lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Common questions', to: '/faq' },
     ] },
     { label: t('nav.contact'), to: '/contact' },

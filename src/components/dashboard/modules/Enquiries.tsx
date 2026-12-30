@@ -10,7 +10,7 @@ import { FilterBar, InfoRow, TableWrap, Timeline } from './common';
 import { NewReminderModal } from './FollowUps';
 import { LogCallButton } from './LogCall';
 import { WalkInButton } from './WalkIn';
-import { CustomerDetails } from './CustomerDetails';
+import { CustomerDetails, WrittenDetails } from './CustomerDetails';
 import { ExcelButton } from './ExcelButton';
 import { RecordSaleModal } from './Sales';
 import { api, rowId, type DeletedEnquiry } from '@/services/live';
@@ -59,6 +59,7 @@ export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClo
           <InfoRow label="Promised date"><PromisedDate key={live.promisedOn ?? ''} enq={live} /></InfoRow>
           <div className="mt-4 rounded-xl bg-brand-ivory p-3 text-sm text-ink-soft">“{live.message}”</div>
           <CustomerDetails customerId={live.customerId} className="mt-4" />
+          <WrittenDetails enquiryId={live.id} customerId={live.customerId} className="mt-3" />
         </div>
         <div className="space-y-4">
           <div>

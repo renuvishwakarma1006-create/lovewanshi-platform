@@ -1,3 +1,4 @@
+import { waMessage } from '@/lib/whatsapp';
 import { useEffect, useMemo, useState } from 'react';
 import { Pic } from '@/components/site/Pic';
 import { FaqBlock } from '@/components/site/FaqList';
@@ -46,7 +47,7 @@ export default function ServiceHome() {
         actions={<>
           <Link to="/service/book" className="btn btn-lg btn-gold flex-1 sm:flex-none"><CalendarCheck size={18} />Book a service</Link>
           <Link to="/service/track" className="btn btn-lg btn-outline-dark flex-1 sm:flex-none"><FileSearch size={18} />Track my booking</Link>
-          {wa && <a href={waText(wa, 'Namaste, I would like to book a vehicle service at Lovewanshi.')} target="_blank" rel="noreferrer" className="btn btn-lg btn-outline-dark flex-1 sm:flex-none"><WaIcon size={18} />WhatsApp</a>}
+          {wa && <a href={waText(wa, waMessage.service)} target="_blank" rel="noreferrer" className="btn btn-lg btn-outline-dark flex-1 sm:flex-none"><WaIcon size={18} />WhatsApp</a>}
         </>}
         media={<Pic src="/images/showroom.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />}
         points={[
@@ -196,7 +197,7 @@ export default function ServiceHome() {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Link to="/service/book" className="btn btn-lg btn-gold"><CalendarCheck size={18} />Book now</Link>
-                  {wa && <a href={waText(wa, 'Namaste, I have a question about vehicle service.')} target="_blank" rel="noreferrer" className="btn btn-lg btn-outline-dark"><WaIcon size={18} />Ask on WhatsApp</a>}
+                  {wa && <a href={waText(wa, waMessage.serviceQuestion)} target="_blank" rel="noreferrer" className="btn btn-lg btn-outline-dark"><WaIcon size={18} />Ask on WhatsApp</a>}
                 </div>
               </div>
             </div>

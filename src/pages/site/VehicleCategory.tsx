@@ -1,3 +1,4 @@
+import { waMessage } from '@/lib/whatsapp';
 import { useMemo, useRef, useState } from 'react';
 import { FaqBlock } from '@/components/site/FaqList';
 import { FAQ_FOR_PAGE } from '@/lib/faqs.js';
@@ -115,7 +116,7 @@ export default function VehicleCategory() {
       </nav>
 
       {FAQ_FOR_PAGE[`/vehicles/${c.slug}`] && <FaqBlock groups={FAQ_FOR_PAGE[`/vehicles/${c.slug}`]} />}
-      <MobileCtaBar message={`Namaste, I am looking for ${t.name.toLowerCase()} at Lovewanshi Enterprises. ${SITE_URL}/vehicles/${c.slug}`} onEnquire={ask} />
+      <MobileCtaBar message={waMessage.category(c.hi.name)} onEnquire={ask} />
       <Modal open={enquire} onClose={() => setEnquire(false)} title={lang === 'hi' ? 'पूछताछ भेजें' : 'Send an enquiry'} subtitle={t.name}><EnquiryForm compact onDone={() => undefined} /></Modal>
       <Modal open={!!financeFor} onClose={() => setFinanceFor(null)} title="Finance enquiry" subtitle={financeFor ? `${financeFor.brand} ${financeFor.model}` : ''} size="lg">{financeFor && <FinanceForm vehicle={financeFor} />}</Modal>
     </>

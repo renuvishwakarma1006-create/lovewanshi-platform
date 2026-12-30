@@ -1,3 +1,4 @@
+import { waMessage } from '@/lib/whatsapp';
 import { useLocation } from 'react-router-dom';
 import { useStore } from '@/store/AppStore';
 import { stripHindi } from '@/lib/seo';
@@ -21,4 +22,4 @@ export function WaIcon({ size = 18, className }: { size?: number; className?: st
 
 /** WhatsApp needs the country code: a 10-digit Indian mobile number (as stored in settings) gets 91 in front. */
 export const waNumber = (num: string) => { const d = (num || '').replace(/\D/g, ''); return d.length === 10 ? `91${d}` : d; };
-export const waLink = (num: string, text = 'Namaste! I would like to know more about vehicles at Lovewanshi Enterprises.') => `https://wa.me/${waNumber(num)}?text=${encodeURIComponent(text)}`;
+export const waLink = (num: string, text = waMessage.general) => `https://wa.me/${waNumber(num)}?text=${encodeURIComponent(text)}`;

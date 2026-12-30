@@ -65,7 +65,7 @@ const emptyState = (): DataState => ({
 export interface Toast { id: string; text: string; kind: 'success' | 'info' | 'error' }
 export interface ReviewInvite { topic: Review['topic']; reason: string }
 
-type NewEnquiry = Pick<Enquiry, 'customerName' | 'phone' | 'type' | 'message'> & Partial<Pick<Enquiry, 'vehicleId' | 'category' | 'location' | 'budget' | 'source'>>;
+type NewEnquiry = Pick<Enquiry, 'customerName' | 'phone' | 'type' | 'message'> & Partial<Pick<Enquiry, 'vehicleId' | 'category' | 'location' | 'budget' | 'source'>> & { details?: CustomerFields };
 
 export interface WalkIn {
   name: string; phone: string; location: string; source: LeadSource; type: EnquiryType; category: VehicleCategory; message: string;
@@ -186,7 +186,7 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
 
     // ---------- enquiries ----------
     async addEnquiry(e: NewEnquiry): Promise<string> {
-      const ref = await api.submitEnquiry({ name: e.customerName, phone: e.phone, type: e.type, message: e.message, vehicleId: e.vehicleId, location: e.location, budget: e.budget });
+      const ref = await api.submitEnquiry({ name: e.customerName, phone: e.phone, type: e.type, message: e.message, vehicleId: e.vehicleId, location: e.location, budget: e.budget, details: e.details });
       await reload();
       return ref;
     },
@@ -460,8 +460,8 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
     },
 
     // ---------- gold ----------
-    async addGoldLead(g: Omit<GoldLead, 'id' | 'status' | 'createdAt' | 'employeeId' | 'customerId'>): Promise<string> {
-      const ref = await api.submitGold({ name: g.name, phone: g.phone, grams: g.goldGrams, loanAmount: g.loanAmount, bankId: g.bankId, location: g.location });
+    async addGoldLead(g: Omit<GoldLead, 'id' | 'status' | 'createdAt' | 'employeeId' | 'customerId'> & { details?: CustomerFields }): Promise<string> {
+      const ref = await api.submitGold({ name: g.name, phone: g.phone, grams: g.goldGrams, loanAmount: g.loanAmount, bankId: g.bankId, location: g.location, details: g.details });
       await reload();
       return ref;
     },

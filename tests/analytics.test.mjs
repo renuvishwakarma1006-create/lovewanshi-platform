@@ -20,7 +20,7 @@ const results = [];
 const check = (ok, name, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !detail ? '' : `\n      ${detail}`}`); };
 
 // made-up personal details: none of these may ever be handed to Google
-const P = { name: 'Zztestperson Zzsurname', phone: '9000000901', email: 'zz.test901@example.com', msg: 'ZZSECRETMESSAGE please call', city: 'Zzvillage', reg: 'MP99ZZ0901', price: '876543', loan: '654321', grams: '47.25', ref: 'ZZREF-901', pass: 'Zz-Passw0rd!901' };
+const P = { name: 'Zztestperson Zzsurname', phone: '9000000901', email: 'zz.test901@example.com', msg: 'ZZSECRETMESSAGE please call', city: 'Zzvillage', father: 'Zzfather Zzsurname', address: 'Zzhouse 901', tehsil: 'Zztehsil', district: 'Zzdistrict', pin: '465901', reg: 'MP99ZZ0901', price: '876543', loan: '654321', grams: '47.25', ref: 'ZZREF-901', pass: 'Zz-Passw0rd!901' };
 const LEAKS = ['zztestperson', 'zzsurname', '9000000901', '90000 00901', 'zz.test901', 'example.com', 'zzsecretmessage', 'zzvillage', 'mp99zz', '876543', '8,76,543', '654321', '6,54,321', '47.25', 'zzref', 'passw0rd', 'access_token', 'zzquery'];
 const ALLOWED_PARAMS = new Set(['page_location', 'page_referrer', 'page_title', 'content_group', 'site_language', 'link_location', 'form_type', 'vehicle_category', 'items', 'method']);
 
@@ -197,9 +197,10 @@ function formGroup(name, { path, open, scope, fill, type, event, group, category
     await v.done();
   };
 }
-const person = async (f) => { await field(f, /name/i).fill(P.name); await field(f, /mobile/i).fill(P.phone); };
+const address = async (f) => { await field(f, /^Father’s name/).fill(P.father); await field(f, /^House number/).fill(P.address); await field(f, /^Village or town/).fill(P.city); await field(f, /^Tehsil/).fill(P.tehsil); await field(f, /^District/).fill(P.district); await field(f, /^PIN code/).fill(P.pin); };
+const person = async (f) => { await field(f, /name/i).fill(P.name); await field(f, /mobile/i).fill(P.phone); await address(f); };
 const finance = async (f) => {
-  await field(f, /^Full name/).fill(P.name); await field(f, /^Mobile number/).fill(P.phone); await field(f, /^Email/).fill(P.email); await field(f, /^City/).fill(P.city);
+  await field(f, /^Full name/).fill(P.name); await field(f, /^Mobile number/).fill(P.phone); await field(f, /^Email/).fill(P.email); await address(f);
   await field(f, /brand and model/).fill('Swaraj 744'); await field(f, /vehicle price/).fill(P.price); await field(f, /Finance amount/).fill(P.loan);
   await field(f, /Employment/).selectOption({ index: 1 }); await f.locator('#fe-consent').check();
 };

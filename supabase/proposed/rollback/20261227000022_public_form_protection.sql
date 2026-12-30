@@ -6,7 +6,7 @@
 begin;
 set local lock_timeout = '5s';
 do $$ begin
-  if to_regprocedure('public.submit_gold_lead(text,text,numeric,integer,uuid,text,boolean,text,text)') is not null then raise exception 'Undo 20261227000025_gold_loan_consent.sql first'; end if;
+  if exists (select 1 from pg_catalog.pg_proc where pronamespace = 'public'::regnamespace and proname = 'submit_gold_lead' and pronargs > 6) then raise exception 'Undo 20261227000025_gold_loan_consent.sql first'; end if;
 end $$;
 select cron.unschedule('form-guard-cleanup');
 

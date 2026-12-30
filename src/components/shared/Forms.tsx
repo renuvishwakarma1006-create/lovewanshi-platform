@@ -12,13 +12,21 @@ import { cn } from '@/lib/format';
 import { comingDateProblem, daysAhead, toInputDate } from '@/lib/date';
 import { GOLD_CONSENT_TEXT } from '@/lib/privacy';
 import { FinanceEnquiryForm } from '@/components/finance/EnquiryForm';
+import { AskedFields } from './AskedFields';
+import { usePrefill } from './usePrefill';
+import { ASKED, askedProblem, askedValues, type AskedField } from '@/lib/customer';
 
 function useDefaults() {
   const { state } = useStore();
   const s = state.session;
   const c = s?.role === 'customer' ? state.customers.find((x) => x.id === s.userId) : undefined;
-  return { name: c?.name ?? s?.name ?? '', phone: (c?.phone ?? s?.phone ?? '').replace(/\D/g, '').slice(-10), location: c?.location ?? '', loggedIn: s?.role === 'customer' };
+  return { name: c?.name ?? s?.name ?? '', phone: (c?.phone ?? s?.phone ?? '').replace(/\D/g, '').slice(-10), location: c?.location ?? '', asked: askedValues(c), loggedIn: s?.role === 'customer' };
 }
+
+/** Father's name and address inside a form made with useForm: the rules, and the props of the boxes. */
+const askedRules = Object.fromEntries(ASKED.map((k) => [k, (v: string) => askedProblem(k, v)])) as Record<AskedField, (v: string) => string | undefined>;
+const askedOf = (f: { values: Record<AskedField, string>; errors: Partial<Record<AskedField, string>>; set: (k: AskedField) => (e: { target: { value: string } }) => void }) => ({ values: f.values, errors: f.errors, onChange: (k: AskedField, v: string) => f.set(k)({ target: { value: v } }) });
+const detailsOf = (v: Record<AskedField, string>) => Object.fromEntries(ASKED.map((k) => [k, v[k]])) as Record<AskedField, string>;
 
 /** Shared submit state for forms whose action may hit the server (live mode). */
 function useSubmit() {
@@ -59,15 +67,16 @@ export function EnquiryForm({ vehicle, compact, onDone }: { vehicle?: Vehicle; c
   const d = useDefaults();
   const [done, setDone] = useState<string | null>(null);
   const f = useForm(
-    { name: d.name, phone: d.phone, location: d.location, type: 'purchase', message: vehicle ? `I am interested in the ${vehicleName(vehicle)}. Please share the best price.` : '' },
-    { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), message: required(t('form.required')) },
+    { name: d.name, phone: d.phone, ...d.asked, type: 'purchase', message: vehicle ? `I am interested in the ${vehicleName(vehicle)}. Please share the best price.` : '' },
+    { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), ...askedRules, message: required(t('form.required')) },
   );
+  usePrefill({ name: d.name, phone: d.phone, ...d.asked }, f.setValues);
   const sub = useSubmit();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.validate()) return;
     void sub.run(async () => {
-      const id = await actions.addEnquiry({ customerName: f.values.name, phone: f.values.phone, location: f.values.location, type: f.values.type as 'purchase', message: f.values.message, vehicleId: vehicle?.id, category: vehicle?.category, budget: vehicle?.price });
+      const id = await actions.addEnquiry({ customerName: f.values.name, phone: f.values.phone, location: f.values.village.trim(), details: detailsOf(f.values), type: f.values.type as 'purchase', message: f.values.message, vehicleId: vehicle?.id, category: vehicle?.category, budget: vehicle?.price });
       setDone(id);
       onDone?.(id);
       inviteReview({ topic: 'purchase', reason: 'Thanks for your enquiry! How was your experience browsing our vehicles?' });
@@ -80,10 +89,8 @@ export function EnquiryForm({ vehicle, compact, onDone }: { vehicle?: Vehicle; c
         <Field label={t('common.name')} error={f.errors.name} required><Input value={f.values.name} onChange={f.set('name')} invalid={!!f.errors.name} placeholder="e.g. Ramesh Patel" autoComplete="name" /></Field>
         <Field label={t('common.mobile')} error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} placeholder="98XXX XXXXX" inputMode="numeric" maxLength={10} leading={<span className="text-xs font-semibold">+91</span>} /></Field>
       </div>
-      <div className={compact ? 'grid gap-4' : 'grid gap-4 sm:grid-cols-2'}>
-        <Field label="I want to"><Select value={f.values.type} onChange={f.set('type')}><option value="purchase">{vehicle ? 'Buy this vehicle' : 'Buy a vehicle'}</option><option value="finance">Get finance</option><option value="sell">Exchange my old vehicle</option><option value="general">Book a visit / test drive</option></Select></Field>
-        <Field label={t('common.location')}><PlaceInput value={f.values.location} onChange={f.set('location')} /></Field>
-      </div>
+      <AskedFields narrow={compact} {...askedOf(f)} />
+      <Field label="I want to"><Select value={f.values.type} onChange={f.set('type')}><option value="purchase">{vehicle ? 'Buy this vehicle' : 'Buy a vehicle'}</option><option value="finance">Get finance</option><option value="sell">Exchange my old vehicle</option><option value="general">Book a visit / test drive</option></Select></Field>
       <Field label={t('common.message')} error={f.errors.message} required><Textarea value={f.values.message} onChange={f.set('message')} invalid={!!f.errors.message} rows={3} /></Field>
       <SubmitError text={sub.error} />
       <Button type="submit" variant="gold" size="lg" disabled={sub.busy} icon={spin(sub.busy, <Send size={16} />)}>{t('common.enquire')}</Button>
@@ -144,21 +151,22 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
   const d = useDefaults();
   const [done, setDone] = useState<string | null>(null);
   const f = useForm(
-    { name: d.name, phone: d.phone, grams: '', loan: '', bank: '', location: d.location },
-    { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), grams: positive('Enter approximate grams'), loan: positive() },
+    { name: d.name, phone: d.phone, ...d.asked, grams: '', loan: '', bank: '' },
+    { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), ...askedRules, grams: positive('Enter approximate grams'), loan: positive() },
   );
   const goldBanks = state.banks.filter((b) => b.official && b.products.includes('Gold loan'));
   // the same contact consent as the vehicle finance enquiry (required before sending)
   const [consent, setConsent] = useState(false);
   const [consentErr, setConsentErr] = useState('');
   const bankId = goldBanks.some((b) => b.id === f.values.bank) ? f.values.bank : '';
+  usePrefill({ name: d.name, phone: d.phone, ...d.asked }, f.setValues);
   const sub = useSubmit();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const okConsent = consent; setConsentErr(okConsent ? '' : 'Please agree so we can contact you about this enquiry');
     if (!f.validate() || !okConsent) return;
     void sub.run(async () => {
-      const id = await actions.addGoldLead({ name: f.values.name, phone: f.values.phone, goldGrams: Number(f.values.grams), loanAmount: Number(f.values.loan), bankId, location: f.values.location });
+      const id = await actions.addGoldLead({ name: f.values.name, phone: f.values.phone, goldGrams: Number(f.values.grams), loanAmount: Number(f.values.loan), bankId, location: f.values.village.trim(), details: detailsOf(f.values) });
       setDone(id);
       onDone?.();
     });
@@ -171,10 +179,8 @@ export function GoldForm({ onDone, hero }: { onDone?: () => void; hero?: boolean
         <Field label={t('common.mobile')} error={f.errors.phone} required><Input value={f.values.phone} onChange={f.set('phone')} invalid={!!f.errors.phone} inputMode="numeric" maxLength={10} leading={hero ? <span className="flex items-center gap-1.5 text-xs font-semibold"><Phone size={15} className="text-navy-700" />+91</span> : <span className="text-xs font-semibold">+91</span>} /></Field>
         <Field label="Approximate gold quantity (grams)" error={f.errors.grams} required hint="The lender values the gold and decides the loan amount."><Input value={f.values.grams} onChange={f.set('grams')} invalid={!!f.errors.grams} inputMode="decimal" placeholder="e.g. 40" leading={hero ? <Gem size={16} className="text-gold-600" /> : undefined} /></Field>
         <Field label="Required loan amount (₹)" error={f.errors.loan} required><Input value={f.values.loan} onChange={f.set('loan')} invalid={!!f.errors.loan} inputMode="numeric" placeholder="e.g. 150000" leading={hero ? <IndianRupee size={16} className="text-navy-700" /> : undefined} /></Field>
-        <div className={cn('grid gap-3', hero ? 'grid-cols-2' : 'contents')}>
-          <Field label="Preferred bank / NBFC"><Select value={bankId} onChange={f.set('bank')}><option value="">Let LOVEWANSHI recommend</option>{goldBanks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
-          <Field label={t('common.location')}><PlaceInput value={f.values.location} onChange={f.set('location')} /></Field>
-        </div>
+        <Field label="Preferred bank / NBFC"><Select value={bankId} onChange={f.set('bank')}><option value="">Let LOVEWANSHI recommend</option>{goldBanks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
+        <AskedFields narrow={hero} {...askedOf(f)} />
       </div>
       <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-soft">
         <input id="gold-consent" type="checkbox" className="mt-0.5 accent-[#C5A052]" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentErr(''); }} aria-invalid={!!consentErr} />

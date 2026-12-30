@@ -31,7 +31,7 @@ export const PRIVACY: LegalSection[] = [
   hi: { h: 'हम कौन हैं', body: [
     'लववंशी एंटरप्राइजेज एंड ऑटो डीलर (“हम”), मेन पचोर रोड, बावड़ीखेड़ा, मध्य प्रदेश, भारत, वाहन बेचता और उनकी सर्विस करता है, और ग्राहकों को बैंकों व फाइनेंस कंपनियों तक लोन की पूछताछ भेजने में मदद करता है। हम बैंक या फाइनेंस कंपनी नहीं हैं और पैसा उधार नहीं देते।'] } },
   { id: 'collect', en: { h: 'What we collect', body: [[
-    'Enquiries: your name, mobile number, optional email, city or village, the vehicle you want and your message.',
+    'Enquiries: your name, father’s name, mobile number, address with village, tehsil, district and PIN code, optional email, the vehicle you want and your message.',
     'Finance and gold loan enquiries: the amount you need, your type of work, the vehicle price or the weight of gold, and the lender you choose.',
     'Service bookings and part requests: your vehicle, the problem, the date you prefer and any photos you add.',
     'Your account, if you create one: name, email or mobile number, and the profile details you add.',
@@ -40,7 +40,7 @@ export const PRIVACY: LegalSection[] = [
     'Technical details that reach any website you open, such as your IP address and type of browser.',
   ], 'Our enquiry forms do not ask for Aadhaar or other identity documents. Please do not write such numbers, passwords or bank details in a message.'] },
   hi: { h: 'हम क्या जानकारी लेते हैं', body: [[
-    'पूछताछ: आपका नाम, मोबाइल नंबर, ईमेल (वैकल्पिक), शहर या गाँव, आपको कौन-सा वाहन चाहिए और आपका संदेश।',
+    'पूछताछ: आपका नाम, पिता का नाम, मोबाइल नंबर, गाँव, तहसील, ज़िला और पिन कोड के साथ पता, ईमेल (वैकल्पिक), आपको कौन-सा वाहन चाहिए और आपका संदेश।',
     'वाहन लोन और गोल्ड लोन की पूछताछ: ज़रूरी राशि, आपका काम, वाहन की कीमत या सोने का वज़न, और आपका चुना हुआ लेंडर।',
     'सर्विस बुकिंग और पार्ट की माँग: आपका वाहन, समस्या, पसंद की तारीख और आपकी जोड़ी हुई फोटो।',
     'आपका खाता, यदि आप बनाते हैं: नाम, ईमेल या मोबाइल नंबर, और प्रोफ़ाइल में आपकी जोड़ी हुई जानकारी।',
@@ -81,9 +81,9 @@ export const PRIVACY: LegalSection[] = [
       'सरकारी अधिकारी, जब कानून के अनुसार ज़रूरी हो।',
     ]] } },
   { id: 'public', en: { h: 'What other people can see', body: [
-    'A review you send appears on the website, after we check it, with the name and place you enter. A profile photo is kept at a web address that anyone who has it can open, so choose one you are happy for others to see. Your enquiries, bookings and documents are not published.'] },
+    'A review you send appears on the website, after we check it, with the name and place you enter. A profile photo is kept at a web address that anyone who has it can open, so choose one you are happy for others to see. Your enquiries, bookings and documents are not published. We show a photo of a customer in our photo gallery only if the person agrees; call us if you want it taken down.'] },
   hi: { h: 'दूसरे लोग क्या देख सकते हैं', body: [
-    'आपकी भेजी समीक्षा, हमारी जाँच के बाद, आपके लिखे नाम और स्थान के साथ वेबसाइट पर दिखती है। प्रोफ़ाइल फोटो ऐसे वेब पते पर रहती है जिसे वह पता जानने वाला कोई भी खोल सकता है, इसलिए ऐसी फोटो चुनें जिसे दूसरे देखें तो आपको आपत्ति न हो। आपकी पूछताछ, बुकिंग और दस्तावेज़ प्रकाशित नहीं किए जाते।'] } },
+    'आपकी भेजी समीक्षा, हमारी जाँच के बाद, आपके लिखे नाम और स्थान के साथ वेबसाइट पर दिखती है। प्रोफ़ाइल फोटो ऐसे वेब पते पर रहती है जिसे वह पता जानने वाला कोई भी खोल सकता है, इसलिए ऐसी फोटो चुनें जिसे दूसरे देखें तो आपको आपत्ति न हो। आपकी पूछताछ, बुकिंग और दस्तावेज़ प्रकाशित नहीं किए जाते। फोटो गैलरी में किसी ग्राहक की फोटो हम उनकी सहमति से ही दिखाते हैं; हटवाने के लिए हमें कॉल करें।'] } },
   { id: 'storage', en: { h: 'Where it is kept and how we protect it', body: [
     'Our database is in Sydney, Australia. The other companies named above may also handle data outside India.',
     'The connection to this website is encrypted, staff sign in with their own accounts, and uploaded documents are kept in private storage. No system is perfectly safe, so please tell us at once if you think your information or account has been misused.'] },

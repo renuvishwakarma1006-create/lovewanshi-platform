@@ -4,7 +4,7 @@ import { ArrowLeft, Download, ExternalLink, FileText, Loader2, Phone, Plus, Uplo
 import { Badge, Button, Card, Field, Input, Modal, SearchBox, Select, Textarea, Toggle } from '@/components/ui';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
-import { CustomerDetails } from '@/components/dashboard/modules/CustomerDetails';
+import { CustomerDetails, WrittenDetails } from '@/components/dashboard/modules/CustomerDetails';
 import { RequestActions } from '@/components/customer/RequestActions';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
 import { useStore } from '@/store/AppStore';
@@ -185,6 +185,7 @@ export function EnquiryDetail({ role, backTo }: { role: FinRole; backTo: string 
             {e.requirements && <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm"><span className="text-ink-faint">Requirements: </span>{e.requirements}</p>}
             {e.vehicle_id && <Link to={`/vehicle/${e.vehicle_id}`} target="_blank" className="mt-3 inline-flex items-center gap-1.5 text-sm text-navy-700 hover:underline"><ExternalLink size={13} />Vehicle listing</Link>}
             {role !== 'bank' && <CustomerDetails customerId={e.customer_id} className="mt-4" />}
+            {role !== 'bank' && <WrittenDetails enquiryId={e.id} customerId={e.customer_id} className="mt-3" />}
           </Card>
           <Card title="Consent">
             <p className="text-sm text-ink-soft">“{e.consent_text}”</p>

@@ -19,7 +19,7 @@ import { cn } from '@/lib/format';
 import { uploadAvatar } from '@/pages/auth/live/LiveAuth';
 import {
   EMAIL_RE, FormError, FormNote, MIN_PASSWORD, PasswordInput,
-  callbackUrl, friendlyAuthError, passwordStrength, prettyPhone, rememberNext,
+  callbackUrl, friendlyAuthError, passwordStrength, prettyPhone, rememberNext, useEmailQuestion,
 } from '@/pages/auth/live/authKit';
 
 const Spin = () => <Loader2 size={15} className="animate-spin" />;
@@ -94,8 +94,10 @@ export function LiveAccount({ details, extra, more }: { details?: [string, React
   const [emailErr, setEmailErr] = useState('');
   const [emailNote, setEmailNote] = useState('');
   const [emailBusy, setEmailBusy] = useState(false);
-  const changeEmail = async () => {
-    const addr = newEmail.trim().toLowerCase();
+  const mail = useEmailQuestion();
+  const changeEmail = async (typed = newEmail) => {
+    const addr = typed.trim().toLowerCase();
+    if (mail.stop(addr)) return setEmailErr('');
     if (!EMAIL_RE.test(addr)) return setEmailErr('Please enter a valid email address.');
     if (addr === authEmail) return setEmailErr('That is already your email address.');
     setEmailBusy(true); setEmailErr('');
@@ -212,11 +214,11 @@ export function LiveAccount({ details, extra, more }: { details?: [string, React
                 {emailNote && <div className="mt-3"><FormNote>{emailNote}</FormNote></div>}
                 {emailOpen && (
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                    <Input type="email" value={newEmail} onChange={(e) => { setNewEmail(e.target.value); setEmailErr(''); }} placeholder="new-email@gmail.com" autoComplete="email" invalid={!!emailErr} className="flex-1" />
+                    <Input type="email" value={newEmail} onChange={(e) => { setNewEmail(e.target.value); setEmailErr(''); mail.clear(); }} placeholder="new-email@gmail.com" autoComplete="email" invalid={!!emailErr} className="flex-1" />
                     <Button disabled={emailBusy} icon={emailBusy ? <Spin /> : undefined} onClick={() => void changeEmail()}>Send confirmation</Button>
                   </div>
                 )}
-                {emailOpen && <div className="mt-2"><FormError text={emailErr} /></div>}
+                {emailOpen && <div className="mt-2"><FormError text={emailErr} />{mail.question(newEmail.trim().toLowerCase(), (a) => { setNewEmail(a); void changeEmail(a); })}</div>}
               </div>
 
             </div>

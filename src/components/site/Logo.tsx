@@ -1,3 +1,4 @@
+import { Pic } from './Pic';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/format';
 
@@ -17,7 +18,7 @@ export function Logo({ dark, to = '/', compact, stacked, small }: { dark?: boole
   if (stacked) {
     return (
       <Link to={to} aria-label="Lovewanshi Enterprises and Auto Dealer — home" className="inline-block">
-        <img src="/brand/lw-logo.webp" alt="Lovewanshi Enterprises and Auto Dealer" className="h-auto w-[260px]" />
+        <Pic src="/brand/lw-logo-sm.webp" width={560} height={417} alt="Lovewanshi Enterprises and Auto Dealer" className="h-auto w-[260px]" />
       </Link>
     );
   }

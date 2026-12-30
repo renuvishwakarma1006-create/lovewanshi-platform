@@ -153,32 +153,33 @@ export interface ScopedData {
   dailyActivity: DailyActivity[]; business: { month: string; revenue: number; unitsSold: number }[]; saved: string[];
 }
 
+/**
+ * The rows of the signed-in person, table by table. my_data() answers them all in one request; a database without it is
+ * asked for each table (21 requests at once, which make each other wait).
+ */
+async function myRows(): Promise<Record<string, Row[]>> {
+  const one = await supabase.rpc('my_data');
+  if (!one.error && one.data) return one.data as Record<string, Row[]>;
+  const q = (t: string, cols = '*') => supabase.from(t).select(cols);
+  const ask: Record<string, PromiseLike<{ data: unknown }>> = {
+    customers: q('customers').order('joined_at', { ascending: false }), managers: q('managers').order('name'), employees: q('employees').order('code'), employee_monthly_metrics: q('employee_monthly_metrics'),
+    enquiries: q('enquiries').order('created_at', { ascending: false }).limit(2000), follow_ups: q('follow_ups').order('due_at'), negotiation_notes: q('negotiation_notes').order('created_at'),
+    interactions: q('interactions').order('created_at', { ascending: false }).limit(3000), finance_applications: q('finance_applications').order('applied_at', { ascending: false }), finance_documents: q('finance_documents'),
+    finance_status_history: q('finance_status_history').order('created_at'), finance_notes: q('finance_notes').order('created_at'),
+    service_bookings: q('service_bookings', '*, category:service_categories(vehicle_category)').order('created_at', { ascending: false }), gold_leads: q('gold_leads').order('created_at', { ascending: false }),
+    notifications: q('notifications').order('created_at', { ascending: false }).limit(200), activity_logs: q('activity_logs').order('created_at', { ascending: false }).limit(300),
+    employee_daily_activity: q('employee_daily_activity').order('day', { ascending: false }).limit(1000), business_monthly: q('business_monthly').order('month'), saved_vehicles: q('saved_vehicles', 'vehicle_id'),
+    finance_enquiries: q('finance_enquiries', 'id, ref, customer_id, employee_id, status, loan_amount, created_at').order('created_at', { ascending: false }).limit(3000),
+    finance_enquiry_assignments: q('finance_enquiry_assignments', 'enquiry_id, partner_id, active'),
+  };
+  return Object.fromEntries(await Promise.all(Object.entries(ask).map(async ([t, p]) => [t, ((await p).data ?? []) as Row[]] as const)));
+}
+
 /** Everything the signed-in role may see (RLS decides). Tables the role can't read simply come back empty. */
 export async function fetchScoped(): Promise<ScopedData> {
-  const all = <T extends Row>(q: PromiseLike<{ data: T[] | null; error: unknown }>) => Promise.resolve(q).then((r) => r.data ?? []);
-  const [cust, mgr, emp, met, enq, fu, notes, inter, fin, docs, hist, fnotes, srv, gold, nts, act, daily, biz, saved, finEnq, finAsg] = await Promise.all([
-    all(supabase.from('customers').select('*').order('joined_at', { ascending: false })),
-    all(supabase.from('managers').select('*').order('name')),
-    all(supabase.from('employees').select('*').order('code')),
-    all(supabase.from('employee_monthly_metrics').select('*')),
-    all(supabase.from('enquiries').select('*').order('created_at', { ascending: false }).limit(2000)),
-    all(supabase.from('follow_ups').select('*').order('due_at')),
-    all(supabase.from('negotiation_notes').select('*').order('created_at')),
-    all(supabase.from('interactions').select('*').order('created_at', { ascending: false }).limit(3000)),
-    all(supabase.from('finance_applications').select('*').order('applied_at', { ascending: false })),
-    all(supabase.from('finance_documents').select('*')),
-    all(supabase.from('finance_status_history').select('*').order('created_at')),
-    all(supabase.from('finance_notes').select('*').order('created_at')),
-    all(supabase.from('service_bookings').select('*, category:service_categories(vehicle_category)').order('created_at', { ascending: false })),
-    all(supabase.from('gold_leads').select('*').order('created_at', { ascending: false })),
-    all(supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(200)),
-    all(supabase.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(300)),
-    all(supabase.from('employee_daily_activity').select('*').order('day', { ascending: false }).limit(1000)),
-    all(supabase.from('business_monthly').select('*').order('month')),
-    all(supabase.from('saved_vehicles').select('vehicle_id')),
-    all(supabase.from('finance_enquiries').select('id, ref, customer_id, employee_id, status, loan_amount, created_at').order('created_at', { ascending: false }).limit(3000)),
-    all(supabase.from('finance_enquiry_assignments').select('enquiry_id, partner_id, active')),
-  ]);
+  const { customers: cust, managers: mgr, employees: emp, employee_monthly_metrics: met, enquiries: enq, follow_ups: fu, negotiation_notes: notes, interactions: inter, finance_applications: fin, finance_documents: docs,
+    finance_status_history: hist, finance_notes: fnotes, service_bookings: srv, gold_leads: gold, notifications: nts, activity_logs: act, employee_daily_activity: daily, business_monthly: biz, saved_vehicles: saved,
+    finance_enquiries: finEnq, finance_enquiry_assignments: finAsg } = await myRows();
   const custById = new Map(cust.map((c) => [c.id, c]));
   // the current finance enquiries and the older applications, as one list for counts and reports
   const financeLeads: FinanceLead[] = [

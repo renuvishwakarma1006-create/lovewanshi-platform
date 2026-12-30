@@ -1,7 +1,7 @@
 import type { ImgHTMLAttributes } from 'react';
 
 /** Site images that also exist as AVIF (11–47 % smaller; made in Stage G, the WebP originals are unchanged). */
-const AVIF = new Set(['/images/hero-banner-mobile.webp', '/images/hero-banner.webp', '/images/finance-hero-mobile.webp', '/images/finance-hero.webp', '/images/gold-jewellery.webp', '/images/showroom.webp']);
+const AVIF = new Set(['/images/hero-banner-mobile.webp', '/images/hero-banner.webp', '/images/finance-hero-mobile.webp', '/images/finance-hero.webp', '/images/gold-jewellery.webp', '/images/showroom.webp', '/brand/lw-logo-sm.webp']);
 export const avifOf = (src: string) => (AVIF.has(src) ? src.replace(/\.webp$/, '.avif') : null);
 
 /**

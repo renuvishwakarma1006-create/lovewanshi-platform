@@ -22,18 +22,22 @@ export function startMotion() {
   mode();
   query()?.addEventListener?.('change', mode);
 
+  // On a phone a quick flick passes several screens. There, things settle a little before they come into view, all at
+  // once and quicker (motion.css), so nobody scrolls through empty space.
+  const phone = window.matchMedia('(max-width: 767px)').matches;
   const seen = new IntersectionObserver((entries) => {
     let n = 0; // things that arrive together follow each other instead of moving as one block
     for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      const enough = e.intersectionRatio >= 0.12 || e.intersectionRect.height >= window.innerHeight * 0.2;
+      if (!e.isIntersecting && !(phone && e.boundingClientRect.bottom < 0)) continue;
+      const enough = phone || e.intersectionRatio >= 0.12 || e.intersectionRect.height >= window.innerHeight * 0.2;
       if (!enough) continue;
       const el = e.target as HTMLElement;
-      if (!el.style.getPropertyValue('--d')) el.style.setProperty('--d', `${Math.min(n++, 6) * 80}ms`);
+      if (phone) el.style.setProperty('--d', '0ms');
+      else if (!el.style.getPropertyValue('--d')) el.style.setProperty('--d', `${Math.min(n++, 6) * 80}ms`);
       el.setAttribute('data-in', '');
       seen.unobserve(el);
     }
-  }, { threshold: [0, 0.12, 0.3] });
+  }, phone ? { rootMargin: '0px 0px 30% 0px' } : { threshold: [0, 0.12, 0.3] });
 
   // endless movements (light on the road, glint on gold) run only while they are on screen
   const loops = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-run', e.isIntersecting)));

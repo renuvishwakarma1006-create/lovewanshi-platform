@@ -4,6 +4,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppButton } from './WhatsAppButton';
+import { PhoneBar } from './PhoneBar';
 import { MixTitle } from '@/components/ui/MixTitle';
 import { analyticsEnabled } from '@/lib/track';
 
@@ -56,6 +57,7 @@ export function SiteLayout() {
       <main ref={main} className="min-h-[100svh] flex-1"><Outlet /></main>
       <Footer />
       <WhatsAppButton />
+      <PhoneBar />
       {analyticsEnabled && <Suspense fallback={null}><AnalyticsConsent /></Suspense>}
     </div>
   );

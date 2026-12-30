@@ -82,7 +82,7 @@ export default function VehicleCategory() {
               <Card title={lang === 'hi' ? 'पूछताछ भेजें' : 'Send an enquiry'}><EnquiryForm compact /></Card>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
               <h2 className="sr-only">{lang === 'hi' ? 'उपलब्ध वाहन' : 'Vehicles in stock'}</h2>
               {items.map((v, i) => <VehicleCard key={v.id} v={v} onFinance={setFinanceFor} priority={i < 2} />)}
             </div>

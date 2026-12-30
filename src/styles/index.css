@@ -98,6 +98,23 @@
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
+/* ---------- Phones ---------- */
+@media (max-width: 639px) {
+  /* a row of cards that is moved with the finger instead of a long column; the next card looks in from the right */
+  .swipe { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+  .swipe::-webkit-scrollbar { display: none; }
+  .swipe > * { flex: 0 0 74%; scroll-snap-align: start; }
+  .swipe-wide { margin-inline: 0; }
+  .swipe-wide > * { flex-basis: 88%; }
+  /* less empty space between the parts of a page */
+  main section:is(.py-10, .py-12, .py-14, .py-16) { padding-top: 1.9rem; padding-bottom: 1.9rem; }
+  /* small links in a line get a finger-sized area without moving the line */
+  nav[aria-label='Breadcrumb'] a { padding-block: 12px; margin-block: -12px; }
+  .range { height: 36px; }
+  /* iPhones zoom into a field with letters smaller than 16px and stay zoomed */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: 16px !important; }
+}
+
 /* ---------- Template hero motion ---------- */
 @keyframes heroFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.07); } }

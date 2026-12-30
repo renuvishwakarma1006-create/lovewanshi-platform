@@ -22,12 +22,12 @@ export function FaqList({ groups, headings = true, className }: { groups?: strin
             {g.items.map((it) => {
               const [q, a] = hi ? it.hi : it.en;
               return (
-                <details key={it.en[0]} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-base font-semibold text-ink">
+                <details key={it.en[0]} className="group px-5 [&[open]]:pb-4 [&_summary::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-base font-semibold text-ink">
                     <h3 className="plain font-display text-base font-semibold leading-snug">{q}</h3>
                     <ChevronDown size={18} className="mt-0.5 shrink-0 text-gold-700 transition group-open:rotate-180" aria-hidden />
                   </summary>
-                  <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">{a}</p>
+                  <p className="text-sm leading-relaxed text-ink-soft">{a}</p>
                   {it.links?.length ? (
                     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                       {it.links.map(([to, en, hiLabel]) => <Link key={to} to={to} className="font-medium text-navy-700 underline-offset-2 hover:underline">{hi ? hiLabel : en} →</Link>)}

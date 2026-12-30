@@ -41,6 +41,15 @@ const customer: NavItem[] = [
 
 export const NAV: Record<Role, NavItem[]> = { owner, manager, employee, bank, customer };
 
+/** The bar at the bottom on phones: page and short name (the fifth button opens the whole menu). */
+export const PHONE_TABS: Record<Role, [string, string][]> = {
+  owner: [['', 'Overview'], ['enquiries', 'Enquiries'], ['customers', 'Customers'], ['follow-ups', 'Reminders']],
+  manager: [['', 'Overview'], ['cases', 'Cases'], ['customers', 'Customers'], ['follow-ups', 'Reminders']],
+  employee: [['', 'Overview'], ['enquiries', 'Enquiries'], ['customers', 'Customers'], ['follow-ups', 'Reminders']],
+  bank: [['', 'Overview'], ['enquiries', 'Enquiries'], ['rc', 'RC'], ['notifications', 'Messages']],
+  customer: [['', 'Overview'], ['enquiries', 'Enquiries'], ['finance', 'Finance'], ['service', 'Service']],
+};
+
 /** Sidebar headings. Items keep the order above inside each group; anything not listed here is shown under "More". */
 const GROUP_OF: Record<string, 'Sales' | 'Finance' | 'Team'> = {
   enquiries: 'Sales', cases: 'Sales', customers: 'Sales', vehicles: 'Sales', sales: 'Sales', 'follow-ups': 'Sales', negotiations: 'Sales', 'service-leads': 'Sales',

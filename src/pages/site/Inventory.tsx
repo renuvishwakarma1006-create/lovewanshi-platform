@@ -328,7 +328,7 @@ export default function Inventory() {
             {results.length === 0 ? (
               <div className="card">{!publicReady ? <EmptyState title="Loading vehicles…" /> : state.vehicles.length === 0 ? <EmptyState title="New stock is being added" text="Tell us what you need and we will call you when it arrives." /> : <EmptyState title={t('inv.empty')} text="Try removing a filter or searching for another brand." action={<button onClick={clearAll} className="btn btn-md btn-navy">{t('common.reset')}</button>} />}</div>
             ) : (
-              <div ref={grid} className={cn('relative grid gap-5', view === 'grid' ? 'sm:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1')}>
+              <div ref={grid} className={cn('relative grid gap-3 sm:gap-5', view === 'grid' ? 'grid-cols-2 xl:grid-cols-3' : 'max-sm:grid-cols-2 grid-cols-1')}>
                 <h2 className="sr-only">{lang === 'hi' ? 'उपलब्ध वाहन' : 'Vehicles in stock'}</h2>
                 {results.map((v, i) => <VehicleCard key={v.id} v={v} layout={view} onFinance={setFinanceFor} priority={i < 2} />)}
               </div>

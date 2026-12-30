@@ -37,7 +37,7 @@ export function EnquiryBoard({ role, detailBase, title = 'Finance enquiries', ba
   return (
     <>
       {!bare && <PageHeader title={title} sub={sub} />}
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="mb-3 flex gap-1.5 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1 max-sm:[&>*]:min-h-10 max-sm:[&>*]:shrink-0 max-sm:[scrollbar-width:none] sm:flex-wrap">
         {(['open', 'all'] as const).map((s) => <button key={s} type="button" onClick={() => setStatus(s)} className={cn('rounded-md px-3 py-1.5 text-sm', status === s ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s === 'open' ? 'Open' : 'All'}</button>)}
         {ENQUIRY_STATUSES.map((s) => <button key={s.id} type="button" onClick={() => setStatus(s.id)} className={cn('rounded-md px-3 py-1.5 text-sm', status === s.id ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s.label}</button>)}
       </div>

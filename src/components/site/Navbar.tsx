@@ -90,8 +90,8 @@ export function Navbar() {
     <>
       <header className={cn('site-head sticky top-0 z-50 border-b bg-brand-ivory', scrolled ? 'border-line' : 'border-transparent', scrolled && !open && 'compact')}>
         <div className="head-in mx-auto flex h-[80px] w-full max-w-[1480px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 tight:gap-2 tight:px-6">
-          {/* small phones: a slightly smaller logo, so it never runs under the buttons (one more button when signed in) */}
-          <span className={cn('head-logo inline-flex shrink-0', s ? 'phone:[zoom:.82] phone-sm:[zoom:.66]' : 'phone:[zoom:.92] phone-sm:[zoom:.78]')}><Logo /></span>
+          {/* small phones: a slightly smaller logo, so it never runs under the buttons */}
+          <span className="head-logo inline-flex shrink-0 phone:[zoom:.8] phone-sm:[zoom:.63]"><Logo /></span>
           <nav ref={box} className="relative hidden items-center gap-0.5 xl:flex tight:gap-0" aria-label="Main" onMouseLeave={() => place()}>
             {menus.map((m) => (
               <div key={m.label} className="relative" data-active={isActive(m)} onMouseEnter={(e) => { place(e.currentTarget); if (m.items) setDrop(m.label); }} onMouseLeave={() => setDrop(null)}>
@@ -134,7 +134,7 @@ export function Navbar() {
                 )}
               </div>
             ) : (
-              <Link to="/login" className="hidden h-11 w-11 items-center justify-center rounded-md border border-line bg-white text-navy-900 tap hover:border-gold-500 sm:flex" aria-label={t('nav.login')} title={t('nav.login')}><User size={18} /></Link>
+              <Link to="/login" className="flex h-11 w-10 items-center justify-center rounded-md border-line text-navy-900 tap hover:border-gold-500 sm:w-11 sm:border sm:bg-white" aria-label={t('nav.login')} title={t('nav.login')}><User size={18} /></Link>
             )}
             <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" className="btn btn-md btn-navy hidden lg:inline-flex">
               <WaIcon size={17} />{lang === 'hi' ? 'पूछताछ करें' : 'Enquiry Now'}

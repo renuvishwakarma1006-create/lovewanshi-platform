@@ -130,7 +130,7 @@ export default function VehicleDetail() {
                 <button onClick={() => show((cur + 1) % count, 1)} className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-white text-navy-900" aria-label="Next image"><ChevronRight size={18} /></button>
                 <span className="absolute bottom-3 right-3 rounded-md bg-navy-950/70 px-2.5 py-1 text-xs text-white">{cur + 1} / {count}</span>
               </div>
-              <div className="mt-2 grid grid-cols-5 gap-2">
+              <div className="mt-2 grid grid-cols-5 gap-2 max-sm:flex max-sm:overflow-x-auto max-sm:p-0.5 max-sm:[&>*]:w-[76px] max-sm:[&>*]:shrink-0">
                 {photos.length ? photos.map((src, i) => (
                   <button key={src} onClick={() => show(i, i > cur ? 1 : -1)} className={cn('aspect-[16/10] overflow-hidden rounded-lg ring-2 transition duration-300', cur === i ? 'ring-gold-400' : 'ring-transparent opacity-70 hover:opacity-100')} aria-label={`Photo ${i + 1}`}>
                     <img src={photoVariant(src, 480) ?? src} alt={alt(i)} className="h-full w-full object-cover" loading="lazy" decoding="async" />
@@ -222,7 +222,7 @@ export default function VehicleDetail() {
         <div className="container-x mt-14">
           {related.length > 0 && <>
             <h2 className="mb-6 font-display text-2xl font-semibold">More {catPage ? catPage.en.name.toLowerCase() : 'vehicles'} for sale</h2>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <VehicleCard key={r.id} v={r} />)}</div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">{related.map((r) => <VehicleCard key={r.id} v={r} />)}</div>
           </>}
           <p className="mt-6 flex flex-wrap gap-2 text-sm">
             {catPage && <Link to={`/vehicles/${catPage.slug}`} className="inline-flex rounded-md border border-line bg-white px-4 py-2 font-medium text-navy-900 hover:border-gold-400">All {catPage.en.name.toLowerCase()}</Link>}

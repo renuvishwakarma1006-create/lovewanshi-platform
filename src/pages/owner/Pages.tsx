@@ -302,7 +302,7 @@ export function OwnerActivity() {
   return (
     <>
       <PageHeader title="Activity logs" sub="Audit trail of actions taken across the platform" />
-      <FilterBar>
+      <FilterBar all>
         <Tabs value={role} onChange={setRole} tabs={(['all', 'owner', 'manager', 'employee', 'bank', 'customer', 'system'] as const).map((r) => ({ id: r, label: title(r) }))} />
         <SearchBox value={q} onChange={setQ} placeholder="Search activity…" className="sm:ml-auto sm:w-64" />
       </FilterBar>

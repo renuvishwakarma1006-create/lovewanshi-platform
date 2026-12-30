@@ -6,7 +6,8 @@ import { Bell, ChevronDown, ExternalLink, LogOut, Menu, Search, ShieldAlert, X }
 import { Logo } from '@/components/site/Logo';
 import { LanguageSwitch } from '@/components/site/LanguageSwitch';
 import { Avatar } from '@/components/ui';
-import { navGroups } from './nav';
+import { NAV, navGroups, PHONE_TABS } from './nav';
+import { TabBar } from '@/components/ui/TabBar';
 import { useScope } from './useScope';
 import { useI18n } from '@/i18n/I18nProvider';
 import { loadOfficeHindi } from '@/i18n/domTranslate';
@@ -90,17 +91,23 @@ function useTableLabels() {
   return setRoot;
 }
 
-function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
-  const { t } = useI18n();
+function useBadges() {
   const scope = useScope();
   const { state } = useStore();
-  const badges = {
+  return {
     notifications: scope.notifications.filter((n) => !n.read).length,
     followups: scope.followUps.filter((f) => f.status !== 'completed' && new Date(f.dueAt) <= new Date(now().getTime() + 864e5 * 0.6)).length,
     newEnquiries: scope.enquiries.filter((e) => e.status === 'new').length,
     pendingReviews: state.reviews.filter((r) => r.status === 'pending').length,
     newApps: scope.financeLeads.filter((f) => f.status === 'new').length,
   };
+}
+
+function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
+  const { t } = useI18n();
+  const scope = useScope();
+  const { state } = useStore();
+  const badges = useBadges();
   const who = scope.session;
   const { box, bar } = useGlide<HTMLElement>(useLocation().pathname, 'y');
   return (
@@ -180,6 +187,7 @@ export function DashboardLayout({ role }: { role: Role }) {
         <header className="sticky top-0 z-30 border-b border-line bg-white">
           <div className="flex h-[68px] items-center gap-3 px-4 sm:px-6">
             <button onClick={() => setMobile(true)} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-md hover:bg-brand-cream/70 lg:hidden" aria-label="Open menu"><Menu size={20} /></button>
+            <span className="[zoom:.84] md:hidden"><Logo small to={`/app/${role}`} /></span>
             <form onSubmit={(e) => { e.preventDefault(); nav(`/app/${role}/${searchTarget}?q=${encodeURIComponent(q)}`); }} className="relative hidden max-w-sm flex-1 md:block">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('dash.searchPh')} className="input h-10 rounded-md bg-brand-ivory pl-10" aria-label="Search" />
@@ -203,9 +211,25 @@ export function DashboardLayout({ role }: { role: Role }) {
             </div>
           </div>
         </header>
-        <main className="px-4 py-6 sm:px-6 lg:py-8"><div ref={content} className="dash mx-auto max-w-[1400px]"><Outlet /></div></main>
+        <main className="px-4 pb-24 pt-5 sm:px-6 sm:pt-6 lg:py-8"><div ref={content} className="dash mx-auto max-w-[1400px]"><Outlet /></div></main>
       </div>
+      <PhoneTabs role={role} onMenu={() => setMobile(true)} />
     </div>
+  );
+}
+
+/** The most used pages of each role at the bottom of the screen on phones; everything else is in the menu. */
+function PhoneTabs({ role, onMenu }: { role: Role; onMenu: () => void }) {
+  const badges = useBadges();
+  const { pathname } = useLocation();
+  return (
+    <TabBar label="Quick menu" className="lg:hidden" tabs={[
+      ...PHONE_TABS[role].map(([to, label]) => {
+        const item = NAV[role].find((n) => n.to === to)!, path = `/app/${role}${to ? `/${to}` : ''}`;
+        return { label, icon: <item.icon size={20} />, to: path, active: to ? pathname.startsWith(path) : pathname.replace(/\/$/, '') === path, badge: item.badge ? badges[item.badge] : 0 };
+      }),
+      { label: 'Menu', icon: <Menu size={20} />, onClick: onMenu },
+    ]} />
   );
 }
 
@@ -228,13 +252,13 @@ function AccessRestricted({ role }: { role: Role }) {
 
 export function PageHeader({ title, sub, actions, children }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
       <div className="min-w-0">
-        <h1 className="text-3xl sm:text-4xl"><MixTitle>{title}</MixTitle></h1>
-        {sub && <p className="mt-1.5 text-base text-ink-faint">{sub}</p>}
+        <h1 className="text-[1.7rem] leading-tight sm:text-4xl"><MixTitle>{title}</MixTitle></h1>
+        {sub && <p className="mt-1 text-sm text-ink-faint sm:mt-1.5 sm:text-base">{sub}</p>}
         {children}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2 max-sm:[&>*]:flex-1">{actions}</div>}
     </div>
   );
 }

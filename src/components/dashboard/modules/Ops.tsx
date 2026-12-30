@@ -155,13 +155,12 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
   const bought = (state.sales ?? []).filter((s) => !s.cancelled && s.customerId === live?.id);
   return (
     <>
-      <FilterBar>
+      <FilterBar main={<WalkInButton />}>
         <SearchBox value={q} onChange={setQ} placeholder="Search name, phone, village…" className="sm:w-72" />
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 sm:w-44" aria-label="Status"><option value="">All statuses</option>{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</Select>
         {showOwner && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-52" aria-label="Handled by"><option value="">Handled by anyone</option>{team.map((e) => <option key={e.id} value={e.id}>{e.name} · {e.code}</option>)}{rows.some((c) => !c.employeeId) && <option value="none">Nobody yet</option>}</Select>}
         <span className="text-xs text-ink-faint sm:ml-auto">{list.length} customers</span>
         <ExcelButton list="customers" ids={list.map((c) => c.id)} />
-        <WalkInButton />
       </FilterBar>
       <TableWrap footer={list.length > limit ? <button className="font-semibold text-navy-700" onClick={() => setLimit((l) => l + 50)}>Show more ({list.length - limit} remaining)</button> : undefined}>
         <table className="table-x min-w-[820px]">
@@ -171,11 +170,11 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
               <tr key={c.id}>
                 <td><div className="flex items-center gap-2.5"><Avatar name={c.name} size={32} /><div><p className="font-medium">{c.name}</p>{c.fatherName && <p className="text-xs text-ink-soft">{`Father: ${c.fatherName}`}</p>}<p className="whitespace-nowrap text-xs text-ink-faint">{c.phone}</p></div></div></td>
                 <td>{fullAddress(c) ? <span className="block max-w-[240px] text-sm" data-no-translate>{fullAddress(c)}</span> : c.location}</td>
-                <td className="capitalize">{interestName(c.interest)}</td>
-                <td><Badge className="capitalize">{c.source}</Badge></td>
+                <td className="capitalize max-sm:!hidden">{interestName(c.interest)}</td>
+                <td className="max-sm:!hidden"><Badge className="capitalize">{c.source}</Badge></td>
                 {showOwner && <td className="text-sm">{state.employees.find((e) => e.id === c.employeeId)?.name ?? 'Nobody yet'}</td>}
                 <td className="tabular-nums">{count.get(c.id) ?? 0}</td>
-                <td className="whitespace-nowrap text-xs text-ink-soft">{fmtDate(c.joinedAt, { month: 'short', year: 'numeric' })}</td>
+                <td className="whitespace-nowrap text-xs text-ink-soft max-sm:!hidden">{fmtDate(c.joinedAt, { month: 'short', year: 'numeric' })}</td>
                 <td><StatusBadge status={c.status} /></td>
                 <td><button onClick={() => setOpen(c)} className="btn btn-sm btn-outline"><Eye size={13} />View</button></td>
               </tr>

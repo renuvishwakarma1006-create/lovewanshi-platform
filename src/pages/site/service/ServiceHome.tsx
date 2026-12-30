@@ -67,15 +67,15 @@ export default function ServiceHome() {
           <div className="container-x">
             <SectionHead eyebrow="Choose your vehicle" title={<>Service for <span>every category</span></>}
               sub="Pick your vehicle type to see the services, packages, spare parts and estimated charges that apply to it." />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               {cat.categories.filter((c) => c.published).map((c) => (
                 <Link key={c.id} to={`/service/${c.slug}`} data-m="card" data-tilt className="tilt card group block overflow-hidden hover:border-gold-500">
                   {c.image_url && <span className="lift-edge block overflow-hidden"><img src={c.image_url} alt={c.name} loading="lazy" className="lift-img aspect-[16/9] w-full object-cover" /></span>}
-                  <div className="relative p-5 pr-28">
-                    {lineKind(c.vehicle_category) && <LineArt kind={lineKind(c.vehicle_category)!} className="absolute bottom-4 right-4 h-12 w-auto text-gold-700" />}
-                    <p className="font-display text-xl text-ink">{c.name}</p>
-                    {c.tagline && <p className="mt-1 text-sm text-ink-faint">{c.tagline}</p>}
-                    <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900 group-hover:underline">See services <ArrowRight size={14} /></span>
+                  <div className="relative p-3 sm:p-5 sm:pr-28">
+                    {lineKind(c.vehicle_category) && <LineArt kind={lineKind(c.vehicle_category)!} className="absolute bottom-4 right-4 hidden h-12 w-auto text-gold-700 sm:block" />}
+                    <p className="font-display text-base leading-snug text-ink sm:text-xl">{c.name}</p>
+                    {c.tagline && <p className="mt-1 hidden text-sm text-ink-faint sm:block">{c.tagline}</p>}
+                    <span className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold sm:mt-3 text-navy-900 group-hover:underline">See services <ArrowRight size={14} /></span>
                   </div>
                 </Link>
               ))}
@@ -89,7 +89,7 @@ export default function ServiceHome() {
             <SectionHead eyebrow="What we do" title={<>Available <span>services</span></>}
               sub="Charges that have been published are shown on each card. Where a price depends on the condition of the vehicle, it is confirmed after inspection — before any work starts."
               action={<Link to="/service/book" className="btn btn-md btn-navy">Book a service <ArrowRight size={15} /></Link>} />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="swipe grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {services.map((s) => <ServiceCard key={s.id} s={s} bookHref={`/service/book?service=${encodeURIComponent(s.name)}`} />)}
             </div>
           </div>
@@ -100,7 +100,7 @@ export default function ServiceHome() {
           <section className="py-12 md:py-16">
             <div className="container-x">
               <SectionHead eyebrow="Service packages" title={<>Planned maintenance, <span>one price</span></>} />
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="swipe grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {packages.map((p) => <PackageCard key={p.id} p={p} categoryName={cat.categories.find((c) => c.id === p.category_id)?.name ?? 'All vehicles'} bookHref={`/service/book?package=${p.id}`} />)}
               </div>
             </div>
@@ -153,7 +153,7 @@ export default function ServiceHome() {
             <SectionHead eyebrow="How it works" title={<>From booking to <span>handover</span></>} />
             {/* a tractor drives along the four steps while the page scrolls */}
             <div className="job-road mb-6 hidden md:block" aria-hidden><span /><i><LineArt still kind="tractor" className="h-16 w-auto text-navy-900" /></i></div>
-            <ol data-m="steps" className="grid gap-4 md:grid-cols-4">
+            <ol data-m="steps" className="swipe grid gap-4 md:grid-cols-4">
               {[['Book online', 'Choose your vehicle, the service and a preferred date. You get a booking ID straight away.'],
                 ['We confirm', 'Our team confirms the slot by phone or WhatsApp.'],
                 ['Inspection & quotation', 'We inspect the vehicle and send a quotation with parts, labour and GST shown separately.'],
@@ -172,7 +172,7 @@ export default function ServiceHome() {
           <section className="py-12 md:py-16">
             <div className="container-x">
               <SectionHead eyebrow="Customer feedback" title={<>What our <span>customers say</span></>} />
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="swipe grid gap-4 md:grid-cols-3">
                 {testimonials.map((t, i) => (
                   <figure key={i} data-m="turn" className="card p-6">
                     <Stars value={t.rating} />

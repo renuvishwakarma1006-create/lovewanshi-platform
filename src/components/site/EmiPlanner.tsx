@@ -162,6 +162,7 @@ export function EmiPlanner() {
   const [months, setMonths] = useState(60);
   const [freq, setFreq] = useState<Freq>(1);
   const [income, setIncome] = useState(0);
+  const [more, setMore] = useState(false); // phones only: the yearly chart and the income check open with a button
   const [view, setView] = useState<'chart' | 'table'>('chart');
 
   useEffect(() => { if (picked) setPrice(picked.price); }, [picked]);
@@ -222,7 +223,7 @@ export function EmiPlanner() {
 
           <div>
             <Range label="Down payment" icon={<Wheat size={14} />} value={down} min={0} max={60} step={1} onChange={setDown} display={<>{inr(downAmt)} <span className="text-xs font-semibold text-ink-faint">({down}%)</span></>} />
-            <div className="mt-2 flex flex-wrap gap-1.5">{DOWNS.map((d) => <button key={d} type="button" onClick={() => setDown(d)} className={cn('chip border', down === d ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300')}>{d}%</button>)}</div>
+            <div className="mt-2 grid grid-cols-6 gap-1.5 sm:flex sm:flex-wrap">{DOWNS.map((d) => <button key={d} type="button" onClick={() => setDown(d)} className={cn('chip border max-sm:min-h-10 max-sm:justify-center max-sm:px-0', down === d ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300')}>{d}%</button>)}</div>
           </div>
 
           <div>
@@ -284,7 +285,8 @@ export function EmiPlanner() {
       </div>
 
       {/* ---------------- breakdown ---------------- */}
-      <div className="grid gap-0 border-t border-line lg:grid-cols-[1.35fr_1fr]">
+      {!more && <div className="border-t border-line p-4 sm:hidden"><button type="button" onClick={() => setMore(true)} className="btn btn-md btn-outline w-full">Show yearly repayment and income check</button></div>}
+      <div className={cn('grid gap-0 border-t border-line lg:grid-cols-[1.35fr_1fr]', !more && 'max-sm:hidden')}>
         <div className="p-6 lg:border-r lg:border-line">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>

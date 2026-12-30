@@ -18,7 +18,7 @@ export function Footer() {
   const { state } = useStore();
   return (
     <footer className="relative overflow-hidden bg-navy-900 text-white/75">
-      <div className="container-x relative grid items-center gap-8 py-12 lg:grid-cols-[auto_1fr_auto] lg:gap-16">
+      <div className="container-x relative grid items-center gap-8 py-12 max-sm:gap-5 max-sm:py-8 lg:grid-cols-[auto_1fr_auto] lg:gap-16">
         <Logo dark />
         <nav data-m="fade" className="grid grid-cols-2 gap-x-8 text-base sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6" aria-label="Footer">
           {[['/', t('nav.home')], ['/inventory', t('nav.inventory')], ['/service', 'Services'], ['/finance', t('nav.finance')], ['/gold-loan', 'Gold loan'], ['/parts', 'Spare parts'], ['/faq', 'FAQ'], ['/about', 'About'], ['/gallery', 'Gallery'], ['/reviews', 'Reviews'], ['/contact', t('nav.contact')], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([to, l]) => (
@@ -37,7 +37,7 @@ export function Footer() {
       </div>
       <div className="container-x relative grid gap-3 border-t border-white/10 py-5 text-sm sm:grid-cols-3 sm:items-center">
         <span className="flex items-center gap-2"><MapPin size={14} className="text-gold-300" />{state.settings.address}</span>
-        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:justify-center"><a href={`tel:${state.settings.phone.replace(/\s/g, '')}`} className="flex items-center gap-1.5 whitespace-nowrap hover:text-white"><Phone size={14} className="text-gold-300" />{state.settings.phone}</a><a href={`mailto:${state.settings.email}`} className="flex items-center gap-1.5 hover:text-white"><Mail size={14} className="text-gold-300" />{state.settings.email}</a></span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:justify-center"><a href={`tel:${state.settings.phone.replace(/\s/g, '')}`} className="flex items-center gap-1.5 whitespace-nowrap hover:text-white max-sm:min-h-11"><Phone size={14} className="text-gold-300" />{state.settings.phone}</a><a href={`mailto:${state.settings.email}`} className="flex items-center gap-1.5 hover:text-white"><Mail size={14} className="text-gold-300" />{state.settings.email}</a></span>
         <span className="sm:text-right">Mon–Sat 9:00 AM – 7:30 PM</span>
       </div>
       <div className="relative border-t border-white/10">

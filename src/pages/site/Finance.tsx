@@ -59,18 +59,18 @@ export default function Finance() {
       <FinanceHero />
       <section className="container-x py-12">
         <h2 className="font-display text-2xl font-semibold">{lang === 'hi' ? 'किस वाहन के लिए लोन चाहिए?' : 'Which loan do you need help with?'}</h2>
-        <ul data-m="list" className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <ul data-m="list" className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
           {FINANCE_PAGES.map((p) => (
-            <li key={p.slug}><Link to={`/finance/${p.slug}`} className="card group block h-full p-5">
-              <LineArt kind={LOAN_ART[p.slug] ?? 'car'} className="mb-4 h-14 w-auto text-gold-700" />
-              <span className="block font-display text-lg font-semibold text-ink group-hover:text-navy-700">{lang === 'hi' ? p.hi.h1 : p.en.h1}</span>
-              <span className="mt-1.5 block text-sm leading-relaxed text-ink-soft">{(lang === 'hi' ? p.hi.description : p.en.description).split('. ')[0]}.</span>
+            <li key={p.slug}><Link to={`/finance/${p.slug}`} className="card group block h-full p-4 sm:p-5">
+              <LineArt kind={LOAN_ART[p.slug] ?? 'car'} className="mb-2 h-10 w-auto text-gold-700 sm:mb-4 sm:h-14" />
+              <span className="block font-display text-base font-semibold leading-snug text-ink sm:text-lg group-hover:text-navy-700">{lang === 'hi' ? p.hi.h1 : p.en.h1}</span>
+              <span className="mt-1.5 hidden text-sm leading-relaxed text-ink-soft sm:block">{(lang === 'hi' ? p.hi.description : p.en.description).split('. ')[0]}.</span>
             </Link></li>
           ))}
-          <li><Link to="/gold-loan" className="card group block h-full p-5">
-            <LineArt kind="gold" className="mb-4 h-14 w-auto text-gold-700" />
-            <span className="block font-display text-lg font-semibold text-ink group-hover:text-navy-700">{lang === 'hi' ? 'गोल्ड लोन सहायता' : 'Gold loan assistance'}</span>
-            <span className="mt-1.5 block text-sm leading-relaxed text-ink-soft">{lang === 'hi' ? 'सोने के गहनों पर लोन की पूछताछ में मदद।' : 'Help with a loan enquiry against your gold jewellery.'}</span>
+          <li><Link to="/gold-loan" className="card group block h-full p-4 sm:p-5">
+            <LineArt kind="gold" className="mb-2 h-10 w-auto text-gold-700 sm:mb-4 sm:h-14" />
+            <span className="block font-display text-base font-semibold leading-snug text-ink sm:text-lg group-hover:text-navy-700">{lang === 'hi' ? 'गोल्ड लोन सहायता' : 'Gold loan assistance'}</span>
+            <span className="mt-1.5 hidden text-sm leading-relaxed text-ink-soft sm:block">{lang === 'hi' ? 'सोने के गहनों पर लोन की पूछताछ में मदद।' : 'Help with a loan enquiry against your gold jewellery.'}</span>
           </Link></li>
         </ul>
         <h2 className="mt-12 font-display text-2xl font-semibold">{lang === 'hi' ? 'लोन पूछताछ कैसे काम करती है' : 'How a finance enquiry works'}</h2>
@@ -84,7 +84,7 @@ export default function Finance() {
           </Card>
           <div className="space-y-6">
             <Card title="Documents usually required">
-              <ul data-m="list" className="space-y-2.5 text-sm">
+              <ul data-m="list" className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-sm sm:block sm:space-y-2.5">
                 {GENERAL_DOCUMENTS.map((d) => <li key={d} className="flex items-start gap-2.5"><FileText size={15} className="mt-0.5 shrink-0 text-gold-600" />{d}</li>)}
               </ul>
               <p className="mt-3 text-xs text-ink-faint">Final requirements depend on the lender and your application. Please don’t send documents with the enquiry — we request them securely later.</p>

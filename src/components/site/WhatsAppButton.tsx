@@ -1,15 +1,12 @@
 import { waMessage } from '@/lib/whatsapp';
-import { useLocation } from 'react-router-dom';
 import { useStore } from '@/store/AppStore';
-import { stripHindi } from '@/lib/seo';
 
+/** Round button in the corner from tablets up; on phones WhatsApp is in the bar at the bottom (PhoneBar, MobileCtaBar). */
 export function WhatsAppButton() {
   const { state } = useStore();
-  // vehicle, vehicle-category and finance help pages have their own Call / WhatsApp / Enquire bar on phones
-  const withBar = /^\/(vehicles?|finance)\//.test(stripHindi(useLocation().pathname));
   return (
     <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
-      className={`group fixed bottom-5 right-5 z-40 ${withBar ? 'hidden sm:flex' : 'flex'} items-center gap-2 rounded-full bg-[#25d366] p-3.5 text-white transition sm:bottom-6 sm:right-6`}>
+      className="group fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-[#25d366] p-3.5 text-white transition sm:flex">
       <WaIcon size={26} />
       <span className="hidden max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold transition-all duration-300 group-hover:max-w-[140px] sm:inline">Chat with us</span>
     </a>

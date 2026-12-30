@@ -39,11 +39,11 @@ export function ApplyBanners() {
 
   return (
     <section className="py-10 lg:py-14">
-      <div className="container-x grid gap-5 lg:grid-cols-2">
+      <div className="swipe swipe-wide container-x grid gap-5 lg:grid-cols-2">
         {/* ---------- AUTO FINANCE ---------- */}
         <Reveal>
           <article className="card flex h-full flex-col overflow-hidden">
-            <Frame className="glint h-[200px] sm:h-[260px]"><Pic src="/images/finance-hero.webp" loading="lazy" decoding="async" alt="" aria-hidden width={1536} height={840} className="h-full w-full object-cover" style={{ objectPosition: '60% 78%' }} /></Frame>
+            <Frame className="glint h-[150px] sm:h-[260px]"><Pic src="/images/finance-hero.webp" loading="lazy" decoding="async" alt="" aria-hidden width={1536} height={840} className="h-full w-full object-cover" style={{ objectPosition: '60% 78%' }} /></Frame>
             <div className="flex flex-1 flex-col p-5 sm:p-8">
               <h2 className="text-3xl sm:text-4xl">Auto Finance</h2>
               <p className="mt-2 text-lg text-ink-soft"><span>Drive your dreams with </span><span>easy finance</span></p>
@@ -64,7 +64,7 @@ export function ApplyBanners() {
         {/* ---------- GOLD LOAN ---------- */}
         <Reveal delay={140}>
           <article data-spot className="relative flex h-full flex-col overflow-hidden rounded-md bg-navy-900 text-white">
-            <Frame kind="wipe-right" className="glint h-[200px] sm:h-[260px]"><Pic src="/images/promo-gold.webp" loading="lazy" decoding="async" alt="" aria-hidden width={444} height={400} className="h-full w-full object-cover" style={{ objectPosition: '50% 45%' }} /></Frame>
+            <Frame kind="wipe-right" className="glint h-[150px] sm:h-[260px]"><Pic src="/images/promo-gold.webp" loading="lazy" decoding="async" alt="" aria-hidden width={444} height={400} className="h-full w-full object-cover" style={{ objectPosition: '50% 45%' }} /></Frame>
             <span className="spot-light" aria-hidden />
             <div className="relative flex flex-1 flex-col p-5 sm:p-8">
               <h2 className="text-3xl sm:text-4xl">Gold Loan <span>Application</span></h2>

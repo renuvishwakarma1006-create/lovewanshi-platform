@@ -128,10 +128,10 @@ export default function FinancePartnersDirectory() {
         {dir.loading && <LoadingBlock label="Loading finance partners…" />}
         {dir.error && <ErrorBlock message={dir.error} onRetry={dir.reload} />}
         {dir.data && (list.length ? (
-          <ul ref={cards} className="relative grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <ul ref={cards} className="relative grid gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
             {list.map((p) => (
               <li key={p.id}>
-                <article data-m="card" data-flip={p.id} className="lift group flex h-full flex-col rounded-xl border border-line bg-white p-5 shadow-card">
+                <article data-m="card" data-flip={p.id} className="lift group flex h-full flex-col rounded-xl border border-line bg-white p-4 shadow-card sm:p-5">
                   <div className="flex items-start gap-4">
                     <PartnerLogo p={p} />
                     <div className="min-w-0">
@@ -139,14 +139,15 @@ export default function FinancePartnersDirectory() {
                       <div className="mt-1.5 flex flex-wrap gap-1.5"><TypeBadge type={p.company_type} />{p.official_partner && <Badge tone="green"><BadgeCheck size={12} />Official partner</Badge>}</div>
                     </div>
                   </div>
-                  <p className="mt-4 flex-1 text-sm leading-relaxed text-ink-soft">{p.description ?? (p.info_verified ? '' : 'Company details are being verified with the lender. Ask us about finance options.')}</p>
-                  <div className="mt-4"><p className="mb-1.5 text-xs text-gold-700">Vehicle finance</p><CategoryChips cats={p.categories} /></div>
+                  {/* phones: what is still being confirmed is said once above the list, not on every card */}
+                  <p className={cn('mt-4 flex-1 text-sm leading-relaxed text-ink-soft', !p.description && 'max-sm:hidden')}>{p.description ?? (p.info_verified ? '' : 'Company details are being verified with the lender. Ask us about finance options.')}</p>
+                  <div className={cn('mt-4', !p.categories.length && 'max-sm:hidden')}><p className="mb-1.5 text-xs text-gold-700">Vehicle finance</p><CategoryChips cats={p.categories} /></div>
                   {p.official_website && (
-                    <a href={p.official_website} target="_blank" rel="noopener noreferrer nofollow" className="mt-4 inline-flex items-center gap-1.5 text-sm text-navy-700 hover:underline">
+                    <a href={p.official_website} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-flex min-h-8 items-center gap-1.5 text-sm text-navy-700 hover:underline sm:mt-4 sm:min-h-0">
                       <ExternalLink size={13} />Official website<span className="sr-only"> of {p.display_name} (opens in a new tab)</span>
                     </a>
                   )}
-                  <div className="mt-5 grid grid-cols-2 gap-2">
+                  <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-5">
                     <Link to={`/finance-partners/${p.slug}`} className="btn btn-sm btn-outline">View details</Link>
                     <Button size="sm" onClick={() => setEnquire({ open: true, partner: p })}>Enquire for finance</Button>
                   </div>

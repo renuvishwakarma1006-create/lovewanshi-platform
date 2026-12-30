@@ -402,3 +402,9 @@ button:active > .knob { width: 24px; }
 .gallery-text b { display: block; font-size: 1rem; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gallery-text small { font-size: .78rem; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .gallery-card, .gallery-text { transition: none; } }
+
+/* Phones: the entrances are short, see startMotion() */
+@media (max-width: 767px) {
+  .m-on [data-m][data-in], .m-on [data-m][data-in] > *, .m-on [data-m][data-in] img { animation-duration: .45s !important; }
+  .m-on [data-m][data-in] > * { animation-delay: 0ms !important; }
+}

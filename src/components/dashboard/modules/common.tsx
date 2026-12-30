@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Banknote, Bell, CalendarClock, ClipboardList, FileText, MapPin, MessageCircle, Phone, StickyNote, Tag, Users } from 'lucide-react';
+import { Children, isValidElement, useState, type ReactNode } from 'react';
+import { Banknote, Bell, CalendarClock, ClipboardList, FileText, MapPin, MessageCircle, Phone, SlidersHorizontal, StickyNote, Tag, Users } from 'lucide-react';
 import type { Interaction } from '@/types';
 import { fmtDateTime, relTime } from '@/lib/date';
 import { cn, inr } from '@/lib/format';
@@ -46,8 +46,26 @@ export function TableWrap({ children, footer }: { children: ReactNode; footer?: 
   );
 }
 
-export function FilterBar({ children }: { children: ReactNode }) {
-  return <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">{children}</div>;
+/**
+ * Search, filters and buttons above a list. On phones only the search and `main` (the most used button) are visible; the
+ * rest opens with "Filters", so the list starts on the first screen. `all`: nothing is folded away.
+ */
+export function FilterBar({ children, main, all }: { children: ReactNode; main?: ReactNode; all?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [first, ...rest] = Children.toArray(children);
+  // how many filters are set, so a folded filter is not forgotten ('on' is the normal choice of the employee list)
+  const used = rest.filter((c) => { const v = isValidElement<{ value?: string }>(c) ? c.props.value : ''; return !!v && v !== 'on'; }).length;
+  if (all) return <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">{children}</div>;
+  return (
+    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex gap-2 sm:contents">
+        <div className="min-w-0 flex-1 sm:contents">{first}</div>
+        {rest.length > 0 && <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={cn('btn btn-md h-11 shrink-0 px-3.5 sm:hidden', open ? 'btn-navy' : 'btn-outline')}><SlidersHorizontal size={16} /><span>Filters</span>{used > 0 && <span className="rounded bg-gold-300 px-1.5 text-xs font-semibold tabular-nums text-navy-950">{used}</span>}</button>}
+      </div>
+      <div className={cn('flex-col gap-3 sm:contents', open ? 'flex' : 'hidden')}>{rest}</div>
+      {main && <div className="sm:contents [&>*]:w-full sm:[&>*]:w-auto">{main}</div>}
+    </div>
+  );
 }
 
 export const KindIcon = { enquiry: ClipboardList, callback: CalendarClock, overdue: Bell, message: MessageCircle, finance: FileText, feedback: StickyNote, alert: Bell, activity: Users, document: FileText, service: Tag };

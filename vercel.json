@@ -1,6 +1,7 @@
 {
   "git": {
     "deploymentEnabled": {
+      "mobile-friendly": false,
       "faster-login-email": false,
       "login-to-home": false,
       "seo-enterprise": false,

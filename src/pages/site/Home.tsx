@@ -192,7 +192,7 @@ function ShowroomStory() {
   const { t } = useI18n();
   return (
     <section className="story overflow-x-clip bg-navy-900 text-white">
-      <div className="story-pic h-[250px] overflow-hidden sm:h-[420px] lg:h-[560px]">
+      <div className="story-pic h-[190px] overflow-hidden sm:h-[420px] lg:h-[560px]">
         <Pic src="/images/finance-hero.webp" loading="lazy" decoding="async" alt="" aria-hidden width={1536} height={840} className="h-full w-full object-cover object-[60%_85%]" />
       </div>
       <span className="story-line" aria-hidden />
@@ -264,7 +264,7 @@ export default function Home() {
         <div className="container-x">
           <SectionTitle title={t('sec.featured')} action={<Link to="/inventory" className="btn btn-md btn-outline">{t('sec.viewAllVehicles')}</Link>} />
           {featured.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="swipe grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {featured.map((v) => (
                 <Reveal key={v.id} kind="card">
                   <Tilt className="h-full rounded-2xl" max={6}>
@@ -325,7 +325,7 @@ export default function Home() {
         <div className="container-x">
           <SectionTitle title={t('sec.whatSay')} action={<Link to="/reviews" className="btn btn-md btn-outline">Read all &amp; write a review</Link>} />
           {approved.length ? (
-            <div className="grid gap-5 md:grid-cols-3">
+            <div className="swipe grid gap-5 md:grid-cols-3">
               {approved.slice(0, 3).map((r) => (
                 <Reveal key={r.id} kind="turn">
                   <Tilt className="h-full rounded-3xl" max={5}>

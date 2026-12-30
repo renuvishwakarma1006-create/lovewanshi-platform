@@ -346,6 +346,8 @@ export const HI: Record<string, string> = {
   'Verify & create account': 'सत्यापित करें और खाता बनाएँ',
   "Sending the email…": "ईमेल भेजा जा रहा है…",
   "The email usually arrives within a minute. The link expires after a while, so open it soon.": "ईमेल आमतौर पर एक मिनट के अंदर आ जाता है। लिंक कुछ समय बाद बंद हो जाता है, इसलिए जल्दी खोलें।",
+  'Reminders': 'रिमाइंडर', 'Messages': 'संदेश', 'Menu': 'मेनू', 'Quick menu': 'मुख्य मेनू',
+  'Show yearly repayment and income check': 'सालाना भुगतान और आय जाँच देखें',
   'Verify your email': 'अपना ईमेल सत्यापित करें',
   'We’ve sent a verification link to': 'हमने सत्यापन लिंक भेजा है',
   '. Open it on this device to activate your account — you’ll be signed in automatically.': '। खाता चालू करने के लिए इसे इसी डिवाइस पर खोलें — आप अपने आप लॉगिन हो जाएँगे।',

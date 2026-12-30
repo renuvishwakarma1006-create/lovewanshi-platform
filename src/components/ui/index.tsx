@@ -171,7 +171,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', sub
           </div>
         )}
         <div className="scrollbar-thin overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line/70 bg-brand-ivory px-6 py-3.5">{footer}</div>}
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line/70 bg-brand-ivory px-6 py-3.5 max-sm:[&>.btn]:flex-auto">{footer}</div>}
       </div>
     </Pop>,
     document.body,
@@ -286,7 +286,7 @@ export function SearchBox({ value, onChange, placeholder, className }: { value: 
 export function Toaster() {
   const { toasts, dismissToast } = useStore();
   return createPortal(
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[100] flex flex-col items-center gap-2 px-4 sm:bottom-6 sm:right-6 sm:items-end" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[76px] z-[100] flex flex-col items-center gap-2 px-4 sm:bottom-6 sm:right-6 sm:items-end" aria-live="polite">
       {toasts.map((t) => (
         <Pop kind="toast" key={t.id} className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-xl bg-navy-900 px-4 py-3 text-sm text-white shadow-lift">
           {t.kind === 'success' ? <CheckCircle2 size={18} className="m-check mt-0.5 shrink-0 text-gold-400" /> : t.kind === 'error' ? <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-400" /> : <Info size={18} className="mt-0.5 shrink-0 text-blue-300" />}

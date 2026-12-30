@@ -70,12 +70,16 @@ export function rememberNext(p?: string | null) { const s = safePath(p); try { i
 export function takeNext(): string | null { try { const v = sessionStorage.getItem(NEXT_KEY); sessionStorage.removeItem(NEXT_KEY); return safePath(v); } catch { return null; } }
 export function peekNext(): string | null { try { return safePath(sessionStorage.getItem(NEXT_KEY)); } catch { return null; } }
 
-/** Pick the page to open for this role, honouring the page the visitor originally asked for. */
+/**
+ * The page that opens after signing in. Staff and finance partners start in their dashboard; a customer starts on the home
+ * page of the website (the account is in the menu at the top). A certain page that was asked for before the login is
+ * opened instead, for example one enquiry from an email; the first page of the customer account does not count as one.
+ */
 export function landingFor(role: string, requested?: string | null) {
-  const home = `/app/${role}`;
+  const own = `/app/${role}`, home = role === 'customer' ? '/' : own;
   const r = safePath(requested);
-  if (!r) return home;
-  if (r.startsWith('/app/')) return r.startsWith(home) ? r : home;
+  if (!r || (role === 'customer' && /^\/app\/customer\/?([?#]|$)/.test(r))) return home;
+  if (r.startsWith('/app/')) return r.startsWith(own) ? r : home;
   return r;
 }
 

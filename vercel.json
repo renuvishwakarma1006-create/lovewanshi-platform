@@ -1,6 +1,7 @@
 {
   "git": {
     "deploymentEnabled": {
+      "login-to-home": false,
       "seo-enterprise": false,
       "ui-premium-transformation": false,
       "fix-faults": false,

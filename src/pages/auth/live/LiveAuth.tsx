@@ -67,7 +67,7 @@ export async function uploadAvatar(file: File): Promise<string> {
 
 /**
  * Once the store has a session: new customers without a name finish their
- * profile first; everyone else goes to the page they asked for (or their dashboard).
+ * profile first; everyone else goes to the page they asked for, or to their start page (see landingFor).
  */
 function useAfterSignIn(requested: string | null) {
   const { state, toast } = useStore();
@@ -81,10 +81,12 @@ function useAfterSignIn(requested: string | null) {
     void (async () => {
       const { data } = await supabase.auth.getUser();
       const u = data.user;
-      const target = landingFor(s.role, requested ?? takeNext());
+      const kept = takeNext(); // always emptied, so an old request is not opened again at the next login
+      const target = landingFor(s.role, requested ?? kept);
       const needsName = s.role === 'customer' && (!s.name || s.name === 'New Customer' || s.name === s.email || /^\+?\d[\d\s]+$/.test(s.name));
       if (needsName) { rememberNext(target); nav('/welcome', { replace: true }); return; }
       if (u && isNewAccount(u.created_at) && welcomeOnce(u.id)) toast(`Welcome to Lovewanshi Enterprises, ${s.name.split(' ')[0]}!`);
+      else if (target === '/') toast(`Welcome back, ${s.name.split(' ')[0]}! Your account is at the top of the page.`);
       nav(target, { replace: true });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -378,7 +380,7 @@ export function AuthCallback() {
   if (/other email/i.test(url.message ?? '')) return (
     <AuthLayout>
       <Heading icon={<ShieldCheck size={22} />} title="One more step" sub="This link is confirmed. Now open your other mailbox (the old or the new email address) and press the link there too. Your email changes after both links are pressed." />
-      <Link to={state.session ? landingFor(state.session.role, null) : '/login'} className="btn btn-lg btn-navy mt-8 w-full">{state.session ? 'Back to my dashboard' : 'Back to login'}</Link>
+      <Link to={state.session ? `/app/${state.session.role}` : '/login'} className="btn btn-lg btn-navy mt-8 w-full">{state.session ? 'Back to my dashboard' : 'Back to login'}</Link>
     </AuthLayout>
   );
   const failed = url.error || (timedOut && !state.session);

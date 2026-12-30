@@ -1672,6 +1672,7 @@ export const HI_PATTERNS: [RegExp, string | ((m: RegExpMatchArray) => string)][]
   [/^EMI from (.+)\/month\*$/, 'ईएमआई $1/माह* से'], [/^· (.+%)$/, '· $1'],
   [/^(\d+) partner banks$/, '$1 पार्टनर बैंक'],
   [/^Welcome to Lovewanshi Enterprises, (.+)!$/, 'लववंशी एंटरप्राइजेज में आपका स्वागत है, $1!'],
+  [/^Welcome back, (.+)! Your account is at the top of the page\.$/, 'फिर से स्वागत है, $1! आपका खाता पेज के ऊपर है।'],
   [/^A new code has been sent to (.+)\.$/, '$1 पर नया कोड भेजा गया है।'],
   [/^A new verification link has been sent to (.+)$/, '$1 पर नया सत्यापन लिंक भेजा गया है'],
   [/^Use at least (\d+) characters\.$/, 'कम से कम $1 अक्षर इस्तेमाल करें।'],

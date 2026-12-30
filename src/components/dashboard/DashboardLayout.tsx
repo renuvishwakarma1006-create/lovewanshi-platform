@@ -148,6 +148,7 @@ export function DashboardLayout({ role }: { role: Role }) {
   const { t, lang } = useI18n();
   const [mobile, setMobile] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
+  const wasIn = useRef(false);
   const [q, setQ] = useState('');
   const content = useTableLabels();
   const nav = useNavigate();
@@ -157,7 +158,9 @@ export function DashboardLayout({ role }: { role: Role }) {
 
   if (!authReady) return <div className="flex min-h-screen items-center justify-center bg-surface-muted text-ink-faint" role="status" aria-label="Loading"><RoadLoader wide /></div>;
   const loginPath = role === 'owner' || role === 'manager' || role === 'employee' ? '/staff-login' : '/login';
-  if (!state.session) return <Navigate to={loginPath} state={{ from: loc.pathname }} replace />;
+  // after logging out here, a customer starts on the home page at the next login, not on this page again
+  if (!state.session) return <Navigate to={loginPath} state={role === 'customer' && wasIn.current ? null : { from: loc.pathname }} replace />;
+  wasIn.current = true;
   if (state.session.role !== role) return <AccessRestricted role={role} />;
 
   const searchTarget = role === 'owner' ? 'enquiries' : role === 'manager' ? 'cases' : role === 'employee' ? 'enquiries' : role === 'bank' ? 'applications' : 'enquiries';

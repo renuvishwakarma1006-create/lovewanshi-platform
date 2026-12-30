@@ -1,5 +1,5 @@
 -- =====================================================================
--- NOT APPLIED to production yet. Apply after 20261230000038_enquiry_details.sql.
+-- APPLIED to production on 30 December 2026. Apply after 20261230000038_enquiry_details.sql.
 --
 -- One question to the database instead of 21. After a login, when a dashboard opens and after every saved change the website
 -- asked for 21 lists at the same moment. Each question travels from India to the server in Sydney, and 21 at once make each

@@ -14,7 +14,7 @@ export function PhotoView({ photos, at, onGo, onClose }: { photos: GalleryPhoto[
   if (!p) return null;
   const arrow = 'absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy-900 shadow-card transition hover:bg-white';
   return (
-    <Modal open onClose={onClose} size="xl" title={p.title} subtitle={<><span>{kindLabel(p.kind)}</span>{p.happened_on && <> · <span>{fmtDate(p.happened_on)}</span></>}</>}>
+    <Modal open onClose={onClose} size="xl" title={<span data-no-translate>{p.title}</span>} subtitle={<><span>{kindLabel(p.kind)}</span>{p.happened_on && <> · <span>{fmtDate(p.happened_on)}</span></>}</>}>
       <div className="relative -mx-2 touch-pan-y select-none sm:mx-0" onPointerDown={(e) => { x0.current = e.clientX; }}
         onPointerUp={(e) => { const d = x0.current === null ? 0 : e.clientX - x0.current; x0.current = null; if (n > 1 && Math.abs(d) > 45) onGo((at + (d < 0 ? 1 : n - 1)) % n); }}>
         <img key={p.id} src={p.photo_url} alt={p.title} width={p.width} height={p.height} draggable={false} className="mx-auto max-h-[62vh] w-auto max-w-full animate-fadeUp rounded-xl object-contain" />

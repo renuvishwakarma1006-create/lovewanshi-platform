@@ -1010,6 +1010,7 @@ export const HI: Record<string, string> = {
   "Proud moments": "गर्व के पल",
   "Achievement": "उपलब्धि",
   "Achievements": "उपलब्धियाँ",
+  "The photos cannot be shown right now. Please try again later.": "फोटो अभी नहीं दिख पा रही हैं। कृपया थोड़ी देर बाद देखें।",
   "New photos will appear here soon.": "नई फोटो जल्दी यहाँ दिखेंगी।",
   "Gallery": "गैलरी",
   "Photos": "फोटो",

@@ -109,6 +109,7 @@ The earlier two-sided drawdown/settlement approval (`rc_transactions`, `rc_settl
 | Page | What it does |
 |---|---|
 | `/service` | Service centre home: vehicle categories, services, active packages and offers, featured parts, how it works, published testimonials, booking CTA, WhatsApp |
+| `/gallery` | Photo gallery: vehicles handed over, proud moments, achievements. Filled at `/app/owner/gallery` and `/app/manager/gallery`; the newest photos also turn on the home page |
 | `/service/:category` (`tractors`, `cars`, `harvesters`, `jcb`, `matador`, `pickups`) | Brand and model picker, services grouped by type, packages, compatible parts, and a **price calculator** that shows parts, labour, inspection, package and GST separately |
 | `/service/book` | Booking form: name, mobile, email, category, brand, model, registration, services or package, problem, up to 6 photos, preferred date and time. Returns a booking ID such as `SB-7K3M9Q` |
 | `/service/track` | Tracking with **booking ID + the booking's mobile number**: status steps, inspection report, parts being replaced, quotation approve/decline, final invoice, feedback. Wrong guesses are rate-limited (8 failed tries per booking per hour) |

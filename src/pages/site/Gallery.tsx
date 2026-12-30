@@ -23,7 +23,7 @@ export default function Gallery() {
           {kinds.length > 1 && <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Show">{[{ id: 'all' as const, many: 'All photos' }, ...kinds].map((k) => (
             <button key={k.id} type="button" role="tab" aria-selected={kind === k.id} onClick={() => setKind(k.id)} className={cn('min-h-11 rounded-md border px-4 text-sm font-medium transition', kind === k.id ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300')}>{k.many}</button>
           ))}</div>}
-          {data.error ? <p className="card p-8 text-center text-sm text-ink-soft">{data.error}</p> : !data.data ? <div className="h-[420px]" aria-hidden /> : list.length === 0 ? <p className="card p-8 text-center text-sm text-ink-soft">New photos will appear here soon.</p> : (
+          {data.error ? <p className="card p-8 text-center text-sm text-ink-soft">The photos cannot be shown right now. Please try again later.</p> : !data.data ? <div className="h-[420px]" aria-hidden /> : list.length === 0 ? <p className="card p-8 text-center text-sm text-ink-soft">New photos will appear here soon.</p> : (
             <ul className="gap-4 [column-fill:_balance] sm:columns-2 lg:columns-3">{list.map((p, i) => (
               <li key={p.id} data-m="up" className="mb-4 break-inside-avoid">
                 <button type="button" onClick={() => setOpen(i)} className="group block w-full overflow-hidden rounded-2xl border border-line bg-white text-left shadow-card transition hover:border-gold-400">

@@ -50,7 +50,7 @@ export function GalleryRing() {
           {photos.map((p, i) => {
             const d = away(i), far = Math.abs(d) > 2;
             return (
-              <button key={p.id} type="button" tabIndex={d === 0 ? 0 : -1} aria-hidden={d !== 0} aria-label={`${p.title}, ${i + 1} / ${n}`} style={{ ['--d' as string]: d, ['--a' as string]: Math.abs(d), zIndex: 10 - Math.abs(d) }}
+              <button key={p.id} type="button" tabIndex={d === 0 ? 0 : -1} aria-hidden={d !== 0} style={{ ['--d' as string]: d, ['--a' as string]: Math.abs(d), zIndex: 10 - Math.abs(d) }}
                 className={cn('gallery-card', far && 'is-far', d === 0 && 'is-front')} onClick={() => { if (moved.current) return; if (d === 0) setOpen(i); else setCur(i); }}>
                 {/* the photos near the front are loaded; the others when their turn comes */}
                 {Math.abs(d) <= 3 && <img src={p.thumb_url} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" draggable={false} />}

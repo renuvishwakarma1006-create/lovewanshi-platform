@@ -1,5 +1,5 @@
 -- =====================================================================
--- NOT APPLIED to production yet. Apply after 20261230000036_rc_facilities.sql.
+-- APPLIED to production on 30 December 2026. Apply after 20261230000036_rc_facilities.sql.
 --
 -- The photo gallery of the website: vehicles handed over, proud moments, achievements.
 --   * The owner and the managers add, change, hide and delete photos. Everybody can look at the published ones.

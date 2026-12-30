@@ -1,5 +1,5 @@
 -- =====================================================================
--- NOT APPLIED to production yet. Apply after 20261230000035_delete_enquiries.sql.
+-- APPLIED to production on 30 December 2026. Apply after 20261230000035_delete_enquiries.sql.
 --
 -- RC limits for several finance partners and several products.
 --

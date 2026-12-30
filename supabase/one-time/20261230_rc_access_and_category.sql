@@ -1,4 +1,4 @@
--- Run ONCE on production, after 20261230000036_rc_facilities.sql, with the owner's approval.
+-- RUN on production on 30 December 2026, after 20261230000036_rc_facilities.sql, with the owner's approval.
 -- 1. Both managers may use everything of every RC account: the second manager had only "record" for one finance partner.
 -- 2. The RC account that exists today gets its product category from the list ("tractors" -> Tractors). Amounts are not touched.
 begin;

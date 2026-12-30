@@ -1,5 +1,5 @@
 -- =====================================================================
--- NOT APPLIED to production yet. Apply after 20261230000037_gallery.sql.
+-- APPLIED to production on 30 December 2026. Apply after 20261230000037_gallery.sql.
 --
 -- The enquiry forms of the website ask for father's name, address, village, tehsil, district and PIN code.
 --   * What the customer wrote is kept with the enquiry (enquiry_details; own staff who may see the customer, and the

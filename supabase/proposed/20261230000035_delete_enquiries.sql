@@ -1,5 +1,5 @@
 -- =====================================================================
--- NOT APPLIED to production yet. Apply after 20261229000034_shared_team.sql.
+-- APPLIED to production on 30 December 2026. Apply after 20261229000034_shared_team.sql.
 --
 -- Staff can delete an enquiry (a duplicate, a wrong number, a test). It is taken out of every list, count, report and
 -- reminder, and kept in deleted_enquiries, so that the owner or the manager can bring it back with its reminders and calls.

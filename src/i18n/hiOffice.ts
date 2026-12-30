@@ -114,6 +114,7 @@ export const HI_OFFICE: Record<string, string> = {
   "Reverse…": "उलटी प्रविष्टि…",
   "Correct": "सुधारें",
   "Enter a valid amount in rupees (up to 2 decimals).": "सही राशि रुपये में लिखें (दशमलव के 2 अंक तक)।",
+  "Enter the sanction date (not in the future).": "मंज़ूरी की तारीख लिखें (आगे की नहीं)।",
   "Enter the transaction date (not in the future).": "लेन-देन की तारीख लिखें (आगे की नहीं)।",
   "Enter the reason for this change.": "इस बदलाव का कारण लिखें।",
   "Enter the new validity date (after today).": "मान्यता की नई तारीख लिखें (आज के बाद की)।",

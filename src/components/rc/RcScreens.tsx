@@ -480,6 +480,7 @@ function CreateAccountModal({ access, onClose, onDone }: { access: RcPartnerAcce
     if (f.name.trim().length < 2) return setErr('Enter the RC account name.');
     if (limit === null) return setErr('Enter the sanctioned limit in rupees.');
     if (f.last4 && !/^\d{4}$/.test(f.last4)) return setErr('Account number: enter only the last 4 digits.');
+    if (!f.date || f.date > today()) return setErr('Enter the sanction date (not in the future).');
     if (yearProblem(f.date) || yearProblem(f.validFrom) || yearProblem(f.validTo)) return setErr(yearProblem(f.date) ?? yearProblem(f.validFrom) ?? yearProblem(f.validTo)!);
     if (f.validTo && f.validFrom && f.validTo < f.validFrom) return setErr('The validity end date must be after the start date.');
     const lp = Number(f.lowPct); if (!(lp >= 0 && lp <= 100)) return setErr('Low-limit alert must be between 0 and 100%.');

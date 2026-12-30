@@ -20,7 +20,7 @@ import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/service/Servi
 import { BarChart } from '@/components/charts';
 import { useStore } from '@/store/AppStore';
 import { useAsync } from '@/services/serviceCentre';
-import { fmtDate, fmtDateTime } from '@/lib/date';
+import { fmtDate, fmtDateTime, yearProblem } from '@/lib/date';
 import { cn } from '@/lib/format';
 import { buildXlsx, downloadBlob } from '@/lib/xlsx';
 import {
@@ -385,6 +385,7 @@ function EntryModal({ account, kind, parent, isOwner, onClose, onDone }: { accou
     setErr('');
     if (amt === null || (amt <= 0 && kind !== 'limit_renewal')) return setErr('Enter a valid amount in rupees (up to 2 decimals).');
     if (!f.date || f.date > today()) return setErr('Enter the transaction date (not in the future).');
+    if (yearProblem(f.date) || yearProblem(f.validTo)) return setErr(yearProblem(f.date) ?? yearProblem(f.validTo)!);
     if (needsReason && !f.remarks.trim()) return setErr('Enter the reason for this change.');
     if (kind === 'limit_renewal' && (!f.validTo || f.validTo <= today())) return setErr('Enter the new validity date (after today).');
     if (overLimit && !isOwner) return setErr(`Not enough RC limit: ${rupee(account.available)} available. Only the owner can approve an exception.`);
@@ -479,6 +480,7 @@ function CreateAccountModal({ access, onClose, onDone }: { access: RcPartnerAcce
     if (f.name.trim().length < 2) return setErr('Enter the RC account name.');
     if (limit === null) return setErr('Enter the sanctioned limit in rupees.');
     if (f.last4 && !/^\d{4}$/.test(f.last4)) return setErr('Account number: enter only the last 4 digits.');
+    if (yearProblem(f.date) || yearProblem(f.validFrom) || yearProblem(f.validTo)) return setErr(yearProblem(f.date) ?? yearProblem(f.validFrom) ?? yearProblem(f.validTo)!);
     if (f.validTo && f.validFrom && f.validTo < f.validFrom) return setErr('The validity end date must be after the start date.');
     const lp = Number(f.lowPct); if (!(lp >= 0 && lp <= 100)) return setErr('Low-limit alert must be between 0 and 100%.');
     setStep('review');

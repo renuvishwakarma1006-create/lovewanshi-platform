@@ -4,6 +4,7 @@ import { Pop, Roll } from '@/motion/parts';
 import { useGlide } from '@/motion/motion';
 import { CheckCircle2, Info, Star, X, AlertCircle, Inbox } from 'lucide-react';
 import { LOCATIONS } from '@/data/catalog';
+import { yearProblem } from '@/lib/date';
 import { cn, initials } from '@/lib/format';
 import { useStore } from '@/store/AppStore';
 
@@ -88,7 +89,9 @@ export function Field({ label, error, hint, children, className, required }: { l
     </div>
   );
 }
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; leading?: ReactNode }>(function Input({ className, invalid, leading, id: ownId, ...rest }, ref) {
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean; leading?: ReactNode }>(function Input({ className, invalid, leading, id: ownId, ...props }, ref) {
+  // a last possible date keeps the year box at four digits (otherwise a year like 20266 can be typed)
+  const rest = props.type === 'date' ? { ...props, max: props.max ?? '2099-12-31' } : props;
   const { id, describedBy } = useFieldControl(ownId);
   const ctl = { id, 'aria-describedby': describedBy };
   if (leading) return (
@@ -99,6 +102,18 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   );
   return <input ref={ref} className={cn('input', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...ctl} {...rest} />;
 });
+/** A date that is saved when the box is left, so that the year can be typed digit by digit. A wrong year is not saved. */
+export function DateBox({ value, onSave, from, className = 'input', ...rest }: { value: string; onSave: (v: string) => void; from?: number } & Pick<InputHTMLAttributes<HTMLInputElement>, 'className' | 'aria-label'>) {
+  const { toast } = useStore();
+  const { id, describedBy } = useFieldControl();
+  const [d, setD] = useState(value);
+  const save = () => {
+    if (d === value) return;
+    const wrong = yearProblem(d, from);
+    if (wrong) { toast(wrong, 'error'); setD(value); } else onSave(d);
+  };
+  return <input type="date" max="2099-12-31" id={id} aria-describedby={describedBy} value={d} onChange={(e) => setD(e.target.value)} onBlur={save} className={className} {...rest} />;
+}
 /** A village or town: typed freely, with a few suggestions, because no list can hold every village. */
 export function PlaceInput({ places = LOCATIONS, ...rest }: InputHTMLAttributes<HTMLInputElement> & { places?: readonly string[] }) {
   const list = useId();

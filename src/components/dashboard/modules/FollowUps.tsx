@@ -5,7 +5,7 @@ import { useStore } from '@/store/AppStore';
 import { useScope } from '../useScope';
 import { Avatar, Badge, Button, Card, EmptyState, Field, Input, Modal, Select, StatusBadge, Tabs, Textarea } from '@/components/ui';
 import { InfoRow, Timeline } from './common';
-import { daysAhead, fmtDate, fmtDateTime, fmtTime, fmtWeekday, fromInputs, isToday, now, relTime, toInputDate, toInputTime } from '@/lib/date';
+import { comingDateProblem, daysAhead, fmtDate, fmtDateTime, fmtTime, fmtWeekday, fromInputs, isToday, now, relTime, toInputDate, toInputTime } from '@/lib/date';
 import { cn, inr, title } from '@/lib/format';
 import { rowId } from '@/services/live';
 import { LogCallButton } from './LogCall';
@@ -59,7 +59,8 @@ export function NewReminderModal({ onClose, preset }: { onClose: () => void; pre
     const e: Record<string, string> = {};
     if (!customerId) e.customer = 'Select a customer';
     if (!requirement.trim()) e.requirement = 'Describe the requirement';
-    if (!date) e.date = 'Pick a date';
+    const wrong = date ? comingDateProblem(date) : 'Pick a date';
+    if (wrong) e.date = wrong;
     if (!nextAction.trim()) e.nextAction = 'What should happen next?';
     if (!employeeId) e.employee = 'Choose who will be reminded';
     setErr(e);
@@ -74,7 +75,7 @@ export function NewReminderModal({ onClose, preset }: { onClose: () => void; pre
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Customer" error={err.customer} className="sm:col-span-2"><Select value={customerId} onChange={(e) => setCustomerId(e.target.value)} disabled={!!preset?.customerId}>{customers.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.phone}</option>)}</Select></Field>
         <Field label="Customer requirement" error={err.requirement} className="sm:col-span-2"><Input value={requirement} onChange={(e) => setRequirement(e.target.value)} invalid={!!err.requirement} placeholder="e.g. Tractor purchase — Mahindra 575 DI" /></Field>
-        <Field label="Reminder date" error={err.date}><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+        <Field label="Reminder date" error={err.date}><Input type="date" value={date} invalid={!!err.date} onChange={(e) => setDate(e.target.value)} /></Field>
         <Field label="Reminder time"><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
         <Field label="Next action" error={err.nextAction}><Input value={nextAction} onChange={(e) => setNextAction(e.target.value)} invalid={!!err.nextAction} /></Field>
         <Field label="Previous quoted price (₹)"><Input value={quoted} onChange={(e) => setQuoted(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="Optional" /></Field>
@@ -91,16 +92,22 @@ function RescheduleModal({ f, onClose }: { f: FollowUp; onClose: () => void }) {
   const [date, setDate] = useState(toInputDate(daysAhead(1)));
   const [time, setTime] = useState(toInputTime(f.dueAt));
   const [reason, setReason] = useState('');
+  const [err, setErr] = useState('');
+  const save = () => {
+    const wrong = date ? comingDateProblem(date) : 'Pick a date';
+    if (wrong) return setErr(wrong);
+    actions.rescheduleFollowUp(f.id, fromInputs(date, time), reason); onClose();
+  };
   return (
     <Modal open onClose={onClose} size="sm" title="Reschedule follow-up" subtitle={f.customerName}
-      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="gold" onClick={() => { actions.rescheduleFollowUp(f.id, fromInputs(date, time), reason); onClose(); }}>Reschedule</Button></>}>
+      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="gold" onClick={save}>Reschedule</Button></>}>
       <div className="grid gap-4">
         <div className="flex flex-wrap gap-2">
           {[['Later today', 0, '17:00'], ['Tomorrow 11 AM', 1, '11:00'], ['In 3 days', 3, '11:00'], ['Next week', 7, '11:00']].map(([l, d, t]) => (
-            <button key={l as string} onClick={() => { setDate(toInputDate(daysAhead(d as number))); setTime(t as string); }} className="chip border border-line bg-white hover:border-navy-300">{l as string}</button>
+            <button key={l as string} onClick={() => { setDate(toInputDate(daysAhead(d as number))); setTime(t as string); setErr(''); }} className="chip border border-line bg-white hover:border-navy-300">{l as string}</button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-3"><Field label="Date"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label="Time"><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field></div>
+        <div className="grid grid-cols-2 gap-3"><Field label="Date" error={err}><Input type="date" value={date} invalid={!!err} onChange={(e) => { setDate(e.target.value); setErr(''); }} /></Field><Field label="Time"><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field></div>
         <Field label="Reason"><Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Customer busy at mandi" /></Field>
       </div>
     </Modal>

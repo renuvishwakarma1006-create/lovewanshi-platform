@@ -14,6 +14,7 @@ import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { Avatar, Badge, Button, Card, Field, Input } from '@/components/ui';
 import { InfoRow } from '@/components/dashboard/modules/common';
 import { TwoStepCard } from '@/components/dashboard/modules/TwoStep';
+import { yearProblem } from '@/lib/date';
 import { cn } from '@/lib/format';
 import { uploadAvatar } from '@/pages/auth/live/LiveAuth';
 import {
@@ -60,6 +61,7 @@ export function LiveAccount({ details, extra, more }: { details?: [string, React
     if (name.trim().length < 3) return setDetailsErr('Please enter your full name (at least 3 letters).');
     const m = mobile.replace(/\D/g, '');
     if (!s.phoneVerified && m && !/^[6-9]\d{9}$/.test(m)) return setDetailsErr('Please enter a valid 10-digit mobile number, or leave it empty.');
+    if (yearProblem(dob, 1900, new Date().getFullYear())) return setDetailsErr(yearProblem(dob, 1900, new Date().getFullYear())!);
     setSavingDetails(true); setDetailsErr('');
     const { data } = await supabase.auth.getUser();
     const { error } = await supabase.from('profiles').update({ full_name: name.trim().replace(/\s+/g, ' '), date_of_birth: dob || null, ...(s.phoneVerified ? {} : { phone: m || null }) }).eq('id', data.user!.id);

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Camera, ClipboardList, ExternalLink, FileText, Loader2, Phone, Plus, Receipt, Send, ShieldCheck, Star, Trash2, UserCheck } from 'lucide-react';
-import { Badge, Button, Card, Field, Input, Modal, SearchBox, Select, Stars, Textarea, Toggle } from '@/components/ui';
+import { Badge, Button, Card, DateBox, Field, Input, Modal, SearchBox, Select, Stars, Textarea, Toggle } from '@/components/ui';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
 import { CustomerDetails } from '@/components/dashboard/modules/CustomerDetails';
 import { useStore } from '@/store/AppStore';
-import { fmtDate, fmtDateTime, relTime } from '@/lib/date';
+import { fmtDate, fmtDateTime, relTime, yearProblem } from '@/lib/date';
 import { cn, fmtPhone } from '@/lib/format';
 import { EmptyBlock, ErrorBlock, LoadingBlock, QuotationView, StatusPill } from './ServiceUi';
 import {
@@ -177,7 +177,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
                 </Select>
               </Field>
               <Field label="Estimated completion">
-                <Input type="date" value={b.estimated_completion ?? ''} onChange={(e) => void run('eta', () => updateBooking(b.id, { estimated_completion: e.target.value || null }), 'Estimated completion saved')} />
+                <DateBox key={b.estimated_completion ?? ''} value={b.estimated_completion ?? ''} onSave={(d) => void run('eta', () => updateBooking(b.id, { estimated_completion: d || null }), 'Estimated completion saved')} />
               </Field>
             </div>
             {b.status === 'completed' && <p className="mt-3 text-xs text-ink-soft">Parts on the job card were taken out of stock when the booking was completed.</p>}
@@ -328,7 +328,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
       <Modal open={quote.open} onClose={() => setQuote({ ...quote, open: false })} title={quote.kind === 'invoice' ? 'Create final invoice' : 'Create quotation'}
         subtitle={`Total from the job card: ${rupees(totals.total)}`} footer={<>
           <Button variant="ghost" onClick={() => setQuote({ ...quote, open: false })}>Cancel</Button>
-          <Button variant="gold" disabled={busy === 'quote'} onClick={() => void run('quote', () => createQuotation(b.id, quote.kind, quote.notes, quote.valid_until || null, quote.send), quote.kind === 'invoice' ? 'Invoice issued' : quote.send ? 'Quotation sent to the customer' : 'Draft saved').then((ok) => ok && setQuote({ ...quote, open: false }))}>
+          <Button variant="gold" disabled={busy === 'quote'} onClick={() => yearProblem(quote.valid_until) ? toast(yearProblem(quote.valid_until)!, 'error') : void run('quote', () => createQuotation(b.id, quote.kind, quote.notes, quote.valid_until || null, quote.send), quote.kind === 'invoice' ? 'Invoice issued' : quote.send ? 'Quotation sent to the customer' : 'Draft saved').then((ok) => ok && setQuote({ ...quote, open: false }))}>
             {quote.kind === 'invoice' ? 'Issue invoice' : quote.send ? 'Create & send' : 'Save draft'}</Button>
         </>}>
         <div className="space-y-4">

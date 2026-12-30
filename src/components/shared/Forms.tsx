@@ -9,7 +9,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { CATEGORIES, vehicleName } from '@/data/catalog';
 import type { Review, Vehicle, VehicleCategory } from '@/types';
 import { cn } from '@/lib/format';
-import { daysAhead, toInputDate } from '@/lib/date';
+import { comingDateProblem, daysAhead, toInputDate } from '@/lib/date';
 import { GOLD_CONSENT_TEXT } from '@/lib/privacy';
 import { FinanceEnquiryForm } from '@/components/finance/EnquiryForm';
 
@@ -105,7 +105,7 @@ export function ServiceForm({ onDone }: { onDone?: () => void }) {
   const [done, setDone] = useState<string | null>(null);
   const f = useForm(
     { name: d.name, phone: d.phone, type: 'tractor', brand: '', model: '', requirement: 'Periodic service', date: toInputDate(daysAhead(2)), location: d.location, notes: '' },
-    { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), brand: required(t('form.required')), model: required(t('form.required')), date: (v) => (!v ? 'Choose a date' : v < toInputDate(daysAhead(0)) ? 'Date cannot be in the past' : undefined) },
+    { name: required(t('form.required')), phone: mobile(t('form.mobileInvalid')), brand: required(t('form.required')), model: required(t('form.required')), date: (v) => (!v ? 'Choose a date' : v < toInputDate(daysAhead(0)) ? 'Date cannot be in the past' : comingDateProblem(v)) },
   );
   const sub = useSubmit();
   const submit = (e: React.FormEvent) => {

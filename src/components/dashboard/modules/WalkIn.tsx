@@ -10,7 +10,7 @@ import { mobile, required, useForm } from '@/components/shared/useForm';
 import { DetailFields } from './CustomerDetails';
 import { CATEGORIES, LOCATIONS, placesIn } from '@/data/catalog';
 import { detailValues, pinProblem } from '@/lib/customer';
-import { fromInputs, now, toInputDate } from '@/lib/date';
+import { comingDateProblem, fromInputs, now, toInputDate } from '@/lib/date';
 
 const SOURCES: [LeadSource, string][] = [['walk-in', 'Visited the showroom'], ['phone', 'Phone call'], ['whatsapp', 'WhatsApp'], ['referral', 'Referred by someone'], ['facebook', 'Facebook']];
 const TYPES: [EnquiryType, string][] = [['purchase', 'Buy a vehicle'], ['sell', 'Sell or exchange a vehicle'], ['finance', 'Vehicle finance'], ['service', 'Service or repair'], ['gold', 'Gold loan'], ['general', 'Something else']];
@@ -39,7 +39,7 @@ function WalkInModal({ onClose }: { onClose: () => void }) {
   const [d, setD] = useState(detailValues());
   const [promisedOn, setPromisedOn] = useState('');
   const [remind, setRemind] = useState({ on: false, date: '', time: '11:00', action: 'Call customer' });
-  const [more, setMore] = useState<{ pin?: string; date?: string; action?: string; employee?: string }>({});
+  const [more, setMore] = useState<{ pin?: string; promised?: string; date?: string; action?: string; employee?: string }>({});
   const today = toInputDate(now().toISOString());
   const f = useForm(
     { name: '', phone: '', location: LOCATIONS[0] as string, source: 'walk-in', type: 'purchase', category: 'tractor', vehicleId: '', budget: '', employeeId: '', message: '' },
@@ -50,10 +50,10 @@ function WalkInModal({ onClose }: { onClose: () => void }) {
   const v = f.values;
   const save = async () => {
     const dueAt = remind.on && remind.date ? fromInputs(remind.date, remind.time) : '';
-    const m = { pin: pinProblem(d.pincode), date: remind.on && !dueAt ? 'Pick a date' : dueAt && new Date(dueAt) < now() ? 'Choose a time that is still to come' : undefined,
+    const m = { pin: pinProblem(d.pincode), promised: comingDateProblem(promisedOn), date: remind.on && !dueAt ? 'Pick a date' : dueAt && comingDateProblem(remind.date) ? comingDateProblem(remind.date) : dueAt && new Date(dueAt) < now() ? 'Choose a time that is still to come' : undefined,
       action: remind.on && !remind.action.trim() ? 'What should happen next?' : undefined, employee: remind.on && !mine && !v.employeeId ? 'Choose who will be reminded' : undefined };
     setMore(m);
-    if (!f.validate() || m.pin || m.date || m.action || m.employee) { setError('Please check the boxes marked in red.'); return; }
+    if (!f.validate() || m.pin || m.promised || m.date || m.action || m.employee) { setError('Please check the boxes marked in red.'); return; }
     setBusy(true); setError('');
     try {
       await actions.addWalkIn({ name: v.name, phone: v.phone, location: v.location, source: v.source as LeadSource, type: v.type as EnquiryType, category: v.category as VehicleCategory, message: v.message.slice(0, 2000),
@@ -82,8 +82,8 @@ function WalkInModal({ onClose }: { onClose: () => void }) {
           <Select value={v.employeeId} onChange={(e) => { f.set('employeeId')(e); setMore((s) => ({ ...s, employee: undefined })); }}><option value="">Not chosen</option>{team.map((e) => <option key={e.id} value={e.id}>{e.name} · {e.code}</option>)}</Select></Field>}
         <Field label="What did they ask for?" error={f.errors.message} required className="sm:col-span-2"><Textarea value={v.message} onChange={f.set('message')} invalid={!!f.errors.message} rows={3} placeholder="e.g. Looking for a used 45–50 HP tractor, will visit again on Saturday" /></Field>
         <Part>What they promised</Part>
-        <Field label="Date they said they will come, decide or pay (optional)" className="sm:col-span-2" hint={promisedOn ? undefined : 'Choosing a date also switches on a reminder for that day'}>
-          <Input type="date" value={promisedOn} min={today} onChange={(e) => { const x = e.target.value; setPromisedOn(x); if (x) setRemind((r) => ({ ...r, on: true, date: x })); }} /></Field>
+        <Field label="Date they said they will come, decide or pay (optional)" className="sm:col-span-2" error={more.promised} hint={promisedOn ? undefined : 'Choosing a date also switches on a reminder for that day'}>
+          <Input type="date" value={promisedOn} min={today} invalid={!!more.promised} onChange={(e) => { const x = e.target.value; setPromisedOn(x); setMore((s) => ({ ...s, promised: undefined, date: undefined })); if (x) setRemind((r) => ({ ...r, on: true, date: x })); }} /></Field>
         <div className="flex items-center gap-3 sm:col-span-2"><Toggle checked={remind.on} onChange={(on) => setRemind((r) => ({ ...r, on, date: r.date || promisedOn }))} label="Set a reminder" /><span className="text-sm font-medium">Set a reminder</span></div>
         {remind.on && <>
           <Field label="Reminder date" error={more.date} required><Input type="date" value={remind.date} min={today} invalid={!!more.date} onChange={(e) => { setRemind({ ...remind, date: e.target.value }); setMore((s) => ({ ...s, date: undefined })); }} /></Field>

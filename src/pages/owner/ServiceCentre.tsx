@@ -7,7 +7,7 @@ import { TableWrap } from '@/components/dashboard/modules/common';
 import { useStore } from '@/store/AppStore';
 import { BookingsBoard } from '@/components/service/BookingAdmin';
 import { EmptyBlock, ErrorBlock, LoadingBlock, StatusPill } from '@/components/service/ServiceUi';
-import { fmtDate, relTime } from '@/lib/date';
+import { fmtDate, relTime, yearProblem } from '@/lib/date';
 import { cn, fmtPhone } from '@/lib/format';
 import {
   GROUP_LABEL, OPEN_STATUSES, STOCK_LABEL, answerEnquiry, deleteRow, errMessage, fetchAllItems, fetchBookings, fetchEnquiries, fetchFeedback, fetchPaidInvoices, fetchParts,
@@ -228,6 +228,7 @@ function PackagesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
     if ([form.price, form.offer_price].some(bad)) { toast('Prices must be positive numbers', 'error'); return; }
     if (form.offer_price && form.price && Number(form.offer_price) > Number(form.price)) { toast('Offer price cannot be more than the package price', 'error'); return; }
     if (form.offer_price && !form.offer_text.trim()) { toast('Add an offer label, e.g. “Monsoon offer”', 'error'); return; }
+    if (yearProblem(form.offer_valid_until)) { toast(yearProblem(form.offer_valid_until)!, 'error'); return; }
     if (form.published && !form.inclusions.trim()) { toast('List what the package includes before publishing it', 'error'); return; }
     setBusy(true);
     try {

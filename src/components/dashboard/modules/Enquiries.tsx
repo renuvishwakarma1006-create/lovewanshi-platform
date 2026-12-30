@@ -5,7 +5,7 @@ import { CalendarPlus, Eye, IndianRupee, Phone } from 'lucide-react';
 import type { Enquiry, EnquiryStatus } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { useScope } from '../useScope';
-import { Avatar, Badge, Button, Card, EmptyState, Modal, SearchBox, Select, StatusBadge, Tabs } from '@/components/ui';
+import { Avatar, Badge, Button, Card, DateBox, EmptyState, Modal, SearchBox, Select, StatusBadge, Tabs } from '@/components/ui';
 import { FilterBar, InfoRow, TableWrap, Timeline } from './common';
 import { NewReminderModal } from './FollowUps';
 import { LogCallButton } from './LogCall';
@@ -20,12 +20,9 @@ import { inr, title } from '@/lib/format';
 
 export const ENQ_STATUSES: EnquiryStatus[] = ['new', 'contacted', 'negotiation', 'pending', 'converted', 'lost'];
 
-/** Saved when the box is left, so a year can be typed digit by digit. */
 function PromisedDate({ enq }: { enq: Enquiry }) {
   const { actions } = useStore();
-  const [d, setD] = useState(enq.promisedOn ?? '');
-  const save = () => { if (d !== (enq.promisedOn ?? '') && (!d || (d >= '2020' && d < '2100'))) actions.setPromisedDate(enq.id, d); };
-  return <input type="date" value={d} onChange={(e) => setD(e.target.value)} onBlur={save} className="h-9 rounded-md border border-line bg-white px-2.5 text-xs font-semibold" aria-label="Date the customer promised" />;
+  return <DateBox value={enq.promisedOn ?? ''} onSave={(d) => actions.setPromisedDate(enq.id, d)} from={2020} className="h-9 rounded-md border border-line bg-white px-2.5 text-xs font-semibold" aria-label="Date the customer promised" />;
 }
 
 export function EnquiryDetail({ enq, onClose, canAssign }: { enq: Enquiry; onClose: () => void; canAssign?: boolean }) {

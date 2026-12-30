@@ -9,7 +9,7 @@ import type { RequestKind } from '@/services/live';
 import { Button, Field, Input, Modal, Select, Stars, Textarea } from '@/components/ui';
 import { EMPLOYMENT_TYPES } from '@/services/financePartners';
 import { TIME_SLOTS } from '@/services/serviceCentre';
-import { now, toInputDate } from '@/lib/date';
+import { comingDateProblem, now, toInputDate } from '@/lib/date';
 
 interface Box { key: string; label: string; type?: 'text' | 'number' | 'date' | 'long' | 'stars'; options?: readonly { id: string; label: string }[]; optional?: boolean; min?: number; max?: number; wide?: boolean }
 const BOXES: Record<RequestKind, Box[]> = {
@@ -54,6 +54,7 @@ function EditModal({ kind, id, values, onClose }: { kind: RequestKind; id: strin
       const x = (v[b.key] ?? '').trim();
       if (!x && b.optional) continue;
       if (!x || x === '0') e[b.key] = b.type === 'stars' ? 'Please select a rating' : 'Please fill this in';
+      else if (b.type === 'date' && x !== values[b.key] && comingDateProblem(x)) e[b.key] = comingDateProblem(x)!;
       else if (b.min && x.length < b.min) e[b.key] = `Please write at least ${b.min} characters`;
     }
     if (kind === 'finance' && !e.loan_amount && Number(v.loan_amount) > Number(v.vehicle_price)) e.loan_amount = 'This cannot be more than the vehicle price';

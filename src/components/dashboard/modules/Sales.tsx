@@ -12,7 +12,7 @@ import { InfoRow } from './common';
 import { CustomerDetails, DetailFields } from './CustomerDetails';
 import { Button, Field, InfoNote, Input, Modal, Select, Textarea } from '@/components/ui';
 import { detailValues, pinProblem } from '@/lib/customer';
-import { fmtDate, lastMonths, monthLabel, now, toInputDate } from '@/lib/date';
+import { fmtDate, lastMonths, monthLabel, now, toInputDate, yearProblem } from '@/lib/date';
 import { cn, inr } from '@/lib/format';
 import { rowId } from '@/services/live';
 import { PAYMENT_TYPES, paymentLabel, SALE_KINDS, saleKindLabel, SOLD_VIA, soldViaLabel, type PaymentType, type Sale, type SaleInput, type SaleKind, type SoldVia } from '@/services/sales';
@@ -73,6 +73,7 @@ export function RecordSaleModal({ vehicle, sale, enquiry, onClose }: { vehicle?:
     if (full && received === '') e.received = 'Enter the amount received, or 0';
     else if (full && balance < 0) e.received = 'This is more than the sale price';
     if (!date || date > today) e.date = 'Choose today or an earlier date';
+    else if (yearProblem(date)) e.date = yearProblem(date)!;
     if (scope.role === 'manager' && !employeeId) e.employee = 'Choose who sold it';
     const typed = Object.values(d).some((x) => x.trim());
     if (full && !customerId) {

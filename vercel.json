@@ -12,7 +12,8 @@
       "finish-website": false,
       "security-peak": false,
       "loading-and-team": false,
-      "manager-teams": false
+      "manager-teams": false,
+      "full-check": false
     }
   },
   "rewrites": [

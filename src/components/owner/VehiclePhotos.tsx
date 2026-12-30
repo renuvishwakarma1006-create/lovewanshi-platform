@@ -5,7 +5,7 @@
  * mobile data, then uploaded to the public `catalog-media` bucket. Only the owner and
  * managers can upload there (storage policy). The first photo is the cover image.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Star, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/format';
@@ -30,10 +30,11 @@ async function shrink(file: File, max = 1600): Promise<Blob> {
 /** Readable file name from the listing ("used-mahindra-605-novo-tractor"), for image search. */
 const fileName = (hint?: string) => (hint ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'vehicle';
 
-export function VehiclePhotos({ photos, onChange, nameHint }: { photos: string[]; onChange: (p: string[]) => void; nameHint?: string }) {
+export function VehiclePhotos({ photos, onChange, nameHint, onBusy }: { photos: string[]; onChange: (p: string[]) => void; nameHint?: string; onBusy?: (uploading: boolean) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(0);
   const [err, setErr] = useState('');
+  useEffect(() => { onBusy?.(busy > 0); return () => onBusy?.(false); }, [busy > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const add = async (files: FileList | null) => {
     setErr('');

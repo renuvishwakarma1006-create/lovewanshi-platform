@@ -17,6 +17,7 @@ import { AuthLayout } from '../AuthLayout';
 import { Button, Field, Input } from '@/components/ui';
 import { useStore } from '@/store/AppStore';
 import { trackSignUp } from '@/lib/track';
+import { yearProblem } from '@/lib/date';
 import { SUPABASE_KEY, SUPABASE_URL, supabase, initialAuthUrl, rememberSession, setRememberSession } from '@/lib/supabase';
 import {
   EMAIL_RE, FormError, FormNote, MIN_PASSWORD, PasswordInput, RESEND_SECONDS,
@@ -362,7 +363,7 @@ export function AuthCallback() {
   const url = useMemo(() => {
     const p = new URLSearchParams(initialAuthUrl.search);
     const h = new URLSearchParams(initialAuthUrl.hash.replace(/^#/, ''));
-    return { error: p.get('error') ?? h.get('error'), code: p.get('error_code') ?? h.get('error_code'), desc: p.get('error_description') ?? h.get('error_description'), type: h.get('type') ?? p.get('type') };
+    return { message: p.get('message') ?? h.get('message'), error: p.get('error') ?? h.get('error'), code: p.get('error_code') ?? h.get('error_code'), desc: p.get('error_description') ?? h.get('error_description'), type: h.get('type') ?? p.get('type') };
   }, []);
   const [timedOut, setTimedOut] = useState(false);
   useAfterSignIn(requested);
@@ -373,6 +374,13 @@ export function AuthCallback() {
   useEffect(() => { const t = window.setTimeout(() => setTimedOut(true), 9000); return () => window.clearTimeout(t); }, []);
 
   if (state.codeNeeded) return <CodeStep />;
+  // a new email address is confirmed with two links, one in each mailbox; this was the first of them
+  if (/other email/i.test(url.message ?? '')) return (
+    <AuthLayout>
+      <Heading icon={<ShieldCheck size={22} />} title="One more step" sub="This link is confirmed. Now open your other mailbox (the old or the new email address) and press the link there too. Your email changes after both links are pressed." />
+      <Link to={state.session ? landingFor(state.session.role, null) : '/login'} className="btn btn-lg btn-navy mt-8 w-full">{state.session ? 'Back to my dashboard' : 'Back to login'}</Link>
+    </AuthLayout>
+  );
   const failed = url.error || (timedOut && !state.session);
   if (failed) {
     const cancelled = url.error === 'access_denied' && !/expired/i.test(url.desc ?? '') && url.code !== 'otp_expired';
@@ -416,6 +424,8 @@ export function CompleteProfile() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 3 || !/[a-z\u0900-\u097F]/i.test(name)) return setErr('Please enter your full name (at least 3 letters).');
+    const wrongYear = yearProblem(dob, 1900, new Date().getFullYear());
+    if (wrongYear) return setErr(wrongYear);
     setBusy(true); setErr('');
     try {
       const { data } = await supabase.auth.getUser();

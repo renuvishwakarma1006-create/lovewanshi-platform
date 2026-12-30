@@ -62,6 +62,7 @@ export function OwnerVehicles() {
   const [editing, setEditing] = useState<Vehicle | null>(null);
   const [err, setErr] = useState<Record<string, string>>({});
   const [params, setParams] = useSearchParams();
+  const [uploading, setUploading] = useState(false);
   const [sale, setSale] = useState<Vehicle | 'other' | null>(params.get('sale') ? 'other' : null);
   const closeSale = () => { setSale(null); if (params.get('sale')) setParams({}, { replace: true }); };
   const list = state.vehicles.filter((v) => (!cat || v.category === cat) && (!st || v.status === st) && (!q || `${v.brand} ${v.model}`.toLowerCase().includes(q.toLowerCase())));
@@ -122,7 +123,7 @@ export function OwnerVehicles() {
           </tbody>
         </table>
       </TableWrap>
-      <Modal open={!!form} onClose={() => { setForm(null); setEditing(null); }} size="lg" title={editing ? 'Edit vehicle' : 'Add vehicle'} footer={<><Button variant="outline" onClick={() => setForm(null)}>Cancel</Button><Button variant="gold" onClick={save}>{editing ? 'Save changes' : 'Add to inventory'}</Button></>}>
+      <Modal open={!!form} onClose={() => { setForm(null); setEditing(null); }} size="lg" title={editing ? 'Edit vehicle' : 'Add vehicle'} footer={<><Button variant="outline" onClick={() => setForm(null)}>Cancel</Button><Button variant="gold" disabled={uploading} onClick={save}>{uploading ? 'Photos are uploading…' : editing ? 'Save changes' : 'Add to inventory'}</Button></>}>
         {form && (
           <div className="grid gap-5 md:grid-cols-[1fr_300px]">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -149,7 +150,7 @@ export function OwnerVehicles() {
             </div>
             <div>
               <p className="label">Photos</p>
-              <VehiclePhotos photos={form.photos} nameHint={`${form.condition === 'new' ? 'new' : 'used'} ${form.brand} ${form.model} ${form.category}`} onChange={(photos) => setForm((f) => (f ? { ...f, photos } : f))} />
+              <VehiclePhotos photos={form.photos} onBusy={setUploading} nameHint={`${form.condition === 'new' ? 'new' : 'used'} ${form.brand} ${form.model} ${form.category}`} onChange={(photos) => setForm((f) => (f ? { ...f, photos } : f))} />
               {!form.photos.length && <>
                 <p className="label mt-4">Illustration colour <span className="font-normal text-ink-faint">(shown until photos are added)</span></p>
                 <div className="aspect-[16/10] overflow-hidden rounded-xl"><VehicleArt category={form.category} color={form.color} /></div>

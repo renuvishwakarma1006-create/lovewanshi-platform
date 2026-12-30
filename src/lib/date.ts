@@ -62,6 +62,16 @@ export function toInputDate(iso: string) {
   const d = new Date(iso);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+const YEAR = 'Please check the year of this date';
+/** A date typed with a year that cannot be right, e.g. 0026 or 20266. An empty box is fine here. */
+export function yearProblem(v: string, from = 2000, to = 2099): string | undefined {
+  const y = Number(v.split('-')[0]);
+  return v && !(y >= from && y <= to) ? YEAR : undefined;
+}
+/** A date in the near future (promised date, reminder, booking): today or later, and within five years. */
+export function comingDateProblem(v: string): string | undefined {
+  return yearProblem(v, 2000, now().getFullYear() + 5) ?? (v && v < toInputDate(now().toISOString()) ? 'Choose today or a later date' : undefined);
+}
 export function toInputTime(iso: string) {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

@@ -3,6 +3,7 @@ import { vehicleSlug } from '@/lib/vehicle-url.js';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Download, Eye, EyeOff, IndianRupee, MessageSquareReply, Pencil, Plus, Star, Trash2, Check, Plug } from 'lucide-react';
 import type { Role, Vehicle, VehicleCategory } from '@/types';
+import { askDelete } from '@/components/ui/AskDelete';
 import { useStore } from '@/store/AppStore';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { Avatar, Badge, Button, Card, Field, Input, Modal, SearchBox, Select, StatCard, StatusBadge, Stars, Tabs, Textarea, Toggle, PlaceInput } from '@/components/ui';
@@ -116,7 +117,7 @@ export function OwnerVehicles() {
                 <td><div className="flex items-center gap-1">
                   {v.status !== 'sold' && <button className="rounded-lg p-2 text-ink-faint hover:bg-brand-cream/70 hover:text-ink" aria-label="Record sale" title="Record sale" onClick={() => setSale(v)}><IndianRupee size={15} /></button>}
                   <button className="rounded-lg p-2 text-ink-faint hover:bg-brand-cream/70 hover:text-ink" aria-label="Edit" onClick={() => { setEditing(v); setErr({}); setForm({ brand: v.brand, model: v.model, category: v.category, condition: v.condition as 'new', year: String(v.year), price: String(v.price), location: v.location, fuel: v.fuel, power: v.power, transmission: v.transmission, usage: v.usage, owners: v.condition === 'used' ? v.specs.Owners ?? '' : '', color: v.color, photos: v.photos ?? [] }); }}><Pencil size={15} /></button>
-                  <button className="rounded-lg p-2 text-ink-faint hover:bg-red-50 hover:text-red-600" aria-label="Remove" onClick={() => { if (confirm(`Remove ${v.brand} ${v.model} from inventory?`)) actions.removeVehicle(v.id); }}><Trash2 size={15} /></button>
+                  <button className="rounded-lg p-2 text-ink-faint hover:bg-red-50 hover:text-red-600" aria-label={`Delete ${v.brand} ${v.model}`} title="Delete" onClick={() => void askDelete({ what: 'Delete this vehicle?', name: `${v.brand} ${v.model}`, text: 'It goes out of the inventory and off the website. This cannot be undone.' }).then((y) => { if (y) actions.removeVehicle(v.id); })}><Trash2 size={15} /></button>
                 </div></td>
               </tr>
             ))}

@@ -38,7 +38,7 @@ export default function GoldLoan() {
           <div className="grid content-center items-center gap-6 xl:grid-cols-[1.15fr_.85fr] xl:gap-10">
             <div className="m-seq order-2 xl:order-none">
               <p className="mb-2 text-sm font-medium text-gold-300">Unlock Your Financial Dreams</p>
-              <h1 className="text-4xl sm:text-5xl"><span className="block">Gold Loan</span> <span className="block">Assistance</span></h1>
+              <h1 className="text-[2.1rem] leading-[1.14] sm:text-[2.8rem]"><span className="block">Gold Loan</span> <span className="block">Assistance</span></h1>
               <p className="mt-4 text-lg text-white/85">Get financial support against your gold jewellery</p>
               <ul className="mt-6 grid gap-3 sm:grid-cols-2" data-m="draw">
                 {HERO_POINTS.map(({ icon: Icon, label }) => (

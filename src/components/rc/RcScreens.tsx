@@ -6,11 +6,11 @@
  *   employee        : read-only view of the finance partners the owner has shared
  *   bank            : their own company's RC accounts; they can confirm or dispute an entry
  *
- * Every limit is full again on the 1st of the month. Nothing here calculates official figures: the dashboard shows rc_overview() from the
+ * Nothing here calculates official figures: the dashboard shows rc_overview() from the
  * database. Statements and trends are re-built from the ledger in integer paise.
  */
 import { Roll } from '@/motion/parts';
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, CalendarClock, Download, FileText, History, IndianRupee, Landmark, Loader2, Paperclip, Pencil, Plus, Printer, RotateCcw, ShieldCheck, Trash2, Undo2, Wallet, XCircle } from 'lucide-react';
 import { Badge, Button, Card, Field, FileInput, InfoNote, Input, Modal, Progress, Select, Tabs, Textarea } from '@/components/ui';
@@ -24,14 +24,14 @@ import { fmtDate, fmtDateTime, yearProblem } from '@/lib/date';
 import { cn } from '@/lib/format';
 import { buildXlsx, downloadBlob } from '@/lib/xlsx';
 import {
-  KIND_LABEL, SETTLEMENT_LABEL, buildStatement, countsIn, entryState, fetchAccessRows, fetchCategories, fetchDeletedRc, fetchDocuments, fetchLedger, fetchMyAccess, fetchOverview, fetchProducts, fetchRcActivity, fetchSettlements, monthlyTrend, openRcDocument, parseAmount,
+  KIND_LABEL, SETTLEMENT_LABEL, buildStatement, entryState, fetchAccessRows, fetchCategories, fetchDeletedRc, fetchDocuments, fetchLedger, fetchMyAccess, fetchOverview, fetchProducts, fetchRcActivity, fetchSettlements, monthlyTrend, openRcDocument, parseAmount,
   rcAddDocument, rcBase, rcError, rcRecord, rcRestoreAccount, rcSetAccess, rupee, rupeeShort, settlementOpen, toPaise, fromPaise, uploadRcDocument,
   type RcAccount, type RcCategory, type RcEntry, type RcKind, type RcRole, type RcSettlementStatus, type Statement,
 } from '@/services/rc';
 import { AccountModal, DeleteRcModal, UseModal, useTotals } from './RcForms';
 import { SettlementList, SettlementModal, SettlementsPanel } from './RcSettlements';
 import { ProductsPanel } from './RcLists';
-import { Effect, FILES, monthText, nextRenewal, Row, thisMonth, today, type RcData } from './rcKit';
+import { Effect, FILES, Row, today, type RcData } from './rcKit';
 
 const monthName = (k: string) => new Date(`${k}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
 const pctTone = (p: number | null) => (p === null ? 'navy' : p >= 90 ? 'red' : p >= 75 ? 'gold' : 'green') as 'red' | 'gold' | 'green' | 'navy';
@@ -88,7 +88,7 @@ export function RcHome({ role, embedded }: { role: RcRole; embedded?: boolean })
       <Tabs className="mb-5 overflow-x-auto" value={tab} onChange={setTab} tabs={tabs} />
       {tab === 'dashboard' && (accounts.length === 0 ? (
         <Card><EmptyBlock icon={<Landmark />} title="No RC to show"
-          text={canCreate ? 'Add the first RC with its sanctioned limit. The full limit is available again on the 1st of every month.' : role === 'bank' ? 'LOVEWANSHI has not added an RC for your company yet.' : 'You have not been given access to any finance partner’s RC limits.'}
+          text={canCreate ? 'Add the first RC with its sanctioned limit. Then record what is used.' : role === 'bank' ? 'LOVEWANSHI has not added an RC for your company yet.' : 'You have not been given access to any finance partner’s RC limits.'}
           action={canCreate ? <Button variant="gold" icon={<Plus size={15} />} onClick={() => setForm('account')}>Add new RC</Button> : undefined} />{deletedLink}</Card>
       ) : (
         <div className="space-y-5">
@@ -188,12 +188,11 @@ function SummaryCards({ accounts }: { accounts: RcAccount[] }) {
       </div>
       <LimitBar sanctioned={s} used={o} pending={p} className="mt-5 h-7" />
       <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-4 lg:grid-cols-4">
-        <LimitFigure label="Used this month" value={o} swatch="bg-navy-900" />
+        <LimitFigure label="Currently used" value={o} swatch="bg-navy-900" />
         <LimitFigure label="Waiting for confirmation" value={p} hint="Counts when it is confirmed" swatch="lw-hatch" />
         <LimitFigure label="Available" value={a} swatch="bg-[#dfe7e2]" />
         <LimitFigure label="Available again so far" value={r} hint="Since the start" />
       </dl>
-      <p className="mt-4 flex items-center gap-2 border-t border-line pt-3 text-sm text-ink-soft"><RotateCcw size={15} className="shrink-0 text-gold-700" aria-hidden /><span>{`Renews automatically on ${fmtDate(nextRenewal())}: the full limit is available again.`}</span></p>
     </section>
   );
 }
@@ -373,7 +372,7 @@ export function RcAccountPage({ role }: { role: RcRole }) {
       {form === 'settle' && <SettlementModal accounts={accounts} preset={acc} role={role} onClose={close} onDone={done} />}
       {form === 'edit' && <AccountModal account={acc} access={access} categories={categories} products={products} isOwner={role === 'owner'} onClose={close} onDone={done} onLists={data.reload} />}
       {form === 'delete' && <DeleteRcModal account={acc} onClose={close} onDone={() => go(rcBase(role))} />}
-      {form && typeof form === 'object' && <EntryModal account={acc} kind={form.kind} parent={form.parent} ledger={ledger} onClose={close} onDone={done} />}
+      {form && typeof form === 'object' && <EntryModal account={acc} kind={form.kind} parent={form.parent} onClose={close} onDone={done} />}
     </>
   );
 }
@@ -403,21 +402,16 @@ function LedgerTable({ ledger, categories, canReverse, canReverseLimit, onRevers
   const [open, setOpen] = useState('');
   if (!ledger.length) return <p className="py-8 text-center text-sm text-ink-faint">No transactions yet.</p>;
   const byId = new Map(ledger.map((e) => [e.id, e]));
-  // the 1st of every month as a line of its own, above everything that was entered before it
-  const day = (e: RcEntry) => new Date(new Date(e.created_at).getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
-  const renewals = buildStatement(ledger, ledger.reduce((d, e) => (e.txn_date < d ? e.txn_date : d), today()), today()).lines.map((l) => l.entry).filter((e) => e.kind === 'monthly_renewal').reverse();
-  const before = (i: number) => renewals.filter((r) => day(ledger[i]) < r.txn_date && (i === 0 || day(ledger[i - 1]) >= r.txn_date));
-  const line = (r: RcEntry) => <tr key={r.id} className="bg-brand-ivory"><td colSpan={9} className="text-sm"><span className="flex items-center gap-2"><RotateCcw size={14} className="shrink-0 text-gold-700" aria-hidden /><b className="font-semibold">{fmtDate(r.txn_date)}</b><span>{`Limit renewed automatically: ${rupee(r.amount)} was used before, now the full limit is available.`}</span></span></td></tr>;
   return (
     <TableWrap>
       <table className="table-x min-w-[1080px]">
         <thead><tr><th>Txn ID</th><th>Date</th><th>Type</th><th className="text-right">Amount</th><th>Reference</th><th>Details</th><th>Status</th><th>Created / verified by</th><th /></tr></thead>
-        <tbody>{ledger.map((e, i) => {
+        <tbody>{ledger.map((e) => {
           const st = entryState(e, ledger);
           const parent = e.parent_id ? byId.get(e.parent_id) : undefined;
           const reversible = canReverse && (canReverseLimit || !/limit/.test(e.kind)) && e.kind !== 'reversal' && !st.reversedBy && e.kind !== 'pending_recovery'; // an open entry is rejected in the list “Utilization of limit”
-          return (<Fragment key={e.id}>{before(i).map(line)}
-            <tr className={cn(st.reversedBy && 'opacity-60')}>
+          return (
+            <tr key={e.id} className={cn(st.reversedBy && 'opacity-60')}>
               <td className="whitespace-nowrap font-mono text-xs" data-no-translate>{e.txn_no}</td>
               <td className="whitespace-nowrap">{fmtDate(e.txn_date)}</td>
               <td>{KIND_LABEL[e.kind]}{parent && <span className="block text-xs text-ink-faint">of <span data-no-translate>{parent.txn_no}</span> ({KIND_LABEL[parent.kind]})</span>}
@@ -439,7 +433,7 @@ function LedgerTable({ ledger, categories, canReverse, canReverseLimit, onRevers
               <td>{reversible && (open === e.id
                 ? <Button size="sm" variant="outline" className="text-red-600" icon={<Undo2 size={13} />} onClick={() => onReverse(e)}>Reverse…</Button>
                 : <button type="button" className="text-xs text-ink-faint underline" onClick={() => setOpen(e.id)}>Correct</button>)}</td>
-            </tr></Fragment>
+            </tr>
           );
         })}</tbody>
       </table>
@@ -451,7 +445,7 @@ function LedgerTable({ ledger, categories, canReverse, canReverseLimit, onRevers
 type EntryKind = 'limit_enhancement' | 'limit_reduction' | 'limit_renewal' | 'reversal';
 const FORM_TITLE: Record<EntryKind, string> = { limit_enhancement: 'Enhance sanctioned limit', limit_reduction: 'Reduce sanctioned limit', limit_renewal: 'Renew RC limit', reversal: 'Correct an entry' };
 
-function EntryModal({ account, kind, parent, ledger, onClose, onDone }: { account: RcAccount; kind: EntryKind; parent?: RcEntry; ledger?: RcEntry[]; onClose: () => void; onDone: () => void }) {
+function EntryModal({ account, kind, parent, onClose, onDone }: { account: RcAccount; kind: EntryKind; parent?: RcEntry; onClose: () => void; onDone: () => void }) {
   const { toast } = useStore();
   const [clientKey] = useState(() => crypto.randomUUID());
   const fixedAmount = kind === 'reversal';
@@ -463,20 +457,19 @@ function EntryModal({ account, kind, parent, ledger, onClose, onDone }: { accoun
 
   // preview of the effect, computed exactly in paise from the live figures
   const amt = fixedAmount ? parent!.amount : parseAmount(f.amount);
-  const closed = !!parent && !/limit/.test(parent.kind) && countsIn(parent, new Map((ledger ?? []).map((e) => [e.id, e]))) < thisMonth(); // that month is over: nothing changes today
   const preview = useMemo(() => {
     if (amt === null) return null;
     const P = toPaise(amt); let out = toPaise(account.outstanding); let sanc = toPaise(account.sanctioned);
     if (kind === 'limit_enhancement') sanc += P;
     if (kind === 'limit_reduction') sanc -= P;
     if (kind === 'limit_renewal') sanc = P;
-    if (kind === 'reversal' && parent && !closed) {
+    if (kind === 'reversal' && parent) {
       if (parent.kind === 'utilization') out -= P;
       if (parent.kind === 'confirmed_recovery') out += P;
       if (parent.limit_before !== null) sanc = toPaise(parent.limit_before);
     }
     return { out: fromPaise(out), sanc: fromPaise(sanc), avail: fromPaise(sanc - out - toPaise(account.held_amount)) };
-  }, [amt, account, kind, parent, closed]);
+  }, [amt, account, kind, parent]);
   const overLimit = preview !== null && toPaise(preview.avail) < -toPaise(account.overdraft_limit) && preview.avail < account.available;
 
   const review = () => {
@@ -509,7 +502,6 @@ function EntryModal({ account, kind, parent, ledger, onClose, onDone }: { accoun
       {step === 'edit' ? (
         <div className="space-y-4">
           {parent && <InfoNote>This adds a correction entry that cancels <b data-no-translate>{parent.txn_no}</b> — {KIND_LABEL[parent.kind]} of {rupee(parent.amount)} on {fmtDate(parent.txn_date)}. The original entry stays in the history.</InfoNote>}
-          {closed && <InfoNote>{`This entry counts in ${monthText(countsIn(parent!, new Map((ledger ?? []).map((e) => [e.id, e]))) + '-01')}. The limit of this month does not change.`}</InfoNote>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={kind === 'limit_renewal' ? 'Renewed sanctioned limit (₹)' : 'Amount (₹)'} required>
               <Input value={f.amount} disabled={!!fixedAmount} inputMode="decimal" placeholder="e.g. 2,50,000" leading={<IndianRupee size={15} />} onChange={(e) => setF({ ...f, amount: e.target.value })} />
@@ -579,16 +571,16 @@ function printStatements(accounts: RcAccount[], ledger: RcEntry[], from: string,
     const s = buildStatement(ledger.filter((e) => e.account_id === acc.account_id), from, to);
     const rows = s.lines.map((l) => `<tr><td>${esc(fmtDate(l.entry.txn_date))}</td><td>${esc(l.entry.txn_no)}</td><td>${esc(KIND_LABEL[l.entry.kind])}${l.entry.remarks ? `<br><small>${esc(l.entry.remarks)}</small>` : ''}</td><td>${esc(l.entry.reference ?? '')}</td><td class="r">${esc(rupee(l.entry.amount))}</td><td class="r">${esc(rupee(l.outstanding))}</td><td class="r">${esc(rupee(l.available))}</td><td>${esc(l.entry.created_by_name)}${l.entry.verified_by_name ? `<br><small>Verified: ${esc(l.entry.verified_by_name)}</small>` : ''}</td></tr>`).join('');
     return `<section><h2>${esc(acc.partner_name)} — ${esc(acc.account_name)}</h2><p class="m">Period ${esc(fmtDate(from))} to ${esc(fmtDate(to))}</p>
-      <div class="k"><div><span>Opening utilized</span><b>${esc(rupee(s.opening.outstanding))}</b></div><div><span>Utilized in period</span><b>${esc(rupee(s.totals.utilized))}</b></div><div><span>Available again in period</span><b>${esc(rupee(s.totals.recovered))}</b></div><div><span>Renewed on the 1st</span><b>${esc(rupee(s.totals.renewed))}</b></div><div><span>Closing utilized</span><b>${esc(rupee(s.closing.outstanding))}</b></div><div><span>Sanctioned</span><b>${esc(rupee(s.closing.sanctioned))}</b></div><div><span>Available</span><b>${esc(rupee(s.closing.available))}</b></div></div>
+      <div class="k"><div><span>Opening utilized</span><b>${esc(rupee(s.opening.outstanding))}</b></div><div><span>Utilized in period</span><b>${esc(rupee(s.totals.utilized))}</b></div><div><span>Available again in period</span><b>${esc(rupee(s.totals.recovered))}</b></div><div><span>Closing utilized</span><b>${esc(rupee(s.closing.outstanding))}</b></div><div><span>Sanctioned</span><b>${esc(rupee(s.closing.sanctioned))}</b></div><div><span>Available</span><b>${esc(rupee(s.closing.available))}</b></div></div>
       <table><thead><tr><th>Date</th><th>Txn ID</th><th>Type</th><th>Reference</th><th class="r">Amount</th><th class="r">Utilized after</th><th class="r">Available after</th><th>By</th></tr></thead><tbody>${rows || '<tr><td colspan="8">No transactions in this period.</td></tr>'}</tbody></table></section>`;
   }).join('');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>RC statement ${esc(from)} to ${esc(to)}</title><style>
     body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;margin:28px;font-size:12px}h1{color:#073B32;font-size:18px;margin:0}h2{font-size:15px;margin:22px 0 2px;color:#073B32}.m{color:#6b7280;margin:0 0 10px}
-    .k{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 12px}.k div{border:1px solid #e5e7eb;border-radius:8px;padding:6px}.k span{display:block;color:#6b7280;font-size:10px}.k b{font-size:13px}
+    .k{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 12px}.k div{border:1px solid #e5e7eb;border-radius:8px;padding:6px}.k span{display:block;color:#6b7280;font-size:10px}.k b{font-size:13px}
     table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e5e7eb;padding:5px 6px;text-align:left;vertical-align:top}th{background:#f3f4f6;font-size:11px}.r{text-align:right;white-space:nowrap}small{color:#6b7280}
     section{page-break-inside:auto}footer{margin-top:24px;color:#9ca3af;font-size:10px}@media print{body{margin:12mm}}</style></head><body>
     <h1>LOVEWANSHI ENTERPRISES AND AUTO DEALER — RC Limit Statement</h1><p class="m">Generated ${esc(fmtDateTime(new Date().toISOString()))}</p>${sections}
-    <footer>Figures from the LOVEWANSHI RC ledger. The limit is full again on the 1st of every month. Submitted amounts count when they are confirmed.</footer></body></html>`);
+    <footer>Figures from the LOVEWANSHI RC ledger. Submitted amounts count when they are confirmed.</footer></body></html>`);
   w.document.close();
   setTimeout(() => { if (!w.closed) { w.focus(); w.print(); } }, 300); // from here: the security rules allow no script inside the new page
 }
@@ -608,9 +600,9 @@ function ReportsPanel({ accounts, ledger, categories }: { accounts: RcAccount[];
   const to = mode === 'month' ? (last(month) > today() ? today() : last(month)) : range.to;
   const summaries = chosen.map((a) => ({ a, s: buildStatement(ledger.filter((e) => e.account_id === a.account_id), from, to) }));
   const summaryExcel = () => {
-    const rows: (string | number | null)[][] = [['Finance partner', 'RC account', 'Opening utilized (₹)', 'Utilized in period (₹)', 'Available again in period (₹)', 'Renewed on the 1st (₹)', 'Submitted (₹)', 'Closing utilized (₹)', 'Sanctioned (₹)', 'Available (₹)', 'Transactions']];
-    for (const { a, s } of summaries) rows.push([a.partner_name, a.account_name, s.opening.outstanding, s.totals.utilized, s.totals.recovered, s.totals.renewed, s.totals.pendingRecorded, s.closing.outstanding, s.closing.sanctioned, s.closing.available, s.lines.length]);
-    downloadBlob(buildXlsx('RC summary', rows, [2, 3, 4, 5, 6, 7, 8, 9], ['LOVEWANSHI ENTERPRISES AND AUTO DEALER — RC summary', `Period ${fmtDate(from)} to ${fmtDate(to)}`]), `RC-summary_${from}_${to}.xlsx`);
+    const rows: (string | number | null)[][] = [['Finance partner', 'RC account', 'Opening utilized (₹)', 'Utilized in period (₹)', 'Available again in period (₹)', 'Submitted (₹)', 'Closing utilized (₹)', 'Sanctioned (₹)', 'Available (₹)', 'Transactions']];
+    for (const { a, s } of summaries) rows.push([a.partner_name, a.account_name, s.opening.outstanding, s.totals.utilized, s.totals.recovered, s.totals.pendingRecorded, s.closing.outstanding, s.closing.sanctioned, s.closing.available, s.lines.length]);
+    downloadBlob(buildXlsx('RC summary', rows, [2, 3, 4, 5, 6, 7, 8], ['LOVEWANSHI ENTERPRISES AND AUTO DEALER — RC summary', `Period ${fmtDate(from)} to ${fmtDate(to)}`]), `RC-summary_${from}_${to}.xlsx`);
   };
   return (
     <div className="space-y-5">
@@ -631,10 +623,10 @@ function ReportsPanel({ accounts, ledger, categories }: { accounts: RcAccount[];
       </Card>
       <TableWrap>
         <table className="table-x min-w-[900px]">
-          <thead><tr><th>RC account</th><th className="text-right">Opening utilized</th><th className="text-right">Utilized</th><th className="text-right">Available again</th><th className="text-right">Renewed on the 1st</th><th className="text-right">Submitted</th><th className="text-right">Closing utilized</th><th className="text-right">Sanctioned</th><th className="text-right">Available</th><th className="text-right">Entries</th></tr></thead>
+          <thead><tr><th>RC account</th><th className="text-right">Opening utilized</th><th className="text-right">Utilized</th><th className="text-right">Available again</th><th className="text-right">Submitted</th><th className="text-right">Closing utilized</th><th className="text-right">Sanctioned</th><th className="text-right">Available</th><th className="text-right">Entries</th></tr></thead>
           <tbody>{summaries.map(({ a, s }) => (
             <tr key={a.account_id}><td>{a.account_name}<span className="block text-xs text-ink-faint">{a.partner_name}</span></td>
-              <td className="text-right tabular-nums">{rupee(s.opening.outstanding)}</td><td className="text-right tabular-nums">{rupee(s.totals.utilized)}</td><td className="text-right tabular-nums">{rupee(s.totals.recovered)}</td><td className="text-right tabular-nums">{rupee(s.totals.renewed)}</td>
+              <td className="text-right tabular-nums">{rupee(s.opening.outstanding)}</td><td className="text-right tabular-nums">{rupee(s.totals.utilized)}</td><td className="text-right tabular-nums">{rupee(s.totals.recovered)}</td>
               <td className="text-right tabular-nums">{rupee(s.totals.pendingRecorded)}</td><td className="text-right tabular-nums">{rupee(s.closing.outstanding)}</td><td className="text-right tabular-nums">{rupee(s.closing.sanctioned)}</td>
               <td className={cn('text-right font-semibold tabular-nums', s.closing.available < 0 && 'text-red-600')}>{rupee(s.closing.available)}</td><td className="text-right">{s.lines.length}</td></tr>
           ))}</tbody>

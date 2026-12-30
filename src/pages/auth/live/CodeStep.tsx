@@ -23,7 +23,7 @@ export function CodeStep() {
     <AuthLayout>
       <div>
         <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-700 ring-1 ring-gold-200"><Smartphone size={22} /></span>
-        <h1 className="text-4xl leading-[1.05] text-ink">Enter your code</h1>
+        <h1 className="text-[2.1rem] leading-[1.05] text-ink">Enter your code</h1>
         <p className="mt-2 text-sm text-ink-soft">Open Google Authenticator (or your app) on your phone and type the 6 numbers shown for Lovewanshi.</p>
       </div>
       <form className="mt-7 space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void check(code); }}>

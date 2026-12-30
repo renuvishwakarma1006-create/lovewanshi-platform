@@ -8,6 +8,7 @@ import { trackPageView } from '@/lib/track';
 import { warmUp } from '@/lib/prefetch';
 import { ReviewInvite } from '@/components/shared/ReviewInvite';
 import { Toaster } from '@/components/ui';
+import { AskDeleteHost } from '@/components/ui/AskDelete';
 import { IdleGuard } from '@/components/IdleGuard';
 import type { Role } from '@/types';
 import { initialAuthUrl, supabase } from '@/lib/supabase';
@@ -281,6 +282,7 @@ export default function App() {
       <ReviewInvite />
       <IdleGuard />
       <Toaster />
+      <AskDeleteHost />
     </BrowserRouter>
   );
 }

@@ -54,7 +54,7 @@ export function SiteLayout() {
       <Navbar />
       {/* at least one screen tall: while a page is still loading its content, the footer stays below the fold
           instead of showing and then being pushed down (layout shift) */}
-      <main ref={main} className="min-h-[100svh] flex-1"><Outlet /></main>
+      <main ref={main} className="site min-h-[100svh] flex-1"><Outlet /></main>
       <Footer />
       <WhatsAppButton />
       <PhoneBar />
@@ -72,7 +72,7 @@ export function PageHero({ eyebrow, title, sub, children, titleLines }: { eyebro
     <section className="border-b border-line bg-brand-cream">
       <div className="m-seq container-x py-8 md:py-12">
         <p className="text-sm font-medium text-gold-700">{eyebrow}</p>
-        <h1 className="mt-2 max-w-3xl text-4xl sm:text-5xl" style={titleLines ? { minHeight: `${titleLines * 1.1}em` } : undefined}><MixTitle>{title}</MixTitle></h1>
+        <h1 className="mt-2 max-w-3xl text-[2.1rem] leading-[1.14] sm:text-[2.8rem]" style={titleLines ? { minHeight: `${titleLines * 1.1}em` } : undefined}><MixTitle>{title}</MixTitle></h1>
         {sub && <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">{sub}</p>}
         {children}
       </div>

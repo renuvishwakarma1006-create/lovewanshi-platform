@@ -109,7 +109,7 @@ export default function ServiceBook() {
       <section className="container-x py-16 md:py-24">
         <div className="mx-auto max-w-xl rounded-xl border border-line bg-white p-8 text-center shadow-lift">
           <CheckCircle2 className="m-check mx-auto text-navy-600" size={52} />
-          <h1 className="mt-4 text-4xl leading-tight">Booking received</h1>
+          <h1 className="mt-4 text-[2.1rem] leading-tight">Booking received</h1>
           <p className="mt-2 text-ink-soft">Thank you, {f.name.split(' ')[0]}. Our team will call you to confirm your slot.</p>
           <div className="mx-auto mt-6 rounded-2xl bg-surface-muted p-5">
             <p className="text-xs text-ink-faint">Your booking ID</p>
@@ -131,7 +131,7 @@ export default function ServiceBook() {
     <section className="bg-surface-muted pb-20">
       <div className="container-x pt-10">
         <p className="text-sm font-medium text-gold-700">Service booking</p>
-        <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">Book a <span>service</span></h1>
+        <h1 className="mt-2 text-[2.1rem] leading-tight sm:text-[2.8rem]">Book a <span>service</span></h1>
         <p className="mt-2 max-w-xl text-ink-soft">Fill in your details and vehicle. You will receive a booking ID immediately; we confirm the time by phone or WhatsApp.</p>
       </div>
       <form noValidate onSubmit={submit} data-lead-form="service_booking" className="container-x mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">

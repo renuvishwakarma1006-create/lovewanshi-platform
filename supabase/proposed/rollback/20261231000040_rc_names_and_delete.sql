@@ -1,7 +1,6 @@
 -- =====================================================================
--- ROLLBACK of 20261231000040_rc_monthly_and_delete.sql. Run only if that file was applied and must be undone.
+-- ROLLBACK of 20261231000040_rc_names_and_delete.sql. Run only if that file was applied and must be undone.
 --   * It stops while there are deleted RCs: bring them back first.
---   * Afterwards a limit no longer renews on the 1st: everything that was ever used and not paid back counts again.
 -- =====================================================================
 begin;
 set local lock_timeout = '5s';
@@ -16,23 +15,6 @@ drop trigger rc_ledger_not_deleted on public.rc_ledger;
 drop trigger rc_settlements_not_deleted on public.rc_settlements;
 drop trigger rc_documents_not_deleted on public.rc_documents;
 drop function public.rc_delete_account(uuid, text), public.rc_restore_account(uuid), public.rc_deleted_accounts();
-
-create or replace function private.rc_figures(p_account uuid,
-  out sanctioned numeric, out utilized_total numeric, out recovered numeric, out pending_recovery numeric,
-  out outstanding numeric, out available numeric, out utilization_pct numeric)
-language sql stable security definer set search_path = '' as $$
-  with e as (
-    select l.*, private.rc_is_reversed(l.id) as reversed from public.rc_ledger l where l.account_id = p_account
-  ), f as (
-    select a.sanctioned_limit as s, a.held_amount as h,
-      coalesce((select sum(amount) from e where kind = 'utilization' and not reversed), 0) as u,
-      coalesce((select sum(amount) from e where kind = 'confirmed_recovery' and not reversed), 0) as r,
-      coalesce((select sum(greatest(p.amount - coalesce((select sum(c.amount) from e c where c.parent_id = p.id and c.kind = 'confirmed_recovery'), 0), 0))
-                from e p where p.kind = 'pending_recovery' and not p.reversed), 0) as pr
-    from public.rc_accounts a where a.id = p_account
-  )
-  select s, u, r, pr, u - r, s - (u - r) - h, case when s > 0 then round((u - r) / s * 100, 2) end from f
-$$;
 
 create or replace function public.rc_record(p_account uuid, p_kind text, p_amount numeric, p_txn_date date,
   p_reference text default null, p_customer_ref text default null, p_vehicle_ref text default null, p_remarks text default null,
@@ -450,6 +432,6 @@ language sql stable security definer set search_path = '' as $$
   where (a.sanctioned > 0 and a.available <= a.sanctioned * a.low_limit_pct / 100) or (a.days_left is not null and a.days_left <= 30) or a.pending_recovery > 0
 $$;
 
-drop function private.rc_not_deleted(), private.rc_month_notice(date), private.rc_figures(uuid, date), private.rc_counts_on(text, date, uuid), private.rc_is_deleted(uuid);
+drop function private.rc_not_deleted(), private.rc_is_deleted(uuid);
 drop table public.rc_deleted;
 commit;

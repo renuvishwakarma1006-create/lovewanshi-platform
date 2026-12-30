@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { BadgeCheck, CheckCircle2, ChevronDown, CircleAlert, IndianRupee, Loader2, Paperclip, Pencil, RotateCcw, Search, Trash2, XCircle } from 'lucide-react';
 import { Badge, Button, Card, Field, InfoNote, Input, Modal, Select, Textarea, Toggle } from '@/components/ui';
+import { askDelete } from '@/components/ui/AskDelete';
 import { useStore } from '@/store/AppStore';
 import { useAsync } from '@/services/serviceCentre';
 import { fmtDate, fmtDateTime, yearProblem } from '@/lib/date';
@@ -14,13 +15,11 @@ import {
   SETTLEMENT_LABEL, fetchSettlementEvents, fromPaise, openRcDocument, parseAmount, rcDiscardSettlement, rcError, rcSaveSettlement, rcSettlementStep, rupee, settlementOpen, toPaise,
   type RcAccount, type RcRole, type RcSettlement, type RcSettlementStatus, type RcStep,
 } from '@/services/rc';
-import { dsaText, Effect, monthText, partnersOf, thisMonth, today } from './rcKit';
+import { dsaText, Effect, partnersOf, today } from './rcKit';
 
 const TONE: Record<RcSettlementStatus, 'gray' | 'amber' | 'navy' | 'green' | 'red'> = { draft: 'gray', submitted: 'amber', under_verification: 'amber', partially_settled: 'navy', settled: 'navy', rejected: 'red', disputed: 'red', restored: 'green' };
 const EVENT: Record<string, string> = { submitted: 'Submitted', checking: 'Under verification', 'payment confirmed': 'Confirmed', disputed: 'Disputed', restored: 'Available again', rejected: 'Rejected', 'restoration corrected': 'Corrected' };
 const minus = (a: number, b: number) => fromPaise(toPaise(a) - toPaise(b));
-const past = (d: string) => !!d && d.slice(0, 7) < thisMonth(); // it counts in that month, whose limit is closed
-const pastText = (d: string) => `This entry counts in ${monthText(d)}. The limit of this month does not change.`;
 
 export function SettlementList({ settlements, accounts, role, showAccount, onChanged }: { settlements: RcSettlement[]; accounts: RcAccount[]; role: RcRole; showAccount?: boolean; onChanged: () => void }) {
   const { state, toast } = useStore();
@@ -52,7 +51,7 @@ export function SettlementList({ settlements, accounts, role, showAccount, onCha
               </div>
               <div className="flex flex-wrap gap-2">
                 {s.status === 'draft' && a.can_record && !closed && <><Button size="sm" variant="gold" icon={<Pencil size={13} />} onClick={() => setEdit(s)}>Edit and submit</Button>
-                  <Button size="sm" variant="outline" className="text-red-600" icon={<Trash2 size={13} />} onClick={() => window.confirm('Delete this draft?') && void run(() => rcDiscardSettlement(s.id), 'Draft deleted')}>Delete</Button></>}
+                  <Button size="sm" variant="outline" className="text-red-600" icon={<Trash2 size={13} />} onClick={() => void askDelete({ what: 'Delete this draft?', name: `${s.settlement_no} · ${rupee(s.amount)}` }).then((y) => y && run(() => rcDiscardSettlement(s.id), 'Draft deleted'))}>Delete</Button></>}
                 {live && left > 0 && a.can_verify && !own && btn('restore', 'Make available again', <RotateCcw size={13} />, true)}
                 {live && check && !own && toPaise(s.verified_amount) < toPaise(s.amount) && btn('confirm', s.verified_amount > 0 ? 'Confirm the rest' : 'Confirm', <CheckCircle2 size={13} />, left <= 0)}
                 {live && check && s.status === 'submitted' && !own && <Button size="sm" variant="outline" icon={<Search size={13} />} onClick={() => void run(() => rcSettlementStep(s.id, 'start', null, ''), 'Marked as under verification')}>Start checking</Button>}
@@ -100,7 +99,7 @@ function StepModal({ s, what, account, role, onClose, onDone }: { s: RcSettlemen
     if (what === 'confirm' && toPaise(amt!) > toPaise(s.amount)) return setErr(`This is more than the entry (${rupee(s.amount)})`);
     if (needsNote && !note.trim()) return setErr('Enter the reason.');
     setBusy(true);
-    try { await rcSettlementStep(s.id, what === 'confirm' && both && role !== 'bank' ? 'confirm_restore' : what, t.label ? amt : null, note.trim()); toast(back && !past(s.payment_date) ? `${rupee(back)} is available again` : 'Saved'); onDone(); }
+    try { await rcSettlementStep(s.id, what === 'confirm' && both && role !== 'bank' ? 'confirm_restore' : what, t.label ? amt : null, note.trim()); toast(back ? `${rupee(back)} is available again` : 'Saved'); onDone(); }
     catch (x) { setErr(rcError(x)); } finally { setBusy(false); }
   };
   return (
@@ -111,8 +110,7 @@ function StepModal({ s, what, account, role, onClose, onDone }: { s: RcSettlemen
         {t.label && <Field label={t.label} required><Input value={amount} inputMode="decimal" leading={<IndianRupee size={15} />} onChange={(e) => setAmount(e.target.value)} /></Field>}
         {what === 'confirm' && account.can_verify && role !== 'bank' && <label className="flex items-start gap-3 text-sm"><Toggle checked={both} onChange={setBoth} label="The limit is available again" /><span><b className="block font-semibold">The limit is available again</b><span className="text-ink-soft">Switch off if the finance partner has not given the limit free yet.</span></span></label>}
         <Field label={t.note} required={needsNote}><Textarea rows={2} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} /></Field>
-        {past(s.payment_date) && <InfoNote>{pastText(s.payment_date)}</InfoNote>}
-        {!!back && !past(s.payment_date) && <div className="grid gap-3 sm:grid-cols-2"><Effect label="Utilized" before={account.outstanding} after={minus(account.outstanding, back)} /><Effect label="Available" before={account.available} after={fromPaise(toPaise(account.available) + toPaise(back))} /></div>}
+        {!!back && <div className="grid gap-3 sm:grid-cols-2"><Effect label="Utilized" before={account.outstanding} after={minus(account.outstanding, back)} /><Effect label="Available" before={account.available} after={fromPaise(toPaise(account.available) + toPaise(back))} /></div>}
         {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
       </div>
     </Modal>
@@ -138,12 +136,12 @@ export function SettlementModal({ accounts, preset, draft, role, onClose, onDone
     if (!f.date || f.date > today()) return setErr('Enter the limit set-up date (not in the future).');
     if (yearProblem(f.date)) return setErr(yearProblem(f.date)!);
     if (submit && !f.reference.trim()) return setErr('Enter the agreement number.');
-    if (submit && !past(f.date) && toPaise(amount) > toPaise(open)) return setErr(`This is more than the amount that is used (${rupee(open)})`);
+    if (submit && toPaise(amount) > toPaise(open)) return setErr(`This is more than the amount that is used (${rupee(open)})`);
     setBusy(submit ? 'submit' : 'draft');
     try {
       const id = await rcSaveSettlement({ id: draft?.id ?? null, account: account.account_id, amount, date: f.date, reference: f.reference.trim(), remarks: f.remarks.trim(), document: draft?.document_path ?? null, submit, clientKey });
       if (submit && done) await rcSettlementStep(id, 'confirm_restore', null, '');
-      toast(!submit ? 'Draft saved' : done ? (past(f.date) ? 'Saved' : `${rupee(amount)} is available again`) : 'Submitted. The available limit grows when it is confirmed.'); onDone();
+      toast(!submit ? 'Draft saved' : done ? `${rupee(amount)} is available again` : 'Submitted. The available limit grows when it is confirmed.'); onDone();
     } catch (x) { setErr(rcError(x)); } finally { setBusy(''); }
   };
   return (
@@ -153,13 +151,13 @@ export function SettlementModal({ accounts, preset, draft, role, onClose, onDone
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Finance partner" required><Select value={partner} disabled={!!start} onChange={(e) => { setPartner(e.target.value); setAccountId(''); }}><option value="">Choose…</option>{partnersOf(mine).map(([id, n]) => <option key={id} value={id}>{n}</option>)}</Select></Field>
           <Field label="DSA code" required><Select value={account?.account_id ?? ''} disabled={!!start || !partner} onChange={(e) => setAccountId(e.target.value)}><option value="">Choose…</option>{ofPartner.map((a) => <option key={a.account_id} value={a.account_id}>{dsaText(a)}</option>)}</Select></Field>
-          <Field label="Increase sanctioned limit (₹)" required hint={account && !past(f.date) ? `Used now: ${rupee(open)}` : undefined}><Input value={f.amount} inputMode="decimal" placeholder="e.g. 3,00,000" leading={<IndianRupee size={15} />} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
+          <Field label="Increase sanctioned limit (₹)" required hint={account ? `Used now: ${rupee(open)}` : undefined}><Input value={f.amount} inputMode="decimal" placeholder="e.g. 3,00,000" leading={<IndianRupee size={15} />} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
           <Field label="Limit set-up date" required><Input type="date" value={f.date} max={today()} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
           <Field label="Agreement number" required><Input value={f.reference} maxLength={120} onChange={(e) => setF({ ...f, reference: e.target.value })} /></Field>
         </div>
         <Field label="Remarks"><Textarea rows={2} value={f.remarks} maxLength={1000} onChange={(e) => setF({ ...f, remarks: e.target.value })} /></Field>
         {role === 'owner' && <label className="flex items-start gap-3 text-sm"><Toggle checked={done} onChange={setDone} label="Available again at once" /><span><b className="block font-semibold">Available again at once</b><span className="text-ink-soft">Switch off if the bank has not confirmed it yet.</span></span></label>}
-        {past(f.date) ? <InfoNote>{pastText(f.date)}</InfoNote> : account && amount !== null && amount > 0 && toPaise(amount) <= toPaise(open) && <div className="grid gap-3 sm:grid-cols-3" aria-live="polite">
+        {account && amount !== null && amount > 0 && toPaise(amount) <= toPaise(open) && <div className="grid gap-3 sm:grid-cols-3" aria-live="polite">
           <div className="rounded-xl border border-line p-3"><p className="text-xs text-ink-faint">Sanctioned limit</p><p className="text-sm tabular-nums"><b>{rupee(account.sanctioned)}</b></p></div>
           <Effect label="Utilized" before={account.outstanding} after={minus(account.outstanding, amount)} /><Effect label="Available" before={account.available} after={fromPaise(toPaise(account.available) + toPaise(amount))} /></div>}
         {!done && <InfoNote>{role === 'owner' ? 'The available limit grows when you confirm it.' : 'The available limit grows when the owner or another manager confirms it.'}</InfoNote>}

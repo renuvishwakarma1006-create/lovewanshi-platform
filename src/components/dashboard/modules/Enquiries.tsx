@@ -3,6 +3,7 @@ import { vehiclePath } from '@/lib/vehicle-url.js';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarPlus, Eye, IndianRupee, Phone, Trash2, Undo2 } from 'lucide-react';
 import type { Enquiry, EnquiryStatus } from '@/types';
+import { askDelete } from '@/components/ui/AskDelete';
 import { useStore } from '@/store/AppStore';
 import { useScope } from '../useScope';
 import { Avatar, Badge, Button, Card, DateBox, EmptyState, Field, Input, Modal, SearchBox, Select, StatusBadge, Tabs } from '@/components/ui';
@@ -95,6 +96,7 @@ function DeleteModal({ enq, onClose, onDone }: { enq: Enquiry; onClose: () => vo
   const go = async () => {
     const why = reason === 'Other' ? other.trim() : reason;
     if (why.length < 2) return setErr(reason === 'Other' ? 'Write the reason' : 'Choose why it is deleted');
+    if (!(await askDelete({ what: 'Delete this enquiry?', name: `${enq.id} · ${enq.customerName}`, kept: true, onlyLast: true }))) return;
     setBusy(true); setErr('');
     try { await actions.deleteEnquiry(enq.id, why); onDone(); } catch (e) { setErr((e as Error).message); setBusy(false); }
   };

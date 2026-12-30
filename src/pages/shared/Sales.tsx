@@ -1,12 +1,14 @@
 /** Sales: everything sold, who bought it, what was received and what is still to be paid. The owner sees all, a manager the own team, an employee the own sales. */
 import { useMemo, useState } from 'react';
-import { Ban, Eye, IndianRupee, Pencil } from 'lucide-react';
+import { Ban, Eye, IndianRupee, Pencil, Trash2 } from 'lucide-react';
 import { useStore } from '@/store/AppStore';
 import { useScope } from '@/components/dashboard/useScope';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { FilterBar, TableWrap } from '@/components/dashboard/modules/common';
+import { DeletedButton } from '@/components/dashboard/modules/Deleted';
 import { ExcelButton } from '@/components/dashboard/modules/ExcelButton';
 import { CancelSaleModal, RecordSaleModal, SaleDetail } from '@/components/dashboard/modules/Sales';
+import { askDelete } from '@/components/ui/AskDelete';
 import { Badge, Button, EmptyState, SearchBox, Select, StatCard } from '@/components/ui';
 import { fullAddress } from '@/lib/customer';
 import { fmtDate, monthLabel } from '@/lib/date';
@@ -16,8 +18,14 @@ import { paymentLabel, saleKindLabel, SOLD_VIA, soldViaLabel, type Sale } from '
 const SUB = { owner: 'Everything sold, who bought it and what is still to be paid', manager: 'What your team sold, who bought it and what is still to be paid', employee: 'What you sold, who bought it and what is still to be paid' };
 
 export default function Sales() {
-  const { state } = useStore();
+  const { state, actions, toast } = useStore();
   const { role } = useScope();
+  const remove = async (s: Sale) => {
+    const sold = !s.cancelled && state.vehicles.find((v) => v.id === s.vehicleId)?.status === 'sold';
+    const yes = await askDelete({ what: 'Delete this sale?', name: `${s.ref} · ${s.title} · ${inr(s.price)}`, text: s.inTotals && !s.cancelled ? 'It goes out of the list and out of the monthly figures. The customer stays.' : 'It goes out of the list. The customer stays.', kept: true,
+      option: sold ? { label: 'Offer the vehicle again', hint: 'It is shown on the website as available.' } : undefined });
+    if (yes) try { await actions.deleteItem('sale', s.id, yes.option); } catch (e) { toast((e as Error).message, 'error'); }
+  };
   const [month, setMonth] = useState('');
   const [show, setShow] = useState<'' | 'due' | 'cancelled'>('');
   const [via, setVia] = useState('');
@@ -47,6 +55,7 @@ export default function Sales() {
   return (
     <>
       <PageHeader title="Sales" sub={SUB[role as 'owner'] ?? SUB.employee} actions={<>
+        {(role === 'owner' || role === 'manager') && <DeletedButton kind="sale" />}
         <ExcelButton list="sales" ids={list.map((s) => s.id)} />
         <Button variant="gold" icon={<IndianRupee size={15} />} onClick={() => setForm('new')}>Record a sale</Button>
       </>} />
@@ -86,6 +95,7 @@ export default function Sales() {
                       <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-faint hover:bg-brand-cream/70 hover:text-ink" aria-label={`Open ${s.ref}`} title="All details" onClick={() => setOpen(s.id)}><Eye size={15} /></button>
                       {canEdit && !s.cancelled && <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-faint hover:bg-brand-cream/70 hover:text-ink" aria-label={`Edit ${s.ref}`} title="Edit or add a payment" onClick={() => setForm(s)}><Pencil size={15} /></button>}
                       {role === 'owner' && !s.cancelled && <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-faint hover:bg-red-50 hover:text-red-600" aria-label={`Cancel ${s.ref}`} title="Cancel sale" onClick={() => setCancel(s)}><Ban size={15} /></button>}
+                      {canEdit && <button type="button" className="flex h-11 w-11 items-center justify-center rounded-lg text-red-600 hover:bg-red-50" aria-label={`Delete ${s.ref}`} title="Delete" onClick={() => void remove(s)}><Trash2 size={15} /></button>}
                     </div></td>
                   </tr>
                 );

@@ -85,7 +85,7 @@ try {
   let loads = 0; page.on('load', () => { loads++; });
   await page.locator('header a[href="/contact"]').first().click();
   await page.getByText('This page did not load').waitFor({ timeout: 15000 }).catch(() => undefined);
-  check(/This page did not load/.test(await page.innerText('body')) && loads <= 2, `a missing page file shows a message (${loads} automatic reload)`);
+  check(/This page did not load/i.test(await page.innerText('body')) && loads <= 2, `a missing page file shows a message (${loads} automatic reload)`);
   await page.locator('header a[href="/inventory"]').first().click();
   await page.waitForTimeout(1500);
   check(!/This page did not load/.test(await page.innerText('body')), 'the next page opens normally after that');

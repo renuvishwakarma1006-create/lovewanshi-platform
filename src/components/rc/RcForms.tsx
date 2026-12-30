@@ -5,6 +5,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ChevronDown, IndianRupee, Loader2, Plus, ShieldCheck } from 'lucide-react';
 import { Button, Field, FileInput, InfoNote, Input, Modal, Select, Textarea } from '@/components/ui';
+import { askDelete } from '@/components/ui/AskDelete';
 import { useStore } from '@/store/AppStore';
 import { fmtDate, yearProblem } from '@/lib/date';
 import { cn } from '@/lib/format';
@@ -12,7 +13,7 @@ import {
   fromPaise, parseAmount, rcAddDocument, rcAddPartner, rcCreateAccount, rcDeleteAccount, rcError, rcRecord, rcSaveCategory, rcSaveDetails, rupee, toPaise, uploadRcDocument,
   type RcAccount, type RcCategory, type RcPartnerAccess, type RcProduct,
 } from '@/services/rc';
-import { blocked, coveredBy, Effect, FILES, monthText, partnersOf, Row, thisMonth, today, usable } from './rcKit';
+import { blocked, coveredBy, Effect, FILES, partnersOf, Row, today, usable } from './rcKit';
 
 const spin = <Loader2 size={15} className="animate-spin" />;
 const Err = ({ text }: { text: string }) => (text ? <p role="alert" className="text-sm text-red-600">{text}</p> : null);
@@ -46,8 +47,7 @@ export function UseModal({ accounts, categories, products, preset, isOwner, onCl
   const amount = parseAmount(f.amount);
   const stop = account ? blocked(account, f.date || today()) : '';
   const after = account && amount !== null ? fromPaise(toPaise(account.available) - toPaise(amount)) : null;
-  const past = !!f.date && f.date.slice(0, 7) < thisMonth(); // it counts in that month; the limit of this month stays as it is
-  const over = account && !past && amount !== null && toPaise(amount) > toPaise(usable(account));
+  const over = account && amount !== null && toPaise(amount) > toPaise(usable(account));
 
   const review = () => {
     setErr('');
@@ -71,7 +71,7 @@ export function UseModal({ accounts, categories, products, preset, isOwner, onCl
       const document = file ? await uploadRcDocument(account!.partner_id, account!.account_id, file) : null;
       await rcRecord({ account: account!.account_id, kind: 'utilization', amount, date: f.date, reference: f.invoiceNo.trim(), customer: f.customer, vehicle: f.vehicle, remarks: f.remarks, document, exceptionReason: stop ? f.exception : null, clientKey,
         category, product: listed?.id ?? null, productName: f.product.trim(), invoiceNo: f.invoiceNo.trim(), invoiceDate: f.invoiceDate, employee: f.employee || null });
-      toast(past ? 'Saved' : `${rupee(amount)} recorded · ${rupee(after)} still available`); onDone();
+      toast(`${rupee(amount)} recorded · ${rupee(after)} still available`); onDone();
     } catch (x) { setErr(rcError(x)); setStep('edit'); } finally { setBusy(false); }
   };
   const employees = state.employees.filter((e) => e.status !== 'inactive');
@@ -109,8 +109,7 @@ export function UseModal({ accounts, categories, products, preset, isOwner, onCl
             {f.employee && <Row k="Responsible company employee" v={employees.find((e) => e.id === f.employee)?.name} />}{file && <Row k="Document" v={file.name} />}{f.remarks && <Row k="Remarks" v={f.remarks} />}
           </dl>
         </>}
-        {past && <InfoNote>{`This entry counts in ${monthText(f.date)}. The limit of this month does not change.`}</InfoNote>}
-        {account && !past && amount !== null && amount > 0 && (
+        {account && amount !== null && amount > 0 && (
           <div className="grid gap-3 sm:grid-cols-3" aria-live="polite">
             <div className="rounded-xl border border-line p-3"><p className="text-xs text-ink-faint">Sanctioned limit</p><p className="text-sm tabular-nums"><b>{rupee(account.sanctioned)}</b></p></div>
             <Effect label="Utilized" before={account.outstanding} after={fromPaise(toPaise(account.outstanding) + toPaise(amount))} />
@@ -198,7 +197,7 @@ export function AccountModal({ account, access, categories, products, isOwner, o
   const shared = cats.length > 1;
 
   return (
-    <Modal open onClose={onClose} size="lg" title={a ? 'Edit RC' : 'Add new RC'} subtitle={a ? `${a.partner_name} · the sanctioned limit changes only with “Enhance”, “Reduce” or “Renew”` : 'The limit that a bank or finance company has given. It is full again on the 1st of every month.'}
+    <Modal open onClose={onClose} size="lg" title={a ? 'Edit RC' : 'Add new RC'} subtitle={a ? `${a.partner_name} · the sanctioned limit changes only with “Enhance”, “Reduce” or “Renew”` : 'The limit that a bank or finance company has given'}
       footer={a ? <><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="gold" disabled={busy} icon={busy ? spin : undefined} onClick={() => void save()}>Save changes</Button></>
         : steps(step, busy, { close: onClose, review, back: () => setStep('edit'), save: () => void save() })}>
       {step === 'review' ? (
@@ -261,6 +260,7 @@ export function DeleteRcModal({ account, onClose, onDone }: { account: RcAccount
   const go = async () => {
     const why = reason === 'Other' ? other.trim() : reason;
     if (why.length < 2) return setErr(reason === 'Other' ? 'Write the reason' : 'Choose why it is deleted');
+    if (!(await askDelete({ what: 'Delete this RC?', name: account.account_name, kept: true, onlyLast: true }))) return;
     setBusy(true); setErr('');
     try { await rcDeleteAccount(account.account_id, why); toast('RC deleted'); onDone(); } catch (x) { setErr(rcError(x)); setBusy(false); }
   };
@@ -269,7 +269,7 @@ export function DeleteRcModal({ account, onClose, onDone }: { account: RcAccount
       footer={<><Button variant="outline" onClick={onClose}>Keep it</Button><Button variant="danger" disabled={busy} onClick={() => void go()}>Delete</Button></>}>
       <div className="space-y-4">
         <p className="text-sm text-ink-soft">It goes out of every list and total. Its entries and documents are kept, and it can be brought back.</p>
-        {account.outstanding > 0 && <InfoNote>{`${rupee(account.outstanding)} of this limit is in use this month.`}</InfoNote>}
+        {account.outstanding > 0 && <InfoNote>{`${rupee(account.outstanding)} of this limit is in use.`}</InfoNote>}
         <Field label="Why?" required error={reason === 'Other' ? undefined : err}><Select value={reason} onChange={(e) => { setReason(e.target.value); setErr(''); }}><option value="">Choose…</option>{REASONS.map((r) => <option key={r} value={r}>{r}</option>)}</Select></Field>
         {reason === 'Other' && <Field label="Reason" required error={err}><Input value={other} maxLength={300} onChange={(e) => { setOther(e.target.value); setErr(''); }} autoFocus /></Field>}
       </div>

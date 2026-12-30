@@ -5,7 +5,7 @@
  * sanctioned / utilized / recovered / pending / available amounts for the accounts
  * the signed-in person may see (row-level security decides), and rc_ledger holds the
  * append-only transaction history. All writes go through rc_* database functions that
- * re-check permissions and limits. Every limit is full again on the 1st of the month: an entry counts only in its own month. A settlement (rc_settlements) changes the figures only through the ledger. Client-side sums (statements, trends) use integer
+ * re-check permissions and limits. A settlement (rc_settlements) changes the figures only through the ledger. Client-side sums (statements, trends) use integer
  * paise so there is no floating-point drift.
  */
 import { supabase } from '@/lib/supabase';
@@ -37,10 +37,8 @@ export const SETTLEMENT_LABEL: Record<RcSettlementStatus, string> = {
 };
 export const settlementOpen = (s: RcSettlement) => !['draft', 'rejected', 'restored'].includes(s.status);
 export type RcKind = 'initial_limit' | 'limit_enhancement' | 'limit_reduction' | 'limit_renewal' | 'utilization' | 'pending_recovery' | 'confirmed_recovery' | 'reversal';
-/** monthly_renewal is not stored: the screens show it on the 1st of every month, when the full limit is available again. */
-export type RcLineKind = RcKind | 'monthly_renewal';
 export interface RcEntry {
-  id: string; seq: number; txn_no: string; account_id: string; partner_id: string; kind: RcLineKind; amount: number; txn_date: string;
+  id: string; seq: number; txn_no: string; account_id: string; partner_id: string; kind: RcKind; amount: number; txn_date: string;
   reference: string | null; customer_ref: string | null; vehicle_ref: string | null; remarks: string | null; document_path: string | null;
   parent_id: string | null; limit_before: number | null; limit_after: number | null; valid_to_after: string | null; exception_reason: string | null;
   created_by_name: string; verified_by_name: string | null; verified_at: string | null; created_at: string;
@@ -51,9 +49,9 @@ export interface RcAccessRow { id: string; partner_id: string; manager_id: strin
 
 export interface RcDeleted { account_id: string; partner_name: string; account_name: string; sanctioned: number; reason: string; deleted_by_name: string; deleted_at: string }
 
-export const KIND_LABEL: Record<RcLineKind, string> = {
+export const KIND_LABEL: Record<RcKind, string> = {
   initial_limit: 'Initial sanctioned limit', limit_enhancement: 'Limit enhancement', limit_reduction: 'Limit reduction', limit_renewal: 'Limit renewal',
-  utilization: 'Limit used', pending_recovery: 'Utilization of limit, submitted', confirmed_recovery: 'Limit available again', reversal: 'Correction / reversal', monthly_renewal: 'Monthly renewal',
+  utilization: 'Limit used', pending_recovery: 'Utilization of limit, submitted', confirmed_recovery: 'Limit available again', reversal: 'Correction / reversal',
 };
 
 // ---------------------------------------------------------------- money (integer paise)
@@ -142,13 +140,7 @@ export function entryState(e: RcEntry, all: RcEntry[]): { reversedBy?: RcEntry; 
   return { label: 'Recorded', tone: 'navy' };
 }
 
-/** The month an entry counts in: a repayment in the month of the entry it pays back, a correction in the month of what it corrects. */
-export const monthOf = (d: string) => d.slice(0, 7);
-export function countsIn(e: RcEntry, byId: Map<string, RcEntry>): string {
-  const p = e.parent_id && (e.kind === 'confirmed_recovery' || e.kind === 'reversal') ? byId.get(e.parent_id) : undefined;
-  return p ? countsIn(p, byId) : monthOf(e.txn_date);
-}
-/** Effect of one entry on the used amount of its month and on the sanctioned limit (paise). Reversals undo their parent. */
+/** Effect of one entry on the outstanding amount and the sanctioned limit (paise). Reversals undo their parent. */
 function effect(e: RcEntry, byId: Map<string, RcEntry>): { out: number; sanc: number | null } {
   const a = toPaise(e.amount);
   switch (e.kind) {
@@ -167,44 +159,28 @@ function effect(e: RcEntry, byId: Map<string, RcEntry>): { out: number; sanc: nu
   }
 }
 
-/** The 1st of every month after `first`, up to `to`. */
-function monthStarts(first: string, to: string): string[] {
-  const l: string[] = []; let [y, m] = first.split('-').map(Number);
-  for (;;) { m++; if (m > 12) { m = 1; y++; } const d = `${y}-${String(m).padStart(2, '0')}-01`; if (d > to) return l; l.push(d); }
-}
-export interface StatementLine { entry: RcEntry; change: number; outstanding: number; sanctioned: number; available: number }
-export interface Statement { from: string; to: string; opening: { outstanding: number; sanctioned: number }; lines: StatementLine[]; closing: { outstanding: number; sanctioned: number; available: number }; totals: { utilized: number; recovered: number; pendingRecorded: number; renewed: number } }
-/** Statement for one account between two dates (inclusive), with running balances (rupees). On the 1st of a month the used amount starts again at zero. */
+export interface StatementLine { entry: RcEntry; change: number; utilized: number; recovered: number; pending: number; outstanding: number; sanctioned: number; available: number }
+export interface Statement { from: string; to: string; opening: { outstanding: number; sanctioned: number }; lines: StatementLine[]; closing: { outstanding: number; sanctioned: number; available: number }; totals: { utilized: number; recovered: number; pendingRecorded: number } }
+/** Statement for one account between two dates (inclusive), with running balances (rupees). */
 export function buildStatement(entries: RcEntry[], from: string, to: string): Statement {
-  const byId = new Map(entries.map((e) => [e.id, e]));
-  const first = entries.reduce((d, e) => (e.txn_date < d ? e.txn_date : d), to);
-  const renewals = entries.length ? monthStarts(first, to).map((d) => ({ id: `renewal-${d}`, seq: 0, txn_no: '', account_id: entries[0].account_id, partner_id: entries[0].partner_id, kind: 'monthly_renewal', amount: 0, txn_date: d,
-    reference: null, customer_ref: null, vehicle_ref: null, remarks: null, document_path: null, parent_id: null, limit_before: null, limit_after: null, valid_to_after: null, exception_reason: null,
-    created_by_name: 'System', verified_by_name: null, verified_at: null, created_at: `${d}T00:00:00+05:30`, category_id: null, product_name: null, invoice_no: null, invoice_date: null, employee_name: null } as RcEntry)) : [];
-  let out = 0; let sanc = 0; let limitSeq = -1;
-  const apply = (e: RcEntry) => {
-    if (e.kind === 'monthly_renewal') { const was = out; out = 0; return -was; }
-    const f = effect(e, byId);
-    if (f.sanc !== null && e.seq > limitSeq) { sanc = f.sanc; limitSeq = e.seq; }
-    if (countsIn(e, byId) !== monthOf(e.txn_date)) return 0; // it belongs to an earlier month, which is closed
-    out += f.out; return f.out;
-  };
-  const all = [...entries, ...renewals].filter((e) => e.txn_date <= to).sort((a, b) => (a.txn_date === b.txn_date ? a.seq - b.seq : a.txn_date < b.txn_date ? -1 : 1));
-  for (const e of all) if (e.txn_date < from) apply(e);
+  const asc = [...entries].sort((a, b) => a.seq - b.seq);
+  const byId = new Map(asc.map((e) => [e.id, e]));
+  let out = 0; let sanc = 0;
+  for (const e of asc) if (e.txn_date < from) { const f = effect(e, byId); out += f.out; if (f.sanc !== null) sanc = f.sanc; }
   const opening = { outstanding: fromPaise(out), sanctioned: fromPaise(sanc) };
-  const lines: StatementLine[] = []; let tu = 0; let tr = 0; let tp = 0; let tn = 0;
-  for (const e of all) if (e.txn_date >= from) {
-    const change = apply(e);
-    if (e.kind === 'utilization') tu += change;
-    if (e.kind === 'confirmed_recovery') tr += toPaise(e.amount);
-    if (e.kind === 'pending_recovery') tp += toPaise(e.amount);
-    if (e.kind === 'monthly_renewal') tn -= change;
-    lines.push({ entry: e.kind === 'monthly_renewal' ? { ...e, amount: fromPaise(-change) } : e, change: fromPaise(change), outstanding: fromPaise(out), sanctioned: fromPaise(sanc), available: fromPaise(sanc - out) });
+  const lines: StatementLine[] = []; let tu = 0; let tr = 0; let tp = 0;
+  for (const e of asc.filter((x) => x.txn_date >= from && x.txn_date <= to).sort((a, b) => (a.txn_date === b.txn_date ? a.seq - b.seq : a.txn_date < b.txn_date ? -1 : 1))) {
+    const f = effect(e, byId); out += f.out; if (f.sanc !== null) sanc = f.sanc;
+    const u = e.kind === 'utilization' ? f.out : 0;
+    const r = e.kind === 'confirmed_recovery' ? toPaise(e.amount) : 0;
+    const p = e.kind === 'pending_recovery' ? toPaise(e.amount) : 0;
+    tu += u; tr += r; tp += p;
+    lines.push({ entry: e, change: fromPaise(f.out), utilized: fromPaise(u), recovered: fromPaise(r), pending: fromPaise(p), outstanding: fromPaise(out), sanctioned: fromPaise(sanc), available: fromPaise(sanc - out) });
   }
-  return { from, to, opening, lines, closing: { outstanding: fromPaise(out), sanctioned: fromPaise(sanc), available: fromPaise(sanc - out) }, totals: { utilized: fromPaise(tu), recovered: fromPaise(tr), pendingRecorded: fromPaise(tp), renewed: fromPaise(tn) } };
+  return { from, to, opening, lines, closing: { outstanding: fromPaise(out), sanctioned: fromPaise(sanc), available: fromPaise(sanc - out) }, totals: { utilized: fromPaise(tu), recovered: fromPaise(tr), pendingRecorded: fromPaise(tp) } };
 }
 
-/** Used and available-again amounts per month (rupees), net of corrections, for the last `months` months. */
+/** Utilization and confirmed recoveries per month (rupees), net of reversals, for the last `months` months. */
 export function monthlyTrend(entries: RcEntry[], months = 6) {
   const byId = new Map(entries.map((e) => [e.id, e]));
   const keys: string[] = [];
@@ -212,7 +188,7 @@ export function monthlyTrend(entries: RcEntry[], months = 6) {
   for (let i = months - 1; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); keys.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`); }
   const util = new Map(keys.map((k) => [k, 0])); const rec = new Map(keys.map((k) => [k, 0]));
   for (const e of entries) {
-    const k = countsIn(e, byId);
+    const k = e.txn_date.slice(0, 7);
     const add = (m: Map<string, number>, p: number) => { if (m.has(k)) m.set(k, m.get(k)! + p); };
     if (e.kind === 'utilization') add(util, toPaise(e.amount));
     if (e.kind === 'confirmed_recovery') add(rec, toPaise(e.amount));

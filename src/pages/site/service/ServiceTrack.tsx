@@ -30,7 +30,7 @@ export default function ServiceTrack() {
     <section className="bg-surface-muted pb-20">
       <div className="container-x max-w-4xl pt-10">
         <p className="text-sm font-medium text-gold-700">Service tracking</p>
-        <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">Track your <span>service</span></h1>
+        <h1 className="mt-2 text-[2.1rem] leading-tight sm:text-[2.8rem]">Track your <span>service</span></h1>
         <p className="mt-2 text-ink-soft">Enter your booking ID and the mobile number used for the booking.</p>
 
         {!data && (

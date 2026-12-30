@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
+  safelist: ['btn-danger', 'btn-ghost', 'btn-ghost-dark', 'btn-outline-dark'], // built from the variant name in <Button>, so the scan does not see them
   theme: {
     // Shared type scale: nothing on screen is smaller than 13px (see docs/DESIGN_SYSTEM.md)
     fontSize: {
@@ -32,10 +33,10 @@ export default {
         ink: { DEFAULT: '#1C2320', soft: '#434b46', faint: '#5A635E' },
       },
       fontFamily: {
-        // Hanken Grotesk for reading text, forms and amounts; Gloock for headings (see index.css).
-        sans: ['"Hanken Grotesk"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
-        display: ['"Hanken Grotesk"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
-        serif: ['"Gloock"', '"Noto Serif Devanagari"', 'Georgia', 'serif'],
+        // Albert Sans for reading text, forms and amounts; Marcellus for headings (see index.css).
+        sans: ['"Albert Sans"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        display: ['"Albert Sans"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+        serif: ['"Marcellus"', '"Noto Serif Devanagari"', 'Georgia', 'serif'],
       },
       boxShadow: {
         card: 'none',

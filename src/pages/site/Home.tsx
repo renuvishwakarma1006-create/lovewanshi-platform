@@ -115,7 +115,7 @@ function Hero() {
           <span className="spot-light" aria-hidden />
           <div className="m-seq relative flex h-full flex-col justify-center px-4 pb-8 pt-7 sm:px-6 lg:pb-24 lg:pl-[max(2.5rem,calc((100vw-1480px)/2+2.5rem))] lg:pr-6 lg:pt-12">
             <div>
-              <h1 className="min-h-[2.2em] text-4xl sm:text-5xl hd:text-6xl" aria-live="polite">
+              <h1 className="min-h-[2.2em] text-[2.1rem] leading-[1.14] sm:text-[2.8rem] hd:text-[3.5rem]" aria-live="polite">
                 <span key={slide} className="block"><Words>{t(SLIDES[slide].key)}</Words></span>
                 <span className="block" data-no-translate>{lang === 'hi' ? 'लववंशी के साथ' : 'With Lovewanshi'}</span>
               </h1>

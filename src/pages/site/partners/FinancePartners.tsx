@@ -101,7 +101,7 @@ export default function FinancePartnersDirectory() {
           <div className="m-seq">
             <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-sm text-ink-faint"><Link to="/finance" className="hover:text-ink">Finance</Link><ChevronRight size={13} /><span className="text-ink">Finance partners</span></nav>
             <p className="text-sm font-medium text-gold-700">Banks & finance companies</p>
-            <h1 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Banks & finance companies <span>for vehicle loans</span></h1>
+            <h1 className="mt-3 max-w-2xl text-[2.1rem] leading-[1.14] sm:text-[2.8rem]">Banks & finance companies <span>for vehicle loans</span></h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-soft">Compare banks and finance companies that offer tractor, car, loading vehicle, JCB, harvester and commercial vehicle loans. LOVEWANSHI ENTERPRISES AND AUTO DEALER helps you send the enquiry and prepare documents; each lender decides eligibility, rates and approval.</p>
             {/* transparency: a lender listed here is not a confirmed LOVEWANSHI partner unless it carries the "Official partner" badge */}
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-faint">Only lenders marked <b className="font-semibold text-ink-soft">“Official partner”</b> have a confirmed arrangement with LOVEWANSHI. Others are listed for information.</p>
@@ -248,7 +248,7 @@ export function FinancePartnerProfile() {
           <div className="mt-6 flex flex-wrap items-start gap-5">
             <PartnerLogo p={p} size={84} />
             <div className="min-w-0 flex-1">
-              <h1 className="text-4xl leading-tight sm:text-5xl">{p.display_name}</h1>
+              <h1 className="text-[2.1rem] leading-tight sm:text-[2.8rem]">{p.display_name}</h1>
               {p.legal_name && p.legal_name !== p.display_name && <p className="text-sm text-ink-soft">{p.legal_name}</p>}
               <div className="mt-2 flex flex-wrap gap-1.5"><TypeBadge type={p.company_type} />{p.official_partner && <Badge tone="green"><BadgeCheck size={12} />Official LOVEWANSHI partner</Badge>}</div>
               {!p.official_partner && <p className="mt-3 max-w-2xl rounded-xl bg-white/70 px-3 py-2 text-sm leading-relaxed text-ink-soft">A partnership between LOVEWANSHI and {p.display_name} is not confirmed yet. This page is for information; {p.display_name} alone decides eligibility, interest rates, terms and approval.</p>}

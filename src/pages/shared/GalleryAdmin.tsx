@@ -4,17 +4,15 @@ import { Link } from 'react-router-dom';
 import { ArrowUpToLine, Eye, EyeOff, ExternalLink, ImagePlus, Loader2, Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { Badge, Button, Card, EmptyState, Field, FileInput, InfoNote, Input, Modal, Select, Textarea, Toggle } from '@/components/ui';
+import { askDelete } from '@/components/ui/AskDelete';
 import { useStore } from '@/store/AppStore';
 import { api } from '@/services/live';
 import { useAsync } from '@/services/serviceCentre';
 import { fmtDate, now, toInputDate, yearProblem } from '@/lib/date';
 import { publicError } from '@/lib/errors';
-import { translatePhrase } from '@/i18n/domTranslate';
 import { cn } from '@/lib/format';
 import { GALLERY_KINDS, deletePhoto, kindLabel, loadAllPhotos, savePhoto, uploadPhoto, type GalleryKind, type GalleryPhoto } from '@/services/gallery';
 
-/** The browser's own question box is outside the page, so it is translated here. */
-const ask = (text: string) => window.confirm((document.documentElement.lang.startsWith('hi') && translatePhrase(text)) || text);
 
 export default function GalleryAdmin() {
   const { state, toast } = useStore();
@@ -42,7 +40,7 @@ export default function GalleryAdmin() {
                 <button type="button" className={icon} disabled={busy === p.id} aria-label={`Edit ${p.title}`} title="Edit" onClick={() => setForm(p)}><Pencil size={15} /></button>
                 <button type="button" className={icon} disabled={busy === p.id} aria-label={`${p.published ? 'Hide' : 'Show'} ${p.title}`} title={p.published ? 'Hide' : 'Show'} onClick={() => void run(p, () => savePhoto(p.id, { published: !p.published }), p.published ? 'Hidden from the website' : 'Shown on the website', p.published ? 'hid the gallery photo' : 'showed the gallery photo')}>{p.published ? <EyeOff size={15} /> : <Eye size={15} />}</button>
                 {i > 0 && <button type="button" className={icon} disabled={busy === p.id} aria-label={`Move ${p.title} to the front`} title="Move to the front" onClick={() => void run(p, () => savePhoto(p.id, { sort: Math.max(...list.map((x) => x.sort)) + 1 }), 'Moved to the front', 'moved to the front the gallery photo')}><ArrowUpToLine size={15} /></button>}
-                <button type="button" className={cn(icon, 'ml-auto hover:text-red-600')} disabled={busy === p.id} aria-label={`Delete ${p.title}`} title="Delete" onClick={() => ask(`Delete the photo “${p.title}”? This cannot be undone.`) && void run(p, () => deletePhoto(p), 'Photo deleted', 'deleted the gallery photo')}><Trash2 size={15} /></button>
+                <Button size="sm" variant="outline" className="ml-auto text-red-600" disabled={busy === p.id} aria-label={`Delete ${p.title}`} icon={<Trash2 size={13} />} onClick={() => void askDelete({ what: 'Delete this photo?', name: p.title }).then((y) => y && run(p, () => deletePhoto(p), 'Photo deleted', 'deleted the gallery photo'))}>Delete</Button>
               </div>
             </div>
           </li>

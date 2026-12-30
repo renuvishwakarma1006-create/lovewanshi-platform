@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlarmClock, CalendarClock, CalendarPlus, Check, CheckCircle2, Clock, IndianRupee, MessageSquarePlus, Phone, PhoneCall, RefreshCw, UserCheck } from 'lucide-react';
+import { AlarmClock, CalendarClock, CalendarPlus, Check, CheckCircle2, Clock, IndianRupee, MessageSquarePlus, Phone, PhoneCall, RefreshCw, Trash2, UserCheck } from 'lucide-react';
 import type { Customer, FollowUp } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { useScope } from '../useScope';
@@ -11,6 +11,8 @@ import { rowId } from '@/services/live';
 import { LogCallButton } from './LogCall';
 import { CustomerDetails } from './CustomerDetails';
 import { ExcelButton } from './ExcelButton';
+import { DeletedButton } from './Deleted';
+import { askDelete } from '@/components/ui/AskDelete';
 
 export const isOverdue = (f: FollowUp) => f.status !== 'completed' && new Date(f.dueAt) < now();
 export const fuState = (f: FollowUp) => (f.status === 'completed' ? 'completed' : isOverdue(f) ? 'overdue' : f.status);
@@ -131,7 +133,11 @@ function NoteModal({ f, onClose }: { f: FollowUp; onClose: () => void }) {
 }
 
 function FollowUpDetail({ f, showEmployee }: { f: FollowUp; showEmployee: boolean }) {
-  const { state, actions } = useStore();
+  const { state, actions, toast } = useStore();
+  const remove = async () => {
+    if (!(await askDelete({ what: 'Delete this reminder?', name: `${f.customerName} · ${fmtDate(f.dueAt)}`, text: 'It goes out of the list together with its notes. The customer and the enquiry stay.', kept: true }))) return;
+    try { await actions.deleteItem('follow_up', f.id); } catch (e) { toast((e as Error).message, 'error'); }
+  };
   const [modal, setModal] = useState<'reschedule' | 'note' | 'next' | null>(null);
   const cust = state.customers.find((c) => c.id === f.customerId);
   const emp = state.employees.find((e) => e.id === f.employeeId);
@@ -170,6 +176,7 @@ function FollowUpDetail({ f, showEmployee }: { f: FollowUp; showEmployee: boolea
           <Button variant="outline" size="sm" icon={<RefreshCw size={14} />} onClick={() => setModal('reschedule')}>Reschedule</Button>
           <Button variant="outline" size="sm" icon={<MessageSquarePlus size={14} />} onClick={() => setModal('note')}>Add negotiation note</Button>
           <Button variant="outline" size="sm" icon={<CalendarPlus size={14} />} onClick={() => setModal('next')}>Create next reminder</Button>
+          <Button variant="outline" size="sm" className="text-red-600" icon={<Trash2 size={14} />} onClick={() => void remove()}>Delete</Button>
           {cust && (
             <label className="flex items-center gap-2 text-xs text-ink-soft"><UserCheck size={14} />
               <select value={cust.status} onChange={(e) => actions.updateCustomerStatus(cust.id, e.target.value as Customer['status'])} className="h-8 rounded-md border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-900" aria-label="Update customer status">
@@ -233,6 +240,7 @@ export function FollowUpWorkspace() {
         ]} />
         <div className="flex flex-wrap gap-2">
           {showEmployee && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-48" aria-label="Employee"><option value="">All employees</option>{state.employees.filter((e) => scope.role === 'owner' || scope.teamIds.includes(e.id)).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>}
+          <DeletedButton kind="follow_up" />
           <ExcelButton list="reminders" ids={list.map((f) => f.id)} />
           <Button variant="gold" icon={<CalendarPlus size={15} />} onClick={() => setCreating(true)}>New reminder</Button>
         </div>

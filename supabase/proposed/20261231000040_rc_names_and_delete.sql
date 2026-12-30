@@ -1,20 +1,15 @@
 -- =====================================================================
 -- NOT APPLIED YET. Apply after 20261230000039_one_request.sql.
 --
--- RC limits: the names the business uses, a fresh limit every month, and deleting an RC.
+-- RC limits: the names the business uses, and deleting an RC.
 --
---   * Every RC limit renews by itself on the 1st of every month (India time): used starts again at zero and the full limit is
---     available. Nothing has to run for that: the figures of a month hold only the entries that belong to that month. A
---     repayment belongs to the month of the entry it pays back, so confirming one late never adds limit to the next month.
---     The expiry date, a suspension and an amount held back keep working as before. No entry is changed or removed.
---   * On the 1st the owner and the managers get a notice (rc_month_notice).
 --   * The owner, and a manager who may change limits, can delete an RC with a reason. It leaves every list and total and nothing
 --     can be recorded in it; its entries are kept, and it can be brought back exactly as it was.
 --   * The same agreement number may come again on another day or with another amount; the same entry twice is still refused.
 --     One DSA code may stand on several RCs of a finance partner.
 --   * No existing row is changed by this file.
 --
--- Rollback: supabase/proposed/rollback/20261231000040_rc_monthly_and_delete.sql
+-- Rollback: supabase/proposed/rollback/20261231000040_rc_names_and_delete.sql
 -- =====================================================================
 begin;
 set local lock_timeout = '5s';
@@ -89,60 +84,6 @@ language sql stable security definer set search_path = '' as $$
   where private.rc_can_manage_limits(a.partner_id) order by d.deleted_at desc
 $$;
 
--- ---------------------------------------------------------------- figures of one month
-/** The day an entry counts on: a repayment counts in the month of the entry it pays back, everything else on its own date. */
-create function private.rc_counts_on(p_kind text, p_date date, p_parent uuid) returns date
-language sql stable security definer set search_path = '' as $$
-  select case when p_kind = 'confirmed_recovery' then coalesce((select p.txn_date from public.rc_ledger p where p.id = p_parent), p_date) else p_date end
-$$;
-/**
- * Figures for one account in the month of p_day. The limit is full again on the 1st, so used, waiting and available hold only the
- * entries of that month; utilized_total and recovered are the sums since the start.
- */
-create function private.rc_figures(p_account uuid, p_day date,
-  out sanctioned numeric, out utilized_total numeric, out recovered numeric, out pending_recovery numeric,
-  out outstanding numeric, out available numeric, out utilization_pct numeric)
-language sql stable security definer set search_path = '' as $$
-  with e as (
-    select l.id, l.kind, l.amount, l.parent_id, private.rc_is_reversed(l.id) as reversed,
-      date_trunc('month', private.rc_counts_on(l.kind, l.txn_date, l.parent_id)) = date_trunc('month', p_day) as this_month
-    from public.rc_ledger l where l.account_id = p_account and l.kind in ('utilization', 'confirmed_recovery', 'pending_recovery')
-  ), f as (
-    select a.sanctioned_limit as s, a.held_amount as h,
-      coalesce((select sum(amount) from e where kind = 'utilization' and not reversed), 0) as ut,
-      coalesce((select sum(amount) from e where kind = 'confirmed_recovery' and not reversed), 0) as rt,
-      coalesce((select sum(amount) from e where kind = 'utilization' and not reversed and this_month), 0)
-        - coalesce((select sum(amount) from e where kind = 'confirmed_recovery' and not reversed and this_month), 0) as o,
-      coalesce((select sum(greatest(p.amount - coalesce((select sum(c.amount) from e c where c.parent_id = p.id and c.kind = 'confirmed_recovery'), 0), 0))
-                from e p where p.kind = 'pending_recovery' and not p.reversed and p.this_month), 0) as pr
-    from public.rc_accounts a where a.id = p_account
-  )
-  select s, ut, rt, pr, o, s - o - h, case when s > 0 then round(o / s * 100, 2) end from f
-$$;
-revoke all on function private.rc_figures(uuid, date), private.rc_counts_on(text, date, uuid) from public, anon, authenticated;
-/** The figures of today. */
-create or replace function private.rc_figures(p_account uuid,
-  out sanctioned numeric, out utilized_total numeric, out recovered numeric, out pending_recovery numeric,
-  out outstanding numeric, out available numeric, out utilization_pct numeric)
-language sql stable security definer set search_path = '' as $$
-  select f.sanctioned, f.utilized_total, f.recovered, f.pending_recovery, f.outstanding, f.available, f.utilization_pct
-  from private.rc_figures(p_account, (now() at time zone 'Asia/Kolkata')::date) f
-$$;
-
-/** The notice on the 1st: which limits are full again. An RC that is suspended, expired or added today is left out. */
-create function private.rc_month_notice(p_day date) returns void
-language plpgsql security definer set search_path = '' as $$
-declare r record;
-begin
-  for r in select a.partner_id, p.display_name, string_agg(a.account_name || ' ' || private.rc_inr(f.available), ' · ' order by a.account_name) as list
-           from public.rc_accounts a join public.finance_partners p on p.id = a.partner_id cross join lateral private.rc_figures(a.id, p_day) f
-           where a.status = 'active' and not private.rc_is_deleted(a.id) and (a.valid_to is null or a.valid_to >= p_day) and (a.valid_from is null or a.valid_from <= p_day)
-             and (a.created_at at time zone 'Asia/Kolkata')::date < p_day
-           group by a.partner_id, p.display_name loop
-    perform private.rc_notify(r.partner_id, 'staff', 'RC limit renewed · ' || r.display_name, left('Available from ' || to_char(p_day, 'FMDD Mon YYYY') || ': ' || r.list, 500));
-  end loop;
-end $$;
-revoke all on function private.rc_month_notice(date) from public, anon, authenticated;
 
 create or replace function private.rc_daily_checks() returns void language plpgsql security definer set search_path = '' as $$
 declare a record; v_today date := (now() at time zone 'Asia/Kolkata')::date; v_stage text;
@@ -158,7 +99,6 @@ begin
         case v_stage when 'expired' then 'Expired on ' else 'Valid until ' end || to_char(a.valid_to, 'DD Mon YYYY') || ' — renew the limit to keep using it.', '/' || a.id);
     end if;
   end loop;
-  if extract(day from v_today) = 1 then perform private.rc_month_notice(v_today); end if;
 end $$;
 
 create or replace function public.automation_rc_alerts() returns jsonb
@@ -231,7 +171,6 @@ declare
   v_category uuid := p_category; v_product text := nullif(trim(coalesce(p_product_name, '')), ''); v_invoice text := nullif(trim(coalesce(p_invoice_no, '')), '');
   v_employee text; v_twin text;
   v_label text; v_aud text := 'all';
-  v_day date := v_today; v_now boolean; v_month text := '';      -- the month this entry counts in
 begin
   if p_client_key is not null then
     select id into v_existing from public.rc_ledger where client_key = p_client_key;
@@ -279,16 +218,7 @@ begin
   if acc.status = 'closed' then raise exception 'This RC account is closed'; end if;
   if acc.status = 'suspended' and p_kind = 'utilization' and v_reason is null then raise exception 'This RC account is suspended. New utilization needs an owner exception.'; end if;
 
-  -- the limit starts again on the 1st of every month: an entry counts in the month it belongs to, and is checked against that month
-  if p_kind in ('utilization', 'pending_recovery') then v_day := p_txn_date;
-  elsif p_parent is not null then
-    select * into par from public.rc_ledger where id = p_parent and account_id = p_account;
-    if p_txn_date < par.txn_date then raise exception 'The date cannot be before the entry itself (%)', to_char(par.txn_date, 'DD Mon YYYY'); end if;
-    if par.kind in ('utilization', 'pending_recovery', 'confirmed_recovery') then v_day := private.rc_counts_on(par.kind, par.txn_date, par.parent_id); end if;
-  elsif p_kind = 'confirmed_recovery' then v_day := p_txn_date; end if;
-  v_now := date_trunc('month', v_day) = date_trunc('month', v_today);
-  if not v_now then v_month := ' in ' || to_char(v_day, 'FMMonth YYYY'); end if;
-  select * into f from private.rc_figures(p_account, v_day);
+  select * into f from private.rc_figures(p_account);
   v_before := acc.sanctioned_limit;
   v_after := acc.sanctioned_limit;
   v_new_outstanding := f.outstanding;
@@ -327,7 +257,7 @@ begin
 
   elsif p_kind = 'pending_recovery' then
     if v_amount > f.outstanding - f.pending_recovery then
-      raise exception 'This is more than the amount that is used% (%)', v_month, private.rc_inr(greatest(f.outstanding - f.pending_recovery, 0));
+      raise exception 'This is more than the amount that is used (%)', private.rc_inr(greatest(f.outstanding - f.pending_recovery, 0));
     end if;
     v_label := 'Utilization of limit to confirm'; v_aud := 'verifiers';
 
@@ -348,7 +278,7 @@ begin
       if not private.is_owner() then raise exception 'Record a settlement first. Another authorised person then confirms it.' using errcode = '42501'; end if;
       if not private.rc_amount_ok(v_amount) or v_amount = 0 then raise exception 'Enter a valid amount (up to 2 decimals)'; end if;
       if v_amount > f.outstanding - f.pending_recovery then
-        raise exception 'This is more than the amount that is used% (%)', v_month, private.rc_inr(greatest(f.outstanding - f.pending_recovery, 0));
+        raise exception 'This is more than the amount that is used (%)', private.rc_inr(greatest(f.outstanding - f.pending_recovery, 0));
       end if;
     end if;
     v_new_outstanding := f.outstanding - v_amount;
@@ -399,7 +329,7 @@ begin
   -- never below zero, except for the overdraft the owner has allowed on this account; an entry that improves the balance is never stopped
   if v_new_available < -acc.overdraft_limit and v_new_available < f.available then
     if p_kind = 'utilization' then
-      raise exception 'Not enough RC limit%. Available: %. This entry: %. Short by %.', v_month, private.rc_inr(greatest(f.available, 0) + acc.overdraft_limit), private.rc_inr(v_amount), private.rc_inr(-acc.overdraft_limit - v_new_available);
+      raise exception 'Not enough RC limit. Available: %. This entry: %. Short by %.', private.rc_inr(greatest(f.available, 0) + acc.overdraft_limit), private.rc_inr(v_amount), private.rc_inr(-acc.overdraft_limit - v_new_available);
     end if;
     raise exception 'The available limit would fall to % below zero. Settle first, or the owner can allow an overdraft on this account.', private.rc_inr(-v_new_available);
   end if;
@@ -444,7 +374,7 @@ begin
     perform private.rc_notify(acc.partner_id, 'partner', v_label || ' · ' || acc.account_name, private.rc_inr(v_amount) || coalesce(' · ref ' || v_ref, ''), '/' || p_account);
   end if;
   -- low-limit warning when the available limit first drops below the account's threshold
-  if v_now and v_new_sanctioned > 0 and v_new_available < v_new_sanctioned * acc.low_limit_pct / 100
+  if v_new_sanctioned > 0 and v_new_available < v_new_sanctioned * acc.low_limit_pct / 100
      and not (f.sanctioned > 0 and f.available < f.sanctioned * acc.low_limit_pct / 100) then
     perform private.rc_notify(acc.partner_id, 'all', 'Low RC limit · ' || acc.account_name,
       'Only ' || private.rc_inr(v_new_available) || ' available of ' || private.rc_inr(v_new_sanctioned), '/' || p_account);

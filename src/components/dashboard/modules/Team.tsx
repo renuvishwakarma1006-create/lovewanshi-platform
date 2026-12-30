@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import type { Employee } from '@/types';
 import { useStore, type DataState } from '@/store/AppStore';
 import { Button, Field, InfoNote, Modal, Select } from '@/components/ui';
+import { askDelete } from '@/components/ui/AskDelete';
 
 export const clientsOf = (s: DataState, id: string) => s.customers.filter((c) => c.employeeId === id);
 export function openWorkOf(s: DataState, id: string) {
@@ -26,6 +27,7 @@ export function RemoveEmployeeModal({ e, onClose }: { e: Employee; onClose: () =
   const [busy, setBusy] = useState(false);
   const go = async () => {
     if (total > 0 && !to) return setErr('Choose who takes over the clients');
+    if (!(await askDelete({ what: '', name: `${e.name} · ${e.code}`, onlyLast: true, lastText: 'They are signed out at once. You can bring them back later.', yes: 'Yes, remove' }))) return;
     setBusy(true); setErr('');
     try { await actions.removeEmployee(e.id, to || undefined); onClose(); } catch (x) { setErr((x as Error).message); setBusy(false); }
   };

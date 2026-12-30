@@ -8,6 +8,7 @@ import { ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
 import { EnquiryBoard } from '@/components/finance/EnquiryAdmin';
 import { RcHome } from '@/components/rc/RcScreens';
 import { PartnerLogo } from '@/pages/site/partners/FinancePartners';
+import { askDelete } from '@/components/ui/AskDelete';
 import { useStore } from '@/store/AppStore';
 import { fmtDate, fmtDateTime } from '@/lib/date';
 import { cn } from '@/lib/format';
@@ -259,7 +260,7 @@ export function PartnerEditor() {
                       </span>
                       {p.source_note && <span className="block text-xs text-ink-faint">{p.source_note}</span>}
                     </span>
-                    <span className="flex gap-1"><button type="button" aria-label={`Edit ${p.product_name}`} className="p-1 text-ink-soft hover:text-navy-700" onClick={() => setProduct(p)}><Pencil size={15} /></button><button type="button" aria-label={`Delete ${p.product_name}`} className="p-1 text-ink-soft hover:text-red-600" onClick={() => { if (confirm(`Delete ${p.product_name}?`)) void run('dp', () => remove('finance_partner_products', p.id), 'Product deleted'); }}><Trash2 size={15} /></button></span>
+                    <span className="flex gap-1"><button type="button" aria-label={`Edit ${p.product_name}`} className="p-1 text-ink-soft hover:text-navy-700" onClick={() => setProduct(p)}><Pencil size={15} /></button><button type="button" aria-label={`Delete ${p.product_name}`} className="p-1 text-ink-soft hover:text-red-600" onClick={() => void askDelete({ what: 'Delete this product?', name: p.product_name }).then((y) => y && run('dp', () => remove('finance_partner_products', p.id), 'Product deleted'))}><Trash2 size={15} /></button></span>
                   </li>
                 ))}
               </ul>
@@ -289,7 +290,7 @@ export function PartnerEditor() {
           <Card title="Lender-specific documents" subtitle="Shown publicly only when marked verified; otherwise the general checklist is shown">
             <ul className="mb-3 divide-y divide-line/60 text-sm">{documents.map((x) => (
               <li key={x.id} className="flex items-center justify-between gap-2 py-2"><span>{x.document_name}{x.notes && <span className="text-ink-faint"> — {x.notes}</span>} {x.official_verified ? <Badge tone="green">Verified</Badge> : <Badge tone="gray">Not verified</Badge>}</span>
-                <span className="flex gap-1"><Button size="sm" variant="ghost" onClick={() => void run('dv' + x.id, () => save('finance_partner_documents', { id: x.id, official_verified: !x.official_verified }), 'Saved')}>{x.official_verified ? 'Unverify' : 'Mark verified'}</Button><button type="button" aria-label="Delete document" className="p-1 text-ink-soft hover:text-red-600" onClick={() => void run('dd' + x.id, () => remove('finance_partner_documents', x.id), 'Removed')}><Trash2 size={14} /></button></span></li>
+                <span className="flex gap-1"><Button size="sm" variant="ghost" onClick={() => void run('dv' + x.id, () => save('finance_partner_documents', { id: x.id, official_verified: !x.official_verified }), 'Saved')}>{x.official_verified ? 'Unverify' : 'Mark verified'}</Button><button type="button" aria-label="Delete document" className="p-1 text-ink-soft hover:text-red-600" onClick={() => void askDelete({ what: 'Delete this document?' }).then((y) => y && run('dd' + x.id, () => remove('finance_partner_documents', x.id), 'Removed'))}><Trash2 size={14} /></button></span></li>
             ))}</ul>
             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
               <Input aria-label="Document name" placeholder="Document name" value={doc.name} onChange={(e) => setDoc({ ...doc, name: e.target.value })} />
@@ -346,7 +347,7 @@ export function PartnerEditor() {
 
           <Card title="Contacts (private)" action={<Button size="sm" variant="outline" icon={<Plus size={13} />} onClick={() => setContact({ name: '', designation: '', branch: '', phone: '', email: '' })}>Add</Button>}>
             {contacts.length === 0 ? <p className="text-sm text-ink-faint">No contacts yet.</p> : <ul className="divide-y divide-line/60 text-sm">{contacts.map((c) => (
-              <li key={c.id} className="flex items-start justify-between gap-2 py-2"><span>{c.name}<span className="block text-xs text-ink-faint">{[c.designation, c.branch, c.phone, c.email].filter(Boolean).join(' · ')}</span></span><button type="button" aria-label="Delete contact" className="p-1 text-ink-soft hover:text-red-600" onClick={() => void run('dc' + c.id, () => remove('finance_partner_contacts', c.id), 'Contact removed')}><Trash2 size={14} /></button></li>
+              <li key={c.id} className="flex items-start justify-between gap-2 py-2"><span>{c.name}<span className="block text-xs text-ink-faint">{[c.designation, c.branch, c.phone, c.email].filter(Boolean).join(' · ')}</span></span><button type="button" aria-label="Delete contact" className="p-1 text-ink-soft hover:text-red-600" onClick={() => void askDelete({ what: 'Delete this contact?', name: c.name }).then((y) => y && run('dc' + c.id, () => remove('finance_partner_contacts', c.id), 'Contact removed'))}><Trash2 size={14} /></button></li>
             ))}</ul>}
           </Card>
         </div>

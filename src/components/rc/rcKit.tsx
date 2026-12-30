@@ -5,10 +5,6 @@ import { fromPaise, rupee, toPaise, type RcAccount, type RcCategory, type RcPart
 
 export interface RcData { accounts: RcAccount[]; ledger: RcEntry[]; access: RcPartnerAccess[]; settlements: RcSettlement[]; categories: RcCategory[]; products: RcProduct[] }
 export const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); // India date
-export const thisMonth = () => today().slice(0, 7);
-/** The next 1st of a month: every RC limit is full again on that day. */
-export const nextRenewal = () => { const [y, m] = today().split('-').map(Number); return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`; };
-export const monthText = (d: string) => new Date(`${d.slice(0, 7)}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 export const FILES = 'application/pdf,image/jpeg,image/png,image/webp';
 
 export const Row = ({ k, v }: { k: string; v: ReactNode }) => <div className="flex justify-between gap-3 sm:block"><dt className="text-ink-faint">{k}</dt><dd className="font-medium text-ink">{v}</dd></div>;

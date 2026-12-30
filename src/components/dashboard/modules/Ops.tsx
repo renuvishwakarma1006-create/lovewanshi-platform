@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCheck, Eye } from 'lucide-react';
+import { CheckCheck, Eye, Trash2 } from 'lucide-react';
 import type { AppNotification, Customer, GoldLead, ServiceRequest } from '@/types';
 import { useStore } from '@/store/AppStore';
 import { useScope } from '../useScope';
@@ -13,6 +13,8 @@ import { dashboardLink } from '@/lib/links';
 import { LogCallButton } from './LogCall';
 import { WalkInButton } from './WalkIn';
 import { ExcelButton } from './ExcelButton';
+import { DeletedButton } from './Deleted';
+import { askDelete } from '@/components/ui/AskDelete';
 import { CustomerDetails, HandledBySelect } from './CustomerDetails';
 import { fullAddress } from '@/lib/customer';
 import { interestName } from '@/lib/analytics';
@@ -112,8 +114,12 @@ export function NotificationsView() {
   const [tab, setTab] = useState<'all' | 'unread'>('all');
   const list = notifications.filter((n) => tab === 'all' || !n.read);
   const unread = notifications.filter((n) => !n.read).length;
+  const mine = (n: AppNotification) => !!n.userId || role === 'owner'; // a message to everybody of a role stays for the others
+  const remove = async (l: AppNotification[]) => {
+    if (await askDelete(l.length === 1 ? { what: 'Delete this message?', name: l[0].title } : { what: 'Delete all these messages?', name: String(l.length) })) actions.deleteNotifications(l.map((n) => n.id));
+  };
   return (
-    <Card title="Notification centre" subtitle={`${unread} unread`} action={<div className="flex gap-2"><Tabs value={tab} onChange={setTab} tabs={[{ id: 'all', label: 'All' }, { id: 'unread', label: 'Unread', count: unread }]} />{unread > 0 && <Button size="sm" variant="outline" icon={<CheckCheck size={14} />} onClick={() => actions.markAllRead(role!, uid)}>Mark all read</Button>}</div>} bodyClass="p-0">
+    <Card title="Notification centre" subtitle={`${unread} unread`} action={<div className="flex flex-wrap gap-2"><Tabs value={tab} onChange={setTab} tabs={[{ id: 'all', label: 'All' }, { id: 'unread', label: 'Unread', count: unread }]} />{unread > 0 && <Button size="sm" variant="outline" icon={<CheckCheck size={14} />} onClick={() => actions.markAllRead(role!, uid)}>Mark all read</Button>}{list.some(mine) && <Button size="sm" variant="outline" className="text-red-600" icon={<Trash2 size={14} />} onClick={() => void remove(list.filter(mine))}>Delete all</Button>}</div>} bodyClass="p-0">
       {list.length === 0 ? <EmptyState title="You’re all caught up" text="New alerts will appear here." /> : (
         <ul>
           {list.map((n: AppNotification) => {
@@ -129,6 +135,7 @@ export function NotificationsView() {
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
                   {dashboardLink(n.link) && <Link to={dashboardLink(n.link)!} onClick={() => actions.markRead(n.id)} className="btn btn-sm btn-outline">Open</Link>}
                   {!n.read && <button onClick={() => actions.markRead(n.id)} className="text-xs font-medium text-navy-600 hover:underline">Mark read</button>}
+                  {mine(n) && <button type="button" onClick={() => void remove([n])} className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-red-600 hover:underline"><Trash2 size={13} />Delete</button>}
                 </div>
               </li>
             );
@@ -140,8 +147,13 @@ export function NotificationsView() {
 }
 
 export function CustomersView({ base, showOwner = true }: { base?: Customer[]; showOwner?: boolean }) {
-  const { state, actions } = useStore();
+  const { state, actions, toast } = useStore();
   const scope = useScope();
+  const canDelete = scope.role === 'owner' || scope.role === 'manager';
+  const remove = async (c: Customer) => {
+    if (!(await askDelete({ what: 'Delete this customer?', name: `${c.name} · ${c.phone}`, text: 'All enquiries, reminders, calls, finance and service requests of this customer go out of the lists too.', kept: true }))) return;
+    try { await actions.deleteItem('customer', c.id); setOpen(null); } catch (e) { toast((e as Error).message, 'error'); }
+  };
   const rows = base ?? scope.customers;
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
@@ -160,6 +172,7 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 sm:w-44" aria-label="Status"><option value="">All statuses</option>{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</Select>
         {showOwner && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-52" aria-label="Handled by"><option value="">Handled by anyone</option>{team.map((e) => <option key={e.id} value={e.id}>{e.name} · {e.code}</option>)}{rows.some((c) => !c.employeeId) && <option value="none">Nobody yet</option>}</Select>}
         <span className="text-xs text-ink-faint sm:ml-auto">{list.length} customers</span>
+        {canDelete && <DeletedButton kind="customer" />}
         <ExcelButton list="customers" ids={list.map((c) => c.id)} />
       </FilterBar>
       <TableWrap footer={list.length > limit ? <button className="font-semibold text-navy-700" onClick={() => setLimit((l) => l + 50)}>Show more ({list.length - limit} remaining)</button> : undefined}>
@@ -176,7 +189,7 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
                 <td className="tabular-nums">{count.get(c.id) ?? 0}</td>
                 <td className="whitespace-nowrap text-xs text-ink-soft max-sm:!hidden">{fmtDate(c.joinedAt, { month: 'short', year: 'numeric' })}</td>
                 <td><StatusBadge status={c.status} /></td>
-                <td><button onClick={() => setOpen(c)} className="btn btn-sm btn-outline"><Eye size={13} />View</button></td>
+                <td><div className="flex gap-2 whitespace-nowrap"><button onClick={() => setOpen(c)} className="btn btn-sm btn-outline"><Eye size={13} />View</button>{canDelete && <button type="button" onClick={() => void remove(c)} className="btn btn-sm btn-outline text-red-600"><Trash2 size={13} />Delete</button>}</div></td>
               </tr>
             ))}
           </tbody>
@@ -184,7 +197,7 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
       </TableWrap>
       {live && (
         <Modal open onClose={() => setOpen(null)} size="lg" title={live.name} subtitle={`${live.phone} · ${live.location}`}
-          footer={<><a href={`tel:${live.phone.replace(/\s/g, '')}`} className="btn btn-md btn-outline">Call</a><LogCallButton customerId={live.id} customerName={live.name} size="md" variant="gold" /></>}>
+          footer={<>{canDelete && <Button variant="outline" className="text-red-600 sm:mr-auto" icon={<Trash2 size={15} />} onClick={() => void remove(live)}>Delete</Button>}<a href={`tel:${live.phone.replace(/\s/g, '')}`} className="btn btn-md btn-outline">Call</a><LogCallButton customerId={live.id} customerName={live.name} size="md" variant="gold" /></>}>
           <div className="grid gap-6 md:grid-cols-2">
             <div>
               <InfoRow label="Status"><select value={live.status} onChange={(e) => actions.updateCustomerStatus(live.id, e.target.value as Customer['status'])} className="h-8 rounded-md border border-line px-2.5 text-xs font-semibold">{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</select></InfoRow>

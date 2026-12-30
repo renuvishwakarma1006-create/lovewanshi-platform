@@ -16,7 +16,7 @@ import { cancelSale, fetchSales, saveSale, type Sale, type SaleInput } from '@/s
 import { secondStepMissing } from '@/lib/mfa';
 import { tooLongUnused } from '@/lib/idle';
 import { staffAdmin } from '@/services/staffAdmin';
-import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile, type Profile, type RequestKind } from '@/services/live';
+import { bootVehicles, BOOKING_STATUS_FROM_LEGACY, api, fetchProfile, fetchPublic, fetchScoped, rowId, sessionFromProfile, type Profile, type RequestKind, type DeletedKind } from '@/services/live';
 import { forgetLists } from '@/lib/useAsync';
 import { detailRow, type CustomerFields } from '@/lib/customer';
 import { inr, uid } from '@/lib/format';
@@ -297,6 +297,19 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       toast('The enquiry is back in the list');
       await reload();
     },
+    /** Takes a customer, sale, reminder or service booking out of every list; the owner or the manager can bring it back. */
+    async deleteItem(kind: DeletedKind, id: string, vehicleBack = false): Promise<void> {
+      try { await api.deleteItem(kind, id, vehicleBack); } catch (e) { throw new Error(errText(e)); }
+      set((s) => (kind === 'customer' ? { ...s, customers: s.customers.filter((c) => c.id !== id), enquiries: s.enquiries.filter((e) => e.customerId !== id), followUps: s.followUps.filter((f) => f.customerId !== id) }
+        : kind === 'follow_up' ? { ...s, followUps: s.followUps.filter((f) => f.id !== id) } : kind === 'sale' ? { ...s, sales: s.sales && s.sales.filter((x) => x.id !== id) } : s));
+      toast(({ customer: 'Customer deleted', sale: 'Sale deleted', follow_up: 'Reminder deleted', service_booking: 'Service booking deleted' })[kind]);
+      await reload();
+    },
+    async restoreItem(id: string): Promise<void> {
+      try { await api.restoreItem(id); } catch (e) { throw new Error(errText(e)); }
+      toast('It is back in the list');
+      await reload();
+    },
     assignEnquiry(id: string, employeeId: string) {
       const emp = get().employees.find((e) => e.id === employeeId);
       remote(async () => {
@@ -498,6 +511,10 @@ function makeActions(set: (fn: (s: DataState) => DataState) => void, get: () => 
       set((s) => ({ ...s, notifications: s.notifications.map((n) => ({ ...n, read: true })) }));
       void role; void userId;
       return remote(async () => { for (const nid of ids) await api.update('notifications', nid, { read: true }); });
+    },
+    deleteNotifications(ids: string[]) {
+      set((s) => ({ ...s, notifications: s.notifications.filter((n) => !ids.includes(n.id)) }));
+      remote(() => api.deleteNotifications(ids), ids.length > 1 ? 'Messages deleted' : 'Message deleted');
     },
     sendMessage(role: Role, userId: string, title: string, body: string) {
       remote(() => api.insert('notifications', { recipient_role: role, recipient_id: userId, title, body, kind: 'message' }), 'Message sent');

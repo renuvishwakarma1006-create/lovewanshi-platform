@@ -4,7 +4,7 @@ One look for the website and all dashboards. The values live in `tailwind.config
 
 **Colours.** Deep emerald `navy-900` (#073B32) for the main action, dark areas and headings on light. Champagne gold: `gold-300` for solid gold buttons on emerald and thin lines, `gold-700` (#7a5f26) for gold words on a light background. Never write words in bright gold on white. Page `brand-ivory`, bands `brand-cream`, lines `line`, words `ink`, `ink-soft`, `ink-faint`. Red, amber and green are for status only.
 
-**Letters.** Gloock (`font-display`) for page and section headings. Hanken Grotesk for everything else, including card titles (class `plain`) and all figures (class `figure`). Hindi: Noto Serif Devanagari headings, Noto Sans Devanagari text. Sizes: 13, 14, 16, 18, 20, 24, 30, 38, 46, 56, 72 px (`text-xs` to `text-7xl`). Nothing below 13px on pages (chart axis labels may be smaller).
+**Letters.** Marcellus for all headings; page headings and the section headings of the website are in capitals. Albert Sans for everything else, including card titles (class `plain`) and all figures (class `figure`). Hindi: Noto Serif Devanagari headings, Noto Sans Devanagari text. Sizes: 13, 14, 16, 18, 20, 24, 30, 38, 46, 56, 72 px (`text-xs` to `text-7xl`). Nothing below 13px on pages (chart axis labels may be smaller).
 
 **Shape.** Corners 6px (`rounded-md`), small parts 3–4px. Lines, not shadows; `shadow-lift` only for things that float (menus, windows). No gradients behind words, no blurred glows.
 

@@ -84,7 +84,7 @@ export default function Parts() {
       <section className="bg-navy-900 text-white">
         <div className="container-x relative py-8 md:py-12">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-white/70"><Link to="/service" className="hover:text-white">Service centre</Link><ChevronRight size={13} /><span className="text-white">Spare parts</span></nav>
-          <h1 className="mt-4 text-4xl sm:text-5xl">Spare parts <span>catalogue</span></h1>
+          <h1 className="mt-4 text-[2.1rem] leading-[1.14] sm:text-[2.8rem]">Spare parts <span>catalogue</span></h1>
           <p className="mt-3 max-w-xl text-white/80">Search by part name, part number or vehicle. Prices shown are MRP-inclusive. Can’t find a part? Send a request and the parts desk will tell you whether it can be supplied.</p>
           <div className="mt-6 max-w-xl"><SearchBox value={q} onChange={setQ} placeholder="Search e.g. oil filter, clutch plate, part number…" className="[&_input]:h-12 [&_input]:bg-white [&_input]:text-ink" /></div>
         </div>
@@ -174,7 +174,7 @@ export function PartDetail() {
         </div>
         <div>
           <p className="text-sm text-ink-faint">{[category?.name, part.brand].filter(Boolean).join(' · ')}</p>
-          <h1 className="mt-1 text-4xl leading-tight sm:text-4xl">{part.name}</h1>
+          <h1 className="mt-1 text-[2.1rem] leading-tight">{part.name}</h1>
           <p className="mt-1 text-sm text-ink-soft" data-no-translate>Part number / SKU: <b>{part.sku}</b></p>
           <div className="mt-5 flex flex-wrap items-end gap-3">
             {price !== null ? <span className="figure text-4xl leading-none text-navy-900">{rupees(price)}</span> : <span className="text-lg text-ink-soft">Price on request</span>}

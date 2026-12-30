@@ -4,6 +4,7 @@ import { AlertTriangle, CalendarClock, CheckCircle2, ClipboardList, Eye, EyeOff,
 import { Badge, Button, Card, Field, Input, Modal, SearchBox, Select, StatCard, Stars, Tabs, Textarea, Toggle } from '@/components/ui';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
+import { askDelete } from '@/components/ui/AskDelete';
 import { useStore } from '@/store/AppStore';
 import { BookingsBoard } from '@/components/service/BookingAdmin';
 import { EmptyBlock, ErrorBlock, LoadingBlock, StatusPill } from '@/components/service/ServiceUi';
@@ -160,7 +161,7 @@ function ServicesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
     } catch (e) { toast(errMessage(e), 'error'); } finally { setBusy(false); }
   };
   const quickToggle = async (s: CatalogService) => { try { await saveRow('service_catalog', { id: s.id, published: !s.published } as never); toast(s.published ? 'Hidden from the website' : 'Published'); await reload(); } catch (e) { toast(errMessage(e), 'error'); } };
-  const remove = async (s: CatalogService) => { if (!confirm(`Delete “${s.name}”? Past bookings keep their text.`)) return; try { await deleteRow('service_catalog', s.id); toast('Service deleted'); await reload(); } catch (e) { toast(errMessage(e), 'error'); } };
+  const remove = async (s: CatalogService) => { if (!(await askDelete({ what: 'Delete this service?', name: s.name, text: 'Past bookings keep their text.' }))) return; try { await deleteRow('service_catalog', s.id); toast('Service deleted'); await reload(); } catch (e) { toast(errMessage(e), 'error'); } };
   const catModels = form?.category_id ? c.models.filter((m) => m.category_id === form.category_id) : [];
 
   return (
@@ -255,7 +256,7 @@ function PackagesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
             <div className="mt-4 flex gap-2">
               <Button size="sm" variant="outline" icon={<Pencil size={13} />} onClick={() => open(p)}>Edit</Button>
               <Button size="sm" variant={p.published ? 'ghost' : 'gold'} icon={p.published ? <EyeOff size={13} /> : <Eye size={13} />} onClick={() => toggle(p)}>{p.published ? 'Deactivate' : 'Activate'}</Button>
-              <Button size="sm" variant="ghost" aria-label={`Delete ${p.name}`} onClick={async () => { if (!confirm(`Delete “${p.name}”?`)) return; try { await deleteRow('service_packages', p.id); toast('Package deleted'); await reload(); } catch (e) { toast(errMessage(e), 'error'); } }}><Trash2 size={14} /></Button>
+              <Button size="sm" variant="ghost" aria-label={`Delete ${p.name}`} onClick={async () => { if (!(await askDelete({ what: 'Delete this package?', name: p.name }))) return; try { await deleteRow('service_packages', p.id); toast('Package deleted'); await reload(); } catch (e) { toast(errMessage(e), 'error'); } }}><Trash2 size={14} /></Button>
             </div>
           </Card>
         ))}
@@ -353,7 +354,7 @@ function PartsTab({ c }: { c: Catalog }) {
                   <button type="button" aria-label={`Add stock of ${p.name}`} disabled={busy === p.id} className="rounded-md border border-line p-1" onClick={() => adjust(p, 1)}><Plus size={12} /></button>
                 </div></td>
                 <td className="px-3 py-2.5"><PublishedBadge on={p.published} /></td>
-                <td className="whitespace-nowrap px-4 py-2.5 text-right"><button type="button" aria-label={`Edit ${p.name}`} className="p-1 text-ink-soft hover:text-navy-700" onClick={() => open(p)}><Pencil size={15} /></button><button type="button" aria-label={`Delete ${p.name}`} className="p-1 text-ink-soft hover:text-red-600" onClick={async () => { if (!confirm(`Delete ${p.name}?`)) return; try { await deleteRow('spare_parts', p.id); toast('Part deleted'); await data.reload(); } catch (e) { toast(errMessage(e), 'error'); } }}><Trash2 size={15} /></button></td>
+                <td className="whitespace-nowrap px-4 py-2.5 text-right"><button type="button" aria-label={`Edit ${p.name}`} className="p-1 text-ink-soft hover:text-navy-700" onClick={() => open(p)}><Pencil size={15} /></button><button type="button" aria-label={`Delete ${p.name}`} className="p-1 text-ink-soft hover:text-red-600" onClick={async () => { if (!(await askDelete({ what: 'Delete this spare part?', name: p.name }))) return; try { await deleteRow('spare_parts', p.id); toast('Part deleted'); await data.reload(); } catch (e) { toast(errMessage(e), 'error'); } }}><Trash2 size={15} /></button></td>
               </tr>
             ))}</tbody>
           </table>
@@ -429,7 +430,7 @@ function VehiclesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
           <div className="mb-3 flex gap-2"><Input placeholder="New brand name" value={brand} onChange={(e) => setBrand(e.target.value)} /><Button variant="gold" disabled={!brand.trim() || busy === 'brand'} onClick={() => void act('brand', () => saveRow('vehicle_brands', { name: brand.trim() } as never), 'Brand added').then((ok) => ok && setBrand(''))}>Add</Button></div>
           {c.brands.length ? <ul className="divide-y divide-line/60 text-sm">{c.brands.map((b) => (
             <li key={b.id} className="flex items-center justify-between gap-2 py-2"><span>{b.name} <span className="text-xs text-ink-faint">· {c.models.filter((m) => m.brand_id === b.id).length} models</span></span>
-              <button type="button" aria-label={`Delete ${b.name}`} className="text-ink-faint hover:text-red-600" onClick={() => { if (confirm(`Delete ${b.name} and all its models?`)) void act('db', () => deleteRow('vehicle_brands', b.id), 'Brand deleted'); }}><Trash2 size={14} /></button></li>
+              <button type="button" aria-label={`Delete ${b.name}`} className="text-ink-faint hover:text-red-600" onClick={() => void askDelete({ what: 'Delete this brand?', name: b.name, text: 'All its models are deleted too.' }).then((y) => y && act('db', () => deleteRow('vehicle_brands', b.id), 'Brand deleted'))}><Trash2 size={14} /></button></li>
           ))}</ul> : <p className="text-sm text-ink-faint">Add the brands you service, e.g. the tractor and vehicle makes you work on.</p>}
         </Card>
         <Card title="Models" subtitle="Customers pick these when booking and filtering parts">
@@ -449,7 +450,7 @@ function VehiclesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
           {c.models.length ? (
             <div className="max-h-[420px] overflow-y-auto"><table className="w-full text-sm"><tbody>{c.models.map((m) => (
               <tr key={m.id} className="border-t border-line/60"><td className="py-2">{c.brands.find((b) => b.id === m.brand_id)?.name} {m.name}</td><td className="py-2 text-ink-soft">{c.categories.find((x) => x.id === m.category_id)?.name}</td><td className="py-2 text-ink-faint">{m.year_from ? `${m.year_from}–${m.year_to ?? ''}` : ''}</td>
-                <td className="py-2 text-right"><button type="button" aria-label={`Delete ${m.name}`} className="text-ink-faint hover:text-red-600" onClick={() => { if (confirm(`Delete ${m.name}?`)) void act('dm', () => deleteRow('vehicle_models', m.id), 'Model deleted'); }}><Trash2 size={14} /></button></td></tr>
+                <td className="py-2 text-right"><button type="button" aria-label={`Delete ${m.name}`} className="text-ink-faint hover:text-red-600" onClick={() => void askDelete({ what: 'Delete this model?', name: m.name }).then((y) => y && act('dm', () => deleteRow('vehicle_models', m.id), 'Model deleted'))}><Trash2 size={14} /></button></td></tr>
             ))}</tbody></table></div>
           ) : <p className="text-sm text-ink-faint">No models yet. Customers can still type their model when booking.</p>}
         </Card>

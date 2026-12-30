@@ -5,6 +5,8 @@ import { Badge, Button, Card, DateBox, Field, Input, Modal, SearchBox, Select, S
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
 import { CustomerDetails } from '@/components/dashboard/modules/CustomerDetails';
+import { DeletedButton } from '@/components/dashboard/modules/Deleted';
+import { askDelete } from '@/components/ui/AskDelete';
 import { useStore } from '@/store/AppStore';
 import { fmtDate, fmtDateTime, relTime, yearProblem } from '@/lib/date';
 import { cn, fmtPhone } from '@/lib/format';
@@ -17,9 +19,17 @@ import {
 
 type StaffRole = 'owner' | 'manager' | 'employee';
 
+/** Asks twice, then takes the booking out of the list. True when it is gone. */
+async function deleteBooking(actions: ReturnType<typeof useStore>['actions'], toast: ReturnType<typeof useStore>['toast'], id: string, name: string) {
+  if (!(await askDelete({ what: 'Delete this service booking?', name, text: 'Its work list, quotations, bills and reports go with it. The customer stays.', kept: true }))) return false;
+  try { await actions.deleteItem('service_booking', id); return true; } catch (e) { toast((e as Error).message, 'error'); return false; }
+}
+
 // ---------------------------------------------------------------- list
 export function BookingsBoard({ role, detailBase, title = 'Service bookings', sub, bare }: { role: StaffRole; detailBase: string; title?: string; sub?: string; bare?: boolean }) {
   const { data, error, loading, reload } = useAsync(fetchBookings, [], 'bookings');
+  const { actions, toast } = useStore();
+  const remove = async (id: string, name: string) => { if (await deleteBooking(actions, toast, id, name)) void reload(); };
   const cat = useAsync(() => loadCatalog(), []);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<'open' | 'all' | BookingStatus>('open');
@@ -43,7 +53,8 @@ export function BookingsBoard({ role, detailBase, title = 'Service bookings', su
   return (
     <>
       {!bare && <PageHeader title={title} sub={sub ?? (role === 'employee' ? 'Bookings assigned to you' : role === 'manager' ? 'Your team’s bookings and unassigned requests' : 'Every service booking')}
-        actions={<Link to="/service/book" target="_blank" className="btn btn-md btn-outline"><Plus size={15} />New booking</Link>} />}
+        actions={<div className="flex flex-wrap gap-2">{role !== 'employee' && <DeletedButton kind="service_booking" onChanged={() => void reload()} />}<Link to="/service/book" target="_blank" className="btn btn-md btn-outline"><Plus size={15} />New booking</Link></div>} />}
+      {bare && role !== 'employee' && <div className="mb-3 flex justify-end"><DeletedButton kind="service_booking" onChanged={() => void reload()} /></div>}
       <div className="mb-4 flex flex-wrap gap-1.5">
         {(['open', 'all'] as const).map((s) => <button key={s} type="button" onClick={() => setStatus(s)} className={cn('rounded-md px-3 py-1.5 text-sm', status === s ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s === 'open' ? 'Open' : 'All'}</button>)}
         {BOOKING_STATUSES.map((s) => <button key={s.id} type="button" onClick={() => setStatus(s.id)} className={cn('rounded-md px-3 py-1.5 text-sm', status === s.id ? 'bg-navy-900 text-white' : 'bg-white shadow-card')}>{s.label}{counts[s.id] ? ` · ${counts[s.id]}` : ''}</button>)}
@@ -59,7 +70,7 @@ export function BookingsBoard({ role, detailBase, title = 'Service bookings', su
         <TableWrap>
           <table className="table-x min-w-[860px]">
             <thead className="bg-surface-muted text-left text-xs text-ink-faint">
-              <tr><th className="px-4 py-3 font-normal">Booking</th><th className="px-3 py-3 font-normal">Customer</th><th className="px-3 py-3 font-normal">Vehicle</th><th className="px-3 py-3 font-normal">Service</th><th className="px-3 py-3 font-normal">Preferred</th>{role !== 'employee' && <th className="px-3 py-3 font-normal">Employee</th>}<th className="px-4 py-3 font-normal">Status</th></tr>
+              <tr><th className="px-4 py-3 font-normal">Booking</th><th className="px-3 py-3 font-normal">Customer</th><th className="px-3 py-3 font-normal">Vehicle</th><th className="px-3 py-3 font-normal">Service</th><th className="px-3 py-3 font-normal">Preferred</th>{role !== 'employee' && <th className="px-3 py-3 font-normal">Employee</th>}<th className="px-4 py-3 font-normal">Status</th>{role !== 'employee' && <th />}</tr>
             </thead>
             <tbody>
               {list.map((b) => (
@@ -71,6 +82,7 @@ export function BookingsBoard({ role, detailBase, title = 'Service bookings', su
                   <td className="px-3 py-3">{fmtDate(b.preferred_date)}<p className="text-xs text-ink-faint">{TIME_SLOTS.find((t) => t.id === b.preferred_time)?.label.split(' (')[0] ?? 'Any time'}</p></td>
                   {role !== 'employee' && <td className="px-3 py-3">{b.employee_id ? empName(b.employee_id) : <Badge tone="amber">Unassigned</Badge>}</td>}
                   <td className="px-4 py-3"><StatusPill status={b.status} /></td>
+                  {role !== 'employee' && <td className="px-3 py-3 text-right"><Button size="sm" variant="outline" className="text-red-600" icon={<Trash2 size={13} />} onClick={() => void remove(b.id, `${b.ref} · ${b.name}`)}>Delete</Button></td>}
                 </tr>
               ))}
             </tbody>
@@ -194,7 +206,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
                       <td className="py-2 pr-2">{i.description}{i.stock_deducted && <span className="ml-1 text-xs text-ink-faint">(stock updated)</span>}</td>
                       <td className="py-2 text-ink-soft">{ITEM_KINDS.find((k) => k.id === i.kind)?.label}</td>
                       <td className="py-2 text-right">{i.quantity}</td><td className="py-2 text-right">{rupees(i.unit_price)}</td><td className="py-2 text-right">{i.gst_rate}%</td><td className="py-2 text-right">{rupees(i.amount)}</td>
-                      <td className="py-2 pl-2 text-right">{!i.stock_deducted && <button type="button" aria-label={`Remove ${i.description}`} className="text-ink-faint hover:text-red-600" onClick={() => void run('rm' + i.id, () => removeItem(i.id), 'Removed')}><Trash2 size={15} /></button>}</td>
+                      <td className="py-2 pl-2 text-right">{!i.stock_deducted && <button type="button" aria-label={`Remove ${i.description}`} className="text-ink-faint hover:text-red-600" onClick={() => void askDelete({ what: 'Delete this line?', name: i.description }).then((y) => y && run('rm' + i.id, () => removeItem(i.id), 'Removed'))}><Trash2 size={15} /></button>}</td>
                     </tr>
                   ))}</tbody>
                 </table>
@@ -249,7 +261,7 @@ export function BookingDetail({ role, backTo }: { role: StaffRole; backTo: strin
                 <div key={r.id} className="rounded-xl bg-surface-muted p-3.5 text-sm">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-xs text-ink-faint">{fmtDateTime(r.created_at)}{r.inspector_name ? ` · ${r.inspector_name}` : ''}{r.odometer ? ` · ${r.odometer}` : ''} · {r.visible_to_customer ? 'Visible to customer' : 'Internal'}</p>
-                    <button type="button" aria-label="Delete report" className="text-ink-faint hover:text-red-600" onClick={() => { if (confirm('Delete this inspection report?')) void run('rr', () => removeReport(r.id), 'Report deleted'); }}><Trash2 size={14} /></button>
+                    <button type="button" aria-label="Delete report" className="text-ink-faint hover:text-red-600" onClick={() => void askDelete({ what: 'Delete this inspection report?' }).then((y) => y && run('rr', () => removeReport(r.id), 'Report deleted'))}><Trash2 size={14} /></button>
                   </div>
                   <p className="mt-1 whitespace-pre-line">{r.findings}</p>
                   {r.recommendations && <p className="mt-1.5 whitespace-pre-line text-ink-soft"><b className="font-medium text-ink">Recommended: </b>{r.recommendations}</p>}

@@ -249,6 +249,8 @@ export const BOOKING_STATUS_FROM_LEGACY: Record<ServiceRequest['status'], string
 const lead = <T,>(form: LeadForm, category: string | undefined, result: T): T => { trackLead(form, category); return result; };
 
 export interface DeletedEnquiry { id: string; ref: string; reason: string; deleted_by_name: string; deleted_at: string; customers: { name: string; phone: string | null } | null }
+export type DeletedKind = 'customer' | 'sale' | 'follow_up' | 'service_booking';
+export interface DeletedItem { id: string; label: string; deleted_by_name: string; deleted_at: string }
 export type RequestKind = 'enquiry' | 'finance' | 'service' | 'gold' | 'part' | 'review';
 export const api = {
   submitEnquiry: async (a: { name: string; phone: string; type: string; message: string; vehicleId?: string; location?: string; budget?: number; details?: CustomerFields }) => {
@@ -313,6 +315,11 @@ export const api = {
   restoreEnquiry: async (id: string) => { check(await supabase.rpc('restore_enquiry', { p_id: id })); },
   /** Enquiries that were taken out of the lists; only the owner and the managers of the team get any. */
   deletedEnquiries: async () => (check(await supabase.from('deleted_enquiries').select('id, ref, reason, deleted_by_name, deleted_at, customers(name, phone)').order('deleted_at', { ascending: false }).limit(300)) ?? []) as unknown as DeletedEnquiry[],
+  /** Takes an entry out of every list, with everything that belongs to it; vehicleBack: the vehicle of a sale is offered again. */
+  deleteItem: async (kind: DeletedKind, id: string, vehicleBack = false) => { check(await supabase.rpc('delete_item', { p_kind: kind, p_id: id, p_available: vehicleBack })); },
+  restoreItem: async (id: string) => { check(await supabase.rpc('restore_item', { p_id: id })); },
+  deletedItems: async (kind: DeletedKind) => (check(await supabase.rpc('deleted_items_list', { p_kind: kind })) ?? []) as DeletedItem[],
+  deleteNotifications: async (ids: string[]) => { for (let i = 0; i < ids.length; i += 100) check(await supabase.from('notifications').delete().in('id', ids.slice(i, i + 100))); },
   setFinanceStatus: async (ref: string, status: FinanceStatus, note?: string) => { check(await supabase.rpc('update_finance_status', { p_application_id: rowId(ref), p_status: status, p_note: note ?? null })); },
   setDocument: async (ref: string, name: string, status: string) => { check(await supabase.from('finance_documents').update({ status, updated_at: new Date().toISOString() }).match({ application_id: rowId(ref), name })); },
   /** One client (customerId) or everything of one employee (fromId) goes to another employee, in one step. */

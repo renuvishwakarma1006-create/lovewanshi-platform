@@ -36,7 +36,7 @@ function Heading({ icon, title, sub }: { icon?: React.ReactNode; title: string; 
   return (
     <div>
       {icon && <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-700 ring-1 ring-gold-200">{icon}</span>}
-      <h1 className="text-4xl leading-[1.05] text-ink sm:text-4xl">{title}</h1>
+      <h1 className="text-[2.1rem] leading-[1.05] text-ink">{title}</h1>
       {sub && <p className="mt-2 text-sm text-ink-soft">{sub}</p>}
     </div>
   );

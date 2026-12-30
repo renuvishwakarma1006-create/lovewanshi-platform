@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { Loader2, Pencil, Trash2, X } from 'lucide-react';
+import { askDelete } from '@/components/ui/AskDelete';
 import { useStore } from '@/store/AppStore';
 import type { RequestKind } from '@/services/live';
 import { Button, Field, Input, Modal, Select, Stars, Textarea } from '@/components/ui';
@@ -89,6 +90,7 @@ function CancelModal({ kind, id, onClose }: { kind: RequestKind; id: string; onC
   const [busy, setBusy] = useState(false);
   const review = kind === 'review';
   const go = async () => {
+    if (review && !(await askDelete({ what: 'Delete your review?', onlyLast: true }))) return;
     setBusy(true); setErr('');
     try { await actions.cancelRequest(kind, id, why.trim()); onClose(true); } catch (x) { setErr((x as Error).message); setBusy(false); }
   };

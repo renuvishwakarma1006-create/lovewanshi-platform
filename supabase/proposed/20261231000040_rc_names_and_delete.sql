@@ -1,5 +1,5 @@
 -- =====================================================================
--- NOT APPLIED YET. Apply after 20261230000039_one_request.sql.
+-- APPLIED to production on 30 December 2026 (UTC). Apply after 20261230000039_one_request.sql.
 --
 -- RC limits: the names the business uses, and deleting an RC.
 --

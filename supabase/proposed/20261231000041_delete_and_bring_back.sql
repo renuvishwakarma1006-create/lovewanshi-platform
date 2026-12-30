@@ -1,5 +1,5 @@
 -- =====================================================================
--- NOT APPLIED YET. Apply after 20261231000040_rc_names_and_delete.sql.
+-- APPLIED to production on 30 December 2026 (UTC). Apply after 20261231000040_rc_names_and_delete.sql.
 --
 -- A Delete button for customers, sales, follow-up reminders, service bookings and messages.
 --

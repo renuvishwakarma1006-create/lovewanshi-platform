@@ -1,5 +1,5 @@
 /**
- * RC forms: record a utilisation, add an RC account, change its details.
+ * RC forms: utilize a limit, add a new RC, change its details, delete it.
  * The figures shown here are only a preview; the database calculates, checks and refuses.
  */
 import { useMemo, useState, type ReactNode } from 'react';
@@ -9,10 +9,10 @@ import { useStore } from '@/store/AppStore';
 import { fmtDate, yearProblem } from '@/lib/date';
 import { cn } from '@/lib/format';
 import {
-  fromPaise, parseAmount, rcAddDocument, rcAddPartner, rcCreateAccount, rcError, rcRecord, rcSaveCategory, rcSaveDetails, rupee, toPaise, uploadRcDocument,
+  fromPaise, parseAmount, rcAddDocument, rcAddPartner, rcCreateAccount, rcDeleteAccount, rcError, rcRecord, rcSaveCategory, rcSaveDetails, rupee, toPaise, uploadRcDocument,
   type RcAccount, type RcCategory, type RcPartnerAccess, type RcProduct,
 } from '@/services/rc';
-import { blocked, coveredBy, Effect, FILES, partnersOf, Row, today, usable } from './rcKit';
+import { blocked, coveredBy, Effect, FILES, monthText, partnersOf, Row, thisMonth, today, usable } from './rcKit';
 
 const spin = <Loader2 size={15} className="animate-spin" />;
 const Err = ({ text }: { text: string }) => (text ? <p role="alert" className="text-sm text-red-600">{text}</p> : null);
@@ -46,7 +46,8 @@ export function UseModal({ accounts, categories, products, preset, isOwner, onCl
   const amount = parseAmount(f.amount);
   const stop = account ? blocked(account, f.date || today()) : '';
   const after = account && amount !== null ? fromPaise(toPaise(account.available) - toPaise(amount)) : null;
-  const over = account && amount !== null && toPaise(amount) > toPaise(usable(account));
+  const past = !!f.date && f.date.slice(0, 7) < thisMonth(); // it counts in that month; the limit of this month stays as it is
+  const over = account && !past && amount !== null && toPaise(amount) > toPaise(usable(account));
 
   const review = () => {
     setErr('');
@@ -56,11 +57,11 @@ export function UseModal({ accounts, categories, products, preset, isOwner, onCl
     if (!category) return setErr('Choose the product category.');
     if (only.length && !listed) return setErr(`This RC account is only for: ${only.map((p) => p.name).join(', ')}`);
     if (f.product.trim().length < 2) return setErr('Enter the product name or model.');
-    if (!f.invoiceNo.trim()) return setErr('Enter the invoice number.');
-    if (!f.invoiceDate || f.invoiceDate > today()) return setErr('Enter the invoice date (not in the future).');
+    if (!f.invoiceNo.trim()) return setErr('Enter the loan account number.');
+    if (!f.date || f.date > today()) return setErr('Enter the payment received date (not in the future).');
+    if (!f.invoiceDate || f.invoiceDate > today()) return setErr('Enter the sanctioned date (not in the future).');
     if (amount === null || amount <= 0) return setErr('Enter a valid amount in rupees (up to 2 decimals).');
     if (over) return setErr(`Not enough RC limit. Available: ${rupee(usable(account))}. This entry: ${rupee(amount)}.`);
-    if (!f.date || f.date > today()) return setErr('Enter the transaction date (not in the future).');
     const year = yearProblem(f.date) ?? yearProblem(f.invoiceDate); if (year) return setErr(year);
     setStep('review');
   };
@@ -70,13 +71,13 @@ export function UseModal({ accounts, categories, products, preset, isOwner, onCl
       const document = file ? await uploadRcDocument(account!.partner_id, account!.account_id, file) : null;
       await rcRecord({ account: account!.account_id, kind: 'utilization', amount, date: f.date, reference: f.invoiceNo.trim(), customer: f.customer, vehicle: f.vehicle, remarks: f.remarks, document, exceptionReason: stop ? f.exception : null, clientKey,
         category, product: listed?.id ?? null, productName: f.product.trim(), invoiceNo: f.invoiceNo.trim(), invoiceDate: f.invoiceDate, employee: f.employee || null });
-      toast(`${rupee(amount)} recorded · ${rupee(after)} still available`); onDone();
+      toast(past ? 'Saved' : `${rupee(amount)} recorded · ${rupee(after)} still available`); onDone();
     } catch (x) { setErr(rcError(x)); setStep('edit'); } finally { setBusy(false); }
   };
   const employees = state.employees.filter((e) => e.status !== 'inactive');
 
   return (
-    <Modal open onClose={onClose} size="lg" title="Record utilisation" subtitle="When a product was bought with an RC limit" footer={steps(step, busy, { close: onClose, review, back: () => setStep('edit'), save: () => void save() })}>
+    <Modal open onClose={onClose} size="lg" title="Utilize limit" subtitle="When a customer’s loan uses the limit of a bank" footer={steps(step, busy, { close: onClose, review, back: () => setStep('edit'), save: () => void save() })}>
       <div className="space-y-4">
         {step === 'edit' ? <>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -89,13 +90,13 @@ export function UseModal({ accounts, categories, products, preset, isOwner, onCl
               ? <Select value={listed?.name ?? ''} onChange={(e) => set({ product: e.target.value })}><option value="">Choose…</option>{only.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}</Select>
               : <><Input value={f.product} list="rc-products" maxLength={160} placeholder="e.g. Mahindra 575 DI" onChange={(e) => set({ product: e.target.value })} /><datalist id="rc-products" data-no-translate>{known.map((p) => <option key={p.id} value={p.name} />)}</datalist></>}</Field>
             <Field label="Amount used (₹)" required><Input value={f.amount} inputMode="decimal" placeholder="e.g. 5,00,000" leading={<IndianRupee size={15} />} invalid={!!over} onChange={(e) => set({ amount: e.target.value })} /></Field>
-            <Field label="Transaction date" required><Input type="date" value={f.date} max={today()} onChange={(e) => set({ date: e.target.value })} /></Field>
-            <Field label="Invoice number" required><Input value={f.invoiceNo} maxLength={80} onChange={(e) => set({ invoiceNo: e.target.value })} /></Field>
-            <Field label="Invoice date" required><Input type="date" value={f.invoiceDate} max={today()} onChange={(e) => set({ invoiceDate: e.target.value })} /></Field>
-            <Field label="Chassis, engine or registration number"><Input value={f.vehicle} maxLength={160} onChange={(e) => set({ vehicle: e.target.value })} /></Field>
-            <Field label="Customer or deal reference"><Input value={f.customer} maxLength={160} onChange={(e) => set({ customer: e.target.value })} /></Field>
-            <Field label="Responsible employee"><Select value={f.employee} onChange={(e) => set({ employee: e.target.value })}><option value="">Not chosen</option>{employees.map((e) => <option key={e.id} value={e.id}>{`${e.name} · ${e.code}`}</option>)}</Select></Field>
-            <Field label="Invoice or document" hint="PDF or photo, up to 10 MB. Kept private."><FileInput accept={FILES} onFiles={(l) => setFile(l[0] ?? null)} /></Field>
+            <Field label="Loan account number" required><Input value={f.invoiceNo} maxLength={80} onChange={(e) => set({ invoiceNo: e.target.value })} /></Field>
+            <Field label="Payment received date" required><Input type="date" value={f.date} max={today()} onChange={(e) => set({ date: e.target.value })} /></Field>
+            <Field label="Sanctioned date" required><Input type="date" value={f.invoiceDate} max={today()} onChange={(e) => set({ invoiceDate: e.target.value })} /></Field>
+            <Field label="RC number"><Input value={f.vehicle} maxLength={160} onChange={(e) => set({ vehicle: e.target.value })} /></Field>
+            <Field label="Customer name"><Input value={f.customer} maxLength={160} onChange={(e) => set({ customer: e.target.value })} /></Field>
+            <Field label="Responsible company employee"><Select value={f.employee} onChange={(e) => set({ employee: e.target.value })}><option value="">Not chosen</option>{employees.map((e) => <option key={e.id} value={e.id}>{`${e.name} · ${e.code}`}</option>)}</Select></Field>
+            <Field label="Document" hint="PDF or photo, up to 10 MB. Kept private."><FileInput accept={FILES} onFiles={(l) => setFile(l[0] ?? null)} /></Field>
           </div>
           <Field label="Remarks"><Textarea rows={2} value={f.remarks} maxLength={1000} onChange={(e) => set({ remarks: e.target.value })} /></Field>
           {stop && <div className="rounded-xl border border-red-200 bg-red-50 p-3"><p className="text-sm font-semibold text-red-800">{stop}</p>
@@ -104,14 +105,15 @@ export function UseModal({ accounts, categories, products, preset, isOwner, onCl
           <p className="text-sm text-ink-soft">Please check before saving. Saved entries cannot be edited or deleted.</p>
           <dl className="grid gap-x-6 gap-y-2 rounded-xl bg-surface-muted p-4 text-sm sm:grid-cols-2">
             <Row k="Finance partner" v={account!.partner_name} /><Row k="RC account" v={account!.account_name} /><Row k="Product" v={`${categories.find((c) => c.id === category)?.name} · ${f.product}`} /><Row k="Amount used" v={rupee(amount)} />
-            <Row k="Transaction date" v={fmtDate(f.date)} /><Row k="Invoice" v={`${f.invoiceNo} · ${fmtDate(f.invoiceDate)}`} />{f.vehicle && <Row k="Vehicle" v={f.vehicle} />}{f.customer && <Row k="Customer" v={f.customer} />}
-            {f.employee && <Row k="Responsible employee" v={employees.find((e) => e.id === f.employee)?.name} />}{file && <Row k="Document" v={file.name} />}{f.remarks && <Row k="Remarks" v={f.remarks} />}
+            <Row k="Loan account number" v={f.invoiceNo} /><Row k="Payment received date" v={fmtDate(f.date)} /><Row k="Sanctioned date" v={fmtDate(f.invoiceDate)} />{f.vehicle && <Row k="RC number" v={f.vehicle} />}{f.customer && <Row k="Customer name" v={f.customer} />}
+            {f.employee && <Row k="Responsible company employee" v={employees.find((e) => e.id === f.employee)?.name} />}{file && <Row k="Document" v={file.name} />}{f.remarks && <Row k="Remarks" v={f.remarks} />}
           </dl>
         </>}
-        {account && amount !== null && amount > 0 && (
+        {past && <InfoNote>{`This entry counts in ${monthText(f.date)}. The limit of this month does not change.`}</InfoNote>}
+        {account && !past && amount !== null && amount > 0 && (
           <div className="grid gap-3 sm:grid-cols-3" aria-live="polite">
             <div className="rounded-xl border border-line p-3"><p className="text-xs text-ink-faint">Sanctioned limit</p><p className="text-sm tabular-nums"><b>{rupee(account.sanctioned)}</b></p></div>
-            <Effect label="Utilised" before={account.outstanding} after={fromPaise(toPaise(account.outstanding) + toPaise(amount))} />
+            <Effect label="Utilized" before={account.outstanding} after={fromPaise(toPaise(account.outstanding) + toPaise(amount))} />
             <Effect label="Available" before={account.available} after={after!} />
           </div>
         )}
@@ -189,21 +191,21 @@ export function AccountModal({ account, access, categories, products, isOwner, o
         id = await rcCreateAccount({ ...input(), partner, limit: limit!, date: f.validFrom > today() ? today() : f.validFrom, remarks: f.remarks.trim(), clientKey });
       }
       let lost = 0; for (const x of files) await rcAddDocument(partner, id, x).catch(() => { lost++; }); // the account is saved already
-      toast(lost ? 'Saved, but a document could not be uploaded. Please add it on the account page.' : a ? 'RC account updated' : 'RC account added', lost ? 'error' : undefined); onDone();
+      toast(lost ? 'Saved, but a document could not be uploaded. Please add it on the account page.' : a ? 'RC updated' : 'New RC added', lost ? 'error' : undefined); onDone();
     } catch (x) { setErr(rcError(x)); setStep('edit'); } finally { setBusy(false); }
   };
   const review = () => { const e = check(); setErr(e); if (!e) setStep('review'); };
   const shared = cats.length > 1;
 
   return (
-    <Modal open onClose={onClose} size="lg" title={a ? 'Edit RC account' : 'Add RC account'} subtitle={a ? `${a.partner_name} · the sanctioned limit changes only with “Enhance”, “Reduce” or “Renew”` : 'A credit limit that a bank or finance company has given'}
+    <Modal open onClose={onClose} size="lg" title={a ? 'Edit RC' : 'Add new RC'} subtitle={a ? `${a.partner_name} · the sanctioned limit changes only with “Enhance”, “Reduce” or “Renew”` : 'The limit that a bank or finance company has given. It is full again on the 1st of every month.'}
       footer={a ? <><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="gold" disabled={busy} icon={busy ? spin : undefined} onClick={() => void save()}>Save changes</Button></>
         : steps(step, busy, { close: onClose, review, back: () => setStep('edit'), save: () => void save() })}>
       {step === 'review' ? (
         <div className="space-y-4">
           <dl className="grid gap-x-6 gap-y-2 rounded-xl bg-surface-muted p-4 text-sm sm:grid-cols-2">
             <Row k="Finance partner" v={partnerName} /><Row k="RC account" v={f.name} /><Row k="Sanctioned limit" v={rupee(limit)} /><Row k={shared ? 'Shared limit for' : 'Product'} v={categories.filter((c) => cats.includes(c.id)).map((c) => c.name).join(', ')} />
-            <Row k="Valid" v={`${fmtDate(f.validFrom)} – ${fmtDate(f.validTo)}`} />{f.facilityRef && <Row k="Reference" v={f.facilityRef} />}{interest !== null && <Row k="Interest rate" v={`${interest}%`} />}{files.length > 0 && <Row k="Documents" v={files.map((x) => x.name).join(', ')} />}
+            <Row k="Valid" v={`${fmtDate(f.validFrom)} – ${fmtDate(f.validTo)}`} />{f.facilityRef && <Row k="DSA code" v={f.facilityRef} />}{interest !== null && <Row k="Interest rate" v={`${interest}%`} />}{files.length > 0 && <Row k="Documents" v={files.map((x) => x.name).join(', ')} />}
           </dl>
           <Effect label="Available at the start" before={0} after={limit ?? 0} />
           <Err text={err} />
@@ -214,7 +216,7 @@ export function AccountModal({ account, access, categories, products, isOwner, o
             {!a && <Field label="Finance partner" required><Select value={f.partner} onChange={(e) => set({ partner: e.target.value })}><option value="">Choose…</option>{partners.map((p) => <option key={p.partner_id} value={p.partner_id}>{p.partner_name}</option>)}<option value="new">+ New finance partner</option></Select></Field>}
             {f.partner === 'new' && <Field label="Name of the bank or finance company" required hint="It is not shown on the website."><Input value={f.newPartner} maxLength={80} onChange={(e) => set({ newPartner: e.target.value })} /></Field>}
             <Field label="RC account name" required><Input value={f.name} maxLength={120} placeholder="e.g. Axis Bank Tractor RC" onChange={(e) => set({ name: e.target.value })} /></Field>
-            <Field label="Account or facility reference"><Input value={f.facilityRef} maxLength={80} onChange={(e) => set({ facilityRef: e.target.value })} /></Field>
+            <Field label="DSA code"><Input value={f.facilityRef} maxLength={80} onChange={(e) => set({ facilityRef: e.target.value })} /></Field>
             {!a && <Field label="Sanctioned limit (₹)" required><Input value={f.limit} inputMode="decimal" placeholder="e.g. 30,00,000" leading={<IndianRupee size={15} />} onChange={(e) => set({ limit: e.target.value })} /></Field>}
             <Field label="Interest rate (% per year)"><Input value={f.interest} inputMode="decimal" placeholder="Optional" onChange={(e) => set({ interest: e.target.value.replace(/[^\d.]/g, '') })} /></Field>
             <Field label="Start date" required={!a}><Input type="date" value={f.validFrom} onChange={(e) => set({ validFrom: e.target.value })} /></Field>
@@ -247,6 +249,30 @@ export function AccountModal({ account, access, categories, products, isOwner, o
           <Err text={err} />
         </div>
       )}
+    </Modal>
+  );
+}
+const REASONS = ['Added by mistake', 'Added twice', 'The bank has ended this limit', 'Other'];
+/** Takes an RC out of every list and total. Its entries are kept, so it can be brought back. */
+export function DeleteRcModal({ account, onClose, onDone }: { account: RcAccount; onClose: () => void; onDone: () => void }) {
+  const { toast } = useStore();
+  const [reason, setReason] = useState(''); const [other, setOther] = useState('');
+  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const go = async () => {
+    const why = reason === 'Other' ? other.trim() : reason;
+    if (why.length < 2) return setErr(reason === 'Other' ? 'Write the reason' : 'Choose why it is deleted');
+    setBusy(true); setErr('');
+    try { await rcDeleteAccount(account.account_id, why); toast('RC deleted'); onDone(); } catch (x) { setErr(rcError(x)); setBusy(false); }
+  };
+  return (
+    <Modal open onClose={onClose} size="sm" title="Delete this RC?" subtitle={<span data-no-translate>{account.account_name} · {account.partner_name}</span>}
+      footer={<><Button variant="outline" onClick={onClose}>Keep it</Button><Button variant="danger" disabled={busy} onClick={() => void go()}>Delete</Button></>}>
+      <div className="space-y-4">
+        <p className="text-sm text-ink-soft">It goes out of every list and total. Its entries and documents are kept, and it can be brought back.</p>
+        {account.outstanding > 0 && <InfoNote>{`${rupee(account.outstanding)} of this limit is in use this month.`}</InfoNote>}
+        <Field label="Why?" required error={reason === 'Other' ? undefined : err}><Select value={reason} onChange={(e) => { setReason(e.target.value); setErr(''); }}><option value="">Choose…</option>{REASONS.map((r) => <option key={r} value={r}>{r}</option>)}</Select></Field>
+        {reason === 'Other' && <Field label="Reason" required error={err}><Input value={other} maxLength={300} onChange={(e) => { setOther(e.target.value); setErr(''); }} autoFocus /></Field>}
+      </div>
     </Modal>
   );
 }

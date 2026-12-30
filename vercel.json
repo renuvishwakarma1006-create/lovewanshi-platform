@@ -1,6 +1,7 @@
 {
   "git": {
     "deploymentEnabled": {
+      "rc-names-renewal": false,
       "mobile-friendly": false,
       "faster-login-email": false,
       "login-to-home": false,

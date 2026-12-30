@@ -35,7 +35,7 @@ const list = (d) => readdirSync(d).filter((f) => f.endsWith('.sql')).sort();
 const FIRST = /_(owner_two_step|sales_list|customer_details|sales_by_staff)\.sql$/, SECOND = /_(notification_security|rc_amount_validation|rls_auto_enable_execute|smaller_rules)\.sql$/;
 const all = list(join(SB, 'proposed')), group = (f) => (FIRST.test(f) ? 0 : SECOND.test(f) ? 1 : 2);
 const files = [0, 1, 2].flatMap((n) => all.filter((f) => group(f) === n)), MINE = all.find((f) => /customer_logins/.test(f));
-sync('postgres', ['-c', `drop database if exists ${DB}`]); sync('postgres', ['-c', `create database ${DB}`]);
+sync('postgres', ['-c', `drop database if exists ${DB}`]); sync('postgres', ['-c', `create database ${DB}`]); sync('postgres', ['-c', `alter database ${DB} set timezone to 'Asia/Kolkata'`]); // current_date is the date in India
 file(join(HERE, 'shim.sql'));
 for (const f of list(join(SB, 'migrations')))
   execFileSync('psql', [...base, '-d', DB], { input: readFileSync(join(SB, 'migrations', f), 'utf8').replace(/^create extension if not exists pg_(net|cron).*$/gm, ''), stdio: ['pipe', 'ignore', 'pipe'] });

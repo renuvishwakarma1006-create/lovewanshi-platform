@@ -18,7 +18,7 @@ const ok = (t, c, info = '') => { n++; if (!c) bad++; console.log(c ? 'ok  ' : '
 /** run one statement as a signed-in person */
 const as = (u, s) => { try { return psql(DB, ['-c', `select set_config('request.jwt.claims','{"aal":"aal1"}',false), set_config('request.jwt.claim.sub','${u}',false); set role authenticated;`, '-c', s]).split('\n').slice(1).join('\n').trim(); } catch (e) { return 'ERR ' + String(e.stderr).split('\n')[0]; } };
 
-psql('postgres', ['-c', `drop database if exists ${DB}`]); psql('postgres', ['-c', `create database ${DB}`]);
+psql('postgres', ['-c', `drop database if exists ${DB}`]); psql('postgres', ['-c', `create database ${DB}`]); psql('postgres', ['-c', `alter database ${DB} set timezone to 'Asia/Kolkata'`]); // current_date is the date in India
 psql(DB, ['-f', join(HERE, 'shim.sql')]);
 const files = (d) => readdirSync(d).filter((f) => f.endsWith('.sql')).sort();
 for (const f of files(join(SB, 'migrations'))) psql(DB, [], { input: readFileSync(join(SB, 'migrations', f), 'utf8').replace(/^create extension if not exists pg_(net|cron).*$/gm, '') });

@@ -51,7 +51,7 @@ const migrations = (d) => readdirSync(d).filter((f) => f.endsWith('.sql')).sort(
 const files = migrations(join(SB, 'proposed')).filter((f) => !only || only.test(f));
 const proposed = [0, 1, 2].flatMap((n) => files.filter((f) => group(f) === n));
 const newer = proposed.some((f) => /gold_loan_consent/.test(f));
-sync('postgres', ['-c', `drop database if exists ${DB}`]); sync('postgres', ['-c', `create database ${DB}`]);
+sync('postgres', ['-c', `drop database if exists ${DB}`]); sync('postgres', ['-c', `create database ${DB}`]); sync('postgres', ['-c', `alter database ${DB} set timezone to 'Asia/Kolkata'`]); // current_date is the date in India
 file(join(HERE, 'shim.sql'));
 for (const f of migrations(join(SB, 'migrations')))
   execFileSync('psql', [...base, '-d', DB], { input: readFileSync(join(SB, 'migrations', f), 'utf8').replace(/^create extension if not exists pg_(net|cron).*$/gm, ''), stdio: ['pipe', 'ignore', 'pipe'] });

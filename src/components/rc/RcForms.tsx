@@ -197,7 +197,7 @@ export function AccountModal({ account, access, categories, products, isOwner, o
   const shared = cats.length > 1;
 
   return (
-    <Modal open onClose={onClose} size="lg" title={a ? 'Edit RC' : 'Add new RC'} subtitle={a ? `${a.partner_name} · the sanctioned limit changes only with “Enhance”, “Reduce” or “Renew”` : 'The limit that a bank or finance company has given'}
+    <Modal open onClose={onClose} size="lg" title={a ? 'Edit RC' : 'Add new RC limit'} subtitle={a ? `${a.partner_name} · the sanctioned limit changes only with “Enhance”, “Reduce” or “Renew”` : 'The limit that a bank or finance company has given'}
       footer={a ? <><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="gold" disabled={busy} icon={busy ? spin : undefined} onClick={() => void save()}>Save changes</Button></>
         : steps(step, busy, { close: onClose, review, back: () => setStep('edit'), save: () => void save() })}>
       {step === 'review' ? (

@@ -28,7 +28,7 @@ export function ManagerOverview() {
   const stale = E.filter((e) => ['contacted', 'pending', 'negotiation'].includes(e.status) && Date.now() - new Date(e.createdAt).getTime() > 5 * 864e5);
   return (
     <>
-      <PageHeader title={`Namaste, ${m.name.split(' ')[0]}`} sub={`${m.designation} · ${m.location} · team of ${working.length}`} actions={<Link to="/app/manager/cases" className="btn btn-md btn-navy">Team cases</Link>} />
+      <PageHeader title={`Hii ${m.name.split(' ')[0]}`} sub={`${m.designation} · ${m.location} · team of ${working.length}`} actions={<Link to="/app/manager/cases" className="btn btn-md btn-navy">Team cases</Link>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Team cases" value={E.length} icon={<ClipboardList size={17} />} onClick={() => nav('/app/manager/cases')} />
         <StatCard label="New cases" value={E.filter((e) => e.status === 'new').length} icon={<ClipboardList size={17} />} tone="blue" />

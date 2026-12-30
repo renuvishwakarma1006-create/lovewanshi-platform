@@ -32,7 +32,7 @@ export function EmployeeOverview() {
   const [done, setDone] = useState<string[]>([]);
   return (
     <>
-      <PageHeader title={`Good morning, ${e.name.split(' ')[0]}`} sub={`${e.code} · ${e.designation} · ${e.location}`} actions={<Link to="/app/employee/follow-ups" className="btn btn-md btn-navy">Open follow-ups</Link>} />
+      <PageHeader title={`Hii ${e.name.split(' ')[0]}`} sub={`${e.code} · ${e.designation} · ${e.location}`} actions={<Link to="/app/employee/follow-ups" className="btn btn-md btn-navy">Open follow-ups</Link>} />
       <TodayCallout followUps={scope.followUps} onOpen={() => nav('/app/employee/follow-ups')} />
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Today’s tasks" value={tasks.length - done.length} icon={<ListChecks size={17} />} tone="gold" />

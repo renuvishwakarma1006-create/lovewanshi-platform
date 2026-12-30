@@ -77,7 +77,7 @@ export function RcHome({ role, embedded }: { role: RcRole; embedded?: boolean })
   const actions = <div className="flex flex-wrap gap-2 lg:flex-nowrap">
     {canRecord && <Button variant="gold" icon={<Wallet size={15} />} onClick={() => setForm('use')}>Utilize limit</Button>}
     {canRecord && <Button variant="outline" icon={<IndianRupee size={15} />} onClick={() => setForm('settle')}>Increase limit</Button>}
-    {canCreate && <Button variant={canRecord ? 'outline' : 'gold'} icon={<Plus size={15} />} onClick={() => setForm('account')}>Add new RC</Button>}
+    {canCreate && <Button variant={canRecord ? 'outline' : 'gold'} icon={<Plus size={15} />} onClick={() => setForm('account')}>Add new RC limit</Button>}
   </div>;
   const deletedLink = canCreate && <p className="mt-5 text-right"><button type="button" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-ink-faint hover:text-ink hover:underline" onClick={() => setForm('deleted')}><Undo2 size={14} />Deleted RCs</button></p>;
 
@@ -89,7 +89,7 @@ export function RcHome({ role, embedded }: { role: RcRole; embedded?: boolean })
       {tab === 'dashboard' && (accounts.length === 0 ? (
         <Card><EmptyBlock icon={<Landmark />} title="No RC to show"
           text={canCreate ? 'Add the first RC with its sanctioned limit. Then record what is used.' : role === 'bank' ? 'LOVEWANSHI has not added an RC for your company yet.' : 'You have not been given access to any finance partner’s RC limits.'}
-          action={canCreate ? <Button variant="gold" icon={<Plus size={15} />} onClick={() => setForm('account')}>Add new RC</Button> : undefined} />{deletedLink}</Card>
+          action={canCreate ? <Button variant="gold" icon={<Plus size={15} />} onClick={() => setForm('account')}>Add new RC limit</Button> : undefined} />{deletedLink}</Card>
       ) : (
         <div className="space-y-5">
           {(partnersWithAccounts.length > 1 || used.length > 1) && (

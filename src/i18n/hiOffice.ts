@@ -933,7 +933,7 @@ export const HI_OFFICE: Record<string, string> = {
   // ---------------- RC limits: names, deleting an RC
   "Utilize limit": "लिमिट उपयोग करें",
   "Increase limit": "लिमिट बढ़ाएँ",
-  "Add new RC": "नया RC जोड़ें",
+  "Add new RC limit": "नई RC लिमिट जोड़ें",
   "New RC added": "नया RC जोड़ा गया",
   "RC updated": "RC बदला गया",
   "Edit RC": "RC बदलें",

@@ -21,7 +21,7 @@ export function useBankOf() {
 
 export function BankChip({ id }: { id: string }) {
   const b = useBankOf()(id);
-  return <span className="inline-flex items-center gap-2 text-sm"><span className="flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>{b.short}</span>;
+  return <span className="inline-flex items-center gap-2 text-sm"><span className="flex h-6 w-6 items-center justify-center rounded-md text-xs font-semibold text-white" style={{ background: b.color }}>{b.short.slice(0, 4)}</span>{b.short}</span>;
 }
 
 export function FinanceTable({ base, showBank = true, linkBase }: { base?: FinanceApplication[]; showBank?: boolean; linkBase: string }) {
@@ -34,13 +34,13 @@ export function FinanceTable({ base, showBank = true, linkBase }: { base?: Finan
   const list = useMemo(() => apps.filter((a) => (status === 'all' || a.status === status) && (!bank || a.bankId === bank) && (!q || `${a.id} ${a.customerName} ${a.vehicleName} ${a.location}`.toLowerCase().includes(q.toLowerCase()))).sort((a, b) => b.appliedAt.localeCompare(a.appliedAt)), [apps, status, bank, q]);
   return (
     <>
-      <Tabs className="mb-4 w-full sm:w-fit" value={status} onChange={setStatus} tabs={[{ id: 'all', label: 'All', count: apps.length }, ...FIN_STATUSES.map((s) => ({ id: s, label: title(s), count: apps.filter((a) => a.status === s).length }))]} />
+      <Tabs className="mb-4 w-full" value={status} onChange={setStatus} tabs={[{ id: 'all', label: 'All', count: apps.length }, ...FIN_STATUSES.map((s) => ({ id: s, label: title(s), count: apps.filter((a) => a.status === s).length }))]} />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search customer, vehicle, ID…" className="sm:w-72" />
-        {showBank && <Select value={bank} onChange={(e) => setBank(e.target.value)} className="h-10 sm:w-56" aria-label="Bank"><option value="">All banks</option>{banks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select>}
+        {showBank && <Select value={bank} onChange={(e) => setBank(e.target.value)} className="h-11 sm:w-56" aria-label="Bank"><option value="">All banks</option>{banks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select>}
         <span className="text-xs text-ink-faint sm:ml-auto">{list.length} applications · {inr(list.reduce((a, x) => a + x.loanAmount, 0), true)} requested</span>
       </FilterBar>
-      {list.length === 0 ? <Card><EmptyState title="No applications" text="Nothing matches this filter." /></Card> : (
+      {list.length === 0 ? <Card><EmptyState figure="loupe" title="No applications" text="Nothing matches this filter." /></Card> : (
         <TableWrap>
           <table className="table-x min-w-[900px]">
             <thead><tr><th>Application</th><th>Customer</th><th>Vehicle</th><th className="text-right">Vehicle price</th><th className="text-right">Loan amount</th>{showBank && <th>Bank</th>}<th>Applied</th><th>Status</th></tr></thead>
@@ -74,7 +74,7 @@ export function FinanceDetailPage({ backTo, canUpdate, canEditDocs = true }: { b
   const [nextSel, setNext] = useState<FinanceStatus | ''>('');
   const [statusNote, setStatusNote] = useState('');
   const [note, setNote] = useState('');
-  if (!app) return <Card><EmptyState title="Application not available" text="It doesn’t exist or isn’t assigned to your account." action={<Link to={backTo} className="btn btn-md btn-navy">Back to applications</Link>} /></Card>;
+  if (!app) return <Card><EmptyState figure="query" title="Application not available" text="It doesn’t exist or isn’t assigned to your account." action={<Link to={backTo} className="btn btn-md btn-navy">Back to applications</Link>} /></Card>;
   const bank = bankOf(app.bankId);
 
   const flow: FinanceStatus[] = ['submitted', 'under-review', 'documents-required', 'approved', 'completed'];
@@ -150,7 +150,7 @@ export function FinanceDetailPage({ backTo, canUpdate, canEditDocs = true }: { b
             </ol>
           </Card>
           <Card title="Bank partner">
-            <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl text-xs font-bold text-white" style={{ background: bank.color }}>{bank.short.slice(0, 4)}</span><div><p className="text-sm font-semibold">{bank.name}</p><p className="text-xs text-ink-faint">{bank.branch}</p></div></div>
+            <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl text-xs font-semibold text-white" style={{ background: bank.color }}>{bank.short.slice(0, 4)}</span><div><p className="text-sm font-semibold">{bank.name}</p><p className="text-xs text-ink-faint">{bank.branch}</p></div></div>
             <InfoRow label="Contact" icon={<MessageSquare size={13} />}>{bank.contactPerson}</InfoRow>
             <InfoRow label="Rate">{bank.rate}</InfoRow>
           </Card>

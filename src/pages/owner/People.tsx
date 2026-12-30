@@ -90,7 +90,7 @@ export function ManagerProfileView({ managerId, owner = true }: { managerId: str
   const [open, setOpen] = useState<Enquiry | null>(null);
   const [msg, setMsg] = useState(false);
   const [text, setText] = useState('');
-  if (!m) return <Card><EmptyState title="Manager not found" /></Card>;
+  if (!m) return <Card><EmptyState figure="query" title="Manager not found" /></Card>;
   const mine = inTeamOf(state.managers, m.id);
   const team = state.employees.filter((e) => mine(e.managerId));
   const all = state.enquiries.filter((e) => mine(e.managerId));
@@ -113,8 +113,8 @@ export function ManagerProfileView({ managerId, owner = true }: { managerId: str
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Select value={range} onChange={(e) => setRange(Number(e.target.value))} className="h-10 w-40" aria-label="Date range">{RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</Select>
-            <Select value={loc} onChange={(e) => setLoc(e.target.value)} className="h-10 w-40" aria-label="Location"><option value="">All locations</option>{locations.map((l) => <option key={l}>{l}</option>)}</Select>
+            <Select value={range} onChange={(e) => setRange(Number(e.target.value))} className="h-11 w-40" aria-label="Date range">{RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</Select>
+            <Select value={loc} onChange={(e) => setLoc(e.target.value)} className="h-11 w-40" aria-label="Location"><option value="">All locations</option>{locations.map((l) => <option key={l}>{l}</option>)}</Select>
             {owner && <Button variant="navy" icon={<Send size={14} />} onClick={() => setMsg(true)}>Message</Button>}
           </div>
         </div>
@@ -140,7 +140,7 @@ export function ManagerProfileView({ managerId, owner = true }: { managerId: str
         </div>
       )}
       <div className="mt-5">
-        <Tabs className="mb-4 w-full sm:w-fit" value={tab} onChange={setTab} tabs={[{ id: 'cases', label: 'Work history', count: enq.length }, { id: 'team', label: 'Employee allocation', count: team.length }, { id: 'negotiation', label: 'Negotiation progress', count: negotiations.length }, { id: 'activity', label: 'Activity history' }]} />
+        <Tabs className="mb-4 w-full" value={tab} onChange={setTab} tabs={[{ id: 'cases', label: 'Work history', count: enq.length }, { id: 'team', label: 'Employee allocation', count: team.length }, { id: 'negotiation', label: 'Negotiation progress', count: negotiations.length }, { id: 'activity', label: 'Activity history' }]} />
         {tab === 'cases' && (
           <TableWrap footer={`${enq.length} cases in selected range`}>
             <table className="table-x min-w-[760px]">
@@ -223,9 +223,9 @@ export function EmployeesList({ scopeManager }: { scopeManager?: string }) {
       <PageHeader title={scopeManager ? 'My team' : 'Employees'} sub="Monthly work, calls and conversions for every team member" actions={scopeManager ? <AddToMyTeam /> : <Button variant="gold" icon={<Plus size={15} />} onClick={() => nav('/app/owner/staff?add=employee')}>Add employee</Button>} />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search name or employee ID…" className="sm:w-64" />
-        {!scopeManager && <Select value={mgr} onChange={(e) => setMgr(e.target.value)} className="h-10 sm:w-52" aria-label="Manager"><option value="">All managers</option>{state.managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>}
-        <Select value={loc} onChange={(e) => setLoc(e.target.value)} className="h-10 sm:w-44" aria-label="Location"><option value="">All locations</option>{Array.from(new Set(base.map((e) => e.location))).map((l) => <option key={l}>{l}</option>)}</Select>
-        <Select value={show} onChange={(e) => setShow(e.target.value as 'on')} className="h-10 sm:w-52" aria-label="Show"><option value="on">Working now</option><option value="off">Removed or not set up</option><option value="all">Everyone</option></Select>
+        {!scopeManager && <Select value={mgr} onChange={(e) => setMgr(e.target.value)} className="h-11 sm:w-52" aria-label="Manager"><option value="">All managers</option>{state.managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>}
+        <Select value={loc} onChange={(e) => setLoc(e.target.value)} className="h-11 sm:w-44" aria-label="Location"><option value="">All locations</option>{Array.from(new Set(base.map((e) => e.location))).map((l) => <option key={l}>{l}</option>)}</Select>
+        <Select value={show} onChange={(e) => setShow(e.target.value as 'on')} className="h-11 sm:w-52" aria-label="Show"><option value="on">Working now</option><option value="off">Removed or not set up</option><option value="all">Everyone</option></Select>
       </FilterBar>
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Calls this month" value={total.totalCalls} hint={`${pct(total.successfulCalls, total.totalCalls)}% connected`} />
@@ -285,7 +285,7 @@ export function EmployeeProfileView({ employeeId, backTo, backLabel }: { employe
   const [tab, setTab] = useState<'performance' | 'clients' | 'history' | 'followups' | 'timeline'>(useSearchParams()[0].get('tab') === 'clients' ? 'clients' : 'performance');
   const [leaving, setLeaving] = useState(false);
   const enq = useMemo(() => state.enquiries.filter((x) => x.employeeId === employeeId), [state.enquiries, employeeId]);
-  if (!e) return <Card><EmptyState title="Employee not found" /></Card>;
+  if (!e) return <Card><EmptyState figure="query" title="Employee not found" /></Card>;
   const mgr = state.managers.find((m) => m.id === e.managerId);
   const fus = state.followUps.filter((f) => f.employeeId === e.id);
   const clients = clientsOf(state, e.id);
@@ -305,7 +305,7 @@ export function EmployeeProfileView({ employeeId, backTo, backLabel }: { employe
           {state.session?.role === 'owner' && e.status !== 'inactive' && <Button size="sm" variant="outline" className="text-red-600" icon={<UserMinus size={14} />} onClick={() => setLeaving(true)}>Remove employee</Button>}
         </div>
       </Card>
-      <Tabs className="mb-5 w-full sm:w-fit" value={tab} onChange={setTab} tabs={[{ id: 'performance', label: 'Monthly performance' }, { id: 'clients', label: 'Clients', count: clients.length }, { id: 'history', label: 'Work history', count: enq.length }, { id: 'followups', label: 'Follow-ups', count: fus.length }, { id: 'timeline', label: 'Customer interactions' }]} />
+      <Tabs className="mb-5 w-full" value={tab} onChange={setTab} tabs={[{ id: 'performance', label: 'Monthly performance' }, { id: 'clients', label: 'Clients', count: clients.length }, { id: 'history', label: 'Work history', count: enq.length }, { id: 'followups', label: 'Follow-ups', count: fus.length }, { id: 'timeline', label: 'Customer interactions' }]} />
       {leaving && <RemoveEmployeeModal e={e} onClose={() => setLeaving(false)} />}
       {tab === 'performance' && <PerformancePanel employee={e} />}
       {tab === 'clients' && <CustomersView base={clients} />}

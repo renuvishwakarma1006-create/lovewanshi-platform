@@ -48,7 +48,7 @@ export function PerformancePanel({ employee }: { employee: Employee }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <InfoNote className="min-w-full flex-1 sm:min-w-0">Calls are counted when employees record them with <b>Log call</b> (on an enquiry, a follow-up or a customer). Enquiry, follow-up, finance and service figures are counted automatically from the records assigned to the employee, by the month each was received.</InfoNote>
-        <Select value={mi} onChange={(e) => setMi(Number(e.target.value))} className="h-10 w-48" aria-label="Month">{months.map((x, i) => <option key={x.month} value={i}>{monthLabel(x.month, true)}</option>)}</Select>
+        <Select value={mi} onChange={(e) => setMi(Number(e.target.value))} className="h-11 w-48" aria-label="Month">{months.map((x, i) => <option key={x.month} value={i}>{monthLabel(x.month, true)}</option>)}</Select>
       </div>
       <MetricGrid m={m} prev={months[mi - 1]} />
       <div className="grid gap-5 xl:grid-cols-2">

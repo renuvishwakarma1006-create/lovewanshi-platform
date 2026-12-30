@@ -27,6 +27,13 @@ const niceMax = (v: number) => {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 };
 
+/** The top of the scale for things that are counted: a multiple of the number of lines, so that no line says 0.25 or 1.5. */
+const countMax = (v: number, lines: number) => {
+  const need = Math.max(1, Math.ceil(v / lines)), p = Math.pow(10, Math.floor(Math.log10(need)));
+  return ([1, 2, 2.5, 3, 4, 5, 10].map((n) => n * p).find((n) => n >= need && Number.isInteger(n)) ?? need) * lines;
+};
+const asCount = (v: number) => String(v);
+
 export interface Series { name: string; values: number[]; color?: string }
 
 export function Legend({ items, className }: { items: { name: string; color: string; value?: ReactNode }[]; className?: string }) {
@@ -52,12 +59,12 @@ function Tooltip({ x, y, w, children }: { x: number; y: number; w: number; child
   );
 }
 
-export function LineChart({ labels, series, height = 240, area = true, format = (v: number) => String(v), yTicks = 4 }: { labels: string[]; series: Series[]; height?: number; area?: boolean; format?: (v: number) => string; yTicks?: number }) {
+export function LineChart({ labels, series, height = 240, area = true, format = asCount, yTicks = 4 }: { labels: string[]; series: Series[]; height?: number; area?: boolean; format?: (v: number) => string; yTicks?: number }) {
   const [ref, w] = useWidth<HTMLDivElement>();
   const [hi, setHi] = useState<number | null>(null);
   const pad = { l: 44, r: 12, t: 12, b: 28 };
   const iw = w - pad.l - pad.r, ih = height - pad.t - pad.b;
-  const max = niceMax(Math.max(...series.flatMap((s) => s.values), 1));
+  const top = Math.max(...series.flatMap((s) => s.values), 1), max = format === asCount ? countMax(top, yTicks) : niceMax(top);
   const x = (i: number) => pad.l + (labels.length === 1 ? iw / 2 : (i * iw) / (labels.length - 1));
   const y = (v: number) => pad.t + ih - (v / max) * ih;
   const colors = series.map((s, i) => s.color ?? SERIES[i]);
@@ -79,13 +86,13 @@ export function LineChart({ labels, series, height = 240, area = true, format = 
             const v = (max / yTicks) * k;
             return (
               <g key={k}>
-                <line x1={pad.l} x2={w - pad.r} y1={y(v)} y2={y(v)} stroke="#eef0f4" />
-                <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-faint text-[10px]" data-no-translate>{format(v)}</text>
+                <line x1={pad.l} x2={w - pad.r} y1={y(v)} y2={y(v)} stroke="#efebe2" />
+                <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-faint text-[11px]" data-no-translate>{format(v)}</text>
               </g>
             );
           })}
           {labels.map((l, i) => (i % step === 0 || i === labels.length - 1) && (
-            <text key={i} x={x(i)} y={height - 8} textAnchor="middle" className="fill-ink-faint text-[10px]">{l}</text>
+            <text key={i} x={x(i)} y={height - 8} textAnchor="middle" className="fill-ink-faint text-[11px]">{l}</text>
           ))}
           {series.map((s, si) => {
             const d = s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ');
@@ -121,13 +128,13 @@ export function LineChart({ labels, series, height = 240, area = true, format = 
   );
 }
 
-export function BarChart({ labels, series, height = 240, stacked = false, format = (v: number) => String(v) }: { labels: string[]; series: Series[]; height?: number; stacked?: boolean; format?: (v: number) => string }) {
+export function BarChart({ labels, series, height = 240, stacked = false, format = asCount }: { labels: string[]; series: Series[]; height?: number; stacked?: boolean; format?: (v: number) => string }) {
   const [ref, w] = useWidth<HTMLDivElement>();
   const [hi, setHi] = useState<number | null>(null);
   const pad = { l: 44, r: 8, t: 12, b: 28 };
   const iw = w - pad.l - pad.r, ih = height - pad.t - pad.b;
   const totals = labels.map((_, i) => (stacked ? series.reduce((a, s) => a + s.values[i], 0) : Math.max(...series.map((s) => s.values[i]))));
-  const max = niceMax(Math.max(...totals, 1));
+  const top = Math.max(...totals, 1), max = format === asCount ? countMax(top, 4) : niceMax(top);
   const band = iw / labels.length;
   const groupW = Math.min(band * 0.68, stacked ? 36 : 18 * series.length + 4);
   const barW = stacked ? groupW : (groupW - 2 * (series.length - 1)) / series.length;
@@ -143,8 +150,8 @@ export function BarChart({ labels, series, height = 240, stacked = false, format
             const v = (max / 4) * k;
             return (
               <g key={k}>
-                <line x1={pad.l} x2={w - pad.r} y1={y(v)} y2={y(v)} stroke="#eef0f4" />
-                <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-faint text-[10px]" data-no-translate>{format(v)}</text>
+                <line x1={pad.l} x2={w - pad.r} y1={y(v)} y2={y(v)} stroke="#efebe2" />
+                <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" className="fill-ink-faint text-[11px]" data-no-translate>{format(v)}</text>
               </g>
             );
           })}
@@ -166,7 +173,7 @@ export function BarChart({ labels, series, height = 240, stacked = false, format
                       d={isTop ? `M${bx},${by + h} V${by + r} Q${bx},${by} ${bx + r},${by} H${bx + barW - r} Q${bx + barW},${by} ${bx + barW},${by + r} V${by + h} Z` : `M${bx},${by} h${barW} v${h} h${-barW} Z`} />
                   ) : null;
                 })}
-                {(i % step === 0) && <text x={pad.l + band * i + band / 2} y={height - 8} textAnchor="middle" className="fill-ink-faint text-[10px]">{l}</text>}
+                {(i % step === 0) && <text x={pad.l + band * i + band / 2} y={height - 8} textAnchor="middle" className="fill-ink-faint text-[11px]">{l}</text>}
                 <rect x={pad.l + band * i} y={pad.t} width={band} height={ih} fill="transparent" onMouseEnter={() => setHi(i)} onTouchStart={() => setHi(i)} />
               </g>
             );
@@ -196,8 +203,8 @@ export function HBarChart({ items, format = (v: number) => String(v), color = 'v
             <span className="truncate text-ink-soft">{it.label}{it.sub && <span className="ml-1.5 text-xs text-ink-faint">{it.sub}</span>}</span>
             <span className="font-semibold tabular-nums text-ink">{format(it.value)}</span>
           </div>
-          <div className="h-2 rounded-full bg-[#eef0f4]">
-            <div className="c-hbar h-full rounded-full transition-all duration-700 group-hover:brightness-110" style={{ ['--i' as string]: Math.min(i, 8), width: `${(it.value / max) * 100}%`, background: color }} />
+          <div className="h-2 rounded-full bg-slate-100">
+            <div className="c-hbar h-full rounded-full transition-[width] duration-700 group-hover:brightness-110" style={{ ['--i' as string]: Math.min(i, 8), width: `${(it.value / max) * 100}%`, background: color }} />
           </div>
         </li>
       ))}
@@ -217,7 +224,7 @@ export function DonutChart({ data, size = 170, thickness = 22, center, format = 
     <div className="flex flex-wrap items-center justify-center gap-5" data-m="chart">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" role="img" aria-label="Donut chart">
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eef0f4" strokeWidth={thickness} />
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#efebe2" strokeWidth={thickness} />
           {/* the ring is uncovered once around; the parts keep their real size */}
           <mask id={mask}><circle className="c-ring" cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fff" strokeWidth={thickness + 6} strokeDasharray={c} style={{ ['--c' as string]: c }} /></mask>
           <g mask={`url(#${mask})`}>
@@ -226,7 +233,7 @@ export function DonutChart({ data, size = 170, thickness = 22, center, format = 
             const gap = data.length > 1 ? 2 : 0;
             const el = (
               <circle key={d.name} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={colors[i]} strokeWidth={hi === i ? thickness + 4 : thickness}
-                strokeDasharray={`${Math.max(0, len - gap)} ${c}`} strokeDashoffset={-acc} className="cursor-pointer transition-all"
+                strokeDasharray={`${Math.max(0, len - gap)} ${c}`} strokeDashoffset={-acc} className="cursor-pointer transition-[stroke-width,opacity]"
                 onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(null)} />
             );
             acc += len;
@@ -245,7 +252,7 @@ export function DonutChart({ data, size = 170, thickness = 22, center, format = 
       </div>
       <ul className="min-w-[200px] flex-1 space-y-2">
         {data.map((d, i) => (
-          <li key={d.name} className={cn('flex items-center justify-between gap-3 rounded-lg px-2 py-1 text-[13px] transition', hi === i && 'bg-[#f5f6f8]')} onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(null)}>
+          <li key={d.name} className={cn('flex items-center justify-between gap-3 rounded-lg px-2 py-1 text-[13px] transition', hi === i && 'bg-brand-ivory')} onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(null)}>
             <span className="flex min-w-0 items-center gap-2 text-ink-soft"><span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: colors[i] }} /><span className="truncate">{d.name}</span></span>
             <span className="shrink-0 tabular-nums"><b className="text-ink">{format(d.value)}</b> <span className="text-ink-faint">· {Math.round((d.value / total) * 100)}%</span></span>
           </li>

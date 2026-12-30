@@ -167,7 +167,7 @@ function ServicesTab({ c, reload }: { c: Catalog; reload: () => Promise<void> })
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Select aria-label="Category" value={filter} onChange={(e) => setFilter(e.target.value)} className="w-auto"><option value="">All categories</option><option value="all-cats">Applies to every category</option>{c.categories.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
+        <Select aria-label="Category" value={filter} onChange={(e) => setFilter(e.target.value)} className="h-11 w-auto"><option value="">All categories</option><option value="all-cats">Applies to every category</option>{c.categories.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
         <SearchBox value={q} onChange={setQ} placeholder="Search services" className="min-w-[200px] flex-1" />
         <Button variant="gold" icon={<Plus size={15} />} onClick={() => open()}>Add service</Button>
       </div>
@@ -334,11 +334,11 @@ function PartsTab({ c }: { c: Catalog }) {
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <SearchBox value={q} onChange={setQ} placeholder="Search name, part number, brand" className="min-w-[220px] flex-1" />
-        <Select aria-label="Stock" value={stock} onChange={(e) => setStock(e.target.value)} className="w-auto"><option value="">All stock levels</option>{Object.entries(STOCK_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
+        <Select aria-label="Stock" value={stock} onChange={(e) => setStock(e.target.value)} className="h-11 w-auto"><option value="">All stock levels</option>{Object.entries(STOCK_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
         <Button variant="gold" icon={<Plus size={15} />} onClick={() => open()}>Add part</Button>
       </div>
       {data.loading ? <LoadingBlock /> : data.error ? <ErrorBlock message={data.error} onRetry={data.reload} /> : list.length === 0 ? (
-        <EmptyBlock title={data.data?.parts.length ? 'No parts match' : 'No spare parts yet'} text="Add parts with their real part numbers, prices, stock and compatibility. They appear on the website once published." action={<Button variant="gold" size="sm" onClick={() => open()}>Add your first part</Button>} />
+        <EmptyBlock figure={data.data?.parts.length ? 'loupe' : 'basket'} title={data.data?.parts.length ? 'No parts match' : 'No spare parts yet'} text="Add parts with their real part numbers, prices, stock and compatibility. They appear on the website once published." action={<Button variant="gold" size="sm" onClick={() => open()}>Add your first part</Button>} />
       ) : (
         <TableWrap>
           <table className="table-x min-w-[900px]">

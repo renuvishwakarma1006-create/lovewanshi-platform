@@ -62,7 +62,7 @@ export default function OwnerOverview() {
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
         <Card className="xl:col-span-2" title="Monthly business performance" subtitle="Sales value (₹) from monthly figures" action={revLast && <div className="text-right"><p className="font-display text-xl font-semibold">{inr(revLast.revenue, true)}</p><p className={`text-xs ${revDelta >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{revPrev ? <>{revDelta >= 0 ? '▲' : '▼'} {Math.abs(revDelta)}% vs {monthLabel(revPrev.month)} · </> : null}{revLast.unitsSold} units</p></div>}>
           {rev.length ? <BarChart labels={rev.map((r) => monthLabel(r.month))} series={[{ name: 'Sales value', values: rev.map((r) => r.revenue) }]} format={(v) => inr(v, true)} height={250} />
-            : <EmptyState title="No sales figures yet" text="Record a sale on the Vehicles page, or enter a month's total here." />}
+            : <EmptyState figure="plot" title="No sales figures yet" text="Record a sale on the Vehicles page, or enter a month's total here." />}
           <div className="mt-3 flex flex-wrap justify-end gap-2"><Link to="/app/owner/vehicles?sale=1" className="btn btn-sm btn-outline">Record a sale</Link><Button size="sm" variant="outline" icon={<Pencil size={13} />} onClick={() => setEditSales(true)}>Edit monthly figures</Button></div>
         </Card>
         <Card title="Lead sources" subtitle="Where enquiries come from">
@@ -84,6 +84,7 @@ export default function OwnerOverview() {
           <BarChart labels={topEmps.map((e) => e.name.split(' ')[0])} series={[{ name: 'Handled', values: topEmps.map((e) => e.metrics[e.metrics.length - 1].enquiriesHandled) }, { name: 'Converted', values: topEmps.map((e) => e.metrics[e.metrics.length - 1].enquiriesConverted) }]} />
         </Card>
         <Card title="Due & upcoming follow-ups" action={<Link to="/app/owner/follow-ups" className="text-xs font-semibold text-navy-700 hover:underline">All →</Link>} bodyClass="p-0">
+          {upcoming.length === 0 && <div className="flex h-full min-h-[220px] items-center justify-center"><EmptyState compact title="No follow-ups waiting" text="Reminders your team sets for customers appear here." /></div>}
           <ul>
             {upcoming.map((f) => (
               <li key={f.id} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0">

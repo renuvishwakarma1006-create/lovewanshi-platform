@@ -69,7 +69,7 @@ function Range({ label, icon, value, min, max, step, onChange, display, marks }:
     <label className="block">
       <span className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-sm font-medium text-ink-soft"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-navy-50 text-navy-700">{icon}</span>{label}</span>
-        <span className="font-display text-base font-bold text-ink">{display}</span>
+        <span className="font-display text-base font-semibold text-ink">{display}</span>
       </span>
       <input type="range" className="range mt-3" style={{ '--p': `${pct}%` } as React.CSSProperties} value={value} min={min} max={max} step={step} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} />
       {marks && <span className="mt-1 flex justify-between text-xs text-ink-faint"><span>{marks[0]}</span><span>{marks[1]}</span></span>}
@@ -100,7 +100,7 @@ function Donut({ principal, interest }: { principal: number; interest: number })
       </svg>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-xs text-ink-faint">{show[0] as string}</span>
-        <span className="font-display text-xl font-extrabold text-ink">{inr(Math.round(show[1] as number), true)}</span>
+        <span className="font-display text-xl font-semibold text-ink">{inr(Math.round(show[1] as number), true)}</span>
         {hover && <span className="text-xs text-ink-faint">{Math.round(((show[1] as number) / total) * 100)}%</span>}
       </div>
     </div>
@@ -125,8 +125,8 @@ function YearChart({ rows }: { rows: ReturnType<typeof schedule> }) {
                 <button key={r.year} type="button" className="group relative flex h-full flex-1 flex-col justify-end outline-none" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
                   aria-label={`Year ${r.year}: principal ${inr(Math.round(r.principal))}, interest ${inr(Math.round(r.interest))}`}>
                   <span style={{ ['--i' as string]: i }} className={cn('c-bar mx-auto flex w-full max-w-[46px] flex-col justify-end gap-[2px] transition-opacity', hover !== null && hover !== i && 'opacity-45')}>
-                    <span className="block w-full rounded-t-xl transition-all duration-500" style={{ height: ih, background: C_INTEREST }} />
-                    <span className="block w-full transition-all duration-500" style={{ height: ph, background: C_PRINCIPAL }} />
+                    <span className="block w-full rounded-t-xl transition-[height] duration-500" style={{ height: ih, background: C_INTEREST }} />
+                    <span className="block w-full transition-[height] duration-500" style={{ height: ph, background: C_PRINCIPAL }} />
                   </span>
                 </button>
               );
@@ -136,7 +136,7 @@ function YearChart({ rows }: { rows: ReturnType<typeof schedule> }) {
           {hover !== null && rows[hover] && (
             <div className="pointer-events-none absolute -top-2 z-10 w-[170px] -translate-x-1/2 -translate-y-full rounded-xl border border-line bg-white p-3 text-xs shadow-lift"
               style={{ left: `${((hover + 0.5) / rows.length) * 100}%` }}>
-              <p className="font-display font-bold text-ink">Year {rows[hover].year}</p>
+              <p className="font-display font-semibold text-ink">Year {rows[hover].year}</p>
               <p className="mt-1 flex justify-between"><span className="flex items-center gap-1.5 text-ink-soft"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: C_PRINCIPAL }} />Principal</span><b>{inr(Math.round(rows[hover].principal), true)}</b></p>
               <p className="flex justify-between"><span className="flex items-center gap-1.5 text-ink-soft"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: C_INTEREST }} />Interest</span><b>{inr(Math.round(rows[hover].interest), true)}</b></p>
               <p className="mt-1 flex justify-between border-t border-line pt-1 text-ink-soft">Balance left<b className="text-ink">{inr(Math.round(rows[hover].balance), true)}</b></p>
@@ -200,7 +200,7 @@ export function EmiPlanner() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-6 py-5">
         <div>
           <p className="flex items-center gap-2 text-xs text-gold-700"><Sparkles size={14} />Smart loan planner</p>
-          <h2 className="font-display text-2xl font-extrabold text-ink">EMI calculator</h2>
+          <h2 className="font-display text-2xl font-semibold text-ink">EMI calculator</h2>
         </div>
         <p className="max-w-sm text-xs text-ink-faint">Indicative figures at a fixed rate. The bank decides final terms after checking your documents.</p>
       </div>
@@ -210,7 +210,7 @@ export function EmiPlanner() {
         <div className="space-y-6 border-line p-6 lg:border-r">
           <label className="block">
             <span className="label">Pick a vehicle from our stock (optional)</span>
-            <select className="input" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
+            <select className="input select" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
               <option value="">Enter a price manually</option>
               {['tractor', 'car', 'pickup', 'matador', 'jcb', 'harvester'].map((c) => {
                 const list = vehicles.filter((v) => v.category === c);
@@ -246,7 +246,7 @@ export function EmiPlanner() {
               {FREQS.map((f) => (
                 <button key={f.id} type="button" onClick={() => setFreq(f.id)} aria-pressed={freq === f.id}
                   className={cn('rounded-xl border p-2.5 text-left transition', freq === f.id ? 'border-navy-900 bg-navy-900 text-white shadow-card' : 'border-line bg-white hover:border-navy-300')}>
-                  <span className="block text-sm font-bold">{f.label}</span>
+                  <span className="block text-sm font-semibold">{f.label}</span>
                   <span className={cn('block text-xs', freq === f.id ? 'text-white/80' : 'text-ink-faint')}>{f.sub}</span>
                 </button>
               ))}
@@ -290,7 +290,7 @@ export function EmiPlanner() {
         <div className="p-6 lg:border-r lg:border-line">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-display text-lg font-bold text-ink">Year-by-year repayment</h3>
+              <h3 className="font-display text-lg font-semibold text-ink">Year-by-year repayment</h3>
               <p className="mt-1 flex gap-4 text-xs text-ink-soft">
                 <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: C_PRINCIPAL }} />Principal</span>
                 <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: C_INTEREST }} />Interest</span>
@@ -315,15 +315,15 @@ export function EmiPlanner() {
         <div className="space-y-6 p-6">
           {bankRows.length > 0 && (
             <div>
-              <h3 className="font-display text-lg font-bold text-ink">Compare partner banks</h3>
+              <h3 className="font-display text-lg font-semibold text-ink">Compare partner banks</h3>
               <p className="text-xs text-ink-faint">Lenders' published starting rates on the same loan and tenure. The final rate is decided by the lender.</p>
               <ul className="mt-3 space-y-2">
                 {bankRows.map(({ b, r, inst: bi }, i) => (
                   <li key={b.id}>
                     <button type="button" onClick={() => setRate(r)} className={cn('flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition hover:border-navy-300', Math.abs(rate - r) < 0.001 ? 'border-navy-900 bg-navy-50' : 'border-line bg-white')}>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white" style={{ background: "#0b3d33" }}>{b.short.slice(0, 4)}</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold text-white" style={{ background: "#0b3d33" }}>{b.short.slice(0, 4)}</span>
                       <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-ink">{b.name}</span><span className="text-xs text-ink-faint">from {r}% p.a.</span></span>
-                      <span className="text-right"><b className="block figure text-sm text-ink">{inr(Math.round(bi))}</b>{i === 0 && <span className="text-xs font-bold text-navy-600">Lowest</span>}</span>
+                      <span className="text-right"><b className="block figure text-sm text-ink">{inr(Math.round(bi))}</b>{i === 0 && <span className="text-xs font-semibold text-navy-600">Lowest</span>}</span>
                     </button>
                   </li>
                 ))}
@@ -333,7 +333,7 @@ export function EmiPlanner() {
           )}
 
           <div>
-            <h3 className="flex items-center gap-2 font-display text-lg font-bold text-ink"><Gauge size={17} className="text-navy-600" />Can I afford it?</h3>
+            <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-ink"><Gauge size={17} className="text-navy-600" />Can I afford it?</h3>
             <label className="mt-2 block">
               <span className="label">Your monthly income (approx.)</span>
               <div className="relative"><span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-ink-faint">₹</span>
@@ -347,10 +347,10 @@ export function EmiPlanner() {
               return (
                 <div className={cn('mt-3 rounded-xl p-3', zone.bg)}>
                   <div className="relative h-2.5 overflow-hidden rounded-full bg-white">
-                    <div className="absolute inset-y-0 left-0 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, pct)}%`, background: zone.c }} />
+                    <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, pct)}%`, background: zone.c }} />
                     <span className="absolute inset-y-0 left-[35%] w-[2px] bg-white" /><span className="absolute inset-y-0 left-1/2 w-[2px] bg-white" />
                   </div>
-                  <p className="mt-2 flex items-center gap-1.5 text-sm font-bold text-ink"><zone.I size={15} style={{ color: zone.c }} />{zone.t} · {pct}% of income</p>
+                  <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-ink"><zone.I size={15} style={{ color: zone.c }} />{zone.t} · {pct}% of income</p>
                   <p className="text-xs text-ink-soft">{zone.d}</p>
                 </div>
               );

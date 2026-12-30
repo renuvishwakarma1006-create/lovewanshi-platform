@@ -51,7 +51,7 @@ export interface RcDeleted { account_id: string; partner_name: string; account_n
 
 export const KIND_LABEL: Record<RcKind, string> = {
   initial_limit: 'Initial sanctioned limit', limit_enhancement: 'Limit enhancement', limit_reduction: 'Limit reduction', limit_renewal: 'Limit renewal',
-  utilization: 'Limit used', pending_recovery: 'Utilization of limit, submitted', confirmed_recovery: 'Limit available again', reversal: 'Correction / reversal',
+  utilization: 'Limit used', pending_recovery: 'Increase limit, submitted', confirmed_recovery: 'Limit available again', reversal: 'Correction / reversal',
 };
 
 // ---------------------------------------------------------------- money (integer paise)

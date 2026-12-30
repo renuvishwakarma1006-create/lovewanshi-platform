@@ -43,11 +43,11 @@ export function EnquiryBoard({ role, detailBase, title = 'Finance enquiries', ba
       </div>
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_240px]">
         <SearchBox value={q} onChange={setQ} placeholder="Search enquiry number, name, phone, vehicle…" />
-        {role !== 'bank' ? <Select aria-label="Partner" value={partner} onChange={(e) => setPartner(e.target.value)}><option value="">All partners</option>{data?.partners.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}</Select> : <span />}
+        {role !== 'bank' ? <Select aria-label="Partner" className="h-11" value={partner} onChange={(e) => setPartner(e.target.value)}><option value="">All partners</option>{data?.partners.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}</Select> : <span />}
       </div>
       {loading && <LoadingBlock />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
-      {data && (list.length === 0 ? <EmptyBlock title="No enquiries here" text={data.enquiries.length ? 'Try another filter.' : role === 'bank' ? 'Enquiries assigned to you will appear here.' : 'Website finance enquiries will appear here.'} /> : (
+      {data && (list.length === 0 ? <EmptyBlock figure={data.enquiries.length ? 'loupe' : 'drawer'} title="No enquiries here" text={data.enquiries.length ? 'Try another filter.' : role === 'bank' ? 'Enquiries assigned to you will appear here.' : 'Website finance enquiries will appear here.'} /> : (
         <TableWrap>
           <table className="table-x min-w-[880px]">
             <thead className="bg-surface-muted text-left text-xs text-ink-faint">

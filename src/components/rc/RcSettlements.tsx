@@ -1,5 +1,5 @@
 /**
- * Utilization of limit: an amount that was used and is available again (rc_settlements in the database).
+ * Increase limit: an amount that was used and is available again (rc_settlements in the database).
  *   draft → submitted → (under verification) → confirmed / partly confirmed → available again; or disputed, rejected.
  * The available limit grows only by the amount that is confirmed; every step is checked and kept by the database.
  */
@@ -145,7 +145,7 @@ export function SettlementModal({ accounts, preset, draft, role, onClose, onDone
     } catch (x) { setErr(rcError(x)); } finally { setBusy(''); }
   };
   return (
-    <Modal open onClose={onClose} size="lg" title="Utilization of limit" subtitle="Makes a used amount available again. The total limit of the bank stays the same."
+    <Modal open onClose={onClose} size="lg" title="Increase limit" subtitle="Makes a used amount available again. The total limit of the bank stays the same."
       footer={<><Button variant="outline" disabled={!!busy} onClick={() => void save(false)}>Save as draft</Button><Button variant="gold" disabled={!!busy} icon={busy === 'submit' ? <Loader2 size={15} className="animate-spin" /> : undefined} onClick={() => void save(true)}>Submit</Button></>}>
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -173,7 +173,7 @@ export function SettlementsPanel({ settlements, accounts, role, onChanged }: { s
   const [show, setShow] = useState<(typeof FILTERS)[number]>('open');
   const of = (k: (typeof FILTERS)[number]) => settlements.filter((s) => (k === 'all' ? true : k === 'open' ? settlementOpen(s) : s.status === k));
   return (
-    <Card title="Utilization of limit" subtitle="Used amounts that are available again. An amount counts when it is confirmed.">
+    <Card title="Increase limit" subtitle="Used amounts that are available again. An amount counts when it is confirmed.">
       <div className="mb-2 flex flex-wrap gap-2" role="tablist" aria-label="Status">{FILTERS.filter((k) => k !== 'draft' || role !== 'bank').map((k) => (
         <button key={k} type="button" role="tab" aria-selected={show === k} onClick={() => setShow(k)} className={cn('min-h-10 rounded-md border px-4 py-1.5 text-sm font-medium transition', show === k ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300')}><span>{FILTER_LABEL[k]}</span> <span className="tabular-nums opacity-70">{of(k).length}</span></button>
       ))}</div>

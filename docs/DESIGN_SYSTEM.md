@@ -12,6 +12,16 @@ One look for the website and all dashboards. The values live in `tailwind.config
 
 **Page openings.** `PageHero` (cream band) for lists and information, `SplitHero` (words on emerald beside a picture) for finance and service. Words never sit on a photo.
 
+**Fields.** `input` (48px) in forms, `h-11` (44px) in filter rows, so that search box, lists and buttons in one row are equally high. The edge is `--field` (3:1 on white, ivory and cream). A list to choose from gets its arrow from `select` (the `Select` component has it).
+
+**Keyboard ring.** `--ring`: emerald on light areas, champagne inside emerald ones. It is set by the area, so a new emerald area needs `bg-navy-900`, `hero-panel` or `on-dark`.
+
+**Nothing to show.** `EmptyState` (in a card) and `EmptyBlock` (on its own): a line drawing, a short title, one sentence, at most one button. Drawings (`Figure.tsx`, Hairline by Lucas Marques, MIT) are fetched only then: `drawer` empty list, `loupe` nothing found, `basket` nothing chosen, `rail` nothing in stock, `plot` no figures yet, `plug` no connection, `query` does not exist. Small lists inside an overview card use one quiet sentence instead.
+
+**Filter rows.** Filters first. With `foot`, a second row holds the count on the left and the actions on the right, the main action last.
+
+**Charts.** Things that are counted have whole numbers on the scale.
+
 **Tables.** Use `table-x`. In the dashboards `useTableLabels()` copies the column titles to the cells, and phones show each row as a small list.
 
 **Dashboards.** Up to four main cards (`StatCard`), other figures together in `StatStrip`. RC limits: one bar for the whole limit; the striped part is recovery waiting for verification. Status is always a word and a colour.

@@ -69,14 +69,14 @@ export function RcHome({ role, embedded }: { role: RcRole; embedded?: boolean })
   const used = categories.filter((c) => accounts.some((a) => a.category_ids.includes(c.id)));
   const waiting = settlements.filter(settlementOpen).length;
   const tabs = [
-    { id: 'dashboard' as const, label: 'Dashboard' }, { id: 'settlements' as const, label: 'Utilization of limit', count: waiting || undefined }, { id: 'reports' as const, label: 'Reports & statements' },
+    { id: 'dashboard' as const, label: 'Dashboard' }, { id: 'settlements' as const, label: 'Increase limit', count: waiting || undefined }, { id: 'reports' as const, label: 'Reports & statements' },
     ...(canCreate ? [{ id: 'products' as const, label: 'Products' }] : []), ...(staff ? [{ id: 'activity' as const, label: 'Activity' }] : []), ...(role === 'owner' ? [{ id: 'access' as const, label: 'Access & permissions' }] : []),
   ];
   const sub = role === 'bank' ? 'Your company’s RC limits with LOVEWANSHI. You can confirm or dispute an entry.' : role === 'employee' ? 'RC limits you have been given access to — view only' : 'Credit from banks and finance companies: what is used and what is left';
   const done = () => { setForm(null); void data.reload(); };
   const actions = <div className="flex flex-wrap gap-2 lg:flex-nowrap">
     {canRecord && <Button variant="gold" icon={<Wallet size={15} />} onClick={() => setForm('use')}>Utilize limit</Button>}
-    {canRecord && <Button variant="outline" icon={<IndianRupee size={15} />} onClick={() => setForm('settle')}>Utilization of limit</Button>}
+    {canRecord && <Button variant="outline" icon={<IndianRupee size={15} />} onClick={() => setForm('settle')}>Increase limit</Button>}
     {canCreate && <Button variant={canRecord ? 'outline' : 'gold'} icon={<Plus size={15} />} onClick={() => setForm('account')}>Add new RC</Button>}
   </div>;
   const deletedLink = canCreate && <p className="mt-5 text-right"><button type="button" className="inline-flex min-h-10 items-center gap-1.5 text-sm text-ink-faint hover:text-ink hover:underline" onClick={() => setForm('deleted')}><Undo2 size={14} />Deleted RCs</button></p>;
@@ -100,7 +100,7 @@ export function RcHome({ role, embedded }: { role: RcRole; embedded?: boolean })
                     className={cn('min-h-10 rounded-md border px-4 py-1.5 text-sm font-medium transition', partner === id ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-soft hover:border-navy-300')}>{name}</button>
                 ))}
               </div>}
-              {used.length > 1 && <Select aria-label="Product category" value={category} onChange={(e) => setCategory(e.target.value)} className="h-10 w-full sm:ml-auto sm:w-60"><option value="all">All products</option>{used.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>}
+              {used.length > 1 && <Select aria-label="Product category" value={category} onChange={(e) => setCategory(e.target.value)} className="h-11 w-full sm:ml-auto sm:w-60"><option value="all">All products</option>{used.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>}
             </div>
           )}
           {shown.length === 0 ? <Card><p className="py-8 text-center text-sm text-ink-faint">No RC account matches this choice.</p></Card> : <>
@@ -307,7 +307,7 @@ export function RcAccountPage({ role }: { role: RcRole }) {
   const { accounts, ledger, access, settlements, categories, products } = data.data;
   const acc = accounts.find((a) => a.account_id === id);
   const back = <Link to={rcBase(role)} className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"><ArrowLeft size={15} />All RCs</Link>;
-  if (!acc) return <>{back}<Card><EmptyBlock icon={<Landmark />} title="RC not found" text="It does not exist, or you do not have access to it." /></Card></>;
+  if (!acc) return <>{back}<Card><EmptyBlock figure="query" icon={<Landmark />} title="RC not found" text="It does not exist, or you do not have access to it." /></Card></>;
   const closed = acc.status === 'closed', close = () => setForm(null);
   const done = () => { setForm(null); void data.reload(); };
   const only = products.filter((p) => acc.product_ids.includes(p.id)).map((p) => p.name).join(', ');
@@ -333,7 +333,7 @@ export function RcAccountPage({ role }: { role: RcRole }) {
         <Card className="mt-5" title="Record" subtitle="Every entry is checked by the system and kept permanently. Mistakes are corrected with a new entry.">
           <div className="flex flex-wrap gap-2">
             {acc.can_record && <Button variant="gold" icon={<Wallet size={15} />} onClick={() => setForm('use')}>Utilize limit</Button>}
-            {acc.can_record && <Button variant="outline" icon={<IndianRupee size={15} />} onClick={() => setForm('settle')}>Utilization of limit</Button>}
+            {acc.can_record && <Button variant="outline" icon={<IndianRupee size={15} />} onClick={() => setForm('settle')}>Increase limit</Button>}
             {acc.can_manage_limits && <Button variant="outline" icon={<Plus size={15} />} onClick={() => setForm({ kind: 'limit_enhancement' })}>Enhance limit</Button>}
             {acc.can_manage_limits && <Button variant="outline" icon={<XCircle size={15} />} onClick={() => setForm({ kind: 'limit_reduction' })}>Reduce limit</Button>}
             {acc.can_manage_limits && <Button variant="outline" icon={<RotateCcw size={15} />} onClick={() => setForm({ kind: 'limit_renewal' })}>Renew limit</Button>}
@@ -341,7 +341,7 @@ export function RcAccountPage({ role }: { role: RcRole }) {
         </Card>
       )}
 
-      {settlements.length > 0 && <Card className="mt-5" title="Utilization of limit" subtitle="An amount counts when it is confirmed"><SettlementList settlements={settlements} accounts={accounts} role={role} onChanged={() => void data.reload()} /></Card>}
+      {settlements.length > 0 && <Card className="mt-5" title="Increase limit" subtitle="An amount counts when it is confirmed"><SettlementList settlements={settlements} accounts={accounts} role={role} onChanged={() => void data.reload()} /></Card>}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card title="Details">
@@ -404,12 +404,12 @@ function LedgerTable({ ledger, categories, canReverse, canReverseLimit, onRevers
   const byId = new Map(ledger.map((e) => [e.id, e]));
   return (
     <TableWrap>
-      <table className="table-x min-w-[1080px]">
+      <table className="table-x min-w-[1040px]">
         <thead><tr><th>Txn ID</th><th>Date</th><th>Type</th><th className="text-right">Amount</th><th>Reference</th><th>Details</th><th>Status</th><th>Created / verified by</th><th /></tr></thead>
         <tbody>{ledger.map((e) => {
           const st = entryState(e, ledger);
           const parent = e.parent_id ? byId.get(e.parent_id) : undefined;
-          const reversible = canReverse && (canReverseLimit || !/limit/.test(e.kind)) && e.kind !== 'reversal' && !st.reversedBy && e.kind !== 'pending_recovery'; // an open entry is rejected in the list “Utilization of limit”
+          const reversible = canReverse && (canReverseLimit || !/limit/.test(e.kind)) && e.kind !== 'reversal' && !st.reversedBy && e.kind !== 'pending_recovery'; // an open entry is rejected in the list “Increase limit”
           return (
             <tr key={e.id} className={cn(st.reversedBy && 'opacity-60')}>
               <td className="whitespace-nowrap font-mono text-xs" data-no-translate>{e.txn_no}</td>
@@ -591,7 +591,7 @@ function ReportsPanel({ accounts, ledger, categories }: { accounts: RcAccount[];
   const [mode, setMode] = useState<'month' | 'range'>('month');
   const [month, setMonth] = useState(today().slice(0, 7));
   const [range, setRange] = useState({ from: `${today().slice(0, 7)}-01`, to: today() });
-  if (!accounts.length) return <Card><EmptyBlock icon={<FileText />} title="No RC yet" text="Reports appear once an RC is added." /></Card>;
+  if (!accounts.length) return <Card><EmptyBlock figure="plot" icon={<FileText />} title="No RC yet" text="Reports appear once an RC is added." /></Card>;
   const partners = Array.from(new Map(accounts.map((a) => [a.partner_id, a.partner_name])).entries());
   const inPartner = partner === 'all' ? accounts : accounts.filter((a) => a.partner_id === partner);
   const chosen = account === 'all' ? inPartner : inPartner.filter((a) => a.account_id === account);
@@ -692,7 +692,7 @@ function AccessPanel() {
       </Card>
       <Card title="Managers">
         {managers.length === 0 ? <p className="text-sm text-ink-faint">No managers yet.</p> : (
-          <TableWrap><table className="table-x min-w-[640px]"><thead><tr><th>Manager</th><th>Access</th><th>Utilize limit & utilization of limit</th><th>Confirm & correct</th><th>Limits, add & delete RC</th></tr></thead>
+          <TableWrap><table className="table-x min-w-[640px]"><thead><tr><th>Manager</th><th>Access</th><th>Utilize limit & increase limit</th><th>Confirm & correct</th><th>Limits, add & delete RC</th></tr></thead>
             <tbody>{managers.map((m) => {
               const row = rows.find((x) => x.manager_id === m.id), r = row ?? { can_view: true, can_record: true, can_verify: true, can_manage_limits: true };
               const apply = (next: { on: boolean; record?: boolean; verify?: boolean; limits?: boolean }) => {

@@ -94,7 +94,7 @@ export default function VehicleDetail() {
       </section>
     </div>
   );
-  if (!v) return <div className="container-x min-h-[70vh] py-24"><Card><EmptyState title="This vehicle is no longer available" text="It has been sold or removed. See the vehicles we have now, or tell us what you are looking for." action={<div className="flex flex-wrap justify-center gap-3"><Link to="/inventory" className="btn btn-md btn-navy">See available vehicles</Link><Link to="/contact" className="btn btn-md btn-outline">Contact us</Link></div>} /></Card></div>;
+  if (!v) return <div className="container-x min-h-[70vh] py-24"><Card><EmptyState figure="rail" title="This vehicle is no longer available" text="It has been sold or removed. See the vehicles we have now, or tell us what you are looking for." action={<div className="flex flex-wrap justify-center gap-3"><Link to="/inventory" className="btn btn-md btn-navy">See available vehicles</Link><Link to="/contact" className="btn btn-md btn-outline">Contact us</Link></div>} /></Card></div>;
   const saved = state.saved.includes(v.id);
   const related = state.vehicles.filter((x) => x.category === v.category && x.id !== v.id && x.status !== 'sold').slice(0, 3);
   const emi = Math.round((v.price * 0.8 * 0.0207) / 100) * 100;

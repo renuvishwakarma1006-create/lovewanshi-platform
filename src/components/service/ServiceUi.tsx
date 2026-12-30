@@ -4,6 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, BadgeCheck, CalendarDays, Check, CheckCircle2, Clock, FileText, Info, Loader2, Package, PackageSearch, RefreshCw, ShieldCheck, Star, Wrench, X } from 'lucide-react';
 import { Badge, Button, Field, Input, Modal, Stars, Textarea } from '@/components/ui';
+import { Figure } from '@/components/ui/Figure';
+import type { FigureName } from '@/components/ui/figures';
 import { WaIcon } from '@/components/site/WhatsAppButton';
 import { useStore } from '@/store/AppStore';
 import { cn, isValidMobile } from '@/lib/format';
@@ -20,19 +22,19 @@ export function LoadingBlock({ label = 'Loading…', className }: { label?: stri
 export function ErrorBlock({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div role="alert" className="mx-auto flex max-w-lg flex-col items-center gap-3 rounded-2xl border border-red-200 bg-red-50/70 px-6 py-8 text-center">
-      <AlertTriangle className="text-red-500" />
+      {/internet connection/i.test(message) ? <Figure name="plug" icon={<AlertTriangle className="text-red-500" />} className="w-32 [--hairline-plate:#fff]" /> : <AlertTriangle className="text-red-500" />}
       <p className="text-sm text-red-700">{message}</p>
       {onRetry && <Button variant="outline" size="sm" icon={<RefreshCw size={14} />} onClick={onRetry}>Try again</Button>}
     </div>
   );
 }
-export function EmptyBlock({ icon, title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
+export function EmptyBlock({ icon, title, text, action, figure = 'drawer' }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode; figure?: FigureName }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-line bg-white/60 px-6 py-10 text-center">
-      <span className="text-gold-600">{icon ?? <Info />}</span>
-      <p className="font-display text-xl">{title}</p>
+    <div className="empty-block flex flex-col items-center gap-2 rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-center">
+      <Figure name={figure} icon={icon ?? <Info />} className="w-40" />
+      <p className="text-lg font-semibold text-ink">{title}</p>
       {text && <p className="max-w-md text-sm text-ink-soft">{text}</p>}
-      {action}
+      {action && <div className="mt-2">{action}</div>}
     </div>
   );
 }

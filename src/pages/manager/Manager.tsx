@@ -12,7 +12,7 @@ import { teamSeries } from '@/components/dashboard/modules/Performance';
 import { EmployeesList, EmployeeProfileView, ManagerProfileView } from '@/pages/owner/People';
 import { ProfilePage } from '@/pages/shared/Profile';
 import { fmtTime, isToday, monthLabel, relTime } from '@/lib/date';
-import { pct } from '@/lib/format';
+import { cn, pct } from '@/lib/format';
 
 export function ManagerOverview() {
   const { state } = useStore();
@@ -49,8 +49,9 @@ export function ManagerOverview() {
           <ul>{working.map((e) => { const mm = e.metrics[e.metrics.length - 1]; return <li key={e.id}><Link to={`/app/manager/team/${e.id}`} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0 hover:bg-brand-ivory"><Avatar name={e.name} hue={e.hue} size={34} /><div className="flex-1"><p className="text-sm font-medium">{e.name}</p><p className="text-xs text-ink-faint">{mm.totalCalls} calls · {mm.enquiriesConverted} converted</p></div><StatusBadge status={e.status} /></Link></li>; })}</ul>
         </Card>
         <Card className="xl:col-span-2" title="Cases needing attention" subtitle="No update for 5+ days" bodyClass="p-0">
-          <div className="scrollbar-thin overflow-x-auto"><table className="table-x min-w-[560px]"><thead><tr><th>Case</th><th>Customer</th><th>Employee</th><th>Age</th><th>Status</th></tr></thead>
+          <div className={cn('scrollbar-thin overflow-x-auto', !stale.length && 'hidden')}><table className="table-x min-w-[560px]"><thead><tr><th>Case</th><th>Customer</th><th>Employee</th><th>Age</th><th>Status</th></tr></thead>
             <tbody>{stale.slice(0, 6).map((e) => <tr key={e.id}><td className="font-mono text-xs font-semibold text-navy-700">{e.id}</td><td className="font-medium">{e.customerName}</td><td>{state.employees.find((x) => x.id === e.employeeId)?.name}</td><td className="text-xs">{relTime(e.createdAt)}</td><td><StatusBadge status={e.status} /></td></tr>)}</tbody></table></div>
+          {stale.length === 0 && <p className="px-5 py-8 text-center text-sm text-ink-faint">No case has waited 5 days or more.</p>}
         </Card>
       </div>
       <Card className="mt-5" title="Team call activity" subtitle="Total vs successful calls per month"><LineChart labels={ts.map((x) => monthLabel(x.month))} series={[{ name: 'Total calls', values: ts.map((x) => x.totalCalls) }, { name: 'Successful', values: ts.map((x) => x.successfulCalls) }]} /></Card>

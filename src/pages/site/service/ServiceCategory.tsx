@@ -55,7 +55,7 @@ export default function ServiceCategory() {
 
   if (loading) return <LoadingBlock label="Loading services…" className="py-32" />;
   if (error) return <div className="container-x py-24"><ErrorBlock message={error} onRetry={reload} /></div>;
-  if (!cat || !category) return <div className="container-x py-24"><EmptyBlock title="Vehicle category not found" text="It may have been renamed or removed." action={<Link to="/service" className="btn btn-md btn-navy">Back to the service centre</Link>} /></div>;
+  if (!cat || !category) return <div className="container-x py-24"><EmptyBlock figure="query" title="Vehicle category not found" text="It may have been renamed or removed." action={<Link to="/service" className="btn btn-md btn-navy">Back to the service centre</Link>} /></div>;
 
   const brand = brands.find((b) => b.id === brandId);
   const model = models.find((m) => m.id === modelId);
@@ -151,7 +151,7 @@ export default function ServiceCategory() {
                 ))}
               </div>
             ) : (
-              <EmptyBlock icon={<PackageSearch />} title="No parts listed for this vehicle yet" text="Request the part and we will check availability."
+              <EmptyBlock figure="basket" icon={<PackageSearch />} title="No parts listed for this vehicle yet" text="Request the part and we will check availability."
                 action={<button type="button" className="btn btn-sm btn-gold" onClick={() => setRequest({ open: true, part: null })}>Request a part</button>} />
             )}
           </section>

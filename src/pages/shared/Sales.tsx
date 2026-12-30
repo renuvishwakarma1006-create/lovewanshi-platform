@@ -68,13 +68,13 @@ export default function Sales() {
       </div>
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search vehicle, buyer, village…" className="sm:w-72" />
-        <Select value={month} onChange={(e) => setMonth(e.target.value)} className="h-10 sm:w-44" aria-label="Period"><option value="">All dates</option>
+        <Select value={month} onChange={(e) => setMonth(e.target.value)} className="h-11 sm:w-44" aria-label="Period"><option value="">All dates</option>
           {years.map((y) => <option key={y} value={y}>{`Year ${y}`}</option>)}{months.map((m) => <option key={m} value={m}>{monthLabel(m, true)}</option>)}</Select>
-        <Select value={show} onChange={(e) => setShow(e.target.value as 'due')} className="h-10 sm:w-44" aria-label="Show"><option value="">All sales</option><option value="due">Balance to receive</option><option value="cancelled">Cancelled</option></Select>
-        <Select value={via} onChange={(e) => setVia(e.target.value)} className="h-10 sm:w-44" aria-label="Sold through"><option value="">Sold anywhere</option>{SOLD_VIA.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select>
-        {canEdit && sellers.length > 0 && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-52" aria-label="Employee"><option value="">Sold by anyone</option>{sellers.map((e) => <option key={e.id} value={e.id}>{e.name} · {e.code}</option>)}</Select>}
+        <Select value={show} onChange={(e) => setShow(e.target.value as 'due')} className="h-11 sm:w-44" aria-label="Show"><option value="">All sales</option><option value="due">Balance to receive</option><option value="cancelled">Cancelled</option></Select>
+        <Select value={via} onChange={(e) => setVia(e.target.value)} className="h-11 sm:w-44" aria-label="Sold through"><option value="">Sold anywhere</option>{SOLD_VIA.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select>
+        {canEdit && sellers.length > 0 && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-11 sm:w-52" aria-label="Employee"><option value="">Sold by anyone</option>{sellers.map((e) => <option key={e.id} value={e.id}>{e.name} · {e.code}</option>)}</Select>}
       </FilterBar>
-      {list.length === 0 ? <EmptyState title={all.length ? 'No sale matches' : 'No sales yet'} text={all.length ? 'Try another period or search.' : role === 'owner' ? 'Record a sale to start the list. Sales from before are only in the monthly figures; you can add them here too.' : 'Record a sale to start the list.'} /> : (
+      {list.length === 0 ? <EmptyState figure={all.length ? 'loupe' : 'drawer'} title={all.length ? 'No sale matches' : 'No sales yet'} text={all.length ? 'Try another period or search.' : role === 'owner' ? 'Record a sale to start the list. Sales from before are only in the monthly figures; you can add them here too.' : 'Record a sale to start the list.'} /> : (
         <TableWrap>
           <table className="table-x min-w-[1080px]">
             <thead><tr><th>Date</th><th>What was sold</th><th>Buyer</th><th className="text-right">Price</th><th className="text-right">Received</th><th className="text-right">Balance</th><th>Sold through</th><th>Sold by</th><th /></tr></thead>

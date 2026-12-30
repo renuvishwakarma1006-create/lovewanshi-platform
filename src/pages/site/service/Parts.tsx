@@ -96,8 +96,8 @@ export default function Parts() {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-ink-soft">{parts.loading ? 'Loading…' : `${list.length} part${list.length === 1 ? '' : 's'}`}</p>
             <div className="flex items-center gap-2">
-              <Button size="sm" variant="outline" className="lg:hidden" icon={<SlidersHorizontal size={14} />} onClick={() => setShowFilters(true)}>Filters{activeCount ? ` (${activeCount})` : ''}</Button>
-              <Select aria-label="Sort parts" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="w-auto">
+              <Button variant="outline" className="px-3.5 lg:hidden" icon={<SlidersHorizontal size={14} />} onClick={() => setShowFilters(true)}>Filters{activeCount ? ` (${activeCount})` : ''}</Button>
+              <Select aria-label="Sort parts" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 w-auto">
                 <option value="relevance">Featured</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option>
                 <option value="discount">Biggest discount</option><option value="name">Name A–Z</option><option value="newest">Newest</option>
               </Select>
@@ -110,7 +110,7 @@ export default function Parts() {
               {list.map((p) => <PartCard key={p.id} part={p} categoryName={c.partCategories.find((x) => x.id === p.category_id)?.name} onRequest={() => setRequest({ open: true, part: p })} />)}
             </div>
           ) : (
-            <EmptyBlock icon={<PackageSearch />} title={parts.data.parts.some((p) => p.published) ? 'No parts match your search' : 'Our parts catalogue is being added'}
+            <EmptyBlock figure={parts.data.parts.some((p) => p.published) ? 'loupe' : 'basket'} icon={<PackageSearch />} title={parts.data.parts.some((p) => p.published) ? 'No parts match your search' : 'Our parts catalogue is being added'}
               text="Tell us what you need — we will check availability and send a quotation."
               action={<Button variant="gold" size="sm" onClick={() => setRequest({ open: true, part: null })}>Request a part</Button>} />
           ))}
@@ -153,7 +153,7 @@ export function PartDetail() {
   if (cat.loading || parts.loading) return <LoadingBlock className="py-32" />;
   if (cat.error || parts.error) return <div className="container-x py-24"><ErrorBlock message={cat.error || parts.error} onRetry={() => { void cat.reload(); void parts.reload(); }} /></div>;
   const part = parts.data!.parts.find((p) => p.id === id && p.published);
-  if (!part) return <div className="container-x py-24"><EmptyBlock title="Part not found" text="It may no longer be listed." action={<Link to="/parts" className="btn btn-md btn-navy">Back to spare parts</Link>} /></div>;
+  if (!part) return <div className="container-x py-24"><EmptyBlock figure="query" title="Part not found" text="It may no longer be listed." action={<Link to="/parts" className="btn btn-md btn-navy">Back to spare parts</Link>} /></div>;
   const c = cat.data!;
   const compat = compatText(c, parts.data!.compat.filter((r) => r.part_id === part.id));
   const price = partPrice(part);

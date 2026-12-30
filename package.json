@@ -17,6 +17,7 @@
     "test:db": "node tests/db/security.test.mjs && node tests/db/office.test.mjs && node tests/db/customer-logins.test.mjs && node tests/db/staff-ids.test.mjs && node tests/db/rc-and-enquiries.test.mjs && node tests/db/rc-delete.test.mjs && node tests/db/delete-items.test.mjs && node tests/db/gallery-and-details.test.mjs && node tests/db/one-request.test.mjs"
   },
   "dependencies": {
+    "@lucasmarkes/hairline": "0.5.1",
     "@supabase/supabase-js": "^2.120.1",
     "@vercel/functions": "^4.0.8",
     "lucide-react": "^1.94.0",

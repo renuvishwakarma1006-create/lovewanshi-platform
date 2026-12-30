@@ -13,30 +13,35 @@ export function FaqList({ groups, headings = true, className }: { groups?: strin
   const { lang } = useI18n();
   const hi = lang === 'hi';
   const list = groups ? FAQ_GROUPS.filter((g) => groups.includes(g.id)) : FAQ_GROUPS;
+  const box = (items: typeof list[number]['items'], className?: string) => (
+    <div data-m="list" className={cn('divide-y divide-line overflow-hidden rounded-xl border border-line bg-white', className)}>
+      {items.map((it) => {
+        const [q, a] = hi ? it.hi : it.en;
+        return (
+          <details key={it.en[0]} className="group px-5 [&[open]]:pb-4 [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-base font-semibold text-ink transition-colors hover:text-navy-700">
+              <h3 className="plain font-display text-base font-semibold leading-snug">{q}</h3>
+              <ChevronDown size={18} className="mt-0.5 shrink-0 text-gold-700 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <p className="max-w-[75ch] text-sm leading-relaxed text-ink-soft">{a}</p>
+            {it.links?.length ? (
+              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                {it.links.map(([to, en, hiLabel]) => <Link key={to} to={to} className="font-medium text-navy-700 underline-offset-2 hover:underline">{hi ? hiLabel : en} →</Link>)}
+              </p>
+            ) : null}
+          </details>
+        );
+      })}
+    </div>
+  );
+  // without headings the groups are one list: separate boxes would look like two lists that belong to nothing
+  if (!headings) return <div className={className} data-no-translate>{box(list.flatMap((g) => g.items))}</div>;
   return (
     <div className={cn('space-y-8', className)} data-no-translate>
       {list.map((g) => (
         <section key={g.id} id={g.id} aria-labelledby={`faq-${g.id}`} className="scroll-mt-28">
-          {headings && <h2 id={`faq-${g.id}`} className="font-display text-2xl font-semibold text-ink">{hi ? g.hi : g.en}</h2>}
-          <div data-m="list" className={cn('divide-y divide-line overflow-hidden rounded-xl border border-line bg-white', headings && 'mt-4')}>
-            {g.items.map((it) => {
-              const [q, a] = hi ? it.hi : it.en;
-              return (
-                <details key={it.en[0]} className="group px-5 [&[open]]:pb-4 [&_summary::-webkit-details-marker]:hidden">
-                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-base font-semibold text-ink">
-                    <h3 className="plain font-display text-base font-semibold leading-snug">{q}</h3>
-                    <ChevronDown size={18} className="mt-0.5 shrink-0 text-gold-700 transition group-open:rotate-180" aria-hidden />
-                  </summary>
-                  <p className="text-sm leading-relaxed text-ink-soft">{a}</p>
-                  {it.links?.length ? (
-                    <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                      {it.links.map(([to, en, hiLabel]) => <Link key={to} to={to} className="font-medium text-navy-700 underline-offset-2 hover:underline">{hi ? hiLabel : en} →</Link>)}
-                    </p>
-                  ) : null}
-                </details>
-              );
-            })}
-          </div>
+          <h2 id={`faq-${g.id}`} className="font-display text-2xl font-semibold text-ink">{hi ? g.hi : g.en}</h2>
+          {box(g.items, 'mt-4')}
         </section>
       ))}
     </div>

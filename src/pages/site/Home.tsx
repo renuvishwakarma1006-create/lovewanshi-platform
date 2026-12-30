@@ -277,7 +277,7 @@ export default function Home() {
                           <h3 className="text-xl text-ink"><Link to={vehiclePath(v)} className="hover:text-navy-600">{v.brand} {v.model}</Link></h3>
                           <span className="shrink-0 text-sm text-ink-faint">{v.condition === 'new' ? t('common.new') : t('common.used')}</span>
                         </div>
-                        <p className="mt-1 text-sm text-ink-faint">{CAT_NAME[v.category]} · {v.power} · {v.year}</p>
+                        <p className="mt-1 text-sm text-ink-faint">{[CAT_NAME[v.category], v.power, v.year].filter((x) => String(x ?? '').trim()).join(' · ')}</p>
                         <p className="figure mt-3 text-2xl text-navy-900">{inr(v.price, true)}</p>
                         <div className="mt-auto pt-4"><button onClick={() => setEnquireFor(v)} className="btn btn-md btn-navy w-full">{t('common.enquireNow')}</button></div>
                       </div>
@@ -294,7 +294,7 @@ export default function Home() {
       {available.length > 0 && <section className="relative overflow-hidden border-y border-line bg-brand-cream py-12 lg:py-16">
         <div className="container-x">
           <SectionTitle title={t('sec.showroom3d')} />
-          <Reveal kind="fade" delay={120}><Suspense fallback={<div className="h-[420px]" aria-hidden />}><Showroom3D vehicles={available.filter((v) => v.featured).length >= 6 ? available.filter((v) => v.featured) : available} /></Suspense></Reveal>
+          <Reveal kind="fade" delay={120}><Suspense fallback={<div className="h-[412px] sm:h-[442px] lg:h-[482px]" aria-hidden />}><Showroom3D vehicles={available.filter((v) => v.featured).length >= 6 ? available.filter((v) => v.featured) : available} /></Suspense></Reveal>
         </div>
       </section>}
 
@@ -307,7 +307,7 @@ export default function Home() {
           <ul data-m="logos" className="flex flex-wrap gap-x-10 gap-y-4">
             {confirmedBanks.map((b, i) => (
               <li key={i} className="flex items-center gap-3 text-lg font-medium text-ink-soft">
-                <span className="flex h-10 w-10 items-center justify-center rounded text-xs font-bold text-white" style={{ background: b.color }}>{b.short.slice(0, 3)}</span>{b.name}
+                <span className="flex h-10 w-10 items-center justify-center rounded text-xs font-semibold text-white" style={{ background: b.color }}>{b.short.slice(0, 3)}</span>{b.name}
               </li>
             ))}
           </ul>
@@ -334,7 +334,7 @@ export default function Home() {
                       <blockquote className="mt-3 flex-1 text-base text-ink">“{r.text}”</blockquote>
                       <figcaption className="mt-5 flex items-center gap-3 border-t border-line pt-4">
                         <Avatar name={r.name} size={40} />
-                        <div className="flex-1"><p className="text-sm font-bold">{r.name}</p><p className="text-xs text-ink-faint">{r.location}</p></div>
+                        <div className="flex-1"><p className="text-sm font-semibold">{r.name}</p><p className="text-xs text-ink-faint">{r.location}</p></div>
                       </figcaption>
                     </figure>
                   </Tilt>

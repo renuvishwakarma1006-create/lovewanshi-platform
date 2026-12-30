@@ -61,12 +61,12 @@ export function BookingsBoard({ role, detailBase, title = 'Service bookings', su
       </div>
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_200px_200px]">
         <SearchBox value={q} onChange={setQ} placeholder="Search booking ID, name, phone, vehicle…" />
-        <Select aria-label="Vehicle category" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">All categories</option>{cat.data?.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
-        {role !== 'employee' ? <Select aria-label="Employee" value={emp} onChange={(e) => setEmp(e.target.value)}><option value="">All employees</option><option value="none">Unassigned</option>{data?.employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select> : <span />}
+        <Select aria-label="Vehicle category" className="h-11" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">All categories</option>{cat.data?.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
+        {role !== 'employee' ? <Select aria-label="Employee" className="h-11" value={emp} onChange={(e) => setEmp(e.target.value)}><option value="">All employees</option><option value="none">Unassigned</option>{data?.employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select> : <span />}
       </div>
       {loading && <LoadingBlock />}
       {error && <ErrorBlock message={error} onRetry={reload} />}
-      {data && (list.length === 0 ? <EmptyBlock icon={<ClipboardList />} title="No bookings here" text={data.bookings.length ? 'Try another filter.' : 'New website bookings will appear here.'} /> : (
+      {data && (list.length === 0 ? <EmptyBlock figure={data.bookings.length ? 'loupe' : 'drawer'} icon={<ClipboardList />} title="No bookings here" text={data.bookings.length ? 'Try another filter.' : 'New website bookings will appear here.'} /> : (
         <TableWrap>
           <table className="table-x min-w-[860px]">
             <thead className="bg-surface-muted text-left text-xs text-ink-faint">

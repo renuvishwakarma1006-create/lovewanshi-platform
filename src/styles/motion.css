@@ -392,7 +392,7 @@ button:active > .knob { width: 24px; }
 
 /* Gallery ring of the home page: --d is how many places a photo is away from the front (negative: left), --a the same without its sign. */
 .gallery-ring { perspective: 1100px; }
-.gallery-card { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 4 / 3; max-width: 86%; overflow: hidden; border-radius: 18px; border: 1px solid #e4ddcc; background: #f3eddf; box-shadow: 0 18px 40px -18px rgb(7 59 50 / .45); cursor: pointer;
+.gallery-card { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 4 / 3; max-width: 86%; overflow: hidden; border-radius: 6px; border: 1px solid #e4ddcc; background: #f3eddf; box-shadow: 0 18px 40px -18px rgb(7 59 50 / .45); cursor: pointer;
   transform: translateX(calc(-50% + var(--d) * 56%)) translateZ(calc(var(--a) * -170px)) rotateY(calc(var(--d) * -26deg)); transition: transform .9s cubic-bezier(.22, .7, .2, 1), opacity .6s ease, filter .6s ease; }
 .gallery-card.is-far { opacity: 0; pointer-events: none; }
 .gallery-card:not(.is-front) { filter: saturate(.85) brightness(.92); }

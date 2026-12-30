@@ -699,7 +699,7 @@ export const HI: Record<string, string> = {
   "Record utilization": "उपयोग दर्ज करें",
   "Record recovery received": "प्राप्त वसूली दर्ज करें",
   "Record verified recovery": "सत्यापित वसूली दर्ज करें",
-  "Enhance limit": "लिमिट बढ़ाएँ",
+  "Enhance limit": "कुल लिमिट बढ़ाएँ",
   "Reduce limit": "लिमिट घटाएँ",
   "Renew limit": "लिमिट नवीनीकरण",
   "Transaction history": "लेनदेन इतिहास",

@@ -29,8 +29,8 @@ const files = (d) => readdirSync(d).filter((f) => f.endsWith('.sql')).sort();
 for (const f of files(join(SB, 'migrations'))) psql(DB, [], { input: readFileSync(join(SB, 'migrations', f), 'utf8').replace(/^create extension if not exists pg_(net|cron).*$/gm, '') });
 psql(DB, ['-f', join(HERE, 'seed.sql')]);
 const group = (f) => (/_(owner_two_step|sales_list|customer_details|sales_by_staff)\.sql$/.test(f) ? 0 : /_(notification_security|rc_amount_validation|rls_auto_enable_execute|smaller_rules)\.sql$/.test(f) ? 1 : 2);
-const list = files(join(SB, 'proposed')).sort((a, b) => group(a) - group(b)), MINE = list.find((f) => /rc_names_and_delete/.test(f));
-for (const f of list) if (f !== MINE && !/delete_and_bring_back/.test(f)) psql(DB, ['-f', join(SB, 'proposed', f)]);
+const list = files(join(SB, 'proposed')).sort((a, b) => group(a) - group(b)), MINE = list.find((f) => /rc_names_and_delete/.test(f)), NAME = list.find((f) => /increase_limit_name/.test(f));
+for (const f of list) if (f !== MINE && f !== NAME && !/delete_and_bring_back/.test(f)) psql(DB, ['-f', join(SB, 'proposed', f)]);
 
 const [P1, P2] = sql(`select id from public.finance_partners order by sort limit 2`).split('\n');
 const cat = Object.fromEntries(sql(`select name || '=' || id from public.rc_categories`).split('\n').map((x) => x.split('=')));
@@ -47,6 +47,12 @@ await as(1, use(A, 700000)); await as(1, up(A, 200000, 'AG-0'));
 const lines = () => sql(`select md5(string_agg(l::text, E'\\n' order by seq)) from public.rc_ledger l`) + sql(`select md5(string_agg(s::text, E'\\n' order by id)) from public.rc_settlements s`) + sql(`select md5(string_agg(a::text, E'\\n' order by id)) from public.rc_accounts a`);
 const before = lines(), figBefore = FIG(A);
 psql(DB, ['-f', join(SB, 'proposed', MINE)]);
+// ---------------------------------------------------------------- 42: one new name in one message, nothing else
+const fn = () => sql(`select pg_get_functiondef(oid) || proacl::text || prosecdef::text from pg_proc where proname = 'rc_record'`), rest = () => sql(`select md5(string_agg(pg_get_functiondef(p.oid), '' order by p.oid::regprocedure::text)) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'private') and p.prokind = 'f' and p.proname <> 'rc_record'`);
+const fn40 = fn(), rest40 = rest(); psql(DB, ['-f', join(SB, 'proposed', NAME)]);
+ok('42 changes only the one text', fn() !== fn40 && fn() === fn40.replace("'Utilization of limit to confirm'", "'Increase limit to confirm'") && rest() === rest40);
+psql(DB, ['-f', join(SB, 'proposed', NAME)]); ok('42 a second time changes nothing', fn().includes('Increase limit to confirm') && !fn().includes('Utilization of limit to confirm'));
+psql(DB, ['-f', join(SB, 'proposed/rollback', NAME)]); ok('42 undone', fn() === fn40); psql(DB, ['-f', join(SB, 'proposed', NAME)]);
 ok('the file changes no entry, no RC and no figure', lines() === before && FIG(A) === figBefore && figBefore === '3000000/700000/200000/2300000', FIG(A));
 
 // ---------------------------------------------------------------- the example of the owner: 30 lakh, 10 lakh used, 3 lakh entered
@@ -71,7 +77,7 @@ await refused('exactly the same entry twice', 1, up(A, 1000, 'ag-1'), /^This is 
 await refused('the agreement number is needed', 1, up(A, 1000, null), /Enter the agreement number/);
 ok('one DSA code on two RCs', (await mk(1, 'ZZ HDFC Tractor', 500000, { code: 'DSA-77' })).ok);
 await refused('the same RC twice', 1, `select public.rc_create_account('${P1}', 'zz hdfc tractor', 5, current_date, p_facility_ref => 'dsa-77')`, /This RC is already there/);
-ok('the messages use the new names', sql(`select count(*) from public.notifications where title ~ '^(Limit used|Utilization of limit to confirm|Limit available again|New RC added)'`) > 5 && sql(`select count(*) from public.notifications where title ~ 'settlement' and created_at > (select min(created_at) from public.notifications where title like 'Limit used%')`) === '0');
+ok('the messages use the new names', sql(`select count(*) from public.notifications where title ~ '^(Limit used|Increase limit to confirm|Limit available again|New RC added)'`) > 5 && sql(`select count(*) from public.notifications where title ~ 'settlement' and created_at > (select min(created_at) from public.notifications where title like 'Limit used%')`) === '0');
 
 // ---------------------------------------------------------------- deleting an RC
 const count = (who) => as(who, `select concat_ws('/', (select count(*) from public.rc_overview()), (select count(*) from public.rc_accounts), (select count(distinct account_id) from public.rc_ledger), (select count(distinct account_id) from public.rc_settlements))`).then((r) => r.out);

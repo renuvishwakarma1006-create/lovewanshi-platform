@@ -24,7 +24,7 @@ export function Showroom3D({ vehicles }: { vehicles: Vehicle[] }) {
   const items = vehicles.slice(0, mobile ? 6 : 8);
   const n = Math.max(items.length, 1);
   const step = 360 / n;
-  const card = mobile ? Math.min(220, Math.round(width * 0.6)) : 260;
+  const card = mobile ? Math.min(220, Math.round(width * 0.6)) : width < 1024 ? 260 : 330;
   const radius = Math.round(card / 2 / Math.tan(Math.PI / n)) + (mobile ? 24 : 70);
 
   const nav = useNavigate();
@@ -154,7 +154,7 @@ export function Showroom3D({ vehicles }: { vehicles: Vehicle[] }) {
 
   return (
     <div ref={wrapRef} className="relative select-none overflow-x-clip" onMouseEnter={() => { if (canHover) hold(1e9); }} onMouseLeave={() => { if (canHover) hold(1200); }}>
-      <div className="stage relative mx-auto h-[330px] sm:h-[420px]" style={{ perspective: mobile ? 1000 : 1400, touchAction: 'pan-y' }}
+      <div className="stage relative mx-auto h-[330px] sm:h-[360px] lg:h-[400px]" style={{ perspective: mobile ? 1000 : 1400, touchAction: 'pan-y' }}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         tabIndex={0} role="region" aria-roledescription="3D carousel" aria-label="Showroom vehicles in 3D"
         onKeyDown={(e) => { if (e.key === 'ArrowLeft') snap(-1); if (e.key === 'ArrowRight') snap(1); }}>
@@ -178,7 +178,7 @@ export function Showroom3D({ vehicles }: { vehicles: Vehicle[] }) {
       <div className="mt-2 flex items-center justify-center gap-4">
         <button onClick={() => snap(-1)} className="flex h-11 w-11 items-center justify-center rounded-md border border-line bg-white text-navy-900 transition-colors hover:border-gold-500" aria-label="Previous vehicle"><ChevronLeft size={18} /></button>
         <div className="flex items-center gap-1.5" aria-hidden>
-          {items.map((v, i) => <span key={v.id} className={cn('h-1.5 rounded-full transition-all duration-300', i === front ? 'w-5 bg-navy-900' : 'w-1.5 bg-[#cfc5b1]')} />)}
+          {items.map((v, i) => <span key={v.id} className={cn('h-1.5 rounded-full transition-[width,background-color] duration-300', i === front ? 'w-5 bg-navy-900' : 'w-1.5 bg-[#cfc5b1]')} />)}
         </div>
         <button onClick={() => snap(1)} className="flex h-11 w-11 items-center justify-center rounded-md border border-line bg-white text-navy-900 transition-colors hover:border-gold-500" aria-label="Next vehicle"><ChevronRight size={18} /></button>
       </div>

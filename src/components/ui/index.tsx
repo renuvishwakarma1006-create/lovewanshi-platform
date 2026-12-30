@@ -7,6 +7,8 @@ import { LOCATIONS } from '@/data/catalog';
 import { yearProblem } from '@/lib/date';
 import { cn, initials } from '@/lib/format';
 import { useStore } from '@/store/AppStore';
+import { Figure } from './Figure';
+import type { FigureName } from './figures';
 
 // ---------- Button ----------
 type BtnVariant = 'gold' | 'navy' | 'outline' | 'ghost' | 'ghost-dark' | 'outline-dark' | 'danger';
@@ -62,7 +64,7 @@ export function Card({ children, className, title, action, subtitle, bodyClass }
           {action}
         </header>
       )}
-      <div className={cn('p-5', bodyClass)}>{children}</div>
+      <div className={cn(!/(^|\s)p-0\b/.test(bodyClass ?? '') && 'p-5', bodyClass)}>{children}</div>
     </section>
   );
 }
@@ -128,7 +130,7 @@ export function Select({ className, invalid, children, id: ownId, ...rest }: Sel
   const { id, describedBy } = useFieldControl(ownId);
   const ctl = { id, 'aria-describedby': describedBy };
   return (
-    <select className={cn('input appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%237b8499%27 stroke-width=%272.5%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")] bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-9', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...ctl} {...rest}>
+    <select className={cn('input select', invalid && 'input-error', className)} aria-invalid={invalid || undefined} {...ctl} {...rest}>
       {children}
     </select>
   );
@@ -244,11 +246,14 @@ export function StatStrip({ items }: { items: { label: string; value: ReactNode;
 }
 
 // ---------- Misc ----------
-export function EmptyState({ title, text, action, icon }: { title: string; text?: string; action?: ReactNode; icon?: ReactNode }) {
+/** Nothing to show here. `figure` is the drawing (see Figure.tsx); with only an `icon` it stays small, for a pane beside a list. */
+export function EmptyState({ title, text, action, icon, figure, compact }: { title: string; text?: string; action?: ReactNode; icon?: ReactNode; figure?: FigureName; compact?: boolean }) {
+  const drawing = figure ?? (icon ? undefined : 'drawer');
   return (
-    <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-      <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-md bg-brand-cream text-navy-700">{icon ?? <Inbox size={22} />}</span>
-      <p className="text-lg font-semibold text-ink">{title}</p>
+    <div className={cn('flex flex-col items-center justify-center gap-2 px-6 text-center', compact ? 'py-6' : 'py-10')}>
+      {drawing ? <Figure name={drawing} icon={icon ?? <Inbox size={22} />} className={compact ? 'w-28' : 'w-40'} />
+        : <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-md bg-brand-cream text-navy-700">{icon}</span>}
+      <p className={cn('font-semibold text-ink', compact ? 'text-base' : 'text-lg')}>{title}</p>
       {text && <p className="max-w-sm text-sm text-ink-faint">{text}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
@@ -277,7 +282,7 @@ export function SearchBox({ value, onChange, placeholder, className }: { value: 
   return (
     <div className={cn('relative', className)}>
       <label htmlFor={id} className="sr-only">{placeholder}</label>
-      <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <svg aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       <input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="input h-11 pl-10" />
     </div>
   );

@@ -100,7 +100,7 @@ export function FinanceEnquiryForm({ vehicle, partnerId, onDone, category, condi
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Full name" required error={errors.name}><Input autoComplete="name" value={f.name} onChange={(e) => set('name', e.target.value)} invalid={!!errors.name} /></Field>
         <Field label="Mobile number" required error={errors.phone}><Input inputMode="tel" autoComplete="tel" maxLength={14} placeholder="98XXX XXXXX" value={f.phone} onChange={(e) => set('phone', e.target.value)} invalid={!!errors.phone} /></Field>
-        <Field label="Email (optional)" error={errors.email}><Input type="email" autoComplete="email" value={f.email} onChange={(e) => set('email', e.target.value)} invalid={!!errors.email} /></Field>
+        <Field label="Email (optional)" error={errors.email} className="sm:col-span-2"><Input type="email" autoComplete="email" value={f.email} onChange={(e) => set('email', e.target.value)} invalid={!!errors.email} /></Field>
         <div className="sm:col-span-2"><AskedFields values={f} errors={errors} onChange={(k, v) => set(k, v)} /></div>
         <Field label="State" required error={errors.state}><Select value={f.state} onChange={(e) => set('state', e.target.value)}>{INDIAN_STATES.map((x) => <option key={x}>{x}</option>)}</Select></Field>
         <Field label="Vehicle category" required>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useFlip } from '@/motion/motion';
 import { Roll } from '@/motion/parts';
+import { RoadLoader } from '@/motion/RoadLoader';
 import { FaqBlock } from '@/components/site/FaqList';
 import { Link, useSearchParams } from 'react-router-dom';
 import { VEHICLE_CATEGORIES } from '@/lib/vehicle-url.js';
@@ -35,7 +36,7 @@ function Section({ title, icon, count, children, open: initial = true }: { title
     <div className="border-t border-line pt-4 first:border-t-0 first:pt-0">
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-2 text-left" aria-expanded={open}>
         <span className="flex items-center gap-2 text-base font-semibold text-ink"><span className="text-navy-600">{icon}</span>{title}
-          {!!count && <span className="rounded-md bg-gold-300 px-1.5 text-xs font-bold text-navy-900">{count}</span>}</span>
+          {!!count && <span className="rounded-md bg-gold-300 px-1.5 text-xs font-semibold text-navy-900">{count}</span>}</span>
         <ChevronDown size={16} className={cn('text-ink-faint transition', open && 'rotate-180')} />
       </button>
       {open && <div className="mt-3 animate-fadeUp">{children}</div>}
@@ -66,7 +67,7 @@ function Toggle({ on, onClick, icon, label, sub }: { on: boolean; onClick: () =>
     <button type="button" onClick={onClick} aria-pressed={on} className="flex w-full items-center gap-3 rounded-xl px-1 py-1.5 text-left">
       <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded', on ? 'bg-navy-900 text-gold-300' : 'bg-brand-ivory text-navy-700')}>{icon}</span>
       <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-ink">{label}</span><span className="block text-xs text-ink-faint">{sub}</span></span>
-      <span className={cn('relative h-5 w-9 shrink-0 rounded-full transition', on ? 'bg-navy-600' : 'bg-line')}><span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all', on ? 'left-[18px]' : 'left-0.5')} /></span>
+      <span className={cn('relative h-5 w-9 shrink-0 rounded-full transition', on ? 'bg-navy-600' : 'bg-line')}><span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left]', on ? 'left-[18px]' : 'left-0.5')} /></span>
     </button>
   );
 }
@@ -216,7 +217,7 @@ export default function Inventory() {
               <button key={c.id} type="button" onClick={() => set('category', on ? '' : c.id)} aria-pressed={on} disabled={!on && n === 0}
                 className={cn('group overflow-hidden rounded-xl border text-center transition disabled:opacity-40', on ? 'border-navy-900 ring-2 ring-navy-900/15' : 'border-line hover:border-navy-300')}>
                 <img src={`/images/cat-${CAT_IMG[c.id]}.webp`} alt="" loading="lazy" decoding="async" width={318} height={208} className="pick aspect-[3/2] w-full object-cover" />
-                <span className={cn('block px-1 py-1 text-xs font-semibold leading-tight', on ? 'bg-navy-900 text-white' : 'bg-white text-ink')}>{lang === 'hi' ? c.hi : c.en.split(' /')[0]}<span className={cn('ml-1 font-normal', on ? 'text-white/70' : 'text-ink-faint')}>{n}</span></span>
+                <span className={cn('block px-1 py-1 text-xs font-semibold leading-tight', on ? 'bg-navy-900 text-white' : 'bg-white text-ink')}>{lang === 'hi' ? c.hi : c.en.split(' /')[0]}<span className={cn('block font-normal tabular-nums', on ? 'text-white/70' : 'text-ink-faint')}>{n}</span></span>
               </button>
             );
           })}
@@ -305,7 +306,7 @@ export default function Inventory() {
               <p className="text-sm text-ink-soft"><b className="font-display text-lg text-ink"><Roll>{results.length}</Roll></b> {t('inv.results')}</p>
               <div className="flex items-center gap-2">
                 <button onClick={() => setMobileFilters(true)} className="btn btn-md btn-outline lg:hidden"><SlidersHorizontal size={15} />{t('inv.filters')}{chips.length > 0 && <span className="rounded-md bg-gold-400 px-1.5 text-xs text-navy-900">{chips.length}</span>}</button>
-                <Select value={sort} onChange={(e) => set('sort', e.target.value === 'newest' ? '' : e.target.value)} className="h-10 w-[200px] phone-sm:w-[150px]" aria-label={t('inv.sort')}>
+                <Select value={sort} onChange={(e) => set('sort', e.target.value === 'newest' ? '' : e.target.value)} className="h-11 w-[200px] phone-sm:w-[150px]" aria-label={t('inv.sort')}>
                   {SORTS.map(([id, k]) => <option key={id} value={id}>{k.startsWith('inv.') ? t(k as 'inv.sort.newest') : k}</option>)}
                 </Select>
                 <div className="hidden rounded-md border border-line bg-white p-0.5 sm:flex">
@@ -326,7 +327,7 @@ export default function Inventory() {
               </div>
             )}
             {results.length === 0 ? (
-              <div className="card">{!publicReady ? <EmptyState title="Loading vehicles…" /> : state.vehicles.length === 0 ? <EmptyState title="New stock is being added" text="Tell us what you need and we will call you when it arrives." /> : <EmptyState title={t('inv.empty')} text="Try removing a filter or searching for another brand." action={<button onClick={clearAll} className="btn btn-md btn-navy">{t('common.reset')}</button>} />}</div>
+              <div className="card">{!publicReady ? <div role="status" className="flex min-h-[320px] flex-col items-center justify-center gap-4 text-sm text-ink-soft"><RoadLoader />Loading vehicles…</div> : state.vehicles.length === 0 ? <EmptyState figure="rail" title="New stock is being added" text="Tell us what you need and we will call you when it arrives." /> : <EmptyState figure="loupe" title={t('inv.empty')} text="Try removing a filter or searching for another brand." action={<button onClick={clearAll} className="btn btn-md btn-navy">{t('common.reset')}</button>} />}</div>
             ) : (
               <div ref={grid} className={cn('relative grid gap-3 sm:gap-5', view === 'grid' ? 'grid-cols-2 xl:grid-cols-3' : 'max-sm:grid-cols-2 grid-cols-1')}>
                 <h2 className="sr-only">{lang === 'hi' ? 'उपलब्ध वाहन' : 'Vehicles in stock'}</h2>

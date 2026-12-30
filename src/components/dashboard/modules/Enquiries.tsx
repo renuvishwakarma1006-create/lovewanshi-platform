@@ -159,17 +159,18 @@ export function EnquiriesView({ canAssign, showTeam = true }: { canAssign?: bool
   const counts = Object.fromEntries(ENQ_STATUSES.map((s) => [s, enquiries.filter((e) => e.status === s).length]));
   return (
     <>
-      <Tabs className="mb-4 w-full sm:w-fit" value={status} onChange={setStatus} tabs={[{ id: 'all', label: 'All', count: enquiries.length }, ...ENQ_STATUSES.map((s) => ({ id: s, label: title(s), count: counts[s] }))]} />
-      <FilterBar main={<WalkInButton />}>
-        <SearchBox value={q} onChange={setQ} placeholder="Search name, phone, ID, location…" className="sm:w-72" />
-        <Select value={type} onChange={(e) => setType(e.target.value)} className="h-10 sm:w-44" aria-label="Type"><option value="">All types</option>{['purchase', 'finance', 'sell', 'service', 'gold', 'general'].map((t) => <option key={t} value={t}>{title(t)}</option>)}</Select>
-        {showTeam && employees.length > 1 && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-52" aria-label="Employee"><option value="">All employees</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>}
-        <Select value={due} onChange={(e) => setDue(e.target.value as 'today')} className="h-10 sm:w-64" aria-label="Promised date"><option value="">Any promised date</option><option value="today">Promised for today</option><option value="week">Promised in the next 7 days</option><option value="missed">Promised date has passed</option><option value="any">All with a promised date</option></Select>
-        <span className="text-xs text-ink-faint sm:ml-auto">{list.length} results</span>
+      <Tabs className="mb-4 w-full" value={status} onChange={setStatus} tabs={[{ id: 'all', label: 'All', count: enquiries.length }, ...ENQ_STATUSES.map((s) => ({ id: s, label: title(s), count: counts[s] }))]} />
+      <FilterBar main={<WalkInButton />} foot={<>
+        <span className="text-sm text-ink-faint sm:mr-auto">{list.length} results</span>
         <ExcelButton list="enquiries" ids={list.map((e) => rowId(e.id))} />
         {role !== 'employee' && <Button variant="outline" icon={<Trash2 size={15} />} onClick={() => setDeleted(true)}>Deleted</Button>}
+      </>}>
+        <SearchBox value={q} onChange={setQ} placeholder="Search name, phone, ID, location…" className="sm:w-72" />
+        <Select value={type} onChange={(e) => setType(e.target.value)} className="h-11 sm:w-44" aria-label="Type"><option value="">All types</option>{['purchase', 'finance', 'sell', 'service', 'gold', 'general'].map((t) => <option key={t} value={t}>{title(t)}</option>)}</Select>
+        {showTeam && employees.length > 1 && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-11 sm:w-52" aria-label="Employee"><option value="">All employees</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>}
+        <Select value={due} onChange={(e) => setDue(e.target.value as 'today')} className="h-11 sm:w-64" aria-label="Promised date"><option value="">Any promised date</option><option value="today">Promised for today</option><option value="week">Promised in the next 7 days</option><option value="missed">Promised date has passed</option><option value="any">All with a promised date</option></Select>
       </FilterBar>
-      {list.length === 0 ? <Card><EmptyState title="No enquiries found" text="Try a different filter or search term." /></Card> : (
+      {list.length === 0 ? <Card><EmptyState figure={enquiries.length ? 'loupe' : 'drawer'} title="No enquiries found" text="Try a different filter or search term." /></Card> : (
         <TableWrap footer={list.length > limit ? <button className="font-semibold text-navy-700" onClick={() => setLimit((l) => l + 25)}>Show more ({list.length - limit} remaining)</button> : `Showing all ${list.length}`}>
           <table className="table-x stack-enq min-w-[920px]">
             <thead><tr><th>Enquiry</th><th>Customer</th><th>Requirement</th><th>Source</th>{showTeam && <th>Assigned to</th>}<th>Received</th><th>Status</th><th /></tr></thead>

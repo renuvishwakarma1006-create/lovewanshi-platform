@@ -75,7 +75,7 @@ export function CustomerSaved() {
   return (
     <>
       <PageHeader title="Saved vehicles" sub="Your shortlist — tap the heart on any vehicle to save it" />
-      {saved.length === 0 ? <Card><EmptyState icon={<Heart size={22} />} title="No saved vehicles" text="Browse our inventory and save vehicles you like." action={<Link to="/inventory" className="btn btn-md btn-navy">Browse vehicles</Link>} /></Card> : <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">{saved.map((v) => <VehicleCard key={v.id} v={v} />)}</div>}
+      {saved.length === 0 ? <Card><EmptyState figure="basket" icon={<Heart size={22} />} title="No saved vehicles" text="Browse our inventory and save vehicles you like." action={<Link to="/inventory" className="btn btn-md btn-navy">Browse vehicles</Link>} /></Card> : <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">{saved.map((v) => <VehicleCard key={v.id} v={v} />)}</div>}
     </>
   );
 }

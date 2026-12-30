@@ -76,7 +76,7 @@ export default function VehicleCategory() {
             <div className="grid min-h-[420px] gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="card h-[380px] animate-pulse bg-white" />)}</div>
           ) : items.length === 0 ? (
             <div ref={formRef} className="grid gap-6 lg:grid-cols-[1fr_420px]">
-              <Card><EmptyState title={lang === 'hi' ? `अभी कोई ${t.name} उपलब्ध नहीं` : `No ${t.name.toLowerCase()} in stock right now`}
+              <Card><EmptyState figure="rail" title={lang === 'hi' ? `अभी कोई ${t.name} उपलब्ध नहीं` : `No ${t.name.toLowerCase()} in stock right now`}
                 text={lang === 'hi' ? 'बताइए आपको क्या चाहिए — नया स्टॉक आते ही हम आपको कॉल करेंगे। आप सभी उपलब्ध वाहन भी देख सकते हैं।' : 'Tell us what you are looking for and we will call you when a matching vehicle arrives. You can also see all vehicles in stock.'}
                 action={<Link to="/inventory" className="btn btn-md btn-outline">{lang === 'hi' ? 'सभी वाहन देखें' : 'See all vehicles'}</Link>} /></Card>
               <Card title={lang === 'hi' ? 'पूछताछ भेजें' : 'Send an enquiry'}><EnquiryForm compact /></Card>

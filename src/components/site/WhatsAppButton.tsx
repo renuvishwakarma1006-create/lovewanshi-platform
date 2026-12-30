@@ -8,7 +8,7 @@ export function WhatsAppButton() {
     <a href={waLink(state.settings.whatsapp)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
       className="group fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-[#25d366] p-3.5 text-white transition sm:flex">
       <WaIcon size={26} />
-      <span className="hidden max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold transition-all duration-300 group-hover:max-w-[140px] sm:inline">Chat with us</span>
+      <span className="hidden max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold transition-[max-width] duration-300 group-hover:max-w-[140px] sm:inline">Chat with us</span>
     </a>
   );
 }

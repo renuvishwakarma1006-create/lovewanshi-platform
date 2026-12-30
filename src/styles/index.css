@@ -10,6 +10,10 @@
   --ink: #1C2320; --ink-soft: #434b46; --ink-faint: #5A635E; --line: #E2DACA;
   --navy-950: #04261f; --navy-900: #073B32; --navy-800: #0b4639; --navy-700: #0f5442;
   --gold-400: #cdb274; --gold-500: #C5A052;
+  /* edge of a field: 3:1 and more on white, ivory and cream, so that it is seen in sunlight and by weak eyes */
+  --field: #8d8779;
+  /* keyboard ring: emerald on light areas, champagne on emerald ones (see .bg-navy-900 below) */
+  --ring: #176B50;
   /* chart series — validated categorical order (see dataviz validator) */
   --series-1: #176B50; --series-2: #C5A052; --series-3: #4f6d8f; --series-4: #a8553a; --series-5: #7a5a78; --series-6: #8d9a5b;
 }
@@ -27,7 +31,9 @@
   html:not([lang='hi']) h1 { letter-spacing: -.018em; } html:not([lang='hi']) h2 { letter-spacing: -.012em; }
   html[lang='hi'] h1, html[lang='hi'] h2, html[lang='hi'] h3 { font-family: 'Noto Serif Devanagari', serif; }
   ::selection { background: #ebdfbe; color: #073B32; }
-  :focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  :is(.bg-navy-900, .bg-navy-950, .bg-navy-800, .bg-brand, .hero-panel, .on-dark) > * { --ring: #D6C49A; }
+  :is(.bg-white, .card, .bg-brand-ivory, .bg-brand-cream, .bg-surface-muted) { --ring: #176B50; }
   /* grid items may shrink below their content width (prevents mobile overflow) */
   .grid > * { min-width: 0; }
 }
@@ -47,7 +53,21 @@
   .btn-danger { @apply bg-red-700 text-white hover:bg-red-800; }
   .card { @apply rounded-md border border-line bg-white; }
   /* 16px text on phones: smaller text makes iPhones zoom in when a field is tapped */
-  .input { @apply h-12 w-full rounded-md border border-slate-300 bg-white px-3.5 text-base text-ink placeholder:text-ink-faint transition-colors focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/20 sm:text-sm; }
+  .input { @apply h-12 w-full rounded-md border border-[color:var(--field)] bg-white px-3.5 text-base text-ink placeholder:text-ink-faint transition-colors focus:border-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-700/25 sm:text-sm; }
+  .input:hover:not(:focus):not(:disabled) { border-color: var(--navy-700); }
+  .input:disabled { @apply cursor-not-allowed border-line bg-surface-muted text-ink-faint opacity-100; }
+  /* a list to choose from shows its arrow */
+  .select { @apply cursor-pointer appearance-none truncate pr-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230f5442' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; }
+  /* line drawings of empty pages (Figure.tsx) in the brand colours; the place is kept while they load */
+  .figure-art { position: relative; display: block; aspect-ratio: 5 / 4; opacity: 0; transition: opacity .4s ease-out;
+    --hairline-plate: #fff; --hairline-hi: #8a6b2b; --hairline-edge: #0f5442; --hairline-mid: #7db79c; --hairline-lo: #cfe0d7; --hairline-stroke: 1.1; }
+  .figure-art:not([data-state='wait']) { opacity: 1; }
+  /* no frame inside a frame: an empty block, or a table that fills a card */
+  .card .empty-block { border: 0; }
+  .card > div:has(> .table-wrap:only-child) { padding: 0; }
+  .card > div > .table-wrap:only-child { border: 0; border-radius: 0 0 5px 5px; }
+  .table-wrap .table-x tbody tr:last-child td { border-bottom: 0; }
+  @media (min-width: 640px) { .card > header ~ div .table-x :is(th, td):first-child { padding-left: 1.25rem; } } /* in line with the title above */
   .input-error { @apply border-red-400 focus:border-red-400 focus:ring-red-100; }
   .label { @apply mb-1.5 block text-sm font-medium text-ink; }
   .eyebrow { @apply inline-flex items-center gap-2 text-sm font-semibold text-gold-700; }
@@ -129,7 +149,7 @@
 .range::-moz-range-thumb { height: 16px; width: 16px; border-radius: 999px; background: #073B32; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(7,59,50,.35); }
 .range:active::-webkit-slider-thumb { transform: scale(1.15); }
 .range:focus-visible { outline: none; }
-.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(214,196,154,.6); }
+.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ring); }
 .range-dual::before { content: ''; position: absolute; left: 11px; right: 11px; top: 8px; height: 6px; border-radius: 999px;
   background: linear-gradient(90deg, #E2DACA 0 var(--lo), #176B50 var(--lo) var(--hi), #E2DACA var(--hi) 100%); }
 .range-dual input { position: absolute; inset: 0; width: 100%; -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none; margin: 0; height: 22px; }
@@ -138,7 +158,7 @@
 .range-dual input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; cursor: grab; height: 22px; width: 22px; border-radius: 999px; background: #073B32; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(7,59,50,.35); }
 .range-dual input::-moz-range-thumb { pointer-events: auto; cursor: grab; height: 16px; width: 16px; border-radius: 999px; background: #073B32; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(7,59,50,.35); }
 .range-dual input:focus-visible { outline: none; }
-.range-dual input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(214,196,154,.6); }
+.range-dual input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ring); }
 
 /* Devanagari must not be letter-spaced or uppercased: it breaks conjunct shapes. */
 html[lang='hi'] [class*='tracking-']:not(.font-brand):not(.keep-tracking), html[lang='hi'] .eyebrow { letter-spacing: 0 !important; }

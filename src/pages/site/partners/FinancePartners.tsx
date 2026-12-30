@@ -121,8 +121,8 @@ export default function FinancePartnersDirectory() {
       <section className="container-x py-10">
         <div className="mb-6 grid gap-3 rounded-xl border border-line bg-white p-4 shadow-card md:grid-cols-[1fr_200px_260px]">
           <SearchBox value={q} onChange={setQ} placeholder="Search by company name" />
-          <Select aria-label="Company type" value={type} onChange={(e) => setType(e.target.value as typeof type)}><option value="">Banks & NBFCs</option><option value="bank">Banks</option><option value="nbfc">NBFCs</option><option value="other">Other / to be verified</option></Select>
-          <Select aria-label="Vehicle category" value={cat} onChange={(e) => setCat(e.target.value as typeof cat)}><option value="">All vehicle categories</option>{FIN_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select>
+          <Select className="h-11" aria-label="Company type" value={type} onChange={(e) => setType(e.target.value as typeof type)}><option value="">Banks & NBFCs</option><option value="bank">Banks</option><option value="nbfc">NBFCs</option><option value="other">Other / to be verified</option></Select>
+          <Select className="h-11" aria-label="Vehicle category" value={cat} onChange={(e) => setCat(e.target.value as typeof cat)}><option value="">All vehicle categories</option>{FIN_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select>
         </div>
         {cat && <p className="mb-4 text-xs text-ink-soft">Showing partners confirmed by LOVEWANSHI for {catLabel(cat).toLowerCase()} finance.</p>}
         {dir.loading && <LoadingBlock label="Loading finance partners…" />}
@@ -155,7 +155,7 @@ export default function FinancePartnersDirectory() {
               </li>
             ))}
           </ul>
-        ) : <EmptyBlock icon={<Search />} title="No partners match" text={cat ? 'No partner is confirmed for this vehicle category yet. Send an enquiry and we will check for you.' : 'Try another search.'} action={<Button size="sm" variant="gold" onClick={() => setEnquire({ open: true })}>Send an enquiry</Button>} />)}
+        ) : <EmptyBlock figure="loupe" icon={<Search />} title="No partners match" text={cat ? 'No partner is confirmed for this vehicle category yet. Send an enquiry and we will check for you.' : 'Try another search.'} action={<Button size="sm" variant="gold" onClick={() => setEnquire({ open: true })}>Send an enquiry</Button>} />)}
         <Disclaimer className="mt-10" />
         <div className="mt-6 flex flex-wrap gap-3 text-sm">
           <Link to="/finance" className="inline-flex items-center gap-1.5 text-navy-700 hover:underline">EMI planner & finance <ArrowRight size={14} /></Link>
@@ -227,7 +227,7 @@ export function FinancePartnerProfile() {
 
   if (dir.loading) return <LoadingBlock className="py-32" />;
   if (dir.error) return <div className="container-x py-24"><ErrorBlock message={dir.error} onRetry={dir.reload} /></div>;
-  if (!p) return <div className="container-x py-24"><EmptyBlock title="Finance partner not found" action={<Link to="/finance-partners" className="btn btn-md btn-navy">All finance partners</Link>} /></div>;
+  if (!p) return <div className="container-x py-24"><EmptyBlock figure="query" title="Finance partner not found" action={<Link to="/finance-partners" className="btn btn-md btn-navy">All finance partners</Link>} /></div>;
 
   const has = (c: string) => p.products.some((x) => x.vehicle_category === c);
   const solutions = [

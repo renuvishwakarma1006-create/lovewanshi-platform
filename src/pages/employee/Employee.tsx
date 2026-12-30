@@ -60,7 +60,7 @@ export function EmployeeOverview() {
           </ul>
         </Card>
         <Card title="Upcoming callbacks" action={<Link to="/app/employee/follow-ups" className="text-xs font-semibold text-navy-700">All →</Link>} bodyClass="p-0">
-          <ul>{upcoming.map((f) => <li key={f.id} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0"><Avatar name={f.customerName} size={30} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{f.customerName}</p><p className="truncate text-xs text-ink-faint">{f.requirement}</p></div><span className="text-right text-xs font-semibold">{fmtDate(f.dueAt, { weekday: 'short', day: 'numeric' })}<br /><span className="font-normal text-ink-faint">{fmtTime(f.dueAt)}</span></span></li>)}</ul>
+          <ul>{upcoming.map((f) => <li key={f.id} className="flex items-center gap-3 border-b border-line/60 px-5 py-3 last:border-0"><Avatar name={f.customerName} size={30} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{f.customerName}</p><p className="truncate text-xs text-ink-faint">{f.requirement}</p></div><span className="text-right text-xs font-semibold">{fmtDate(f.dueAt, { weekday: 'short', day: 'numeric' })}<br /><span className="font-normal text-ink-faint">{fmtTime(f.dueAt)}</span></span></li>)}{upcoming.length === 0 && <li className="px-5 py-8 text-center text-sm text-ink-faint">No callbacks coming up.</li>}</ul>
         </Card>
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
@@ -106,7 +106,7 @@ export function EmployeeNegotiations() {
       <PageHeader title="Negotiation history" sub="Every price discussion and note you have recorded" />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <SearchBox value={q} onChange={setQ} placeholder="Search notes…" className="sm:w-72" />
-        <Select value={cust} onChange={(e) => setCust(e.target.value)} className="h-10 sm:w-56" aria-label="Customer"><option value="">All customers</option>{customers.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</Select>
+        <Select value={cust} onChange={(e) => setCust(e.target.value)} className="h-11 sm:w-56" aria-label="Customer"><option value="">All customers</option>{customers.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</Select>
       </div>
       <div className="space-y-3">
         {notes.map((n) => (

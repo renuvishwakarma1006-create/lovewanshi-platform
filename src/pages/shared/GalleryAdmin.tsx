@@ -28,7 +28,7 @@ export default function GalleryAdmin() {
       <PageHeader title="Gallery" sub="These photos turn on the home page. The gallery page shows them all."
         actions={<div className="flex flex-wrap gap-2 sm:flex-nowrap"><Link to="/gallery" className="btn btn-md btn-outline"><ExternalLink size={15} />See the page</Link><Button variant="gold" icon={<ImagePlus size={15} />} onClick={() => setForm('new')}>Add photo</Button></div>} />
       {data.error ? <Card><p role="alert" className="text-sm text-red-600">{data.error}</p></Card> : !data.data ? <p className="py-10 text-center text-sm text-ink-faint">Loading…</p> : list.length === 0 ? (
-        <Card><EmptyState icon={<ImagePlus size={22} />} title="No photos yet" text="Add the first photo. The section appears on the home page as soon as there is one." action={<Button variant="gold" onClick={() => setForm('new')}>Add photo</Button>} /></Card>
+        <Card><EmptyState figure="rail" icon={<ImagePlus size={22} />} title="No photos yet" text="Add the first photo. The section appears on the home page as soon as there is one." action={<Button variant="gold" onClick={() => setForm('new')}>Add photo</Button>} /></Card>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{list.map((p, i) => (
           <li key={p.id} className={cn('card overflow-hidden', !p.published && 'opacity-70')}>

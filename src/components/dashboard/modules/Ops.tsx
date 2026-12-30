@@ -31,7 +31,7 @@ export function ServiceTable({ base, canManage = true, showStaff = true }: { bas
   const list = useMemo(() => rows.filter((r) => (status === 'all' || r.status === status) && (!q || `${r.id} ${r.customerName} ${r.brand} ${r.model} ${r.requirement}`.toLowerCase().includes(q.toLowerCase()))).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [rows, status, q]);
   return (
     <>
-      <Tabs className="mb-4 w-full sm:w-fit" value={status} onChange={setStatus} tabs={[{ id: 'all', label: 'All', count: rows.length }, ...SV_STATUSES.map((s) => ({ id: s, label: title(s), count: rows.filter((r) => r.status === s).length }))]} />
+      <Tabs className="mb-4 w-full" value={status} onChange={setStatus} tabs={[{ id: 'all', label: 'All', count: rows.length }, ...SV_STATUSES.map((s) => ({ id: s, label: title(s), count: rows.filter((r) => r.status === s).length }))]} />
       <FilterBar><SearchBox value={q} onChange={setQ} placeholder="Search customer, vehicle, issue…" className="sm:w-72" /></FilterBar>
       {list.length === 0 ? <Card><EmptyState title="No service requests" /></Card> : (
         <TableWrap>
@@ -79,7 +79,7 @@ export function GoldTable() {
   const list = rows.filter((r) => (status === 'all' || r.status === status) && (!q || `${r.id} ${r.name} ${r.location}`.toLowerCase().includes(q.toLowerCase()))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (
     <>
-      <Tabs className="mb-4 w-full sm:w-fit" value={status} onChange={setStatus} tabs={[{ id: 'all', label: 'All', count: rows.length }, ...GOLD_STATUSES.map((s) => ({ id: s, label: title(s), count: rows.filter((r) => r.status === s).length }))]} />
+      <Tabs className="mb-4 w-full" value={status} onChange={setStatus} tabs={[{ id: 'all', label: 'All', count: rows.length }, ...GOLD_STATUSES.map((s) => ({ id: s, label: title(s), count: rows.filter((r) => r.status === s).length }))]} />
       <FilterBar><SearchBox value={q} onChange={setQ} placeholder="Search name, ID, location…" className="sm:w-72" /></FilterBar>
       <TableWrap>
         <table className="table-x min-w-[860px]">
@@ -167,13 +167,14 @@ export function CustomersView({ base, showOwner = true }: { base?: Customer[]; s
   const bought = (state.sales ?? []).filter((s) => !s.cancelled && s.customerId === live?.id);
   return (
     <>
-      <FilterBar main={<WalkInButton />}>
-        <SearchBox value={q} onChange={setQ} placeholder="Search name, phone, village…" className="sm:w-72" />
-        <Select value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 sm:w-44" aria-label="Status"><option value="">All statuses</option>{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</Select>
-        {showOwner && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-10 sm:w-52" aria-label="Handled by"><option value="">Handled by anyone</option>{team.map((e) => <option key={e.id} value={e.id}>{e.name} · {e.code}</option>)}{rows.some((c) => !c.employeeId) && <option value="none">Nobody yet</option>}</Select>}
-        <span className="text-xs text-ink-faint sm:ml-auto">{list.length} customers</span>
-        {canDelete && <DeletedButton kind="customer" />}
+      <FilterBar main={<WalkInButton />} foot={<>
+        <span className="text-sm text-ink-faint sm:mr-auto">{list.length} customers</span>
         <ExcelButton list="customers" ids={list.map((c) => c.id)} />
+        {canDelete && <DeletedButton kind="customer" />}
+      </>}>
+        <SearchBox value={q} onChange={setQ} placeholder="Search name, phone, village…" className="sm:w-72" />
+        <Select value={status} onChange={(e) => setStatus(e.target.value)} className="h-11 sm:w-44" aria-label="Status"><option value="">All statuses</option>{['lead', 'active', 'customer', 'inactive'].map((s) => <option key={s} value={s}>{title(s)}</option>)}</Select>
+        {showOwner && <Select value={emp} onChange={(e) => setEmp(e.target.value)} className="h-11 sm:w-52" aria-label="Handled by"><option value="">Handled by anyone</option>{team.map((e) => <option key={e.id} value={e.id}>{e.name} · {e.code}</option>)}{rows.some((c) => !c.employeeId) && <option value="none">Nobody yet</option>}</Select>}
       </FilterBar>
       <TableWrap footer={list.length > limit ? <button className="font-semibold text-navy-700" onClick={() => setLimit((l) => l + 50)}>Show more ({list.length - limit} remaining)</button> : undefined}>
         <table className="table-x min-w-[820px]">

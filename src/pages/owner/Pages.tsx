@@ -96,8 +96,8 @@ export function OwnerVehicles() {
       <PageHeader title="Vehicles" sub={`${state.vehicles.length} vehicles · ${inr(state.vehicles.reduce((s, v) => s + v.price, 0), true)} stock value`} actions={<><Button variant="outline" icon={<IndianRupee size={15} />} onClick={() => setSale('other')}>Record a sale</Button><Button variant="gold" icon={<Plus size={15} />} onClick={() => { setEditing(null); setErr({}); setForm(emptyVehicle); }}>Add vehicle</Button></>} />
       <FilterBar>
         <SearchBox value={q} onChange={setQ} placeholder="Search brand or model…" className="sm:w-64" />
-        <Select value={cat} onChange={(e) => setCat(e.target.value)} className="h-10 sm:w-44" aria-label="Category"><option value="">All categories</option>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.en}</option>)}</Select>
-        <Select value={st} onChange={(e) => setSt(e.target.value)} className="h-10 sm:w-40" aria-label="Status"><option value="">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option></Select>
+        <Select value={cat} onChange={(e) => setCat(e.target.value)} className="h-11 sm:w-44" aria-label="Category"><option value="">All categories</option>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.en}</option>)}</Select>
+        <Select value={st} onChange={(e) => setSt(e.target.value)} className="h-11 sm:w-40" aria-label="Status"><option value="">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option></Select>
       </FilterBar>
       <TableWrap>
         <table className="table-x min-w-[920px]">
@@ -192,7 +192,7 @@ export function OwnerReviews() {
         <div>
           <div className="mb-4 flex flex-wrap gap-3">
             <Tabs value={status} onChange={setStatus} tabs={(['pending', 'approved', 'hidden', 'all'] as const).map((s) => ({ id: s, label: title(s), count: s === 'all' ? all.length : all.filter((r) => r.status === s).length }))} />
-            <Select value={rating} onChange={(e) => setRating(Number(e.target.value))} className="h-10 w-40" aria-label="Rating"><option value={0}>All ratings</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} stars</option>)}</Select>
+            <Select value={rating} onChange={(e) => setRating(Number(e.target.value))} className="h-11 w-40" aria-label="Rating"><option value={0}>All ratings</option>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} stars</option>)}</Select>
           </div>
           <div className="space-y-3">
             {list.map((r) => (
@@ -259,8 +259,8 @@ export function OwnerReports() {
   return (
     <>
       <PageHeader title="Reports & analytics" sub="Business intelligence across enquiries, teams, finance and locations" actions={<>
-        <Select value={range} onChange={(e) => setRange(Number(e.target.value))} className="h-10 w-40" aria-label="Date range">{RANGE_OPTS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</Select>
-        <Select value={loc} onChange={(e) => setLoc(e.target.value)} className="h-10 w-40" aria-label="Location"><option value="">All locations</option>{placesIn(state.enquiries, []).sort().map((l) => <option key={l}>{l}</option>)}</Select>
+        <Select value={range} onChange={(e) => setRange(Number(e.target.value))} className="h-11 w-40" aria-label="Date range">{RANGE_OPTS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</Select>
+        <Select value={loc} onChange={(e) => setLoc(e.target.value)} className="h-11 w-40" aria-label="Location"><option value="">All locations</option>{placesIn(state.enquiries, []).sort().map((l) => <option key={l}>{l}</option>)}</Select>
         <Button variant="outline" icon={<Download size={15} />} onClick={exportCsv}>Export CSV</Button>
       </>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

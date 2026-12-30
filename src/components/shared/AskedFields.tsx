@@ -6,7 +6,7 @@ const AUTO: Partial<Record<AskedField, string>> = { address: 'street-address', v
 /** `narrow`: the form stands in a slim box also on a large screen. */
 export function AskedFields({ narrow, values, errors, onChange }: { narrow?: boolean; values: Record<AskedField, string>; errors: Partial<Record<AskedField, string>>; onChange: (k: AskedField, v: string) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-4">{ASKED.map((k) => {
+    <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">{ASKED.map((k) => {
       const f = CUSTOMER_FIELDS.find((x) => x.key === k)!;
       const box = { value: values[k], maxLength: f.max, invalid: !!errors[k], autoComplete: AUTO[k] ?? 'off', onChange: (e: { target: { value: string } }) => onChange(k, k === 'pincode' ? e.target.value.replace(/\D/g, '') : e.target.value) };
       return <Field key={k} label={f.label} error={errors[k]} required className={k === 'fatherName' || k === 'address' ? (narrow ? 'col-span-2' : 'col-span-2 sm:col-span-1') : undefined}>{k === 'village' ? <PlaceInput {...box} placeholder="" /> : <Input {...box} inputMode={k === 'pincode' ? 'numeric' : undefined} placeholder={k === 'pincode' ? '6 digits' : undefined} />}</Field>;

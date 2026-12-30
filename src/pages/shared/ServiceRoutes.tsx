@@ -70,7 +70,7 @@ function CustomerServiceLive() {
             )}
           </div>
           <div>
-            {!open ? (data.data.bookings.length > 0 && <EmptyBlock title="Choose a booking" text="Select a booking to see its progress, inspection report, quotation and invoice." />)
+            {!open ? (data.data.bookings.length > 0 && <EmptyBlock figure="rail" title="Choose a booking" text="Select a booking to see its progress, inspection report, quotation and invoice." />)
               : detail.loading ? <LoadingBlock /> : detail.error ? <ErrorBlock message={detail.error} onRetry={detail.reload} />
                 : detail.data && <TrackedBookingView data={detail.data} onChanged={() => { void detail.reload(); void data.reload(); }} />}
           </div>

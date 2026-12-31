@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
 import { ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
 import { EnquiryBoard } from '@/components/finance/EnquiryAdmin';
+import { AddBankPartner } from '@/components/finance/BankPartners';
 import { RcHome } from '@/components/rc/RcScreens';
 import { PartnerLogo } from '@/pages/site/partners/FinancePartners';
 import { askDelete } from '@/components/ui/AskDelete';
@@ -49,10 +50,9 @@ export default function FinancePartnersAdmin() {
 }
 
 function PartnersList({ partners }: { partners: ReturnType<typeof useAsync<PartnerRow[]>> }) {
-  const { toast } = useStore();
   const nav = useNavigate();
   const [q, setQ] = useState('');
-  const [adding, setAdding] = useState<{ display_name: string; legal_name: string; slug: string } | null>(null);
+  const [adding, setAdding] = useState(false);
   if (partners.loading) return <LoadingBlock />;
   if (partners.error || !partners.data) return <ErrorBlock message={partners.error} onRetry={partners.reload} />;
   const list = partners.data.filter((p) => !q || `${p.display_name} ${p.legal_name}`.toLowerCase().includes(q.toLowerCase()));
@@ -60,7 +60,7 @@ function PartnersList({ partners }: { partners: ReturnType<typeof useAsync<Partn
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <SearchBox value={q} onChange={setQ} placeholder="Search partners" className="min-w-[220px] flex-1" />
-        <Button variant="gold" icon={<Plus size={15} />} onClick={() => setAdding({ display_name: '', legal_name: '', slug: '' })}>Add finance company</Button>
+        <Button variant="gold" icon={<Plus size={15} />} onClick={() => setAdding(true)}>Add new bank partner</Button>
       </div>
       <p className="mb-3 text-xs text-ink-soft">Public pages show a field only once it is verified: legal name and website after you confirm the legal entity; description and eligibility from “Official information verified”; products only when marked verified with their official URL; vehicle categories only when you confirm them for LOVEWANSHI.</p>
       <TableWrap>
@@ -78,20 +78,7 @@ function PartnersList({ partners }: { partners: ReturnType<typeof useAsync<Partn
           ))}</tbody>
         </table>
       </TableWrap>
-      <Modal open={!!adding} onClose={() => setAdding(null)} title="Add finance company" footer={<><Button variant="ghost" onClick={() => setAdding(null)}>Cancel</Button><Button variant="gold" onClick={async () => {
-        if (!adding) return;
-        const slug = (adding.slug || adding.display_name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        if (adding.display_name.trim().length < 2 || !slug) { toast('Enter the company name', 'error'); return; }
-        try { const r = await save('finance_partners', { display_name: adding.display_name.trim(), legal_name: (adding.legal_name || adding.display_name).trim(), slug, public_visibility: false, sort: partners.data!.length + 1 }); toast('Partner added — complete and verify the profile'); setAdding(null); await partners.reload(); nav(`/app/owner/banks/${r.id as string}`); }
-        catch (e) { toast(errMessage(e), 'error'); }
-      }}>Add</Button></>}>
-        {adding && <div className="grid gap-4">
-          <Field label="Display name" required><Input value={adding.display_name} onChange={(e) => setAdding({ ...adding, display_name: e.target.value })} /></Field>
-          <Field label="Legal name"><Input value={adding.legal_name} onChange={(e) => setAdding({ ...adding, legal_name: e.target.value })} /></Field>
-          <Field label="Web address" hint={`/finance-partners/${(adding.slug || adding.display_name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}><Input value={adding.slug} onChange={(e) => setAdding({ ...adding, slug: e.target.value })} placeholder="auto from name" /></Field>
-          <p className="text-xs text-ink-faint">New partners start hidden and unverified.</p>
-        </div>}
-      </Modal>
+      {adding && <AddBankPartner onClose={() => setAdding(false)} onDone={(id) => { setAdding(false); nav(`/app/owner/banks/${id}`); }} />}
     </>
   );
 }

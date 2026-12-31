@@ -14,7 +14,7 @@
     "test:analytics": "node tests/analytics.test.mjs",
     "test:forms": "node tests/forms.test.mjs",
     "test:staff": "node tests/staff-auth.test.mjs",
-    "test:db": "node tests/db/security.test.mjs && node tests/db/office.test.mjs && node tests/db/customer-logins.test.mjs && node tests/db/staff-ids.test.mjs && node tests/db/rc-and-enquiries.test.mjs && node tests/db/rc-delete.test.mjs && node tests/db/delete-items.test.mjs && node tests/db/gallery-and-details.test.mjs && node tests/db/one-request.test.mjs"
+    "test:db": "node tests/db/security.test.mjs && node tests/db/office.test.mjs && node tests/db/customer-logins.test.mjs && node tests/db/staff-ids.test.mjs && node tests/db/rc-and-enquiries.test.mjs && node tests/db/rc-delete.test.mjs && node tests/db/delete-items.test.mjs && node tests/db/gallery-and-details.test.mjs && node tests/db/one-request.test.mjs && node tests/db/bank-partner.test.mjs"
   },
   "dependencies": {
     "@lucasmarkes/hairline": "0.5.1",

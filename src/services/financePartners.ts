@@ -260,6 +260,9 @@ export const linkMember = (partner: string, email: string, role: string) => rpc(
 export const setMember = (member: string, role: string, active: boolean) => rpc('set_partner_member', { p_member: member, p_role: role, p_active: active });
 export const requestMember = (name: string, email: string, role: string) => rpc('request_partner_member', { p_name: name, p_email: email, p_role: role });
 export const declineMemberRequest = (id: string) => rpc('decline_partner_member_request', { p_request: id });
+/** The owner and the managers. The new company is listed, never as an official partner. */
+export const addBankPartner = (name: string, type: string, logo: string | null, show: boolean) => rpc('add_bank_partner', { p_name: name, p_type: type, p_logo: logo, p_show: show }).then((x) => { invalidateDirectory(); return x as string; });
+export const setBankPartnerLogo = (id: string, logo: string) => rpc('set_bank_partner_logo', { p_id: id, p_logo: logo }).then(() => invalidateDirectory());
 export async function uploadLogo(file: File) {
   if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) throw new Error('Use a PNG, JPG, WebP or SVG logo');
   if (file.size > 2 * 1024 * 1024) throw new Error('Logos must be 2 MB or smaller');

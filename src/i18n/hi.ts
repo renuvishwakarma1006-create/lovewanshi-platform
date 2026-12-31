@@ -1628,6 +1628,7 @@ export const HI_PATTERNS: [RegExp, string | ((m: RegExpMatchArray) => string)][]
   [/^I am interested in the (.+)\. Please share the best price\.$/, 'मुझे $1 में रुचि है। कृपया सबसे अच्छी कीमत बताएँ।'],
   [/^We will confirm your slot for (.+) by phone\.$/, (m) => `हम ${dateWords(m[1])} के लिए आपका समय फ़ोन पर पक्का करेंगे।`],
   [/^Hii (.+)$/, 'हाय $1'],
+  [/^New bank partner · (.+)$/, 'नया बैंक पार्टनर · $1'], [/^Added by (.+)$/, '$1 ने जोड़ा'],
   [/^Business overview for (.+) — all branches$/, (m) => `${dateWords(m[1])} का व्यावसायिक सारांश — सभी शाखाएँ`],
   [/^This month · (.+)$/, (m) => `इस महीने · ${dateWords(m[1])}`],
   [/^(.+) · enquiries handled vs converted$/, (m) => `${dateWords(m[1])} · संभाली बनाम बिक्री पूछताछ`],

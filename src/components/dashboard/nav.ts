@@ -18,7 +18,7 @@ const owner: NavItem[] = [
 ];
 const manager: NavItem[] = [
   { to: '', k: 'dash.overview', icon: LayoutDashboard }, { to: 'cases', k: 'dash.cases', icon: ClipboardList, badge: 'newEnquiries' }, { to: 'customers', k: 'dash.customers', icon: Users }, { to: 'sales', k: 'dash.sales', icon: IndianRupee }, { to: 'team', k: 'dash.team', icon: UserCog },
-  { to: 'vehicles', k: 'dash.vehicles', icon: Car }, { to: 'rc', k: 'dash.rc', icon: Wallet }, { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall }, { to: 'service', k: 'dash.service', icon: Wrench },
+  { to: 'vehicles', k: 'dash.vehicles', icon: Car }, { to: 'banks', k: 'dash.banks', icon: Landmark }, { to: 'rc', k: 'dash.rc', icon: Wallet }, { to: 'follow-ups', k: 'dash.followups', icon: PhoneCall }, { to: 'service', k: 'dash.service', icon: Wrench },
   { to: 'finance', k: 'dash.financeEnquiries', icon: FileText }, { to: 'gallery', k: 'dash.gallery', icon: Images }, { to: 'performance', k: 'dash.performance', icon: BarChart3 }, { to: 'downloads', k: 'dash.downloads', icon: FileSpreadsheet },
   { to: 'notifications', k: 'dash.notifications', icon: Bell, badge: 'notifications' }, { to: 'profile', k: 'dash.profile', icon: User },
 ];

@@ -36,6 +36,10 @@
 
 No customer, enquiry, sale, finance or RC row changes. Undo: `supabase/proposed/rollback/20261229000033_security_hardening.sql`.
 
+## Second full check, 31 December 2026
+
+Database file `20261231000044_close_unused_doors.sql`: visitors run only the four helper functions the public pages need, a new function is closed until a file opens it, and the list of the public photo folder is only for the owner and managers. `tests/db/security.test.mjs` fails when a function is opened by accident. The website tests also check the packages for known weaknesses, on every change and every Monday.
+
 ## Order
 
 1. Database file 33. 2. The three functions. 3. The website. Each step also works while the next one is still missing.

@@ -209,27 +209,27 @@ const rpc = async <T = unknown>(fn: string, args: Record<string, unknown>): Prom
 };
 export interface RecordInput {
   account: string; kind: Exclude<RcKind, 'initial_limit'>; amount: number | null; date: string; reference?: string; customer?: string; vehicle?: string;
-  remarks?: string; document?: string | null; parent?: string | null; validTo?: string | null; exceptionReason?: string | null; clientKey: string;
+  remarks?: string; document?: string | null; parent?: string | null; exceptionReason?: string | null; clientKey: string;
   category?: string | null; product?: string | null; productName?: string; invoiceNo?: string; invoiceDate?: string | null; employee?: string | null;
 }
 export const rcRecord = (i: RecordInput) => rpc<string>('rc_record', {
   p_account: i.account, p_kind: i.kind, p_amount: i.amount, p_txn_date: i.date, p_reference: i.reference || null, p_customer_ref: i.customer || null,
-  p_vehicle_ref: i.vehicle || null, p_remarks: i.remarks || null, p_document: i.document || null, p_parent: i.parent || null, p_valid_to: i.validTo || null,
+  p_vehicle_ref: i.vehicle || null, p_remarks: i.remarks || null, p_document: i.document || null, p_parent: i.parent || null, p_valid_to: null,
   p_exception_reason: i.exceptionReason || null, p_client_key: i.clientKey, p_category: i.category || null, p_product: i.product || null, p_product_name: i.productName || null,
   p_invoice_no: i.invoiceNo || null, p_invoice_date: i.invoiceDate || null, p_employee: i.employee || null,
 });
 /** What the form for an RC account holds, for a new one and for changes. */
 export interface AccountInput {
-  name: string; last4: string; branch: string; validFrom: string | null; validTo: string | null; lowPct: number; facilityRef: string; categories: string[]; products: string[]; interest: number | null; terms: string; notes: string;
+  name: string; last4: string; branch: string; validFrom: string | null; lowPct: number; facilityRef: string; categories: string[]; products: string[]; interest: number | null; terms: string; notes: string;
 }
 export const rcCreateAccount = (i: AccountInput & { partner: string; limit: number; date: string; remarks: string; clientKey: string }) => rpc<string>('rc_create_account', {
-  p_partner: i.partner, p_name: i.name, p_limit: i.limit, p_txn_date: i.date, p_last4: i.last4 || null, p_branch: i.branch || null, p_valid_from: i.validFrom, p_valid_to: i.validTo, p_low_pct: i.lowPct,
+  p_partner: i.partner, p_name: i.name, p_limit: i.limit, p_txn_date: i.date, p_last4: i.last4 || null, p_branch: i.branch || null, p_valid_from: i.validFrom, p_valid_to: null, p_low_pct: i.lowPct,
   p_reference: i.facilityRef || null, p_remarks: i.remarks || null, p_client_key: i.clientKey, p_facility_ref: i.facilityRef || null, p_categories: i.categories, p_products: i.products, p_interest: i.interest,
   p_terms: i.terms || null, p_notes: i.notes || null,
 });
 export const rcSaveDetails = (account: string, i: AccountInput & { status: string; reason: string; overdraft: number; held: number }) => rpc('rc_save_details', {
   p_account: account, p_name: i.name, p_last4: i.last4 || null, p_branch: i.branch || null, p_valid_from: i.validFrom, p_low_pct: i.lowPct, p_status: i.status, p_reason: i.reason || null, p_facility_ref: i.facilityRef || null,
-  p_categories: i.categories, p_products: i.products, p_interest: i.interest, p_terms: i.terms || null, p_notes: i.notes || null, p_overdraft: i.overdraft, p_held: i.held, p_valid_to: i.validTo,
+  p_categories: i.categories, p_products: i.products, p_interest: i.interest, p_terms: i.terms || null, p_notes: i.notes || null, p_overdraft: i.overdraft, p_held: i.held, p_valid_to: null,
 });
 export const rcDeleteAccount = (account: string, reason: string) => rpc('rc_delete_account', { p_account: account, p_reason: reason });
 export const rcRestoreAccount = (account: string) => rpc('rc_restore_account', { p_account: account });

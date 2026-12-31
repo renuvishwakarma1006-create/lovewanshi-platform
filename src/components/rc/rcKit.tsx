@@ -20,7 +20,6 @@ export const coveredBy = (a: RcAccount, all: RcCategory[]) => (a.category_ids.le
 export function blocked(a: RcAccount, on = today()) {
   if (a.status === 'closed') return 'This RC is closed.';
   if (a.status === 'suspended') return 'This RC is suspended.';
-  if (a.valid_to && a.valid_to < on) return 'This RC limit has expired. Renew it first.';
   if (a.valid_from && a.valid_from > on) return 'This RC limit has not started yet.';
   return '';
 }

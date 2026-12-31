@@ -12,7 +12,7 @@
 import { Roll } from '@/motion/parts';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, CalendarClock, Download, FileText, History, IndianRupee, Landmark, Loader2, Paperclip, Pencil, Plus, Printer, RotateCcw, ShieldCheck, Trash2, Undo2, Wallet, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Download, FileText, History, IndianRupee, Landmark, Loader2, Paperclip, Pencil, Plus, Printer, ShieldCheck, Trash2, Undo2, Wallet, XCircle } from 'lucide-react';
 import { Badge, Button, Card, Field, FileInput, InfoNote, Input, Modal, Progress, Select, Tabs, Textarea } from '@/components/ui';
 import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
@@ -222,14 +222,12 @@ function LimitFigure({ label, value, hint, swatch }: { label: string; value: num
 
 function Alerts({ accounts, role }: { accounts: RcAccount[]; role: RcRole }) {
   const low = accounts.filter((a) => a.is_low && a.status !== 'closed');
-  const expiring = accounts.filter((a) => a.days_to_expiry !== null && a.days_to_expiry <= 30 && a.status !== 'closed');
   const pending = accounts.filter((a) => a.pending_recovery > 0);
-  if (!low.length && !expiring.length && !pending.length) return null;
+  if (!low.length && !pending.length) return null;
   const base = rcBase(role);
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
+    <div className="grid gap-3 lg:grid-cols-2">
       {low.length > 0 && <AlertBox tone="red" icon={<AlertTriangle size={18} />} title="Low available limit">{low.map((a) => <Link key={a.account_id} to={`${base}/${a.account_id}`} className="block hover:underline">{a.account_name} — {rupee(a.available)} left</Link>)}</AlertBox>}
-      {expiring.length > 0 && <AlertBox tone="amber" icon={<CalendarClock size={18} />} title="Expiry & renewal">{expiring.map((a) => <Link key={a.account_id} to={`${base}/${a.account_id}`} className="block hover:underline">{a.account_name} — {a.days_to_expiry! < 0 ? `expired ${fmtDate(a.valid_to!)}` : `valid until ${fmtDate(a.valid_to!)}`}</Link>)}</AlertBox>}
       {pending.length > 0 && <AlertBox tone="navy" icon={<ShieldCheck size={18} />} title="Waiting for confirmation">{pending.map((a) => <Link key={a.account_id} to={`${base}/${a.account_id}`} className="block hover:underline">{a.account_name} — {rupee(a.pending_recovery)}</Link>)}</AlertBox>}
     </div>
   );
@@ -255,7 +253,7 @@ function AccountsTable({ accounts, role, showPartner, onDelete }: { accounts: Rc
             <td className="text-right tabular-nums">{a.pending_recovery > 0 ? <span className="text-gold-700">{rupee(a.pending_recovery)}</span> : '—'}</td>
             <td className={cn('text-right font-semibold tabular-nums', a.available < 0 ? 'text-red-600' : a.is_low ? 'text-amber-700' : 'text-ink')}>{rupee(a.available)}</td>
             <td><div className="flex items-center gap-2"><Progress value={Math.min(100, Math.max(0, a.utilization_pct ?? 0))} tone={pctTone(a.utilization_pct)} className="flex-1" /><span className="w-14 text-right text-xs tabular-nums">{a.utilization_pct === null ? '—' : `${a.utilization_pct.toFixed(1)}%`}</span></div></td>
-            <td><Badge tone={statusTone(a.status)} className="capitalize">{a.status}</Badge>{a.days_to_expiry !== null && a.days_to_expiry < 0 && <Badge tone="red" className="ml-1">Expired</Badge>}</td>
+            <td><Badge tone={statusTone(a.status)} className="capitalize">{a.status}</Badge></td>
             {canDelete && <td className="text-right">{a.can_manage_limits && <Button size="sm" variant="outline" className="text-red-600" icon={<Trash2 size={13} />} onClick={() => onDelete(a)}>Delete</Button>}</td>}
           </tr>
         ))}</tbody>
@@ -321,7 +319,6 @@ export function RcAccountPage({ role }: { role: RcRole }) {
         <Badge tone={statusTone(acc.status)} className="capitalize">{acc.status}</Badge>
         {acc.category_ids.length > 1 && <Badge tone="gold">Shared limit</Badge>}
         {acc.account_number_last4 && <Badge tone="gray"><span data-no-translate>A/c •••• {acc.account_number_last4}</span></Badge>}
-        {acc.valid_to && <Badge tone={acc.days_to_expiry! < 0 ? 'red' : acc.days_to_expiry! <= 30 ? 'amber' : 'gray'}>{acc.days_to_expiry! < 0 ? 'Expired' : 'Valid until'} {fmtDate(acc.valid_to)}</Badge>}
         <Badge tone="gray">Low-limit alert below {acc.low_limit_pct}%</Badge>
         {role === 'employee' ? <Badge tone="navy">View only</Badge> : null}
       </div>
@@ -336,7 +333,6 @@ export function RcAccountPage({ role }: { role: RcRole }) {
             {acc.can_record && <Button variant="outline" icon={<IndianRupee size={15} />} onClick={() => setForm('settle')}>Increase limit</Button>}
             {acc.can_manage_limits && <Button variant="outline" icon={<Plus size={15} />} onClick={() => setForm({ kind: 'limit_enhancement' })}>Enhance limit</Button>}
             {acc.can_manage_limits && <Button variant="outline" icon={<XCircle size={15} />} onClick={() => setForm({ kind: 'limit_reduction' })}>Reduce limit</Button>}
-            {acc.can_manage_limits && <Button variant="outline" icon={<RotateCcw size={15} />} onClick={() => setForm({ kind: 'limit_renewal' })}>Renew limit</Button>}
           </div>
         </Card>
       )}
@@ -347,7 +343,7 @@ export function RcAccountPage({ role }: { role: RcRole }) {
         <Card title="Details">
           <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             <Row k="Products" v={<><span>{acc.product_category ?? 'All products'}</span>{only && <span data-no-translate> ({only})</span>}</>} />
-            <Row k="Valid" v={<><span>{acc.valid_from ? fmtDate(acc.valid_from) : '—'}</span> – <span>{acc.valid_to ? fmtDate(acc.valid_to) : '—'}</span></>} />
+            <Row k="Start date" v={acc.valid_from ? fmtDate(acc.valid_from) : '—'} />
             <Row k="DSA code" v={acc.facility_ref ?? '—'} /><Row k="Interest rate" v={acc.interest_rate === null ? '—' : `${acc.interest_rate}% per year`} />
           </dl>
           {acc.repayment_terms && <div className="mt-3 text-sm"><p className="text-ink-faint">Terms and repayment conditions</p><p className="whitespace-pre-line">{acc.repayment_terms}</p></div>}
@@ -442,14 +438,14 @@ function LedgerTable({ ledger, categories, canReverse, canReverseLimit, onRevers
 }
 
 // ===================================================================== change the limit, correct an entry
-type EntryKind = 'limit_enhancement' | 'limit_reduction' | 'limit_renewal' | 'reversal';
-const FORM_TITLE: Record<EntryKind, string> = { limit_enhancement: 'Enhance sanctioned limit', limit_reduction: 'Reduce sanctioned limit', limit_renewal: 'Renew RC limit', reversal: 'Correct an entry' };
+type EntryKind = 'limit_enhancement' | 'limit_reduction' | 'reversal';
+const FORM_TITLE: Record<EntryKind, string> = { limit_enhancement: 'Enhance sanctioned limit', limit_reduction: 'Reduce sanctioned limit', reversal: 'Correct an entry' };
 
 function EntryModal({ account, kind, parent, onClose, onDone }: { account: RcAccount; kind: EntryKind; parent?: RcEntry; onClose: () => void; onDone: () => void }) {
   const { toast } = useStore();
   const [clientKey] = useState(() => crypto.randomUUID());
   const fixedAmount = kind === 'reversal';
-  const [f, setF] = useState({ amount: fixedAmount ? String(parent!.amount) : kind === 'limit_renewal' ? String(account.sanctioned) : '', date: today(), reference: '', remarks: '', validTo: '' });
+  const [f, setF] = useState({ amount: fixedAmount ? String(parent!.amount) : '', date: today(), reference: '', remarks: '' });
   const [file, setFile] = useState<File | null>(null);
   const [step, setStep] = useState<'edit' | 'review'>('edit');
   const [err, setErr] = useState('');
@@ -462,7 +458,6 @@ function EntryModal({ account, kind, parent, onClose, onDone }: { account: RcAcc
     const P = toPaise(amt); let out = toPaise(account.outstanding); let sanc = toPaise(account.sanctioned);
     if (kind === 'limit_enhancement') sanc += P;
     if (kind === 'limit_reduction') sanc -= P;
-    if (kind === 'limit_renewal') sanc = P;
     if (kind === 'reversal' && parent) {
       if (parent.kind === 'utilization') out -= P;
       if (parent.kind === 'confirmed_recovery') out += P;
@@ -474,11 +469,10 @@ function EntryModal({ account, kind, parent, onClose, onDone }: { account: RcAcc
 
   const review = () => {
     setErr('');
-    if (amt === null || (amt <= 0 && kind !== 'limit_renewal')) return setErr('Enter a valid amount in rupees (up to 2 decimals).');
+    if (amt === null || amt <= 0) return setErr('Enter a valid amount in rupees (up to 2 decimals).');
     if (!f.date || f.date > today()) return setErr('Enter the transaction date (not in the future).');
-    if (yearProblem(f.date) || yearProblem(f.validTo)) return setErr(yearProblem(f.date) ?? yearProblem(f.validTo)!);
+    const year = yearProblem(f.date); if (year) return setErr(year);
     if (!f.remarks.trim()) return setErr('Enter the reason for this change.');
-    if (kind === 'limit_renewal' && (!f.validTo || f.validTo <= today())) return setErr('Enter the new validity date (after today).');
     if (overLimit) return setErr(`The available limit would fall to ${rupee(-preview!.avail)} below zero. Make a used amount available first.`);
     setStep('review');
   };
@@ -487,7 +481,7 @@ function EntryModal({ account, kind, parent, onClose, onDone }: { account: RcAcc
     try {
       const document = file ? await uploadRcDocument(account.partner_id, account.account_id, file) : null;
       await rcRecord({ account: account.account_id, kind, amount: fixedAmount ? null : amt, date: f.date, reference: f.reference,
-        remarks: f.remarks, document, parent: parent?.id ?? null, validTo: kind === 'limit_renewal' ? f.validTo : null, clientKey });
+        remarks: f.remarks, document, parent: parent?.id ?? null, clientKey });
       toast('Saved');
       onDone();
     } catch (x) { setErr(rcError(x)); setStep('edit'); } finally { setBusy(false); }
@@ -503,11 +497,10 @@ function EntryModal({ account, kind, parent, onClose, onDone }: { account: RcAcc
         <div className="space-y-4">
           {parent && <InfoNote>This adds a correction entry that cancels <b data-no-translate>{parent.txn_no}</b> — {KIND_LABEL[parent.kind]} of {rupee(parent.amount)} on {fmtDate(parent.txn_date)}. The original entry stays in the history.</InfoNote>}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={kind === 'limit_renewal' ? 'Renewed sanctioned limit (₹)' : 'Amount (₹)'} required>
+            <Field label="Amount (₹)" required>
               <Input value={f.amount} disabled={!!fixedAmount} inputMode="decimal" placeholder="e.g. 2,50,000" leading={<IndianRupee size={15} />} onChange={(e) => setF({ ...f, amount: e.target.value })} />
             </Field>
             <Field label="Transaction date" required><Input type="date" value={f.date} max={today()} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
-            {kind === 'limit_renewal' && <Field label="New validity date" required><Input type="date" value={f.validTo} min={today()} onChange={(e) => setF({ ...f, validTo: e.target.value })} /></Field>}
             <Field label="Reference number"><Input value={f.reference} maxLength={120} placeholder="Letter or email no." onChange={(e) => setF({ ...f, reference: e.target.value })} /></Field>
           </div>
           <Field label="Reason" required><Textarea rows={2} value={f.remarks} maxLength={1000} onChange={(e) => setF({ ...f, remarks: e.target.value })} placeholder="Why is this change being made?" /></Field>
@@ -521,7 +514,7 @@ function EntryModal({ account, kind, parent, onClose, onDone }: { account: RcAcc
           <p className="text-sm text-ink-soft">Please check before saving. Saved entries cannot be edited or deleted.</p>
           <dl className="grid gap-x-6 gap-y-2 rounded-xl bg-surface-muted p-4 text-sm sm:grid-cols-2">
             <Row k="Transaction" v={title} /><Row k="Amount" v={rupee(amt)} /><Row k="Date" v={fmtDate(f.date)} />
-            {f.reference && <Row k="Reference" v={f.reference} />}{f.validTo && kind === 'limit_renewal' && <Row k="Valid until" v={fmtDate(f.validTo)} />}<Row k="Reason" v={f.remarks} />
+            {f.reference && <Row k="Reference" v={f.reference} />}<Row k="Reason" v={f.remarks} />
             {file && <Row k="Document" v={file.name} />}
           </dl>
           {preview && (

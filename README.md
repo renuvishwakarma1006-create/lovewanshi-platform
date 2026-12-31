@@ -96,7 +96,7 @@ Owner → **RC Limits** (also in the manager and employee menus, and the bank po
 - Writes lock the account, so simultaneous entries can never exceed the limit.
 - A submitted form carries a one-time key, so double-clicking saves once.
 
-**Notifications** go to the owner, the assigned managers and the bank for: low limit, recovery waiting for verification, confirmed recovery, limit changes, status changes, and expiry (30 days, 7 days and on expiry, checked daily at 9:00 IST by `pg_cron`).
+**Notifications** go to the owner, the assigned managers and the bank for: low limit, recovery waiting for verification, confirmed recovery, limit changes, and status changes. An RC limit has no expiry date (since database file 43).
 
 **Reports:** monthly or date-range statements and a summary. **Excel** downloads real `.xlsx` files; **PDF / print** opens a print-ready statement (choose "Save as PDF").
 

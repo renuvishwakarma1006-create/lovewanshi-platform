@@ -139,7 +139,7 @@ export function AccountModal({ account, access, categories, products, isOwner, o
   const [clientKey] = useState(() => crypto.randomUUID());
   const partners = access.filter((a) => a.can_manage_limits);
   const a = account;
-  const [f, setF] = useState({ partner: a?.partner_id ?? '', newPartner: '', name: a?.account_name ?? '', facilityRef: a?.facility_ref ?? '', limit: '', validFrom: a ? a.valid_from ?? '' : today(), validTo: a?.valid_to ?? '',
+  const [f, setF] = useState({ partner: a?.partner_id ?? '', newPartner: '', name: a?.account_name ?? '', facilityRef: a?.facility_ref ?? '', limit: '', validFrom: a ? a.valid_from ?? '' : today(),
     interest: a?.interest_rate?.toString() ?? '', terms: a?.repayment_terms ?? '', notes: a?.internal_notes ?? '', remarks: '', last4: a?.account_number_last4 ?? '', branch: a?.branch ?? '', lowPct: String(a?.low_limit_pct ?? 10),
     status: a?.status ?? 'active', overdraft: String(a?.overdraft_limit ?? 0), held: String(a?.held_amount ?? 0), reason: '' });
   const set = (x: Partial<typeof f>) => setF((s) => ({ ...s, ...x }));
@@ -167,9 +167,7 @@ export function AccountModal({ account, access, categories, products, isOwner, o
     if (!a && !cats.length) return 'Choose at least one product category.';
     if (!a && (limit === null || limit <= 0)) return 'Enter the sanctioned limit in rupees.';
     if (!a && !f.validFrom) return 'Enter the start date.';
-    if (!a && !f.validTo) return 'Enter the expiry date.';
-    const year = yearProblem(f.validFrom) ?? yearProblem(f.validTo); if (year) return year;
-    if (f.validFrom && f.validTo && f.validTo <= f.validFrom) return 'The expiry date must be after the start date.';
+    const year = yearProblem(f.validFrom); if (year) return year;
     if (interest !== null && !(interest >= 0 && interest <= 100)) return 'The interest rate must be between 0 and 100%.';
     if (f.last4 && !/^\d{4}$/.test(f.last4)) return 'Account number: enter only the last 4 digits.';
     const lp = Number(f.lowPct); if (!(lp >= 0 && lp <= 100)) return 'Low-limit alert must be between 0 and 100%.';
@@ -177,7 +175,7 @@ export function AccountModal({ account, access, categories, products, isOwner, o
     if (needsReason && !f.reason.trim()) return 'Enter the reason for this change.';
     return '';
   };
-  const input = () => ({ name: f.name.trim(), last4: f.last4, branch: f.branch.trim(), validFrom: f.validFrom || null, validTo: f.validTo || null, lowPct: Number(f.lowPct), facilityRef: f.facilityRef.trim(), categories: cats,
+  const input = () => ({ name: f.name.trim(), last4: f.last4, branch: f.branch.trim(), validFrom: f.validFrom || null, lowPct: Number(f.lowPct), facilityRef: f.facilityRef.trim(), categories: cats,
     products: prods.filter((p) => choosable.some((x) => x.id === p)), interest, terms: f.terms.trim(), notes: f.notes.trim() });
   const save = async () => {
     const e = check(); setErr(e); if (e) return;
@@ -197,14 +195,14 @@ export function AccountModal({ account, access, categories, products, isOwner, o
   const shared = cats.length > 1;
 
   return (
-    <Modal open onClose={onClose} size="lg" title={a ? 'Edit RC' : 'Add new RC limit'} subtitle={a ? `${a.partner_name} · the sanctioned limit changes only with “Enhance”, “Reduce” or “Renew”` : 'The limit that a bank or finance company has given'}
+    <Modal open onClose={onClose} size="lg" title={a ? 'Edit RC' : 'Add new RC limit'} subtitle={a ? `${a.partner_name} · the sanctioned limit changes only with “Enhance” or “Reduce”` : 'The limit that a bank or finance company has given'}
       footer={a ? <><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="gold" disabled={busy} icon={busy ? spin : undefined} onClick={() => void save()}>Save changes</Button></>
         : steps(step, busy, { close: onClose, review, back: () => setStep('edit'), save: () => void save() })}>
       {step === 'review' ? (
         <div className="space-y-4">
           <dl className="grid gap-x-6 gap-y-2 rounded-xl bg-surface-muted p-4 text-sm sm:grid-cols-2">
             <Row k="Finance partner" v={partnerName} /><Row k="RC account" v={f.name} /><Row k="Sanctioned limit" v={rupee(limit)} /><Row k={shared ? 'Shared limit for' : 'Product'} v={categories.filter((c) => cats.includes(c.id)).map((c) => c.name).join(', ')} />
-            <Row k="Valid" v={`${fmtDate(f.validFrom)} – ${fmtDate(f.validTo)}`} />{f.facilityRef && <Row k="DSA code" v={f.facilityRef} />}{interest !== null && <Row k="Interest rate" v={`${interest}%`} />}{files.length > 0 && <Row k="Documents" v={files.map((x) => x.name).join(', ')} />}
+            <Row k="Start date" v={fmtDate(f.validFrom)} />{f.facilityRef && <Row k="DSA code" v={f.facilityRef} />}{interest !== null && <Row k="Interest rate" v={`${interest}%`} />}{files.length > 0 && <Row k="Documents" v={files.map((x) => x.name).join(', ')} />}
           </dl>
           <Effect label="Available at the start" before={0} after={limit ?? 0} />
           <Err text={err} />
@@ -219,7 +217,6 @@ export function AccountModal({ account, access, categories, products, isOwner, o
             {!a && <Field label="Sanctioned limit (₹)" required><Input value={f.limit} inputMode="decimal" placeholder="e.g. 30,00,000" leading={<IndianRupee size={15} />} onChange={(e) => set({ limit: e.target.value })} /></Field>}
             <Field label="Interest rate (% per year)"><Input value={f.interest} inputMode="decimal" placeholder="Optional" onChange={(e) => set({ interest: e.target.value.replace(/[^\d.]/g, '') })} /></Field>
             <Field label="Start date" required={!a}><Input type="date" value={f.validFrom} onChange={(e) => set({ validFrom: e.target.value })} /></Field>
-            <Field label="Expiry date" required={!a} hint={a?.valid_to ? 'Changes with “Renew limit”' : undefined}><Input type="date" value={f.validTo} disabled={!!a?.valid_to} onChange={(e) => set({ validTo: e.target.value })} /></Field>
           </div>
           <Group title={a ? 'Product categories' : 'Product categories *'}>
             <Chips items={categories.filter((c) => c.active || cats.includes(c.id))} chosen={cats} onToggle={(id) => setCats((c) => flip(c, id))} />

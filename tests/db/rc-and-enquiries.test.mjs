@@ -30,7 +30,7 @@ for (const f of files(join(SB, 'migrations'))) psql(DB, [], { input: readFileSyn
 psql(DB, ['-f', join(HERE, 'seed.sql')]);
 const group = (f) => (/_(owner_two_step|sales_list|customer_details|sales_by_staff)\.sql$/.test(f) ? 0 : /_(notification_security|rc_amount_validation|rls_auto_enable_execute|smaller_rules)\.sql$/.test(f) ? 1 : 2);
 const list = files(join(SB, 'proposed')).sort((a, b) => group(a) - group(b)), DEL = list.find((f) => /delete_enquiries/.test(f)), MINE = list.find((f) => /rc_facilities/.test(f));
-for (const f of list) if (f !== DEL && f !== MINE && !/rc_names_and_delete|delete_and_bring_back|increase_limit_name/.test(f)) psql(DB, ['-f', join(SB, 'proposed', f)]);
+for (const f of list) if (f !== DEL && f !== MINE && !/rc_names_and_delete|delete_and_bring_back|increase_limit_name|rc_without_expiry/.test(f)) psql(DB, ['-f', join(SB, 'proposed', f)]);
 
 const [P1, P2] = sql(`select id from public.finance_partners order by sort limit 2`).split('\n');
 const M1 = 'a0000000-0000-0000-0000-000000000001', M2 = 'a0000000-0000-0000-0000-000000000002', E1 = 'b0000000-0000-0000-0000-000000000001';

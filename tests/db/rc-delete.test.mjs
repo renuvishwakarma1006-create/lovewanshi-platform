@@ -29,8 +29,8 @@ const files = (d) => readdirSync(d).filter((f) => f.endsWith('.sql')).sort();
 for (const f of files(join(SB, 'migrations'))) psql(DB, [], { input: readFileSync(join(SB, 'migrations', f), 'utf8').replace(/^create extension if not exists pg_(net|cron).*$/gm, '') });
 psql(DB, ['-f', join(HERE, 'seed.sql')]);
 const group = (f) => (/_(owner_two_step|sales_list|customer_details|sales_by_staff)\.sql$/.test(f) ? 0 : /_(notification_security|rc_amount_validation|rls_auto_enable_execute|smaller_rules)\.sql$/.test(f) ? 1 : 2);
-const list = files(join(SB, 'proposed')).sort((a, b) => group(a) - group(b)), MINE = list.find((f) => /rc_names_and_delete/.test(f)), NAME = list.find((f) => /increase_limit_name/.test(f));
-for (const f of list) if (f !== MINE && f !== NAME && !/delete_and_bring_back/.test(f)) psql(DB, ['-f', join(SB, 'proposed', f)]);
+const list = files(join(SB, 'proposed')).sort((a, b) => group(a) - group(b)), MINE = list.find((f) => /rc_names_and_delete/.test(f)), NAME = list.find((f) => /increase_limit_name/.test(f)), NOEXP = list.find((f) => /rc_without_expiry/.test(f));
+for (const f of list) if (f !== MINE && f !== NAME && f !== NOEXP && !/delete_and_bring_back/.test(f)) psql(DB, ['-f', join(SB, 'proposed', f)]);
 
 const [P1, P2] = sql(`select id from public.finance_partners order by sort limit 2`).split('\n');
 const cat = Object.fromEntries(sql(`select name || '=' || id from public.rc_categories`).split('\n').map((x) => x.split('=')));
@@ -116,5 +116,17 @@ eq('employee, customer and another company see nothing', (await Promise.all([4, 
 const now = lines(); psql(DB, ['-f', join(SB, 'proposed/rollback', MINE)]);
 ok('undone: entries and figures stay', lines() === now && FIG(B) === '1000000/600000/0/400000', FIG(B));
 psql(DB, ['-f', join(SB, 'proposed', MINE)]); eq('applied once more', FIG(B), '1000000/600000/0/400000');
+
+// ---------------------------------------------------------------- 43: an RC limit has no expiry date
+const C = (await mk(1, 'ZZ Dated RC', 500000, { code: 'DSA-43' })).out;
+sql(`update public.rc_accounts set valid_from = current_date - 400, valid_to = current_date - 1 where id = '${C}'`);
+await refused('with a date that has passed nothing could be used', 1, use(C, 1000), /expired/);
+const dates = () => sql(`select string_agg(account_name || coalesce(valid_to::text, '-'), ',' order by id) from public.rc_accounts`), before43 = dates(), lines43 = lines().slice(0, 64), sums43 = sql('select sum(sanctioned_limit) from public.rc_accounts'), dated = sql('select count(valid_to) from public.rc_accounts');
+psql(DB, ['-f', join(SB, 'proposed', NOEXP)]);
+ok('43: no RC has an expiry date, limits and entries are the same', sql('select count(valid_to) from public.rc_accounts') === '0' && lines().slice(0, 64) === lines43 && sql('select sum(sanctioned_limit) from public.rc_accounts') === sums43);
+eq('43: every date is kept in the activity list', sql(`select count(*) from public.activity_logs where action = 'removed the expiry date of the RC'`), dated);
+ok('43: the limit can be used again', (await as(1, use(C, 1000))).ok && FIG(C) === '500000/1000/0/499000', FIG(C));
+ok('43: a new RC needs no date', sql(`select valid_to is null from public.rc_accounts where account_name = 'ZZ HDFC Cars'`) === 't');
+psql(DB, ['-f', join(SB, 'proposed/rollback', NOEXP)]); ok('43 undone: the date is back', dates() === before43); psql(DB, ['-f', join(SB, 'proposed', NOEXP)]);
 
 console.log(`${n - bad} of ${n} RC delete checks passed.`); process.exit(bad ? 1 : 0);

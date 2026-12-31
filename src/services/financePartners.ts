@@ -76,6 +76,7 @@ export interface DirectoryPartner {
   official_contact_url: string | null; customer_support_url: string | null; info_verified: boolean; official_partner: boolean; description: string | null;
   eligibility: { customer_categories?: string; business?: string; age?: string; credit?: string; locations?: string } | null; last_verified_at: string | null;
   categories: FinCategory[]; products: DirectoryProduct[]; documents: { document_name: string; notes: string | null }[];
+  services?: { id: string; kind: 'service' | 'scheme'; valid_until: string | null; name: string; details: string | null; photo_url: string | null }[];
 }
 let dirPromise: Promise<DirectoryPartner[]> | null = null;
 export function loadDirectory(force = false): Promise<DirectoryPartner[]> {
@@ -241,7 +242,7 @@ export async function fetchPartnerBundle(id: string) {
     verifications: (v.data ?? []) as VerificationRow[], requests: (rq.data ?? []) as MemberRequest[],
   };
 }
-type Writable = 'finance_partners' | 'finance_partner_products' | 'finance_partner_documents' | 'finance_partner_contacts';
+type Writable = 'finance_partners' | 'finance_partner_products' | 'finance_partner_documents' | 'finance_partner_contacts' | 'finance_partner_services';
 export async function save(table: Writable, row: Record<string, unknown>) {
   const { id, ...rest } = row as { id?: string } & Record<string, unknown>;
   const r = id ? await supabase.from(table).update(rest).eq('id', id).select().single() : await supabase.from(table).insert(rest).select().single();
@@ -262,7 +263,20 @@ export const requestMember = (name: string, email: string, role: string) => rpc(
 export const declineMemberRequest = (id: string) => rpc('decline_partner_member_request', { p_request: id });
 /** The owner and the managers. The new company is listed, never as an official partner. */
 export const addBankPartner = (name: string, type: string, logo: string | null, show: boolean) => rpc('add_bank_partner', { p_name: name, p_type: type, p_logo: logo, p_show: show }).then((x) => { invalidateDirectory(); return x as string; });
-export const setBankPartnerLogo = (id: string, logo: string) => rpc('set_bank_partner_logo', { p_id: id, p_logo: logo }).then(() => invalidateDirectory());
+export const editBankPartner = (id: string, x: { name: string; type: string; logo: string | null; show: boolean; about: string; website: string; support: string }) => rpc('edit_bank_partner', { p_id: id, p_name: x.name, p_type: x.type, p_logo: x.logo, p_show: x.show, p_about: x.about || null, p_website: x.website || null, p_support: x.support || null }).then(() => invalidateDirectory());
+export async function fetchPartner(id: string) {
+  const { data, error } = await supabase.from('finance_partners').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error('Partner not found');
+  return data as PartnerRow;
+}
+/** What the bank partner offers, entered by the owner and the managers. */
+export interface PartnerService { id: string; partner_id: string; kind: 'service' | 'scheme'; valid_until: string | null; name: string; details: string | null; photo_url: string | null; published: boolean; created_at: string }
+export async function fetchPartnerServices(partner: string) {
+  const { data, error } = await supabase.from('finance_partner_services').select('*').eq('partner_id', partner).order('created_at');
+  if (error) throw error;
+  return data as PartnerService[];
+}
 export async function uploadLogo(file: File) {
   if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) throw new Error('Use a PNG, JPG, WebP or SVG logo');
   if (file.size > 2 * 1024 * 1024) throw new Error('Logos must be 2 MB or smaller');

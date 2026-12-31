@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/dashboard/DashboardLayout';
 import { TableWrap } from '@/components/dashboard/modules/common';
 import { ErrorBlock, LoadingBlock } from '@/components/service/ServiceUi';
 import { EnquiryBoard } from '@/components/finance/EnquiryAdmin';
-import { AddBankPartner } from '@/components/finance/BankPartners';
+import { AddBankPartner, EditBankPartner, PartnerServices } from '@/components/finance/BankPartners';
 import { RcHome } from '@/components/rc/RcScreens';
 import { PartnerLogo } from '@/pages/site/partners/FinancePartners';
 import { askDelete } from '@/components/ui/AskDelete';
@@ -115,7 +115,7 @@ export function Audit({ partners }: { partners: { id: string; display_name: stri
   if (d.loading) return <LoadingBlock />;
   if (d.error || !d.data) return <ErrorBlock message={d.error} onRetry={d.reload} />;
   const pName = (id: string | null) => partners.find((p) => p.id === id)?.display_name ?? '';
-  const what = (t: string) => ({ rc_accounts: 'RC account', rc_transactions: 'RC transaction', rc_settlement_requests: 'Settlement request', finance_partners: 'Partner profile', finance_partner_products: 'Partner product', finance_partner_members: 'Partner staff access' } as Record<string, string>)[t] ?? t;
+  const what = (t: string) => ({ rc_accounts: 'RC account', finance_partner_services: 'Partner service', rc_transactions: 'RC transaction', rc_settlement_requests: 'Settlement request', finance_partners: 'Partner profile', finance_partner_products: 'Partner product', finance_partner_members: 'Partner staff access' } as Record<string, string>)[t] ?? t;
   const changed = (o: Record<string, unknown> | null, n: Record<string, unknown> | null) => (o && n ? Object.keys(n).filter((k) => !['updated_at'].includes(k) && JSON.stringify(o[k]) !== JSON.stringify(n[k])).join(', ') : '');
   return (
     <Card title="Audit history" subtitle="Every change to RC accounts, transactions, settlements, partner profiles, products and staff access">
@@ -194,11 +194,12 @@ export function PartnerEditor() {
     <>
       <Link to="/app/owner/banks" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"><ArrowLeft size={14} />All finance partners</Link>
       <PageHeader title={<span className="flex flex-wrap items-center gap-3">{partner.display_name}<VerificationBadge status={partner.verification_status} /></span>} sub={partner.legal_name}
-        actions={<Link to={`/finance-partners/${partner.slug}`} target="_blank" className="btn btn-md btn-outline"><ExternalLink size={15} />View public profile</Link>} />
+        actions={<><Link to={`/finance-partners/${partner.slug}`} target="_blank" className="btn btn-md btn-outline"><ExternalLink size={15} />View public profile</Link>{!form && <EditBankPartner partner={partner} onDone={() => void d.reload()} />}</>} />
       {partner.internal_notes && <p className="mb-4 rounded-2xl border border-gold-200 bg-gold-50 p-3 text-sm text-gold-900"><b>To check:</b> {partner.internal_notes}</p>}
 
       <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
         <div className="space-y-5">
+          <PartnerServices partner={partner} />
           <Card title="Company profile" action={form ? <div className="flex gap-2"><Button size="sm" variant="ghost" onClick={() => setForm(null)}>Cancel</Button><Button size="sm" variant="gold" disabled={busy === 'profile'} onClick={saveProfile}>Save</Button></div> : <Button size="sm" variant="outline" icon={<Pencil size={13} />} onClick={startEdit}>Edit</Button>}>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Display name"><Input disabled={!form} value={f.display_name} onChange={(e) => setForm({ ...f, display_name: e.target.value })} /></Field>

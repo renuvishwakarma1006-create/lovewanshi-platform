@@ -38,6 +38,7 @@ const GoldLoan = lazy(() => import('@/pages/site/GoldLoan'));
 const Reviews = lazy(() => import('@/pages/site/Reviews'));
 const Gallery = lazy(() => import('@/pages/site/Gallery'));
 const BankPartners = lazy(() => import('@/components/finance/BankPartners'));
+const BankPartner = lazy(() => import('@/components/finance/BankPartners').then((m) => ({ default: m.BankPartner })));
 const GalleryAdmin = lazy(() => import('@/pages/shared/GalleryAdmin'));
 const Contact = lazy(() => import('@/pages/site/Contact'));
 
@@ -227,6 +228,7 @@ export default function App() {
           <Route path="vehicles" element={<S><Mgr.Vehicles /></S>} />
           <Route path="gallery" element={<S><GalleryAdmin /></S>} />
           <Route path="banks" element={<S><BankPartners /></S>} />
+          <Route path="banks/:id" element={<S><BankPartner /></S>} />
           <Route path="rc" element={<S><Mgr.Rc /></S>} />
           <Route path="rc/:id" element={<S><Mgr.RcAccount /></S>} />
           <Route path="follow-ups" element={<S><Mgr.FollowUps /></S>} />

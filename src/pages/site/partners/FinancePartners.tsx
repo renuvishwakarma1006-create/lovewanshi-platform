@@ -283,6 +283,23 @@ export function FinancePartnerProfile() {
             )}
           </section>
 
+          {/* services and schemes entered by the owner and the managers */}
+          {(['service', 'scheme'] as const).map((kind) => { const offers = (p.services ?? []).filter((x) => x.kind === kind); return offers.length > 0 && (
+            <section key={kind}>
+              <h2 className="text-2xl">{kind === 'service' ? 'Services' : 'Schemes'}</h2>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">{offers.map((x) => (
+                <li key={x.id} data-m="card" className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
+                  {x.photo_url && <a href={x.photo_url} target="_blank" rel="noopener noreferrer" aria-label={`Open the picture of ${x.name}`} className="flex h-44 items-center justify-center bg-surface-muted"><img src={x.photo_url} alt={x.name} loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" /></a>}
+                  <div className="p-4">
+                    <h3 className="text-lg leading-snug" data-no-translate>{x.name}</h3>
+                    {x.valid_until && <p className="mt-1 text-xs text-gold-700">Valid until {fmtDate(x.valid_until)}</p>}
+                    {x.details && <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-ink-soft" data-no-translate>{x.details}</p>}
+                  </div>
+                </li>
+              ))}</ul>
+            </section>
+          ); })}
+
           {/* B. financing solutions */}
           <section>
             <h2 className="text-2xl">Financing solutions</h2>
@@ -290,7 +307,7 @@ export function FinancePartnerProfile() {
             <div className="mt-3"><CategoryChips cats={p.categories} empty="Not confirmed yet — send an enquiry and our team will check for your vehicle." /></div>
             {solutions.length > 0 && <ul className="mt-4 flex flex-wrap gap-2 text-sm">{solutions.map((s) => <li key={s.label} className="chip bg-gold-50 text-gold-800"><BadgeCheck size={13} />{s.label}</li>)}</ul>}
             {p.products.length > 0 ? <div className="mt-5 grid gap-4 md:grid-cols-2">{p.products.map((x) => <ProductCard key={x.id} x={x} />)}</div>
-              : <p className="mt-4 text-sm text-ink-faint">Product details are published here only after they are verified on the lender’s official website.</p>}
+              : !p.services?.length && <p className="mt-4 text-sm text-ink-faint">Product details are published here only after they are verified on the lender’s official website.</p>}
           </section>
 
           {/* C. eligibility */}

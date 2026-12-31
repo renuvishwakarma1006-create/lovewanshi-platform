@@ -31,6 +31,18 @@ async function draw(img: HTMLImageElement, turn: number, max: number): Promise<{
   if (!blob) throw new Error('This photo could not be read.');
   return { blob, width: c.width, height: c.height };
 }
+const openImage = (url: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('This photo could not be read. Please use JPG, PNG or WebP.')); i.src = url; });
+/** One picture, made smaller, for a folder of the public store (the owner and the managers may write there). */
+export async function uploadPicture(file: File, folder: string): Promise<string> {
+  if (file.size > 20 * 1024 * 1024) throw new Error('The photo is larger than 20 MB.');
+  const url = URL.createObjectURL(file);
+  try {
+    const { blob } = await draw(await openImage(url), 0, 1600), path = `${folder}/${crypto.randomUUID()}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+    const { error } = await supabase.storage.from('catalog-media').upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false });
+    if (error) throw new Error('Upload failed. Check your connection and try again.');
+    return supabase.storage.from('catalog-media').getPublicUrl(path).data.publicUrl;
+  } finally { URL.revokeObjectURL(url); }
+}
 /** Uploads one photo in two sizes (large for the full view, small for the moving section and the grid). */
 export async function uploadPhoto(file: File, turn: number, name: string): Promise<Pick<GalleryPhoto, 'photo_url' | 'thumb_url' | 'width' | 'height'>> {
   if (file.size > 20 * 1024 * 1024) throw new Error('The photo is larger than 20 MB.');
